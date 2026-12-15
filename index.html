@@ -1484,8 +1484,11 @@ async function cloudAudio(t,lang,rt){const L=LANGS[lang],k=lang+'|'+rt+'|'+t;if(
  const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
  if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  const blob=new Blob([a],{type:'audio/mpeg'});try{c&&await c.put(ck,new Response(blob))}catch(e){}const u=URL.createObjectURL(blob);CMEM.set(k,u);return u}
+/* words the voice tends to misread; niqqud is added for the voice only, the screen text stays as is */
+const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד']];
+function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
 async function cloudSay(t,raw){const my=++CSEQ,lang=raw?'he':SLANG,rt=Math.max(.7,Math.min(1.4,.95*rate()));
- try{const tt=raw?t:await trText(t,lang);if(my!==CSEQ)return;const u=await cloudAudio(tt,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
+ try{const tt=raw?t:(lang==='he'?heFix(t):await trText(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(tt,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
   if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(t,'he')}}
 function setSlang(l){SLANG=l;try{localStorage.setItem('mk_slang',l)}catch(e){}document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s)}
 function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.createElement('div');m.id='lmenu';
