@@ -1455,7 +1455,14 @@ function sfx(k){
  }catch(e){}
 }
 const rate=()=>S.g&&+S.g.rate||1;
-function webSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9*rate();speechSynthesis.speak(u)}catch(e){}}
+let VOICES=[],noVoiceTold=false;
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+function pickVoice(lang){const L=lang.toLowerCase(),m=VOICES.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L)||(L==='he'&&/^iw/i.test(v.lang||'')));
+ return m.sort((a,b)=>sc(b)-sc(a))[0]||null;function sc(v){return(/natural|online|neural/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(v.localService?0:1)}}
+function webSay(t,lang='he'){try{if(!VOICES.length)loadVoices();const v=pickVoice(lang);
+ if(!v){if(!noVoiceTold&&VOICES.length){noVoiceTold=true;toast(lang==='he'?'במחשב הזה אין קול בעברית. נסו בדפדפן Edge':'אין במחשב הזה קול בשפה הזו')}if(VOICES.length)return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang={he:'he-IL',en:'en-US',ru:'ru-RU',ar:'ar-SA'}[lang]||lang;if(v)u.voice=v;u.rate=.9*rate();speechSynthesis.speak(u)}catch(e){}}
 function say(t,force){
  t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
  if(!force&&S.g&&!S.g.speak)return;
