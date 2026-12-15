@@ -104,7 +104,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 .av.spin{background:none!important;border:3px solid var(--line);border-top-color:var(--b);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lgn{text-align:center;max-width:400px;margin-inline:auto}
-.lgn-top h3{margin:6px 0 4px;font-size:26px}.lgn-top p{margin:0;color:var(--mut);font-size:16px}
+.lgn-top h3{margin:10px 0 6px;font-size:26px}.lgn-top p{margin:0 0 22px;color:var(--mut);font-size:17px}
 .lgn-logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--b);font-size:34px;box-shadow:0 5px 0 var(--bd)}
 .lgn-ben{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;text-align:right}
 .lgn-ben li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px}
@@ -1021,11 +1021,8 @@ function renderAcct(){
 }
 function gbtn(label='המשך עם Google'){return`<button class="gbtn" data-li>${GLOGO}<span>${label}</span></button>`}
 function loginModal(){
- const n=games.size?[...games.values()].filter(g=>!g.builtin&&g.kind!=='template').length:0;
- modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo">🌉</span><h3>התחברות לגשר רונה רמון</h3><p>חשבון אחד, כל המשחקים שלך, בכל מחשב ובכל טאבלט.</p></div>
- <ul class="lgn-ben"><li><span>☁️</span><div><b>נשמר בענן אוטומטית</b><small>בלי כפתור שמירה ובלי לאבד עבודה</small></div></li><li><span>💻</span><div><b>מחכה לך בכל מכשיר</b><small>מתחילים בבית, ממשיכים בכיתה</small></div></li><li><span>🔗</span><div><b>קישור לתלמידים</b><small>שולחים בווטסאפ או סורקים מהלוח</small></div></li><li><span>🔒</span><div><b>פרטי</b><small>רק את/ה רואה את המשחקים שלך</small></div></li></ul>
- ${gbtn()}${n?`<p class="lgn-note">${n===1?'המשחק':'ה־'+n+' משחקים'} שכבר יצרת במחשב הזה ${n===1?'יעבור':'יעברו'} לחשבון.</p>`:''}
- <button class="lgn-skip" data-close>לא עכשיו</button></div>`,e=>{if(e.target.closest('[data-li]'))login(true)});
+ modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo">🌉</span><h3>התחברות לגשר רונה רמון</h3><p>התחברו כדי לשמור את כל המשחקים והנתונים שלכם</p></div>
+ ${gbtn()}<button class="lgn-skip" data-close>לא עכשיו</button></div>`,e=>{if(e.target.closest('[data-li]'))login(true)});
 }
 function maybeWelcome(){
  if(welcomeShown||KIOSK||/#play-/.test(location.hash)||!window.FBX)return;welcomeShown=true;
