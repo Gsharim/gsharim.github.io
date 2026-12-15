@@ -543,6 +543,12 @@ details.quick summary svg.i{width:18px;height:18px;margin-inline-end:6px}
 </style>
 <main id="editor" hidden></main>
 <style>
+.pb.plang{font-weight:800;font-size:15px;letter-spacing:.5px}
+#lmenu{position:fixed;z-index:300;background:#fff;border:2px solid #e3e8ef;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:140px}
+#lmenu button{all:unset;cursor:pointer;padding:10px 14px;border-radius:10px;font-weight:700;font-size:16px;color:#26323a}
+#lmenu button:hover,#lmenu button:focus-visible{background:#f1f5f9}#lmenu button.on{background:#e4f4ff;color:#0b6aa8}
+</style>
+<style>
 .dash .ds{margin-top:60px}.dash .ds:first-child{margin-top:44px}
 .dash .dh2{font-size:26px;margin-bottom:18px}
 .hs-track{gap:22px}
@@ -1463,14 +1469,39 @@ function pickVoice(lang){const L=lang.toLowerCase(),m=VOICES.filter(v=>(v.lang||
 function webSay(t,lang='he'){try{if(!VOICES.length)loadVoices();const v=pickVoice(lang);
  if(!v){if(!noVoiceTold&&VOICES.length){noVoiceTold=true;toast(lang==='he'?'במחשב הזה אין קול בעברית. נסו בדפדפן Edge':'אין במחשב הזה קול בשפה הזו')}if(VOICES.length)return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang={he:'he-IL',en:'en-US',ru:'ru-RU',ar:'ar-SA'}[lang]||lang;if(v)u.voice=v;u.rate=.9*rate();speechSynthesis.speak(u)}catch(e){}}
-function say(t,force){
+/* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
+const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)gesher-ronaramon\.github\.io$/.test(location.hostname);
+const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'}};
+let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
+let CAUD=null,CSEQ=0;const CMEM=new Map();
+let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
+async function trText(t,to){if(to==='he')return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
+ const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,source:'he',target:to,format:'text'})});
+ if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
+ TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
+async function cloudAudio(t,lang,rt){const L=LANGS[lang],k=lang+'|'+rt+'|'+t;if(CMEM.has(k))return CMEM.get(k);
+ const ck='https://tts.cache/'+encodeURIComponent(k);let c=null;try{c=await caches.open('mk-voice');const hit=await c.match(ck);if(hit){const u=URL.createObjectURL(await hit.blob());CMEM.set(k,u);return u}}catch(e){}
+ const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
+ if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ const blob=new Blob([a],{type:'audio/mpeg'});try{c&&await c.put(ck,new Response(blob))}catch(e){}const u=URL.createObjectURL(blob);CMEM.set(k,u);return u}
+async function cloudSay(t,raw){const my=++CSEQ,lang=raw?'he':SLANG,rt=Math.max(.7,Math.min(1.4,.95*rate()));
+ try{const tt=raw?t:await trText(t,lang);if(my!==CSEQ)return;const u=await cloudAudio(tt,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
+  if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(t,'he')}}
+function setSlang(l){SLANG=l;try{localStorage.setItem('mk_slang',l)}catch(e){}document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s)}
+function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.createElement('div');m.id='lmenu';
+ m.innerHTML=Object.entries(LANGS).map(([k,L])=>`<button data-l="${k}" class="${SLANG===k?'on':''}">${L.n}</button>`).join('');
+ document.body.append(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,r.left)+'px';
+ m.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setSlang(b.dataset.l);m.remove();S.g&&say(S.g.instr,true)};
+ setTimeout(()=>{const off=e=>{if(!e.target.closest('#lmenu,.plang')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0)}
+function say(t,force,raw){
  t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);
+ if(CLOUD&&navigator.onLine!==false)return cloudSay(t,raw);
  if(TTS){TTS.speak(t,{language:'he',rate:Math.max(.7,Math.min(1.5,.95*rate()))}).catch(e=>{if(!e||e.code!=='viewer_stopped')webSay(t)});return}
  webSay(t);
 }
-function hush(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function hush(){CSEQ++;try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- images ---------- */
 const QUOTA=5*1024*1024*1024,VMAX=100*1024*1024;
@@ -2756,7 +2787,7 @@ function play(g,from){
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false});
  const pl=$('#play');
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button><button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${CLOUD?`<button class="pb plang" id="p-l" aria-label="שפת ההקראה" title="שפת ההקראה">${LANGS[SLANG].s}</button>`:''}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
@@ -2783,7 +2814,7 @@ function startScreen(){
  draw();
  st.onclick=e=>{
   const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;sfx('tap');return draw()}
-  const w=e.target.closest('[data-who]');if(w){const n=w.dataset.who;sfx('tap');if(mode==='team'){team=team.includes(n)?team.filter(x=>x!==n):[...team,n];if(team.includes(n))say(n,true)}else{who=n;if(who)say(who,true)}return draw()}
+  const w=e.target.closest('[data-who]');if(w){const n=w.dataset.who;sfx('tap');if(mode==='team'){team=team.includes(n)?team.filter(x=>x!==n):[...team,n];if(team.includes(n))say(n,true,1)}else{who=n;if(who)say(who,true,1)}return draw()}
   const l=e.target.closest('[data-lv]');if(l){lv=l.dataset.lv;sfx('tap');return draw()}
   if(e.target.closest('[data-si]'))return say(g.instr,true);
   if(e.target.closest('[data-go]')){if(mode==='team'&&team.length<2)return;st.onclick=null;begin(lv,mode==='team'?'':who,mode==='team'?shuffle(team.slice()):null)}
@@ -2817,6 +2848,7 @@ $('#play').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!S.g)return;
  if(b.id==='p-x'){if(!S.g.lockExit)exitPlay();else if(!b.dataset.done)bubble('החזיקו לחוץ כדי לצאת');return}
  if(b.id==='p-r'){hush();$('.win')&&$('.win').remove();return begin(S.level,S.student,S.team)}
+ if(b.id==='p-l')return langMenu(b);
  if(b.id==='p-f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('מסך מלא לא זמין כאן'))}catch(er){toast('מסך מלא לא זמין כאן')}return}
  if(b.id==='p-s')return say(S.g.instr,true);
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
