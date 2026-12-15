@@ -821,6 +821,15 @@ html.mopen,html.mopen body{overflow:hidden}
 .page-banner{background:var(--banner);margin-top:-28px;margin-bottom:28px;overflow:hidden}.page-banner>.wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:172px;padding-block:24px}.page-banner h1{font-size:clamp(28px,4vw,38px);line-height:1.2;margin:0 0 8px}.page-banner p{margin:0;color:var(--mut);font-size:16px}.banner-art{display:grid;place-items:center;width:170px;height:120px;flex:none;transform:rotate(-8deg);color:#639abd}.banner-art svg{width:100%;height:100%;fill:#639abd}.create-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:18px;animation:page-reveal .24s ease-out}.create-cat{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 20px;background:var(--card);border:2px solid var(--line);border-radius:24px;cursor:pointer;text-align:center;box-shadow:0 4px 0 var(--line);transition:transform .18s,border-color .18s;font:inherit}.create-cat:hover{transform:translateY(-4px);border-color:var(--cat)}.create-cat b{font-size:18px}.cat-art{display:grid;place-items:center;width:140px;height:112px;color:var(--cat)}.cat-art svg{width:100%;height:100%;fill:var(--cat)}.cat-next{color:var(--cat);font-size:24px}.create-path{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.create-path h3{margin:0;font-size:22px}.back-cats{border:0;background:none;color:var(--bd);font:inherit;font-weight:700;padding:10px 0;cursor:pointer}#types>.tyg{animation:page-reveal .24s ease-out}
 @media(max-width:600px){.page-banner>.wrap{min-height:145px;gap:12px}.banner-art{width:90px;height:85px}.page-banner p{font-size:14px}.create-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.create-cat{padding:18px 10px;gap:12px}.create-cat b{font-size:16px}.cat-art{width:100px;height:86px}.hs-all{padding:12px 14px;font-size:14px}.hs-track{padding-inline-end:140px}.gov{padding:8px}.gov .gm{gap:0}}
 
+
+/* One compact metadata line; only text that actually overflows moves. */
+.gov{height:52px;min-height:52px;flex-wrap:nowrap}.gov .gm{display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;overflow:hidden;gap:0}.gov .gm .gtag{display:none}.gov .gm small{font-size:13px;white-space:nowrap}.gov .acts{flex-direction:row-reverse;flex-shrink:0}.gov .acts .btn.ic{width:32px;min-height:36px;border:0;box-shadow:none;padding:0;background:transparent}.gov .card-play{width:36px;height:36px}
+.card-scroll{display:flex;direction:rtl;overflow:hidden;white-space:nowrap;min-width:0;max-width:100%;position:relative}.card-scroll-rail{display:flex;direction:rtl;flex:none;width:max-content;align-items:center;will-change:transform}.card-scroll-copy{flex:none;white-space:nowrap}.card-scroll.is-overflow{mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 8px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 8px),transparent)}
+.card-scroll-duplicate{margin-inline-start:28px}.gc2:hover .card-scroll.is-overflow .card-scroll-rail,.gc2:focus-within .card-scroll.is-overflow .card-scroll-rail{animation:card-read var(--read-time,10s) linear infinite}
+.gov .card-scroll{flex:1}.gb h3{margin:0;font-size:19px;line-height:1.4;min-height:27px}.gb h3 .card-scroll{font:inherit}.gb{min-width:0}
+@keyframes card-read{0%,12%{transform:translateX(0)}100%{transform:translateX(var(--read-distance))}}
+header.top #htabs.mainnav{position:relative}header.top #htabs.mainnav button::after{display:none!important}.nav-indicator{position:absolute;bottom:0;left:0;height:4px;background:var(--b);border-radius:6px 6px 0 0;pointer-events:none;transition:left .3s cubic-bezier(.22,.7,.2,1),width .3s cubic-bezier(.22,.7,.2,1);z-index:3}.nav-indicator.initial{transition:none}
+@media(prefers-reduced-motion:reduce){.card-scroll.is-overflow{overflow-x:auto;mask-image:none;-webkit-mask-image:none;scrollbar-width:thin}.card-scroll-duplicate{display:none}.gc2:hover .card-scroll.is-overflow .card-scroll-rail,.gc2:focus-within .card-scroll.is-overflow .card-scroll-rail{animation:none}.nav-indicator{transition:none}}
 </style>
 <script>document.addEventListener('wheel',e=>{const f=e.target.closest&&e.target.closest('.fold,.hs-track');if(!f||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(f.scrollWidth<=f.clientWidth+2)return;f.scrollLeft+=(document.dir==='rtl'||getComputedStyle(f).direction==='rtl'?-1:1)*e.deltaY;e.preventDefault()},{passive:false});</script>
 <style>.stuw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:14px;border-radius:18px;background:color-mix(in srgb,#ff6f3c 12%,var(--card));border:2px solid color-mix(in srgb,#ff6f3c 45%,var(--line))}.stuw>span:first-child{font-size:30px}.stuw b{display:block;font-size:17px}.stuw small{color:var(--mut)}.stuw:hover{border-color:#ff6f3c}</style>
@@ -1435,9 +1444,18 @@ async function commOpen(force){
  try{const s=await race(window.FBX.db.collection('community').get());COMM.clear();(s.docs||[]).forEach(d=>{const g=d.data();if(g&&g.id&&T[g.type]){g.shared=true;COMM.set(g.id,g)}});commT=Date.now()}catch(e){$('#cgrid').innerHTML='<div class="empty" style="grid-column:1/-1"><b>לא הצלחנו לטעון את הקהילה</b>בדקו את החיבור לאינטרנט ונסו שוב.</div>';commBusy=false;return}
  commBusy=false;commRender();
 }
+function cardScroll(text){return `<span class="card-scroll"><span class="card-scroll-rail"><span class="card-scroll-copy">${esc(text)}</span></span></span>`}
+function measureCardText(card){card.querySelectorAll('.card-scroll').forEach(box=>{const rail=box.firstElementChild,copy=rail.firstElementChild;rail.querySelector('.card-scroll-duplicate')?.remove();box.classList.remove('is-overflow');if(copy.getBoundingClientRect().width<=box.clientWidth+1)return;const width=copy.getBoundingClientRect().width+28;const dup=copy.cloneNode(true);dup.classList.add('card-scroll-duplicate');dup.setAttribute('aria-hidden','true');rail.append(dup);box.style.setProperty('--read-distance',width+'px');box.style.setProperty('--read-time',Math.max(8,width/24+1)+'s');box.classList.add('is-overflow')})}
+document.addEventListener('pointerover',e=>{const card=e.target.closest('.gc2');if(card&&!card.contains(e.relatedTarget))measureCardText(card)});
+document.addEventListener('focusin',e=>{const card=e.target.closest('.gc2');if(card)measureCardText(card)});
+let cardMeasureFrame;
+function refreshCardText(){cancelAnimationFrame(cardMeasureFrame);cardMeasureFrame=requestAnimationFrame(()=>document.querySelectorAll('.gc2').forEach(c=>{if(c.getBoundingClientRect().width)measureCardText(c)}))}
+new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('.gc2')||n.querySelector('.gc2')))))refreshCardText()}).observe($('#home'),{childList:true,subtree:true});
+let cardResize;
+window.addEventListener('resize',()=>{clearTimeout(cardResize);cardResize=setTimeout(()=>document.querySelectorAll('.gc2:hover,.gc2:focus-within').forEach(measureCardText),100)});
 function commCard(g){const t=T[g.type],mine=AUTH&&g.uid===AUTH.uid,a=g.author||{};
  const pic=/^https:\/\/(lh\d\.googleusercontent\.com|firebasestorage\.googleapis\.com)\//.test(a.photo||'')?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((a.name||'?').trim()[0]||'?')}</span>`;
- return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="לקחת עותק ולערוך" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov"><div class="gm"><span class="gtag"><span class="gti">${ART[g.type]}</span>${t.n}</span><small>${count(g)} פריטים</small></div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${mine?`<button class="btn w sm ic" data-cdel="${g.id}" aria-label="הסרה מהקהילה" title="הסרה מהקהילה" style="color:var(--r)">${ic('del')}</button>`:''}</div></div></div><div class="gb"><h3>${esc(g.title||'משחק')}</h3><div class="cauth">${pic}<b>${esc(a.name||'מורה')}</b>${mine?'<i>שלך</i>':''}</div></div></article>`}
+ return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="לקחת עותק ולערוך" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov"><div class="gm">${cardScroll(t.n+' · '+count(g)+' פריטים')}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${mine?`<button class="btn w sm ic" data-cdel="${g.id}" aria-label="הסרה מהקהילה" title="הסרה מהקהילה" style="color:var(--r)">${ic('del')}</button>`:''}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק')}</h3><div class="cauth">${pic}<b>${esc(a.name||'מורה')}</b>${mine?'<i>שלך</i>':''}</div></div></article>`}
 function commRender(){
  const q=($('#cq').value||'').trim(),all=[...COMM.values()].sort((a,b)=>(b.cdate||0)-(a.cdate||0));
  const cats=[...new Set(all.map(g=>g.ccat).filter(Boolean))];
@@ -1773,9 +1791,14 @@ for(const [key,[title,sub,art,bg]] of Object.entries(PAGE_BANNERS)){const page=d
 document.querySelector('[data-hp="new"] .sech').hidden=true;
 
 let HTAB='home';try{HTAB=localStorage.getItem('mk_htab')||'home'}catch(e){}if(!['home','mine','tpl','new','comm','prog','files'].includes(HTAB))HTAB='home';
+const navIndicator=document.createElement('span');navIndicator.className='nav-indicator initial';navIndicator.setAttribute('aria-hidden','true');$('#htabs').append(navIndicator);
+function moveNavIndicator(){const nav=$('#htabs'),active=nav.querySelector('[data-ht].on');if(!active)return;const r=active.getBoundingClientRect(),p=nav.getBoundingClientRect();navIndicator.style.left=(r.left-p.left+nav.scrollLeft+12)+'px';navIndicator.style.width=Math.max(20,r.width-24)+'px';requestAnimationFrame(()=>navIndicator.classList.remove('initial'))}
+new ResizeObserver(moveNavIndicator).observe($('#htabs'));
+document.fonts?.ready.then(moveNavIndicator);
 function setTab(t,scroll){HTAB=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
  document.querySelectorAll('#htabs [data-ht]').forEach(b=>{const on=b.dataset.ht===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  document.querySelectorAll('.hp[data-hp]').forEach(p=>p.classList.toggle('show',p.dataset.hp===t));
+ requestAnimationFrame(moveNavIndicator);refreshCardText();
  if(scroll)window.scrollTo({top:0,behavior:'auto'})}
 $('#htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b)setTab(b.dataset.ht,true)});
 $('#b-new').onclick=()=>setTab('new','top');
@@ -1819,9 +1842,9 @@ function miniViz(g){
 }
 function card(g){
  const t=T[g.type],tpl=g.kind==='template'||g.builtin,n=count(g);
- const meta=`<div class="gm"><span class="gtag"><span class="gti">${ART[g.type]}</span>${t.n}</span><small>${n} ${g.type==='wheel'?'אפשרויות':'פריטים'}</small></div>`;
- if(g.shared||tpl)return `<article class="gc2" tabindex="0" data-use="${g.id}" title="פתיחה לעריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${g.builtin||g.shared?'':`<button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button>`}</div></div></div><div class="gb"><h3>${esc(g.title||'משחק ללא שם')}</h3></div></article>`;
- return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="עריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<button class="fav ${g.fav?'on':''}" data-fav="${g.id}" aria-label="${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}" title="מועדף">${g.fav?'★':'☆'}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button></div></div></div><div class="gb"><h3>${esc(g.title||'משחק ללא שם')}</h3></div></article>`;
+ const meta=`<div class="gm">${cardScroll(t.n+' · '+n+' '+(g.type==='wheel'?'אפשרויות':'פריטים'))}</div>`;
+ if(g.shared||tpl)return `<article class="gc2" tabindex="0" data-use="${g.id}" title="פתיחה לעריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${g.builtin||g.shared?'':`<button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button>`}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
+ return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="עריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<button class="fav ${g.fav?'on':''}" data-fav="${g.id}" aria-label="${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}" title="מועדף">${g.fav?'★':'☆'}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button></div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
 }
 function hrow(inner,goto,label,count){return `<div class="hs ${goto==='mine'?'hs-plain':''}"><div class="hs-track">${inner}</div>${goto==='mine'?'':`<button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">←</span></button>`}</div>`}
 const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
@@ -1973,7 +1996,7 @@ $('#home').addEventListener('click',e=>{
 });
 function moreMenu(g){
  const tpl=g.kind==='template';
- modal(`<h3>${esc(g.title||'משחק ללא שם')}</h3><div class="mlist">
+ modal(`<h3>${cardScroll(g.title||'משחק ללא שם')}</h3><div class="mlist">
   ${tpl?`<button class="btn w" data-m="edit">${ic('edit')}עריכת התבנית</button>`:''}
   <button class="btn w" data-m="kiosk">שליחה לתלמידים כקובץ</button>
   <button class="btn w" data-m="comm">🌍 ${COMM.has(g.id)&&COMM.get(g.id).uid===(AUTH&&AUTH.uid)?'עדכון בקהילה':'שיתוף לקהילה'}</button>
