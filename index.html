@@ -161,6 +161,32 @@ img,svg{-webkit-user-drag:none}
  #play:not(.in-pv) .mts{gap:10px}
  #play:not(.in-pv) .slot{min-height:calc(120px*var(--fs)*var(--is))}
 }
+
+/* access & admin */
+.gatebar{background:#fff7e0;color:#7a5600;text-align:center;font-weight:700;padding:10px 16px;font-size:15px;border-bottom:1px solid #f2e2b0}
+.gate{text-align:center;padding:8px 6px 4px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gate .gi{font-size:44px}.gate h3{font-size:24px;margin:0}.gate p{color:#5d6b77;margin:0;max-width:40ch;line-height:1.6}
+.gate .gbtn{margin-top:6px}.gate .btn{min-width:200px}
+body.guest [data-newgame],body.guest #b-new{opacity:.92}
+.nbadge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e5454c;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+#htabs button{position:relative}
+.admh{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 24px}.admh h2{font-size:32px;margin:0}
+.admstats{display:flex;gap:10px;flex-wrap:wrap}.admstats span{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:8px 14px;color:#5d6b77}.admstats b{color:#1f2a33;font-size:18px;margin-inline-end:4px}
+.admsec{background:#fff;border:1px solid #e3e8ef;border-radius:22px;padding:20px 22px;margin-bottom:22px}.admsec h3{margin:0 0 14px;font-size:20px}
+.admsh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.admsh h3{margin:0}.admsh .search{max-width:320px}
+.admpend{display:grid;gap:10px}.apc{display:flex;align-items:center;gap:14px;background:#fff8e6;border-radius:16px;padding:12px 14px}
+.aav2{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#1cb0f6;color:#fff;display:grid;place-items:center;font-weight:800}
+.apt{flex:1;min-width:0;display:flex;flex-direction:column}.apt b{font-size:16px}.apt span{color:#5d6b77;font-size:14px;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apt small{color:#8a97a3}
+.apb{display:flex;gap:8px}
+.admlist{display:flex;flex-direction:column}.aur{display:flex;align-items:center;gap:14px;padding:12px 4px;border-top:1px solid #eef1f4}.aur:first-child{border-top:0}
+.ast{font-size:13px;font-weight:800;border-radius:10px;padding:4px 10px;flex:none}.s-approved{background:#e6f7df;color:#2f7d0f}.s-blocked{background:#fdecec;color:#c23434}.s-pending{background:#fff3d6;color:#8a6200}
+.aseen{color:#8a97a3;font-size:13px;width:90px;text-align:center;flex:none}
+.aact{display:flex;gap:12px;flex:none}.flink.red{color:#d63b3b}.ame{font-style:normal;font-size:12px;background:#e4f5ff;color:#1899d6;border-radius:8px;padding:2px 6px}
+.amenu-sp{width:110px;flex:none}
+.admfb{display:flex;flex-direction:column;gap:12px}.afb{border:1px solid #eef1f4;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.afb p{margin:0;grid-column:2;white-space:pre-wrap}.afb small{grid-column:2;color:#8a97a3}.afb .flink{grid-row:1;grid-column:3}.aft{font-size:13px;font-weight:800;background:#f1f5f9;border-radius:10px;padding:4px 8px;white-space:nowrap}
+.admempty,.admload{color:#8a97a3;margin:4px 0}
+@media(max-width:700px){.aur{flex-wrap:wrap}.aseen{display:none}.aact{width:100%;justify-content:flex-end}.apc{flex-wrap:wrap}.apb{width:100%}.apb .btn{flex:1}.admsec{padding:16px}.admh h2{font-size:26px}}
 #amenu .ami.aout{color:#d63b3b;border-top:1px solid #eef1f4;margin-top:4px;padding-top:12px;border-radius:0 0 12px 12px}
 #amenu .ami.aout .aoi{width:32px;height:32px;border-radius:50%;background:#fdecec;color:#d63b3b;display:grid;place-items:center}
 #amenu .ami.aout:hover,#amenu .ami.aout:focus-visible{background:#fff4f4}
@@ -225,6 +251,7 @@ img,svg{-webkit-user-drag:none}
    <button role="tab" data-ht="mine"><svg class="nvi" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="6.6" width="18.8" height="11.8" rx="5.4"/><path d="M8 10.5v4M6 12.5h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.4" r="1.2" fill="#fff" stroke="none"/><circle cx="17.6" cy="13.8" r="1.2" fill="#fff" stroke="none"/></svg><span class="nvl">המשחקים שלי</span><i class="cnt" id="cnt-mine"></i></button>
    <button role="tab" data-ht="tpl"><svg class="nvi" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="7.8" height="7.8" rx="2.2"/><rect x="12.6" y="3.6" width="7.8" height="7.8" rx="2.2"/><rect x="3.6" y="12.6" width="7.8" height="7.8" rx="2.2"/><rect x="12.6" y="12.6" width="7.8" height="7.8" rx="2.2"/></svg><span class="nvl">תבניות</span></button>
    <button role="tab" data-ht="new" hidden><svg class="nvi" viewBox="0 0 24 24"><path d="M9 4h3a2 2 0 0 1 4 0h3v5a2 2 0 0 1 0 4v6H5v-6a2 2 0 0 0 0-4V4z"/></svg><span class="nvl">יצירת משחק</span></button>
+   <button role="tab" data-ht="admin" hidden><svg class="nvi" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.6"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 4 5.8v5.7c0 4.9 3.4 8.8 8 10 4.6-1.2 8-5.1 8-10V5.8z"/><path d="m8.6 12 2.4 2.4 4.5-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nvl">ניהול</span><i class="nbadge" id="admbadge" hidden></i></button>
    <button role="tab" data-ht="comm"><svg class="nvi" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.6-3.2 3-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14.5 14.6c.6-.4 1.3-.6 2-.6 2 0 3.6 1.4 4 4"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.6" r="3.6"/><circle cx="16.6" cy="9.8" r="2.9"/><path d="M3.2 19.2c.6-3.6 3.1-5.6 5.8-5.6s5.2 2 5.8 5.6Z"/><path d="M15.6 14.4c.6-.3 1.2-.5 1.9-.5 2.2 0 3.9 1.5 4.3 4.3h-5.3c-.2-1.5-.5-2.7-.9-3.8Z"/></svg><span class="nvl">קהילה</span></button>
    <button role="tab" data-ht="files" hidden><svg class="nvi" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nvl">האחסון שלי</span></button>
   </nav>
@@ -360,6 +387,7 @@ tr:last-child td{border-bottom:0}
   <div class="grid g4" id="cgrid"></div>
 </div></section>
 <section class="sec hp" data-hp="new"><div class="wrap"><div class="sech"><h2>איזה משחק ניצור?</h2></div><div id="types"></div></div></section>
+<section class="sec hp" data-hp="admin"><div class="wrap"><div id="adm"></div></div></section>
 <section class="sec hp" data-hp="files" id="filesec"><div class="wrap">
   <div class="fhd"><div class="fact"><span id="fuse"></span><div class="newm"><button class="btn g" id="fnew" aria-haspopup="menu" aria-expanded="false"><span style="font-size:20px;font-weight:800">＋</span> חדש</button><div class="nmenu" id="nmenu" role="menu" hidden><button role="menuitem" data-fn="up"><span>⬆️</span>העלאת תמונות וסרטונים</button><button role="menuitem" data-fn="yt" id="fnyt" hidden><span>▶</span>קישור מיוטיוב</button><button role="menuitem" data-fn="dir"><span>📁</span>תיקייה חדשה</button></div></div></div></div>
   <div id="fbody"></div>
@@ -688,6 +716,7 @@ details.quick summary svg.i{width:18px;height:18px;margin-inline-end:6px}
 .bact:disabled{opacity:.45;cursor:default}
 .warn{background:color-mix(in srgb,var(--o) 16%,var(--card));border:2px solid color-mix(in srgb,var(--o) 50%,var(--line));border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:14px}
 </style>
+<div id="gatebar" class="gatebar" hidden></div>
 <main id="editor" hidden></main>
 <style>
 .pb.plang{font-weight:800;font-size:15px;letter-spacing:.5px}
@@ -1659,6 +1688,67 @@ document.addEventListener('click',e=>{
  const cd=e.target.closest('[data-cdel]');if(cd)return commRemove(cd.dataset.cdel);
 });
 /* ---------- small ui ---------- */
+/* ---------- access: approval by the site admin ---------- */
+const ADMIN_EMAIL='itayleor1408@gmail.com';
+const EMAILJS={pk:'',svc:'',tpl:''}; /* filled after the EmailJS account is set up */
+let MEMBER=null;
+function isAdminU(u){return !!(u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL&&u.emailVerified!==false)}
+function isAdmin(){return isAdminU(AUTH)}
+function canCreate(){if(!window.FBX)return true;return isAdmin()||MEMBER==='approved'}
+async function memberCheck(F,u){
+ const adm=isAdminU(u),p='members/'+u.uid,now=Date.now();let m=null;
+ try{const r=await F.db.doc(p).getFresh();m=r.exists?r.data():null}catch(e){try{const r=await F.db.doc(p).get();m=r.exists?r.data():null}catch(e2){}}
+ const base={email:u.email||'',name:u.displayName||'',photo:u.photoURL||'',lastSeen:now};
+ if(!m){m={uid:u.uid,...base,status:adm?'approved':'pending',created:now};try{await F.db.doc(p).set(m);if(!adm)notifyAdmin(m)}catch(e){}}
+ else{try{await F.db.doc(p).merge(base)}catch(e){}}
+ MEMBER=adm?'approved':(m.status||'pending');refreshGate();renderAcct();if(typeof view!=='undefined'&&view==='home')renderHome();
+ if(location.hash==='#admin'&&adm)setTimeout(()=>setTab('admin','top'),200);
+ if(MEMBER==='pending'&&!sessionStorage.getItem('mk_pend')){try{sessionStorage.setItem('mk_pend','1')}catch(e){}setTimeout(needAccess,600)}
+ return MEMBER==='approved'}
+function notifyAdmin(m){if(!EMAILJS.pk||!EMAILJS.svc||!EMAILJS.tpl)return;
+ fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.svc,template_id:EMAILJS.tpl,user_id:EMAILJS.pk,template_params:{name:m.name||'',email:m.email||'',link:location.origin+location.pathname+'#admin'}})}).catch(()=>{})}
+function refreshGate(){
+ const g=!canCreate();document.body.classList.toggle('guest',g);
+ document.body.dataset.member=window.FBX?(AUTH?(isAdmin()?'admin':MEMBER||'checking'):'visitor'):'local';
+ const at=document.querySelector('#htabs [data-ht="admin"]');if(at)at.hidden=!isAdmin();
+ if(isAdmin())admCount();
+ const nb=$('#gatebar');if(nb){const st=document.body.dataset.member;nb.hidden=!(st==='pending'||st==='blocked');nb.innerHTML=st==='pending'?'⏳ החשבון שלך ממתין לאישור. בינתיים אפשר לשחק בתבניות.':'החשבון הזה לא מאושר לשימוש באתר.'}}
+function needAccess(){
+ const st=window.FBX?(AUTH?(MEMBER||'pending'):'visitor'):'local';
+ if(st==='visitor')return modal(`<div class="gate"><span class="gi">✨</span><h3>כדי ליצור משחקים צריך חשבון</h3><p>מתחברים עם Google, ואחרי שהחשבון מאושר אפשר ליצור, לשמור ולשתף משחקים.</p><button class="gbtn" data-li>${GLOGO}<span>התחברות / הרשמה עם Google</span></button><button class="btn w" data-close>אולי אחר כך</button></div>`,e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});
+ if(st==='blocked')return modal(`<div class="gate"><span class="gi">🔒</span><h3>החשבון לא מאושר</h3><p>החשבון הזה לא אושר לשימוש באתר. לבירור אפשר לפנות למנהל האתר.</p><button class="btn w" data-close>הבנתי</button></div>`);
+ modal(`<div class="gate"><span class="gi">⏳</span><h3>הבקשה שלך נשלחה</h3><p>מנהל האתר יאשר את החשבון בקרוב. אחרי האישור אפשר יהיה ליצור, לשמור ולשתף משחקים.<br>בינתיים אפשר לשחק בכל התבניות.</p><button class="btn g" data-close>מעולה</button></div>`)}
+/* admin page */
+let ADM={m:[],f:[],q:'',busy:false};
+async function admCount(){const F=window.FBX;if(!F)return;try{const r=await F.db.collection('members').getFresh();ADM.m=r.docs.map(d=>({...d.data(),uid:d.id}));const n=ADM.m.filter(x=>x.status==='pending').length;const b=$('#admbadge');if(b){b.hidden=!n;b.textContent=n}}catch(e){}}
+async function renderAdmin(){const el=$('#adm'),F=window.FBX;if(!el||!F||!isAdmin())return;
+ if(!ADM.m.length)el.innerHTML='<div class="admload">טוען…</div>';
+ try{const [m,f]=await Promise.all([F.db.collection('members').getFresh(),F.db.collection('feedback').getFresh().catch(()=>({docs:[]}))]);
+  ADM.m=m.docs.map(d=>({...d.data(),uid:d.id}));ADM.f=f.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.date||0)-(a.date||0))}catch(e){el.innerHTML='<div class="admload">לא הצלחנו לטעון. בדקו חיבור ונסו שוב.</div>';return}
+ drawAdmin()}
+function admDate(t){if(!t)return '—';const d=new Date(t),days=Math.floor((Date.now()-t)/864e5);return days<1?'היום':days<2?'אתמול':days<30?'לפני '+days+' ימים':d.toLocaleDateString('he-IL')}
+function drawAdmin(){const el=$('#adm');if(!el)return;
+ const st={pending:'ממתין',approved:'מאושר',blocked:'חסום'};const q=ADM.q.trim().toLowerCase();
+ const pend=ADM.m.filter(x=>x.status==='pending').sort((a,b)=>(b.created||0)-(a.created||0));
+ const rest=ADM.m.filter(x=>x.status!=='pending'&&(!q||(x.name+' '+x.email).toLowerCase().includes(q))).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));
+ const av=x=>/^https:\/\//.test(x.photo||'')?`<img class="aav2" src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="aav2">${esc((x.name||x.email||'?')[0])}</span>`;
+ const b=$('#admbadge');if(b){b.hidden=!pend.length;b.textContent=pend.length}
+ el.innerHTML=`<div class="admh"><h2>ניהול</h2><div class="admstats"><span><b>${ADM.m.filter(x=>x.status==='approved').length}</b> מאושרים</span><span><b>${pend.length}</b> ממתינים</span><span><b>${ADM.f.length}</b> דיווחים</span></div></div>
+ ${pend.length?`<section class="admsec"><h3>בקשות הצטרפות</h3><div class="admpend">${pend.map(x=>`<div class="apc">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}</b><span>${esc(x.email)}</span><small>ביקש ${admDate(x.created)}</small></div><div class="apb"><button class="btn g sm" data-aok="${x.uid}">אישור</button><button class="btn w sm" data-ano="${x.uid}">דחייה</button></div></div>`).join('')}</div></section>`:''}
+ <section class="admsec"><div class="admsh"><h3>משתמשים</h3><input class="search" id="admq" type="search" placeholder="חיפוש לפי שם או אימייל" value="${esc(ADM.q)}"></div>
+ ${rest.length?`<div class="admlist">${rest.map(x=>`<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}${x.email&&x.email.toLowerCase()===ADMIN_EMAIL?' <i class="ame">אני</i>':''}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status]||x.status}</span><span class="aseen" title="פעילות אחרונה">${admDate(x.lastSeen)}</span>${x.email&&x.email.toLowerCase()===ADMIN_EMAIL?'<span class="amenu-sp"></span>':`<div class="aact">${x.status==='blocked'?`<button class="flink" data-aok="${x.uid}">החזרת גישה</button>`:`<button class="flink" data-ablk="${x.uid}">חסימה</button>`}<button class="flink red" data-adel="${x.uid}">הסרה</button></div>`}</div>`).join('')}</div>`:`<p class="admempty">${q?'לא נמצאו משתמשים':'עוד אין משתמשים מאושרים'}</p>`}</section>
+ <section class="admsec"><h3>באגים ובקשות</h3>${ADM.f.length?`<div class="admfb">${ADM.f.map(f=>`<div class="afb"><span class="aft t-${f.type}">${{bug:'🐞 באג',idea:'💡 בקשה',other:'💬 אחר'}[f.type]||'💬'}</span><p class="selectable">${esc(f.text||'')}</p><small>${esc(f.name||'')} · ${esc(f.email||'')} · ${admDate(f.date)}</small><button class="flink red" data-afd="${f.id}">מחיקה</button></div>`).join('')}</div>`:'<p class="admempty">אין דיווחים כרגע</p>'}</section>`}
+async function admSet(uid,status){const F=window.FBX;try{await F.db.doc('members/'+uid).merge({status,decided:Date.now()});const x=ADM.m.find(m=>m.uid===uid);if(x)x.status=status;drawAdmin();toast({approved:'אושר ✓',blocked:'נחסם',pending:'עודכן'}[status]||'עודכן')}catch(e){toast('הפעולה לא הצליחה')}}
+document.addEventListener('click',e=>{if(!e.target.closest('#adm'))return;
+ const ok=e.target.closest('[data-aok]');if(ok)return admSet(ok.dataset.aok,'approved');
+ const no=e.target.closest('[data-ano]');if(no)return ask('לדחות את הבקשה? המשתמש לא יוכל להשתמש באתר.','דחייה',()=>{closeM();admSet(no.dataset.ano,'blocked')});
+ const bl=e.target.closest('[data-ablk]');if(bl)return ask('לחסום את המשתמש? הוא לא יוכל ליצור או לפתוח את המשחקים שלו עד שתחזירו לו גישה.','חסימה',()=>{closeM();admSet(bl.dataset.ablk,'blocked')});
+ const dl=e.target.closest('[data-adel]');if(dl)return ask('להסיר את המשתמש מהרשימה? הגישה שלו תבוטל, ואם יתחבר שוב תגיע בקשה חדשה.','הסרה',async()=>{closeM();try{await window.FBX.db.doc('members/'+dl.dataset.adel).delete();ADM.m=ADM.m.filter(m=>m.uid!==dl.dataset.adel);drawAdmin();toast('הוסר')}catch(err){toast('הפעולה לא הצליחה')}});
+ const fd=e.target.closest('[data-afd]');if(fd)return(async()=>{try{await window.FBX.db.doc('feedback/'+fd.dataset.afd).delete();ADM.f=ADM.f.filter(f=>f.id!==fd.dataset.afd);drawAdmin()}catch(err){toast('הפעולה לא הצליחה')}})();
+});
+document.addEventListener('input',e=>{if(e.target.id==='admq'){ADM.q=e.target.value;const pos=e.target.selectionStart;drawAdmin();const i=$('#admq');i.focus();i.setSelectionRange(pos,pos)}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&isAdmin())setTab('admin','top')});
+
 function backupModal(){modal(`<h3>גיבוי</h3><div class="bkc"><button class="bkb" data-bk><span>⬇️</span><b>גיבוי לקובץ</b><small>כל המשחקים בקובץ אחד</small></button><button class="bkb" data-im><span>⬆️</span><b>שחזור מקובץ</b><small>מחזירים משחקים מקובץ גיבוי</small></button></div>`,e=>{if(e.target.closest('[data-bk]')){closeM();backup()}if(e.target.closest('[data-im]')){closeM();importModal()}})}
 async function sendFeedback(){const t=($('#fbtx').value||'').trim();if(t.length<3)return toast('כתבו כמה מילים');
  const doc={id:uid(),type:fbType,text:t.slice(0,3000),date:Date.now(),page:location.href.slice(0,200),ua:navigator.userAgent.slice(0,200)};
@@ -1972,7 +2062,7 @@ function renderCreate(el){el=el||$('#types');
 }
 $('#types').addEventListener('click',e=>{const cat=e.target.closest('[data-category]');if(cat){createGroup=+cat.dataset.category;renderCreate();$('#types .back-cats')?.focus()}if(e.target.closest('[data-categories]')){const old=createGroup;createGroup=null;renderCreate();$('#types [data-category="'+old+'"]')?.focus()}});
 renderCreate();
-function newGameModal(){createGroup=null;modal(`<div class="ngm"><h3>איזה משחק ניצור?</h3><div id="ntypes"></div></div>`,e=>{
+function newGameModal(){if(!canCreate())return needAccess();createGroup=null;modal(`<div class="ngm"><h3>איזה משחק ניצור?</h3><div id="ntypes"></div></div>`,e=>{
  const cat=e.target.closest('[data-category]');if(cat){createGroup=+cat.dataset.category;renderCreate($('#ntypes'));$('#modal .sheet').scrollTop=0;return}
  if(e.target.closest('[data-categories]')){createGroup=null;renderCreate($('#ntypes'));return}
  const n=e.target.closest('[data-new]');if(n){closeM();createGroup=null;renderCreate();return newGame(n.dataset.new,n.dataset.tf)}});
@@ -1988,7 +2078,7 @@ const navIndicator=document.createElement('span');navIndicator.className='nav-in
 function moveNavIndicator(){const nav=$('#htabs'),active=nav.querySelector('[data-ht].on');if(!active)return;const r=active.getBoundingClientRect(),p=nav.getBoundingClientRect();navIndicator.style.left=(r.left-p.left+nav.scrollLeft+12)+'px';navIndicator.style.width=Math.max(20,r.width-24)+'px';requestAnimationFrame(()=>navIndicator.classList.remove('initial'))}
 new ResizeObserver(moveNavIndicator).observe($('#htabs'));
 document.fonts?.ready.then(moveNavIndicator);
-function setTab(t,scroll){if(t==='new'){newGameModal();return}HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
+function setTab(t,scroll){if(t==='new'){newGameModal();return}if(t==='admin'){if(!isAdmin())t='home';else setTimeout(renderAdmin,0)}HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
  document.querySelectorAll('#htabs [data-ht]').forEach(b=>{const on=b.dataset.ht===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  document.querySelectorAll('.hp[data-hp]').forEach(p=>p.classList.toggle('show',p.dataset.hp===t));
  requestAnimationFrame(moveNavIndicator);refreshCardText();
@@ -2199,14 +2289,14 @@ function renderDash(mineAll,TP){
 }
 $('#b-quick').onclick=quickCreate;
 const getG=id=>games.get(id)||shared.get(id)||BUILT.find(b=>b.id===id)||COMM.get(id);
-function newGame(type,folder){const g=norm({...(META.defaults||{}),type,folder:folder||''});persist(g);edit(games.get(g.id),true)}
+function newGame(type,folder){if(!canCreate()){closeM&&closeM();return needAccess()}const g=norm({...(META.defaults||{}),type,folder:folder||''});persist(g);edit(games.get(g.id),true)}
 function copyOf(g,kind,title){const c=norm({...clone(g),id:uid(),kind,builtin:false,pub:false,title:title??g.title});delete c.shared;delete c._sp;return c}
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('article[data-use],article[data-edit]')){e.preventDefault();e.target.click()}});
 $('#home').addEventListener('click',e=>{
  {const gt=e.target.closest('[data-goto]');if(gt){setTab(gt.dataset.goto,'top');return}
   const tg=e.target.closest('[data-tgo]');if(tg){curTopic=tg.dataset.tgo;tplType='';renderHome();setTab('tpl','top');return}
   if(e.target.closest('[data-dset]')){setTabK='stu';stuEdit=null;return settingsModal()}}
- {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return edit(getG(ca.dataset.edit));const src=getG(ca.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}}
+ {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return edit(getG(ca.dataset.edit));const src=getG(ca.dataset.use);if(!canCreate())return play(src,'home');const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}}
  const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;return k==='quick'?quickCreate():setTab(k,'force')}
  if(e.target.closest('#b-quick'))return;
  const f=e.target.closest('[data-fold]');if(f){curFolder=f.dataset.fold;return renderHome()}
@@ -2217,7 +2307,7 @@ $('#home').addEventListener('click',e=>{
  if(b.dataset.new)return newGame(b.dataset.new,b.dataset.tf);
  if(b.dataset.play)return play(getG(b.dataset.play),'home');
  if(b.dataset.edit)return edit(getG(b.dataset.edit));
- if(b.dataset.use){const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
+ if(b.dataset.use){if(!canCreate())return needAccess();const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
  if(b.dataset.more)return moreMenu(getG(b.dataset.more));
  if(b.dataset.fav){const g=games.get(b.dataset.fav);if(g){g.fav=!g.fav;persist(g);renderHome();toast(g.fav?'נוסף למועדפים, עכשיו הוא ראשון ברשימה':'הוסר מהמועדפים')}return}
 });
@@ -2292,7 +2382,7 @@ function rememberStep(){if(!E||edTab==='pv')return;STEPMEM[E.id]=edTab;try{local
 let E=null,undoS=[],redoS=[],lastJ='',saveT,edTab='content',lastTab='',pvMode='game',pvDev='desk',pvSound=false,pvReady=false,pvT,pvRO=null;
 const LOOK=['theme','cBg','cCard','cInk','cGood','pattern','bgImg','shape','depth','font','scale','imgScale','size','colorMode','color','showText','showTitle','showBar','sticker','confetti'];
 const pick=(o,ks)=>Object.fromEntries(ks.filter(k=>k in o).map(k=>[k,clone(o[k])]));
-function edit(g,fresh){
+function edit(g,fresh){if(!canCreate()){needAccess();return}
  if(!g)return;if(g.shared||g.builtin){const c=copyOf(g,'game');persist(c);g=games.get(c.id);fresh=true}
  E=norm(clone(g));delete E._sp;undoS=[];redoS=[];lastJ=JSON.stringify(E);edTab=fresh?'content':(STEPMEM[g.id]||'content');lastTab='';OPEN.clear();
  show('editor');
@@ -3705,10 +3795,10 @@ async function start(hot){
  renderHome();
  if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
  route();
- renderAcct();
+ renderAcct();refreshGate();
  const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}F.onUser(u=>{
-  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;PRIV='data/users/'+u.uid;ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';syncAll(F.db);if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
-  else{AUTH=null;PRIV=null;DB=F.db;ACST='local';renderAcct();if(view==='home')renderHome()}
+  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;PRIV='data/users/'+u.uid;ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';memberCheck(F,u).then(ok=>{if(ok)syncAll(F.db)});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
+  else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome()}
  });
  F.redirectResult&&F.redirectResult().catch(e=>{const c=String(e&&e.code||'');if(!c.includes('cancelled'))toast('ההתחברות לא הצליחה. נסו שוב')});
  try{const b=sessionStorage.getItem('mk_bye');if(b!==null){sessionStorage.removeItem('mk_bye');welcomeShown=true;setTimeout(()=>toast(b?`להתראות ${b}! הכול שמור בענן`:'התנתקת. הכול שמור בענן'),300)}
@@ -3726,14 +3816,14 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getStorage,ref as sref,uploadBytesResumable,getDownloadURL,getMetadata,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import {initializeFirestore,persistentLocalCache,doc,collection,getDoc,getDocs,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,doc,collection,getDoc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg=window.FB_CONFIG;
 if(cfg&&cfg.apiKey){
  const app=initializeApp(cfg),auth=getAuth(app);
  let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){db=initializeFirestore(app,{})}
  const A={
-  doc:p=>({set:o=>setDoc(doc(db,p),o),get:async()=>{const s=await getDoc(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},delete:()=>deleteDoc(doc(db,p))}),
-  collection:p=>({get:async()=>{const s=await getDocs(collection(db,p));return{docs:s.docs.map(d=>({data:()=>d.data()})),metadata:s.metadata}}})
+  doc:p=>({set:o=>setDoc(doc(db,p),o),merge:o=>setDoc(doc(db,p),o,{merge:true}),getFresh:async()=>{const s=await getDocFromServer(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},get:async()=>{const s=await getDoc(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},delete:()=>deleteDoc(doc(db,p))}),
+  collection:p=>({get:async()=>{const s=await getDocs(collection(db,p));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata}},getFresh:async()=>{const s=await getDocsFromServer(collection(db,p));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}}})
  };
  auth.languageCode='he';try{setPersistence(auth,browserLocalPersistence)}catch(e){}
  const prov=()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
