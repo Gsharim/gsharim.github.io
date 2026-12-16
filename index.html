@@ -43,7 +43,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 .page-banner.hban{margin:72px 0 0!important;border-radius:28px!important}
 .page-banner.hban>.wrap{min-height:230px!important;padding-inline:48px!important}
 /* the "saved only on this computer" note: home only, quiet */
-body:not([data-tab="home"]) #loginsec{display:none!important}
+body:not([data-htab="home"]) #loginsec{display:none!important}
 #loginsec .loginbar{border:0!important;box-shadow:none!important;background:#fff!important;border-radius:18px!important;padding:14px 18px!important}
 /* categories */
 .create-cats{gap:24px!important;margin-top:8px}
@@ -60,6 +60,54 @@ body:not([data-tab="home"]) #loginsec{display:none!important}
 body{-webkit-user-select:none;user-select:none}
 input,textarea,select,[contenteditable],[contenteditable] *,.selectable,.selectable *{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
+
+/* ---------- phone ---------- */
+@media (max-width:700px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;filter:none!important}
+ header.top #htabs.mainnav{position:fixed!important;inset:auto 0 0 0!important;z-index:95;display:flex!important;justify-content:space-around!important;gap:0!important;overflow:visible!important;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid #e3e8ef;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;margin:0!important;width:100vw!important;height:auto!important;left:0!important;inset-inline:0!important;box-sizing:border-box!important;right:0!important;bottom:0!important;top:auto!important;max-width:none!important;min-width:0!important;transform:none!important;translate:none!important;border-radius:0!important;box-shadow:0 -4px 18px rgba(20,50,80,.06)}
+ header.top #htabs.mainnav button{flex:1 1 0!important;min-width:0!important;padding:4px 0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important}
+ header.top #htabs.mainnav button .nvl{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ header.top #htabs.mainnav button svg{width:24px!important;height:24px!important}
+ header.top #htabs.mainnav .navline,header.top #htabs.mainnav button:after{display:none!important}
+ header.top #htabs.mainnav button[aria-selected="true"],header.top #htabs.mainnav button.on{color:#1899d6!important}
+ body:has(#editor:not([hidden])) header.top #htabs.mainnav{display:none!important}
+ body:has(#editor:not([hidden])){padding-bottom:0}
+ .hs-all{display:none!important}
+ .grid.g4,.grid.g3,#tgrid,#mgrid,#cgrid{grid-template-columns:1fr 1fr!important;gap:12px!important}
+ .gc2 .gv{aspect-ratio:1/1!important;min-height:0!important}
+ .gc2 h3,.gc2 .gt{font-size:15px!important}
+ .gc2 .gov small,.gc2 .gov .gmeta{display:none!important}
+ header.top .brand small,header.top .logo small,header.top .bsub{display:none!important}
+ .page-banner>.wrap{min-height:150px!important;padding:18px 16px!important}
+ .page-banner .banner-art{width:34%!important}
+ .page-banner h1{font-size:26px!important}.page-banner p{font-size:14.5px!important}
+ .dash .ds{margin-top:40px}.dash .dh2{font-size:22px}
+ /* template filters: one compact block */
+ .filt{padding:12px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;position:static!important}
+ .filt .fh,.filt .fl>span{display:none!important}
+ .filt .fl{margin:0!important}.filt label.fl{grid-column:1/-1}
+ .filt .inp{min-height:46px;font-size:16px}
+ #tpanel{grid-column:1/-1}
+ /* editor */
+ .edtop .wrap{gap:6px!important;padding-inline:10px!important;flex-wrap:nowrap!important}
+ .edtop .edtype,.edtop #b-redo,.edtop .stat{display:none!important}
+ .edtop .tt{flex:1 1 auto;min-width:0;font-size:18px!important}
+ .edtop .btn{min-height:44px}.edtop .btn.g{padding-inline:16px}
+ .coach{display:none!important}
+ .prog .plbl{font-size:11.5px!important}
+ #edl .box{padding:12px!important}
+ .addsrc{grid-template-columns:1fr 1fr!important;gap:8px!important}.addsrc .drop{padding:12px 8px!important;font-size:14px}.addsrc .drop small{display:none}
+ .it{gap:6px!important;padding:6px!important;border-radius:14px!important}
+ .it .inp{flex:1 1 120px!important;min-height:44px;font-size:16px}
+ .it select.inp{flex:1 1 60%!important}
+ .it .tools{margin-inline-start:auto}
+ .it .tools .tb:not(.del){display:none!important}
+ .pvfab{bottom:calc(16px + env(safe-area-inset-bottom))!important}
+ /* inputs at 16px stop the phone from zooming in */
+ input,select,textarea{font-size:16px}
+ #modal .sheet{max-height:92vh;border-radius:22px 22px 0 0!important}
+}
 .fmarq{position:fixed;z-index:200;border:2px solid #1cb0f6;background:rgba(28,176,246,.12);border-radius:6px;pointer-events:none}
 .cbar{display:flex;gap:12px;align-items:center;margin:0 0 22px}.cbar .search{flex:1;max-width:420px;min-height:48px}.cbar select{width:auto;min-width:200px;min-height:48px;margin:0}.cbar .btn{min-height:48px;width:48px;padding:0;font-size:20px}
 </style>
@@ -1867,7 +1915,7 @@ const navIndicator=document.createElement('span');navIndicator.className='nav-in
 function moveNavIndicator(){const nav=$('#htabs'),active=nav.querySelector('[data-ht].on');if(!active)return;const r=active.getBoundingClientRect(),p=nav.getBoundingClientRect();navIndicator.style.left=(r.left-p.left+nav.scrollLeft+12)+'px';navIndicator.style.width=Math.max(20,r.width-24)+'px';requestAnimationFrame(()=>navIndicator.classList.remove('initial'))}
 new ResizeObserver(moveNavIndicator).observe($('#htabs'));
 document.fonts?.ready.then(moveNavIndicator);
-function setTab(t,scroll){HTAB=t;document.body.dataset.tab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
+function setTab(t,scroll){HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
  document.querySelectorAll('#htabs [data-ht]').forEach(b=>{const on=b.dataset.ht===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  document.querySelectorAll('.hp[data-hp]').forEach(p=>p.classList.toggle('show',p.dataset.hp===t));
  requestAnimationFrame(moveNavIndicator);refreshCardText();
