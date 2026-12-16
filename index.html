@@ -187,6 +187,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 .afb p{margin:0;grid-column:2;white-space:pre-wrap}.afb small{grid-column:2;color:#8a97a3}.afb .flink{grid-row:1;grid-column:3}.aft{font-size:13px;font-weight:800;background:#f1f5f9;border-radius:10px;padding:4px 8px;white-space:nowrap}
 .admempty,.admload{color:#8a97a3;margin:4px 0}
 @media(max-width:700px){.aur{flex-wrap:wrap}.aseen{display:none}.aact{width:100%;justify-content:flex-end}.apc{flex-wrap:wrap}.apb{width:100%}.apb .btn{flex:1}.admsec{padding:16px}.admh h2{font-size:26px}}
+.logo .lgmark{width:40px;height:40px;flex:none;display:block}.lgn-logo .lgmark{width:64px;height:64px;display:block;margin:0 auto}
 #amenu .ami.aout{color:#d63b3b;border-top:1px solid #eef1f4;margin-top:4px;padding-top:12px;border-radius:0 0 12px 12px}
 #amenu .ami.aout .aoi{width:32px;height:32px;border-radius:50%;background:#fdecec;color:#d63b3b;display:grid;place-items:center}
 #amenu .ami.aout:hover,#amenu .ami.aout:focus-visible{background:#fff4f4}
@@ -204,6 +205,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 .fmarq{position:fixed;z-index:200;border:2px solid #1cb0f6;background:rgba(28,176,246,.12);border-radius:6px;pointer-events:none}
 .cbar{display:flex;gap:12px;align-items:center;margin:0 0 22px}.cbar .search{flex:1;max-width:420px;min-height:48px}.cbar select{width:auto;min-width:200px;min-height:48px;margin:0}.cbar .btn{min-height:48px;width:48px;padding:0;font-size:20px}
 </style>
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" sizes="192x192" href="logo-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1cb0f6">
 </head>
 <body>
 
@@ -245,7 +247,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 .ty span{display:block;padding:0 12px 12px;font-size:13.5px;color:#5f6b73;line-height:1.35}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#" id="home-link"><svg viewBox="0 0 40 40"><rect x="4" y="9" width="22" height="26" rx="5" fill="#ff9600" transform="rotate(-10 15 22)"/><rect x="14" y="5" width="22" height="26" rx="5" fill="#1cb0f6"/><circle cx="25" cy="18" r="5" fill="#fff"/></svg>גשר<small class="brsub">רונה רמון</small></a>
+  <a class="logo" href="#" id="home-link"><svg class="lgmark" aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect rx="16" fill="#1cb0f6"/><path d="M10 46 C19 25 45 25 54 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M6 46 H58" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M21.5 46 V37.5 M42.5 46 V37.5" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path transform="translate(32 16.5) scale(.8)" d="M0-10 2.9-3.1 10.4-3.1 4.4 1.6 6.6 9 0 4.6-6.6 9-4.4 1.6-10.4-3.1-2.9-3.1Z" fill="#ffc800" stroke="#ffc800" stroke-width="1.6" stroke-linejoin="round"/></svg>גשר<small class="brsub">רונה רמון</small></a>
   <nav class="mainnav" id="htabs" role="tablist" aria-label="ניווט באתר">
    <button role="tab" data-ht="home"><svg class="nvi" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3 2.7 11.1a1 1 0 0 0 1.3 1.5l1.3-1.1V20a1 1 0 0 0 1 1H10v-5.6h4V21h3.7a1 1 0 0 0 1-1v-8.5l1.3 1.1a1 1 0 0 0 1.3-1.5Z"/></svg><span class="nvl">בית</span></button>
    <button role="tab" data-ht="mine"><svg class="nvi" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.8" r="1"/></svg><svg class="nvs" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="6.6" width="18.8" height="11.8" rx="5.4"/><path d="M8 10.5v4M6 12.5h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.4" r="1.2" fill="#fff" stroke="none"/><circle cx="17.6" cy="13.8" r="1.2" fill="#fff" stroke="none"/></svg><span class="nvl">המשחקים שלי</span><i class="cnt" id="cnt-mine"></i></button>
@@ -1919,7 +1921,7 @@ function renderAcct(){
 }
 function gbtn(label='המשך עם Google'){return`<button class="gbtn" data-li>${GLOGO}<span>${label}</span></button>`}
 function loginModal(){
- modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo">🌉</span><h3>התחברות לגשר רונה רמון</h3><p>התחברו כדי לשמור את כל המשחקים והנתונים שלכם</p></div>
+ modal(`<div class="lgn"><div class="lgn-top"><span class="lgn-logo"><svg class="lgmark" aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect rx="16" fill="#1cb0f6"/><path d="M10 46 C19 25 45 25 54 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M6 46 H58" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M21.5 46 V37.5 M42.5 46 V37.5" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path transform="translate(32 16.5) scale(.8)" d="M0-10 2.9-3.1 10.4-3.1 4.4 1.6 6.6 9 0 4.6-6.6 9-4.4 1.6-10.4-3.1-2.9-3.1Z" fill="#ffc800" stroke="#ffc800" stroke-width="1.6" stroke-linejoin="round"/></svg></span><h3>התחברות לגשר רונה רמון</h3><p>התחברו כדי לשמור את כל המשחקים והנתונים שלכם</p></div>
  ${gbtn()}<button class="lgn-skip" data-close>לא עכשיו</button></div>`,e=>{if(e.target.closest('[data-li]'))login(true)});
 }
 function maybeWelcome(){
