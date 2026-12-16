@@ -135,6 +135,12 @@ img,svg{-webkit-user-drag:none}
 #htabs button[aria-selected="true"][data-ht="tpl"] .nvi rect,#htabs button[aria-selected="true"][data-ht="comm"] .nvi *{fill:currentColor}
 @media(max-width:700px){#play:not(.in-pv){font-size:calc(14.5px*var(--fs))}#play:not(.in-pv) .cols{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;flex:0 0 auto}#play:not(.in-pv) .col{min-height:calc(130px*var(--fs))}}
 @media(max-height:500px){#play:not(.in-pv){font-size:calc(14px*var(--fs))}}
+/* draggable cards: content fills the whole card, centred, bigger picture */
+#play .dr{align-items:stretch}
+#play .dr>.fc{flex:1 1 auto;height:auto;align-self:stretch;justify-content:center;gap:6px}
+#play .dr .fc .em{font-size:calc(3.1em*var(--is));line-height:1}
+#play .dr .fc img{max-height:calc(92px*var(--fs)*var(--is))}
+#play .dr .fc .tx{font-size:1.05em}
 #amenu .ami.aout{color:#d63b3b;border-top:1px solid #eef1f4;margin-top:4px;padding-top:12px;border-radius:0 0 12px 12px}
 #amenu .ami.aout .aoi{width:32px;height:32px;border-radius:50%;background:#fdecec;color:#d63b3b;display:grid;place-items:center}
 #amenu .ami.aout:hover,#amenu .ami.aout:focus-visible{background:#fff4f4}
