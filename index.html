@@ -1705,8 +1705,9 @@ async function memberCheck(F,u){
  if(location.hash==='#admin'&&adm)setTimeout(()=>setTab('admin','top'),200);
  if(MEMBER==='pending'&&!sessionStorage.getItem('mk_pend')){try{sessionStorage.setItem('mk_pend','1')}catch(e){}setTimeout(needAccess,600)}
  return MEMBER==='approved'}
-function notifyAdmin(m){if(!EMAILJS.pk||!EMAILJS.svc||!EMAILJS.tpl)return;
- fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.svc,template_id:EMAILJS.tpl,user_id:EMAILJS.pk,template_params:{name:m.name||'',email:m.email||'',link:location.origin+location.pathname+'#admin'}})}).catch(()=>{})}
+function mailAdmin(p){if(!EMAILJS.pk||!EMAILJS.svc||!EMAILJS.tpl)return;
+ fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAILJS.svc,template_id:EMAILJS.tpl,user_id:EMAILJS.pk,template_params:{link:location.origin+location.pathname+'#admin',...p}})}).catch(()=>{})}
+function notifyAdmin(m){mailAdmin({subject:'בקשת הצטרפות חדשה: '+(m.name||m.email),message:(m.name||'')+' ('+(m.email||'')+') ביקש/ה להצטרף לגשר רונה רמון.',from_name:m.name||'',from_email:m.email||'',reply_to:m.email||''})}
 function refreshGate(){
  const g=!canCreate();document.body.classList.toggle('guest',g);
  document.body.dataset.member=window.FBX?(AUTH?(isAdmin()?'admin':MEMBER||'checking'):'visitor'):'local';
@@ -1755,7 +1756,7 @@ async function sendFeedback(){const t=($('#fbtx').value||'').trim();if(t.length<
  const F=window.FBX,A=typeof AUTH!=='undefined'?AUTH:null;
  if(!F)return toast('השליחה זמינה באתר עצמו');
  if(!A){toast('כדי לשלוח צריך להתחבר');return typeof loginModal==='function'&&loginModal()}
- try{await race(F.db.doc('feedback/'+doc.id).set({...doc,uid:A.uid,name:A.displayName||''}));$('#fbtx').value='';toast('נשלח, תודה! 🙏')}catch(e){toast('השליחה לא הצליחה. נסו שוב')}}
+ try{await race(F.db.doc('feedback/'+doc.id).set({...doc,uid:A.uid,name:A.displayName||''}));mailAdmin({subject:({bug:'🐞 באג',idea:'💡 בקשה',other:'💬 פנייה'}[fbType]||'פנייה')+' מ'+(A.displayName||A.email||''),message:t,from_name:A.displayName||'',from_email:A.email||'',reply_to:A.email||''});$('#fbtx').value='';toast('נשלח, תודה! 🙏')}catch(e){toast('השליחה לא הצליחה. נסו שוב')}}
 
 let tt;
 function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.className='tact';b.textContent=act[0];b.onclick=()=>{t.hidden=true;act[1]()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?6000:2800)}
