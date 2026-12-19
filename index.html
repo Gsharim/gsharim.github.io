@@ -2626,9 +2626,8 @@ function contentBody(){
  const P_='items.';
  if(g.type==='memory'){
   if(g.memPair==='custom'){
-   h+=`<p class="pair-guide">בכל שורה בוחרים שני קלפים שמתאימים זה לזה. למשל, הספרה 3 ושלוש נקודות. קלף שני ריק יקבל את התוכן של הראשון.</p>
-   <button class="btn w sm" data-a="examplepair">${ic('plus')}הוספת זוג לדוגמה</button>`;
-   h+=rows((it,i)=>`<div class="it"><div class="pair-row-head">${dot(P_+i,it,i)}<b>זוג ${i+1}</b>${tools(P_+i,i,n)}</div><div class="pair-faces">${[[P_+i,it,'קלף ראשון','למשל 3'],[P_+i+'.b',it.b,'הקלף המתאים','כמו הקלף הראשון']].map(([path,side,label,hint])=>`<div class="pair-side"><label for="side-${path}" id="label-${path}">${label}</label><div>${thumb(path,side,true)}${inp(path+'.text',side.text,hint,'id="side-'+path+'" aria-labelledby="label-'+path+'"')}</div></div>`).join('')}</div></div>`);
+   h+='<p class="pair-guide">הקלף המתאים מתחיל כעותק של הראשון. אפשר לשנות בו את התמונה או את המילה.</p>';
+   h+=rows((it,i)=>`<div class="it"><div class="pair-row-head">${dot(P_+i,it,i)}<b>זוג ${i+1}</b>${tools(P_+i,i,n)}</div><div class="pair-faces">${[[P_+i,it,'קלף ראשון','למשל 3'],[P_+i+'.b',hasFace(it.b)?it.b:it,'הקלף המתאים','מילה או מספר']].map(([path,side,label,hint])=>`<div class="pair-side"><label for="side-${path}" id="label-${path}">${label}</label><div>${thumb(path,side,true)}${inp(path+'.text',side.text,hint,'id="side-'+path+'" aria-labelledby="label-'+path+'"')}</div></div>`).join('')}</div></div>`);
   }else h+=rows((it,i)=>`<div class="it">${dot(P_+i,it,i)}${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,g.memPair==='split'?'המילה':'טקסט (לא חובה)')}${tools(P_+i,i,n)}</div>`);
  }
  if(g.type==='sort'){
@@ -3233,7 +3232,14 @@ if(!nativeRowMenu){
 window.addEventListener('resize',alignRowMenu);window.addEventListener('scroll',alignRowMenu,true);
 ed.addEventListener('keydown',editorTabKeys);
 matchMedia('(min-width:1100px)').addEventListener('change',e=>{if(e.matches&&E&&edTab==='pv'){edTab=previewFrom;renderEd()}});
-ed.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;let v=t.type==='checkbox'?t.checked:t.value;if('num' in t.dataset)v=Math.max(t.min?+t.min:-1e9,Math.min(t.max?+t.max:1e9,+v||0));setP(E,f,v);
+ed.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;let v=t.type==='checkbox'?t.checked:t.value;if('num' in t.dataset)v=Math.max(t.min?+t.min:-1e9,Math.min(t.max?+t.max:1e9,+v||0));if(E.type==='memory'&&E.memPair==='custom'){
+  const m=f.match(/^items\.(\d+)\.(b\.)?text$/);
+  if(m){const item=E.items[+m[1]];if(!hasFace(item.b)){
+   if(m[2])Object.assign(item.b,{img:item.img,emoji:item.emoji,text:item.text});
+   else{const other=ed.querySelector('[data-f="items.'+m[1]+'.b.text"]');if(other)other.value=v}
+  }}
+ }
+ setP(E,f,v);
  if(f==='scale'||f==='imgScale'){const s=$(f==='scale'?'#scv':'#scv2');s&&(s.textContent=Math.round(v*100)+'%')}
  if(t.type==='color'){const l=t.closest('.cpick');l&&l.style.setProperty('--cc',v)}
  saveSoon();if(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'){checkpoint();if(t.type==='radio'||f==='speak'||f==='mathVis')renderEd()}});
@@ -3262,13 +3268,7 @@ ed.addEventListener('click',e=>{
  if(a==='comm'){persist(E);return commPublish(games.get(E.id)||clone(E))}
  if(a==='bulklib')return bulkLib();
  if(a==='stuwheel'){const st=META.students||[];if(!st.length){closeM();setTabK='stu';return settingsModal()}flip(()=>{E.items=[];addItems(st.map(n=>{const i=stuInfo(n);return{text:n,img:i.img||'',emoji:i.img?'':(i.emoji||'')}}));if(!E.title||/גלגל/.test(E.title))E.title='גלגל התורות של הכיתה';change()});return toast('הגלגל מולא ב־'+st.length+' תלמידים')}
- if(a==='examplepair'){
-  const count=[3,2,4,5,1].find(n=>!E.items.some(it=>it.text===String(n)&&it.b?.text==='●'.repeat(n)));
-  if(!count)return toast('כל חמש הדוגמאות כבר במשחק');
-  addItems([{text:String(count),b:{text:'●'.repeat(count)}}]);change();
-  ed.querySelector('[data-f="items.'+(E.items.length-1)+'.text"]')?.focus();return;
- }
- if(a==='add'){flip(()=>{addItems([{}]);change()});setTimeout(()=>{const ins=ed.querySelectorAll('.its .inp');ins.length&&ins[ins.length-1].focus()},30);return}
+ if(a==='add'){if(E.type==='memory'&&E.memPair==='custom'){flip(()=>{addItems([{}]);change()});ed.querySelector('[data-f="items.'+(E.items.length-1)+'.text"]')?.focus();return}flip(()=>{addItems([{}]);change()});setTimeout(()=>{const ins=ed.querySelectorAll('.its .inp');ins.length&&ins[ins.length-1].focus()},30);return}
  if(a==='quick')return quickAdd();
  if(a==='openq'){
   modal(`<h2>הדבקת רשימה</h2><label class="fld"><span>${E.type==='memory'&&E.memPair==='custom'?'זוג בכל שורה, למשל 3 | ●●●':'פריט אחד בכל שורה'}</span><textarea class="inp" id="qa" rows="6"></textarea></label><button class="btn g" id="paste-items">הוספה למשחק</button>`,e=>{
