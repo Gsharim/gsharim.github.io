@@ -1368,6 +1368,9 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 #editor .arti{aspect-ratio:16/9}#editor .artc b{padding-inline:6px}
 #editor .artc[aria-pressed=true]::after,#editor .thc[aria-pressed=true]::after{content:'✓';position:absolute;inset:5px auto auto 5px;background:#185c7f;color:white;display:grid;place-items:center;border-radius:50%;width:21px;height:21px;font-weight:bold}
 #editor .thc{position:relative}#editor .artc:focus-visible,#editor .thc:focus-visible,#editor .row-trigger:focus-visible{outline:3px solid #16628a;outline-offset:2px}
+.media-filter{margin:8px 0 12px}.media-filter summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mut);list-style:none}.media-filter summary::-webkit-details-marker{display:none}.media-filter summary b{color:var(--ink)}.media-filter summary:after{content:'';width:7px;height:7px;border:solid #427086;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:3px}.media-filter[open] summary:after{transform:rotate(225deg)}.media-filter .fold{max-height:24vh;overflow:auto;padding:4px}
+#modal .lgrid .li{border:1px solid transparent;background:var(--bg);border-radius:12px}#modal .lgrid .li:is(:hover,:focus-visible,.on){border-color:var(--bd);background:#eaf6ff}
+@media(prefers-reduced-motion:no-preference){.media-filter summary:after{transition:transform .16s}.media-filter[open]>div{animation:pair-in .16s ease-out}}
 .item-actions{margin-inline-start:auto}.row-trigger{display:inline-flex;gap:6px;align-items:center;background:transparent;border:0;border-radius:9px;padding:8px;min-height:42px;font:inherit;font-weight:700;font-size:14px;color:#355465;cursor:pointer}
 .row-trigger svg{width:14px;height:14px}.row-trigger[aria-expanded=true]{background:#e2f1f9}.row-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
 #editor .row-pop{display:none;position:fixed;inset:auto;margin:0;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 6px 24px #19344a29;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box}
@@ -2913,10 +2916,10 @@ const LIB=[];for(const [c,v] of Object.entries(LIBSRC))for(const x of v.split('|
 let libCat='',libQ='';
 const recentLib=()=>{try{return JSON.parse(localStorage.getItem('mk_recent')||'[]')}catch(e){return[]}};
 const addRecent=list=>{const r=[...list,...recentLib()].filter((x,i,a)=>a.findIndex(y=>y.e===x.e)===i).slice(0,24);try{localStorage.setItem('mk_recent',JSON.stringify(r))}catch(e){}};
-function libHTML(multi){/* categories wrap */
+function libHTML(multi){
  const rec=recentLib();if(!libCat)libCat=rec.length?'אחרונים':Object.keys(LIBSRC)[0];
  const cats=[...(rec.length?['אחרונים']:[]),...Object.keys(LIBSRC)];
- return `<div class="lhead"><input class="inp" id="lq" type="search" placeholder="חיפוש: כלב, תפוח, שמח…" value="${esc(libQ)}" aria-label="חיפוש בספרייה"></div><div class="fold lcats">${cats.map(c=>`<button class="chip ${!libQ&&libCat===c?'on':''}" data-lc="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="lgrid" id="lgrid"></div>${multi?`<div class="lfoot"><span id="lcount">בחרו כמה שרוצים</span><button class="btn g" data-ladd disabled>הוספה</button></div>`:''}`;
+ return `<div class="lhead"><input class="inp" id="lq" type="search" placeholder="חיפוש: כלב, תפוח, שמח…" value="${esc(libQ)}" aria-label="חיפוש בספרייה"></div><details class="media-filter"><summary>קטגוריה <b id="lib-category">${libQ?'תוצאות מכל הקטגוריות':esc(libCat)}</b></summary><div class="fold lcats">${cats.map(c=>`<button class="chip ${!libQ&&libCat===c?'on':''}" aria-pressed="${!libQ&&libCat===c}" data-lc="${esc(c)}">${esc(c)}</button>`).join('')}</div></details><div class="lgrid" id="lgrid"></div>${multi?`<div class="lfoot"><span id="lcount">בחרו כמה שרוצים</span><button class="btn g" data-ladd disabled>הוספה</button></div>`:''}`;
 }
 function libGrid(sel){
  const g=$('#lgrid');if(!g)return;const q=libQ.trim();
@@ -2925,9 +2928,9 @@ function libGrid(sel){
 }
 function bindLib(sel,onPick){
  const m=$('#modal');libGrid(sel);
- const lq=$('#lq');lq&&lq.addEventListener('input',()=>{libQ=lq.value;m.querySelectorAll('[data-lc]').forEach(b=>b.classList.toggle('on',!libQ&&b.dataset.lc===libCat));libGrid(sel)});
+ const lq=$('#lq');lq&&lq.addEventListener('input',()=>{libQ=lq.value;$('#lib-category').textContent=libQ.trim()?'תוצאות מכל הקטגוריות':libCat;m.querySelectorAll('[data-lc]').forEach(b=>{const active=!libQ.trim()&&b.dataset.lc===libCat;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)});libGrid(sel)});
  return e=>{
-  const c=e.target.closest('[data-lc]');if(c){libCat=c.dataset.lc;libQ='';if(lq)lq.value='';m.querySelectorAll('[data-lc]').forEach(b=>b.classList.toggle('on',b===c));libGrid(sel);return true}
+  const c=e.target.closest('[data-lc]');if(c){libCat=c.dataset.lc;libQ='';if(lq)lq.value='';m.querySelectorAll('[data-lc]').forEach(b=>{b.classList.toggle('on',b===c);b.setAttribute('aria-pressed',b===c)});$('#lib-category').textContent=libCat;const group=c.closest('details');group.open=false;group.querySelector('summary').focus();libGrid(sel);return true}
   const it=e.target.closest('[data-le]');if(it){onPick({e:it.dataset.le,n:it.dataset.ln},it);return true}
   return false;
  };
@@ -2937,7 +2940,7 @@ function bulkLib(){
  const toItem=x=>{const o={emoji:x.e||'',img:x.img||''};return QUIZLIKE(E.type)?{...o,text:'',opts:[x.n,'',''],ans:0}:E.type==='count'?{...o,n:3,text:''}:E.type==='match'?{...o,b:{text:x.n}}:E.type==='money'?{...o,text:x.n,price:5}:{...o,text:x.n}};
  const foot=()=>{const n=sel.size,c=$('#lcount'),b=$('[data-ladd]');if(c)c.textContent=n?`נבחרו ${n}`:'בחרו כמה שרוצים';if(b){b.disabled=!n;b.textContent=n?`הוספה (${n})`:'הוספה'}};
  const draw=()=>{
-  modal(`<h3>בחירה מהספרייה</h3><p class="hint">לוחצים על כמה שרוצים. כל אחד הופך ל${(TINFO[E.type]||['פריט'])[0]} במשחק, יחד עם השם שלו. אפשר לשלב אימוג׳י ותמונות.</p><div class="mtabs"><button class="${tab==='lib'?'on':''}" data-bt="lib">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-bt="mine">${ic('bmark')}האחסון שלי</button></div>${tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi')}<div class="lfoot"><span id="lcount"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
+  modal(`<h3>בחירה מהספרייה</h3><p class="hint">אפשר לבחור כמה פריטים ולהוסיף אותם יחד.</p><div class="mtabs"><button class="${tab==='lib'?'on':''}" data-bt="lib">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-bt="mine">${ic('bmark')}האחסון שלי</button></div>${tab==='lib'?libHTML(false):mineHTML(new Set([...sel.keys()]),'multi')}<div class="lfoot"><span id="lcount"></span><button class="btn g" data-ladd disabled>הוספה</button></div>`,e=>{
    const bt=e.target.closest('[data-bt]');if(bt){tab=bt.dataset.bt;return draw()}
    if(tab==='lib'&&handler&&handler(e))return;
    if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){const m=MEDIA.get(it.dataset.mi);if(!m)return;if(sel.has(m.id)){sel.delete(m.id);it.classList.remove('on')}else{sel.set(m.id,{img:m.img,n:m.name});it.classList.add('on')}sfx('tap');return foot()}}
@@ -2956,7 +2959,7 @@ function mediaModal(p){
  const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});change();closeM()};
  const draw=()=>{
   modal(`<h3>תמונה, סרטון או אימוג׳י</h3><div class="mtabs" role="tablist"><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}התמונות שלי</button><button class="${tab==='img'?'on':''}" data-mt="img" role="tab" aria-selected="${tab==='img'}">${ic('image')}העלאה חדשה</button></div>
-  ${tab==='lib'?libHTML(false)+'<p class="hint" style="margin:8px 0 0">בלחיצה על אימוג׳י גם השם שלו נכתב לבד, אם השדה ריק.</p>':tab==='mine'?mineHTML(null,'pick')+'':`<div class="mprev" id="mprev">${safeSrc(o.img)?`<img src="${esc(safeSrc(o.img))}" alt="">`:'<span style="font-size:15px;color:var(--mut)">עוד אין תמונה</span>'}</div><div class="row" style="justify-content:center;margin:0"><button class="btn g" data-up>${ic('image')}${safeSrc(o.img)?'החלפה':'בחירת תמונה או סרטון מהמחשב'}</button></div><div class="ytrow"><input class="inp" id="ytin" placeholder="או הדביקו כאן קישור לסרטון ביוטיוב" dir="ltr"><button class="btn w" data-yt>הוספה</button></div><p class="hint" style="text-align:center;margin-top:10px">אפשר גם לגרור תמונות לאזור ההעלאה בעורך, או להדביק תמונה (Ctrl+V).</p>`}
+  ${tab==='lib'?libHTML(false)+'<p class="hint" style="margin:8px 0 0">בלחיצה על אימוג׳י גם השם שלו נכתב לבד, אם השדה ריק.</p>':tab==='mine'?mineHTML(null,'pick')+'':`<div class="mprev" id="mprev">${safeSrc(o.img)?`<img src="${esc(safeSrc(o.img))}" alt="">`:'<span style="font-size:15px;color:var(--mut)">עוד אין תמונה</span>'}</div><div class="row" style="justify-content:center;margin:0"><button class="btn g" data-up>${ic('image')}${safeSrc(o.img)?'החלפה':'בחירת תמונה או סרטון מהמחשב'}</button></div><details class="media-filter"><summary>הוספת סרטון מיוטיוב</summary><div class="ytrow"><input class="inp" id="ytin" placeholder="או הדביקו כאן קישור לסרטון ביוטיוב" dir="ltr"><button class="btn w" data-yt>הוספה</button></div></details><p class="hint" style="text-align:center;margin-top:10px">אפשר גם לגרור תמונות לאזור ההעלאה בעורך, או להדביק תמונה (Ctrl+V).</p>`}
   <div class="row">${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
    const mt=e.target.closest('[data-mt]');if(mt){tab=mt.dataset.mt;return draw()}
    if(tab==='lib'&&h&&h(e))return;
@@ -2990,7 +2993,7 @@ function mineHTML(sel,mode){
  const fs=mFolders(),items=[...MEDIA.values()];
  if(mFolder&&!fs.includes(mFolder))mFolder='';
  const list=items.filter(m=>!mFolder||(m.folder||'כללי')===mFolder).sort((a,b)=>(b.created||0)-(a.created||0));
- return `<div class="fold mfold">${[['','הכול',items.length],...fs.map(f=>[f,f,items.filter(m=>(m.folder||'כללי')===f).length])].map(([v,l,c])=>`<button class="chip ${mFolder===v?'on':''}" data-mf="${esc(v)}">${esc(l)} <span class="cnt">${c}</span></button>`).join('')}<button class="chip newf" data-mnew>${ic('plus')}תיקייה</button></div>
+ return `<details class="media-filter"><summary>תיקייה <b>${esc(mFolder||'כל התמונות')}</b></summary><div class="fold mfold">${[['','הכול',items.length],...fs.map(f=>[f,f,items.filter(m=>(m.folder||'כללי')===f).length])].map(([v,l,c])=>`<button class="chip ${mFolder===v?'on':''}" data-mf="${esc(v)}">${esc(l)} <span class="cnt">${c}</span></button>`).join('')}<button class="chip newf" data-mnew>${ic('plus')}תיקייה</button></div></details>
  ${mode==='manage'&&mFolder&&mFolder!=='כללי'?`<div class="row" style="margin:0 0 8px"><button class="btn w sm" data-mren>שינוי שם התיקייה</button><button class="btn w sm" data-mdelf style="color:var(--r)">מחיקת התיקייה</button></div>`:''}
  <div class="mgrid">${list.length?list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''}" data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join(''):`<div class="mempty">${ic('image')}<b>${items.length?'התיקייה ריקה':'עוד אין כאן תמונות'}</b><span>${items.length?'העבירו לכאן תמונות, או העלו חדשות.':'מעלים פעם אחת, ומאז בוחרים מכאן בכל משחק. תמונות שמעלים בעורך נשמרות כאן אוטומטית.'}</span></div>`}</div>`;
 }
