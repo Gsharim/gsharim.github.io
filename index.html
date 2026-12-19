@@ -1363,16 +1363,25 @@ header.top #htabs.mainnav{position:relative}header.top #htabs.mainnav button::af
 .maker-route button[aria-current=step] span{background:var(--bd);color:white}
 .maker-heading{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:18px;border-radius:20px;background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--accent) 15%,var(--card)))}
 .maker-heading h2{font-size:clamp(21px,3vw,30px);margin:0;letter-spacing:-.025em}
-.pair-summary{margin:12px 0;color:var(--ink)}
-.pair-summary summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none;border-block-end:1px solid var(--line)}
+.pair-summary{padding:0 14px;border:2px solid #c2e3f5;background:#f5fbff;border-radius:16px;margin:0 0 12px}
+.pair-summary summary{display:flex;align-items:center;gap:12px;min-height:74px;cursor:pointer;list-style:none}
 .pair-summary summary::-webkit-details-marker{display:none}
-.pair-summary b{margin-inline-start:6px}.pair-action{display:inline-flex;align-items:center;gap:8px;color:var(--bd);font-weight:700}
-.pair-action .chev{position:static}.pair-summary[open] .chev{transform:rotate(180deg)}.pair-summary .vcs{margin-block:10px}
+.pair-copy{display:grid;line-height:1.4}.pair-copy b{font-size:17px}.pair-copy>span{font-size:15px;color:#425765}
+.pair-summary .pair-example{gap:0;flex:none}.pair-example i{width:32px;height:38px;font-size:18px;background:white;transform:rotate(5deg)}.pair-example i+i{margin-inline-start:-4px;transform:rotate(-5deg)}.pair-example i.t{font-size:11px}
+.pair-action{margin-inline-start:auto;display:flex;align-items:center;gap:4px;font-weight:700;color:#166286}.pair-action .chev{background:none;width:19px}.pair-summary[open] .chev{transform:rotate(-90deg)}
+.pair-summary .vcs{margin:0 0 14px}.pair-count{font-size:14px;color:var(--mut);margin:0 0 12px}
 .folder-field{margin-top:16px}.folder-field label{font-weight:700}.folder-field small{color:var(--mut);font-weight:400}
 .maker-art{display:grid;place-items:center;width:58px;height:52px;flex:none;transform:rotate(4deg);border-radius:15px;background:var(--accent);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 75%,var(--ink))}
 .maker-art svg{width:78%;height:78%;fill:white}
-.maker-tune,.maker-extra summary{width:100%;text-align:start;cursor:pointer;color:var(--ink);border-radius:15px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;padding:12px 16px;margin-block:14px}
-.maker-tune{display:flex;align-items:center;justify-content:space-between}.maker-tune small{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.maker-extra summary{width:100%;text-align:start;cursor:pointer;color:var(--ink);border-radius:15px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;padding:12px 16px;margin-block:14px}
+.maker-heading{flex-wrap:wrap;gap:12px}
+.maker-heading .maker-tune,.maker-return{margin-inline-start:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:13px;color:#155e83;background:#dcf2ff;border:1px solid #90cce8;font:inherit;font-weight:700;cursor:pointer}
+.maker-heading .maker-return{background:white;color:var(--ink);border-color:var(--line)}
+.maker-heading button:focus-visible,.pair-summary summary:focus-visible,.pair-summary button:focus-visible{outline:3px solid #136697;outline-offset:2px}
+@media(max-width:600px){.maker-heading button{flex-basis:100%}.pair-summary .vcs{display:grid;grid-template-columns:1fr}.pair-summary .vc{flex-direction:row;justify-content:flex-start}.pair-summary summary{gap:7px}}
+@media(prefers-reduced-motion:no-preference){.pair-summary[open] .vcs{animation:pair-in .18s ease-out}.maker-heading button{transition:background .16s,box-shadow .16s}.maker-heading button:hover{box-shadow:0 2px 5px #254c621c;background:#ccecff}}
+@media(prefers-reduced-motion:reduce){.pair-action .chev{transition:none}}
+@keyframes pair-in{from{opacity:0;transform:translateY(-4px)}}
 .maker-extra summary{width:auto}.maker-extra[open] summary{background:var(--bg)}
 @media(max-width:1099px){#edl>.pvfab{position:static;transform:none;min-height:44px;padding:6px 12px;margin:0 0 10px;background:var(--card);color:var(--bd);border:1px solid var(--line);box-shadow:none;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#edl .box.enter{animation:none}}
@@ -2470,7 +2479,7 @@ function setPv(k,v){if(k==='mode')pvMode=v;if(k==='dev'){const ps=$('#pvs');ps&&
 
 /* editor pieces */
 const thumb=(p,o,sm)=>{const s=safeSrc(o&&o.img);return `<button class="th ${sm?'sm':''} ${s||o?.emoji?'has':''}" data-a="media" data-p="${p}" aria-label="תמונה או אימוג׳י" title="תמונה או אימוג׳י">${s?`<img src="${esc(s)}" alt="">${videoOf(s)?'<i class="vbad">▶</i>':''}`:o?.emoji?`<span>${esc(o.emoji)}</span>`:`<span class="plus">+</span>${sm?'':'<small>תמונה</small>'}`}</button>`};
-const VC=(k,opts)=>`<div class="vcs">${opts.map(([v,l,vis])=>`<button class="vc ${String(E[k])===String(v)?'on':''}" data-set="${k}" data-v="${v}"><span class="vcv">${vis}</span><b>${l}</b></button>`).join('')}</div>`;
+const VC=(k,opts)=>`<div class="vcs">${opts.map(([v,l,vis])=>`<button class="vc ${String(E[k])===String(v)?'on':''}" data-set="${k}" data-v="${v}" aria-pressed="${String(E[k])===String(v)}"><span class="vcv" aria-hidden="true">${vis}</span><b>${l}</b></button>`).join('')}</div>`;
 const tools=(p,i,n)=>`<span class="tools"><button class="tb grip" data-p="${p}" aria-label="גרירה לשינוי הסדר" title="גררו כדי להזיז">⠿</button><button class="tb" data-a="up" data-p="${p}" ${i===0?'disabled':''} aria-label="למעלה">${ic('up')}</button><button class="tb" data-a="dn" data-p="${p}" ${i===n-1?'disabled':''} aria-label="למטה">${ic('dn')}</button><button class="tb" data-a="dupi" data-p="${p}" aria-label="שכפול פריט">${ic('copy')}</button><button class="tb del" data-a="del" data-p="${p}" aria-label="מחיקה">${ic('del')}</button></span>`;
 const dot=(p,o,i)=>E.colorMode==='item'?`<button class="dot" data-a="cyc" data-p="${p}" style="background:${esc(o.color||P[i%P.length])}" aria-label="שינוי צבע"></button>`:'';
 const inp=(p,v,ph,ex='')=>`<input class="inp" data-f="${p}" value="${esc(v)}" placeholder="${esc(ph)}" ${ex}>`;
@@ -2527,7 +2536,10 @@ const TINFO={
 const PAIR_CHOICES=[['same','אותו קלף פעמיים','<i>🍎</i><i>🍎</i>'],['split','תמונה ומילה','<i>🍎</i><i class="t">תפוח</i>'],['custom','שני צדדים שונים','<i class="t">2</i><i class="t">שתיים</i>']];
 function pairSummary(g){
  const current=PAIR_CHOICES.find(([key])=>key===g.memPair)||PAIR_CHOICES[0];
- return `<details class="pair-summary"><summary><span>מבנה הזוג <b>${current[1]}</b></span><span class="pair-action">שינוי <i class="chev"></i></span></summary>${VC('memPair',PAIR_CHOICES)}</details>`;
+ const count=g.items.length;
+ return `<details class="pair-summary"><summary><span class="vcv pair-example" aria-hidden="true">${current[2]}</span><span class="pair-copy"><b>אילו קלפים מחפשים?</b><span>${current[0]==='same'?'שני קלפים זהים':current[0]==='split'?'תמונה והמילה המתאימה לה':'שני קלפים שבחרתם לחבר'}</span></span><span class="pair-action">שינוי <i class="chev"></i></span></summary>${VC('memPair',PAIR_CHOICES)}</details>
+ ${count?`<p class="pair-count">${TINFO.memory[3](count)}</p>`:''}`;
+
 }
 function contentBody(){
  const g=E,n=g.items.length;let h='';
@@ -2536,7 +2548,7 @@ function contentBody(){
  const pr=problem(g);if(pr&&n)h+=`<div class="warn">${esc(pr)}</div>`;
  const TI=TINFO[g.type]||['פריט','פריטים','',x=>x];
  const infoStrip=`<div class="what"><span class="wi">${ic('help')}</span><div><b>${TI[2]}</b>${n?`<span>${TI[3](n)}</span>`:''}</div></div>`;
- if(g.type!=='snakes')h+=infoStrip;
+ if(g.type!=='snakes'&&g.type!=='memory')h+=infoStrip;
  if(g.type==='memory')h+=pairSummary(g);
  if(!n&&g.type!=='snakes'&&g.type!=='sort'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><span>איך להתחיל?</span><div class="ewys"><button class="ew" data-a="pick">${ic('image')}<b>להעלות תמונות</b><small>כל תמונה = ${TI[0]}. אפשר גם לגרור לכאן</small></button><button class="ew" data-a="add">${ic('edit')}<b>להוסיף אחד אחד</b><small>תמונה, אימוג׳י או מילה</small></button><button class="ew" data-a="bulklib">${ic('dots')}<b>לבחור מהספרייה</b><small>מאות אימוג׳י עם שמות בעברית</small></button><button class="ew" data-a="openq">${ic('lines')}<b>להדביק רשימה</b><small>הרבה ${TI[1]} בבת אחת</small></button></div></div>`}
  else if(g.type!=='snakes')h+=`<div class="addsrc"><button class="drop" data-a="pick">${ic('image')} העלאת תמונות<small>או גררו לכאן. כל תמונה = ${TI[0]}</small></button><button class="drop lib" data-a="bulklib">${ic('dots')} בחירה מהספרייה<small>אימוג׳י מוכנים, עם השם בעברית</small></button></div>`;
@@ -2665,15 +2677,15 @@ function editorNav(page){
 }
 function editorHeading(page){
  const advanced=page==='design'||page==='settings';
- const heading=advanced?'התאמות למשחק':page==='share'?'הפעלה ושיתוף':'מה יהיה במשחק?';
- return `<header class="maker-heading" style="--accent:${T[E.type].c}"><div class="maker-art" aria-hidden="true">${ART[E.type]}</div><h2 tabindex="-1">${heading}</h2></header>
+ const heading=advanced?'עיצוב והגדרות':page==='share'?'הפעלה ושיתוף':'מה יהיה במשחק?';
+ return `<header class="maker-heading" style="--c:${T[E.type].c};--accent:var(--c)"><div class="maker-art" aria-hidden="true">${ART[E.type]}</div><h2 tabindex="-1">${heading}</h2>
+ ${page==='content'?`<button class="maker-tune" data-tab="design">${ic('palette')}עיצוב והגדרות</button>`:advanced?`<button class="maker-return" data-tab="content">${ic('back')}חזרה לתוכן</button>`:''}</header>
  ${advanced?`<nav class="maker-options" aria-label="התאמות למשחק">${[['design','מראה המשחק'],['settings','כללי המשחק']].map(([k,l])=>`<button data-tab="${k}" aria-current="${page===k?'page':'false'}">${l}</button>`).join('')}</nav>`:''}`;
 }
 const TAB={
  content(){
   const g=E;
   return `${g.type==='wheel'?`<button class="stuw" data-a="stuwheel"><span>🎡</span><span><b>${(META.students||[]).length?'למלא את הגלגל בתלמידים שלי':'גלגל תורות של הכיתה'}</b><small>${(META.students||[]).length?`${META.students.length} תלמידים, עם התמונות שלהם. מצוין לבחירת תור.`:'מוסיפים תלמידים בהגדרות, ואז ממלאים את הגלגל בלחיצה.'}</small></span></button>`:''}${contentBody()}
-  <button class="maker-tune" data-tab="design"><span><b>התאמות למשחק</b><small>מראה, הקראה וכללי המשחק</small></span><span aria-hidden="true">←</span></button>
   ${sec('texts','הוראה ומסר מרכזי',`<label class="fld"><span>הוראה לתלמיד (מוקראת בקול)</span><div class="row" style="flex-wrap:nowrap">${inp('instr',g.instr,T[g.type].ins)}<button class="btn w ic" data-a="sayi" aria-label="השמעה">${ic('snd')}</button></div></label><label class="fld" style="margin:0"><span>מסר מרכזי (מודגש למעלה, לא חובה)</span>${inp('focus',g.focus,'למשל: שוטפים ידיים לפני האוכל')}</label>`,'מה התלמיד שומע ורואה בראש המסך')}
   ${stepNav()}`;
  },
@@ -2709,7 +2721,6 @@ const TAB={
    LV_OK?tog('levels','בחירת רמה לפני המשחק (קל, בינוני, מלא)','levels'):'',
    ['math','snakes','clock','more','pattern','vanish','odd'].includes(g.type)?'':tog('shuffle','ערבוב הסדר בכל משחק','shuffle')].filter(Boolean).join('');
   return `
-  ${g.type==='memory'?`${H4('איך נראה כל זוג?','memPair')}${VC('memPair',PAIR_CHOICES)}`:''}
   <div class="tlist">
   ${tog('speak','הקראה בקול במשחק','speak')}
   ${g.speak?`<div class="hrow sub">${chipSet('rate',[[0.75,'קצב איטי'],[1,'קצב רגיל']])}${hp('rate')}</div>${tipw('rate')}`:''}
