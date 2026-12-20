@@ -1496,6 +1496,22 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 .print-size-options{min-width:0;max-width:100%;flex-basis:100%}.print-size-options>span{font-size:14px}
 </style>
 
+
+<style>
+#editor [data-sec=shape] .chip{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:116px;min-height:100px;background:var(--card);padding:12px;color:var(--ink)}
+#editor [data-sec=shape] .chip.on{background:#eaf7ff;border-color:#1682b4}
+.shape-example,.depth-example{display:grid;place-items:center;width:48px;height:42px;border:2px solid #a9cce0;background:#f0f8fc;color:#235878;font-size:25px}
+.depth-example{border-radius:10px;box-shadow:0 5px 0 #91b7ca;margin-bottom:5px}.depth-example.flat{box-shadow:none}
+.font-example{font-size:27px;line-height:1.4;font-weight:500}
+#editor .secb>h4,#editor .secb>.h4r{margin-block:20px 8px}
+#editor .secb>.h4r:first-child{margin-top:0}
+#editor .secb>.fld{padding-block:10px}
+#editor [data-sec=sizes] .fld+.fld{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+#editor [data-sec=sizes] .rng{min-height:36px}
+#editor .secb .tg{min-height:48px}
+#editor .secT small{line-height:1.5}
+</style>
+
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -2899,12 +2915,12 @@ const TAB={
   ${sec('scene','סגנון ורקע',`<div class="bgseg"><button class="${wallOn?'':'on'}" aria-pressed="${!wallOn}" data-bgm="solid">ערכת צבעים</button><button class="${wallOn?'on':''}" aria-pressed="${wallOn}" data-bgm="wall">טפט מאויר</button></div>
   ${wallOn?`<div class="artg">${Object.entries(BGART).map(([k,v])=>`<button aria-pressed="${g.bgArt===k}" class="artc ${g.bgArt===k?'on':''}" data-set="bgArt" data-v="${k}"><span class="arti" style="background-image:${artURL(k)}"></span><b>${v.n}</b></button>`).join('')}</div>`:`<div class="thg">${Object.entries(THEMES).map(([k,v])=>`<button aria-pressed="${g.theme===k}" class="thc ${g.theme===k?'on':''}" data-set="theme" data-v="${k}" style="--a:${v.bg};--b2:${v.pc};--l:${v.line};--g2:${v.good}"><span class="thp"><i></i><i></i><b></b></span>${esc(v.n)}</button>`).join('')}</div>`}
   ${over?'בחירת ערכה תחליף את הצבעים האישיים במשחק הזה.':''}`,'ערכת צבעים או טפט מאויר')}
-  ${sec('sizes','גודל הטקסט והתמונות',`<label class="fld" style="margin-top:16px"><span>גודל הטקסט: <b id="scv">${Math.round(fs*100)}%</b></span><input type="range" class="rng" min="0.85" max="1.8" step="0.05" data-f="scale" data-num value="${fs}"></label><label class="fld"><span>גודל התמונות והכרטיסים: <b id="scv2">${Math.round((+g.imgScale||1)*100)}%</b></span><input type="range" class="rng" min="0.7" max="1.6" step="0.05" data-f="imgScale" data-num value="${+g.imgScale||1}"></label>`,'התאמת הקריאה וגודל הכרטיסים')}
+  ${sec('sizes','גודל הטקסט והתמונות',`<label class="fld" style="margin-top:16px"><span>גודל המילים על הקלף <b id="scv">${Math.round(fs*100)}%</b></span><input type="range" class="rng" min="0.85" max="1.8" step="0.05" data-f="scale" data-num value="${fs}"></label><label class="fld"><span>גודל התמונות והכרטיסים <b id="scv2">${Math.round((+g.imgScale||1)*100)}%</b></span><input type="range" class="rng" min="0.7" max="1.6" step="0.05" data-f="imgScale" data-num value="${+g.imgScale||1}"></label>`,'התאמת הקריאה וגודל הכרטיסים')}
   <div class="secs">
   ${sec('colors','איזה חלק לצבוע?',`${colorRow('cBg','רקע',SWB)}${colorRow('cCard','כרטיסים',SWB)}${colorRow('cInk','טקסט',SWI)}${colorRow('cGood','הצלחה',SWG)}${over?'<button class="btn w sm" data-a="resetc">חזרה לצבעי הסגנון</button>':''}`,'רקע, כרטיסים, טקסט וצבע ההצלחה')}
   ${sec('bg','רקע ותמונת רקע',`<div class="chips">${PATS.map(([v,l])=>`<button class="chip ${(g.pattern||'')===v?'on':''}" aria-pressed="${(g.pattern||'')===v}" data-set="pattern" data-v="${v}"><span class="psw ${v?'pat-'+v:''}"></span>${l}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn w sm" data-a="bgimg">${g.bgImg?'החלפת תמונת הרקע':'תמונת רקע משלי'}</button>${g.bgImg?'<button class="btn w sm" data-a="bgrm">הסרת התמונה</button>':''}</div>`,'דוגמה או תמונה משלכם')}
   ${sec('items','צבעי הפריטים',`${H4('איך צובעים','colorMode').replace('margin:16px','margin:0')}${chipSet('colorMode',[['item','צבע לכל פריט'],['one','צבע אחיד'],['none','בלי צבע']])}${g.colorMode==='one'||g.type==='memory'?`<div class="pal">${P.map(c=>`<button data-a="col" data-v="${c}" class="${g.color===c?'on':''}" style="background:${c}" aria-label="${editorColors[c]}" title="${editorColors[c]}" aria-pressed="${g.color===c}"></button>`).join('')}</div>${g.type==='memory'?'<p class="hint" style="margin-top:6px">הצבע הזה הוא גם הגב של הקלפים.</p>':''}`:''}${g.colorMode==='item'?`<div class="row" style="margin-top:10px"><button class="btn w sm" data-a="recolor">צבעים חדשים לכולם</button></div><p class="hint" style="margin:6px 0 0">לצבע של פריט אחד: לחצו על העיגול שלידו במסך התוכן.</p>`:''}`,'צבע לכל פריט, צבע אחיד או בלי')}
-  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',3],['','מעוגל',7],['pill','עגול מאוד',11]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shp" style="border-radius:${r}px"></span>${l}</button>`).join('')}</div>${H4('בליטה','depth')}${chipSet('depth',[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']])}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${ff},sans-serif">${l}</button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
+  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',3],['','מעוגל',7],['pill','עגול מאוד',11]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shape-example" style="border-radius:${r*2}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>${H4('בליטה','depth')}${`<div class="chips depth-options">${[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']].map(([v,label])=>`<button class="chip ${(g.depth||'')===v?'on':''}" data-set="depth" data-v="${v}" aria-pressed="${(g.depth||'')===v}"><span class="depth-example ${v==='flat'?'flat':''}" aria-hidden="true">א</span><b>${label}</b></button>`).join('')}</div>`}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${ff},sans-serif"><span class="font-example" aria-hidden="true">שָׁלוֹם</span><b>${l}</b></button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
   ${sec('screen','מה מופיע במסך',`${tog('showTitle','שם המשחק למעלה','screen')}${tog('showBar','פס התקדמות')}`,'פחות דברים = פחות הסחות')}
   </div>${stepNav()}`;
  },
