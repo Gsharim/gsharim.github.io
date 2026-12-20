@@ -756,7 +756,7 @@ label.sav.plus{cursor:pointer}
 /* header: centered nav with icons */
 .top .wrap{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
 .top .wrap>.logo{justify-self:start}
-.tact{display:flex;gap:10px;justify-self:end;align-items:center}
+.top .wrap>.tact{display:flex;gap:10px;grid-column:3;grid-row:1;justify-self:end;align-items:center}
 header.top #htabs.mainnav{margin:0;gap:4px;justify-self:center}
 header.top #htabs.mainnav button{flex-direction:column;gap:3px;padding:10px 16px 9px;font-size:14px;min-width:64px;justify-content:center}
 .nvi{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -980,7 +980,7 @@ html.mopen,html.mopen body{overflow:hidden}
 .filter-options{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:35;max-height:340px;overflow:auto;padding:6px;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 24px #243b531a}
 .filter-options button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer}.filter-options button:hover,.filter-options button:focus-visible{background:#eaf7ff}.filter-options button[aria-pressed=true]{background:#eaf7ff;color:var(--bd);font-weight:800}.filter-group{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.filter-pick .filter-group summary{border:0;background:var(--bg);border-radius:10px;font-size:14px;font-weight:800;min-height:42px}.filter-group button{padding-inline-start:20px}
 .fl>span{font-size:16px;font-weight:800;margin-bottom:3px}
-@media(max-width:1100px){.top .wrap{grid-template-columns:1fr auto!important}.top #htabs.mainnav{grid-column:1/-1;grid-row:2;max-width:100%;overflow-x:auto;justify-self:stretch}.tact{grid-column:2;grid-row:1}.top .logo{grid-column:1;grid-row:1}}
+@media(max-width:1100px){.top .wrap{grid-template-columns:1fr auto!important}.top #htabs.mainnav{grid-column:1/-1;grid-row:2;max-width:100%;overflow-x:auto;justify-self:stretch}.top .wrap>.tact{grid-column:2;grid-row:1}.top .logo{grid-column:1;grid-row:1}}
 @media(max-width:600px){header.top #htabs.mainnav button{padding:9px 12px;flex-shrink:0}.acct{max-width:150px}.hs-track{grid-auto-columns:min(220px,78vw)}.gov{padding:8px}.gov .btn.sm{padding:6px 10px;font-size:14px}.dbn,.dempty{flex-wrap:wrap}.sheet{max-width:100%}.tlist .hrow.sub{padding-inline-start:12px}.row{flex-wrap:wrap}.sech .search{width:100%}}
 @media(hover:none){.dty small,.tyg .ty span{display:none}}
 /* Continuation cues stay visible while the row scrolls underneath. */
@@ -2231,7 +2231,7 @@ const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 let CAUD=null,CSEQ=0;const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
-async function trText(t,to){if(to==='he')return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
+async function trText(t,to){const k=to+'|'+t;if(TRC[k])return TRC[k];
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
@@ -2525,12 +2525,15 @@ const CATEGORY_TRANSLATIONS={
  'מה אני רוצה להגיד':['What I want to say','Что я хочу сказать'],'אנשים':['People','Люди'],
  'מה עושים':['Activities','Занятия'],'לאן הולכים':['Places','Куда идём'],'לוח תקשורת':['Communication board','Коммуникационная доска']
 };
+function contentLanguage(text){return /[\u0590-\u05ff]/.test(text)?'he':/[\u0400-\u04ff]/.test(text)?'ru':/[a-z]/i.test(text)?'en':null}
 function knownTranslation(text,language){
- return language==='he'?text:(AAC_TRANSLATIONS[text]||CATEGORY_TRANSLATIONS[text])?.[language==='en'?0:1]||TRC[language+'|'+text];
+ const source=contentLanguage(text);
+ if(!source||source===language)return text;
+ return (source==='he'&&language!=='he'?(AAC_TRANSLATIONS[text]||CATEGORY_TRANSLATIONS[text])?.[language==='en'?0:1]:null)||TRC[language+'|'+text];
 }
 function translateContent(text,language){
  text=String(text||'');
- if(!text.trim()||!/[\u0590-\u05ff]/.test(text)||language==='he')return Promise.resolve(text);
+ if(!text.trim())return Promise.resolve(text);
  const known=knownTranslation(text,language);if(known)return Promise.resolve(known);
  const key=language+'|'+text;
  if(!languageRequests.has(key)){
@@ -2558,7 +2561,7 @@ async function refreshBoardLanguage(){
  if(result.some(x=>x.status==='rejected'))toast('חלק מהמילים עדיין בעברית. נדרש חיבור לאינטרנט לתרגום חדש.');
 }
 function prepareBoardTranslations(text){
- return Promise.allSettled(['en','ru'].map(language=>translateContent(text,language)));
+ return Promise.allSettled(['he','en','ru'].map(language=>translateContent(text,language)));
 }
 let gameLanguageRequest=0;
 async function translatedGame(source,language){
