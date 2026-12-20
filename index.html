@@ -2115,13 +2115,12 @@ async function clearLocal(){
  try{localStorage.removeItem('mk_path')}catch(e){}
 }
 async function logout(){
- const F=window.FBX;await clearLocal();
- try{F&&await F.logout()}catch(e){}
+ const F=window.FBX;try{if(F)await F.logout()}catch(e){toast('היציאה לא הושלמה. הנתונים נשארו במכשיר. נסו שוב.');return}await clearLocal();
  try{sessionStorage.setItem('mk_bye',firstName())}catch(e){}
  setTimeout(()=>location.reload(),250);
 }
 async function switchAcct(){
- const F=window.FBX;await clearLocal();try{F&&await F.logout()}catch(e){}
+ const F=window.FBX;try{if(F)await F.logout()}catch(e){toast('החלפת החשבון לא הושלמה. נסו שוב.');return}await clearLocal();
  try{sessionStorage.setItem('mk_switch','1')}catch(e){}
  location.reload();
 }
@@ -2305,12 +2304,13 @@ function isAdminU(u){return !!(u&&u.email&&ADMIN_EMAILS.has(u.email.trim().toLow
 function isAdmin(){return isAdminU(AUTH)}
 function canCreate(){if(!window.FBX)return true;return isAdmin()||MEMBER==='approved'}
 async function memberCheck(F,u){
- const adm=isAdminU(u),p='members/'+u.uid,now=Date.now();let m=null;
- try{const r=await F.db.doc(p).getFresh();m=r.exists?r.data():null}catch(e){try{const r=await F.db.doc(p).get();m=r.exists?r.data():null}catch(e2){}}
+ const adm=isAdminU(u),p='members/'+u.uid,now=Date.now();let m=null,read=false;
+ try{const r=await race(F.db.doc(p).getFresh());m=r.exists?r.data():null;read=true}catch(e){try{const r=await race(F.db.doc(p).get());m=r.exists?r.data():null;read=true}catch(e2){}}
+ if(AUTH?.uid!==u.uid)return false;if(!read){MEMBER=adm?'approved':'checking';refreshGate();renderAcct();toast('בדיקת הרשאות החשבון לא הושלמה. נסו לרענן כשהחיבור יחזור.');return adm}
  const base={email:u.email||'',name:u.displayName||'',photo:u.photoURL||'',lastSeen:now};
- if(!m){m={uid:u.uid,...base,status:adm?'approved':'pending',created:now};try{await F.db.doc(p).set(m);if(!adm)notifyAdmin(m)}catch(e){}}
- else{try{await F.db.doc(p).merge(base)}catch(e){}}
- MEMBER=adm?'approved':(m.status||'pending');refreshGate();renderAcct();if(typeof view!=='undefined'&&view==='home')renderHome();
+ if(!m){m={uid:u.uid,...base,status:adm?'approved':'pending',created:now};try{await race(F.db.doc(p).set(m));if(!adm)notifyAdmin(m)}catch(e){}}
+ else{try{await race(F.db.doc(p).merge(base))}catch(e){}}
+ if(AUTH?.uid!==u.uid)return false;MEMBER=adm?'approved':(m.status||'pending');refreshGate();renderAcct();if(typeof view!=='undefined'&&view==='home')renderHome();
  if(location.hash==='#admin'&&adm)setTimeout(()=>navigateSite('admin',{history:false}),200);
  if(MEMBER==='pending'&&!sessionStorage.getItem('mk_pend')){try{sessionStorage.setItem('mk_pend','1')}catch(e){}setTimeout(needAccess,600)}
  return MEMBER==='approved'}
@@ -5491,8 +5491,8 @@ async function start(hot){
  if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
  route();
  renderAcct();refreshGate();
- const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}F.onUser(u=>{
-  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;PRIV='data/users/'+u.uid;ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';memberCheck(F,u).then(ok=>{if(ok)syncAll(F.db)});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
+ const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}setTimeout(()=>{if(ACST==='checking'&&!AUTH){ACST='local';renderAcct()}},8000);F.onUser(u=>{
+  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';renderAcct();refreshGate();memberCheck(F,u).then(ok=>{if(ok&&AUTH?.uid===u.uid)syncAll(F.db)}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
   else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome()}
  });
  F.redirectResult&&F.redirectResult().catch(e=>{const c=String(e&&e.code||'');if(!c.includes('cancelled'))toast('ההתחברות לא הצליחה. נסו שוב')});
