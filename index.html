@@ -1502,7 +1502,7 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 #editor [data-sec=shape] .chip.on{background:#eaf7ff;border-color:#1682b4}
 .shape-example,.depth-example{display:grid;place-items:center;width:48px;height:42px;border:2px solid #a9cce0;background:#f0f8fc;color:#235878;font-size:25px}
 .depth-example{border-radius:10px;box-shadow:0 5px 0 #91b7ca;margin-bottom:5px}.depth-example.flat{box-shadow:none}
-.font-example{font-size:27px;line-height:1.4;font-weight:500}
+.font-example{font-size:27px;line-height:1.4;font-weight:400}
 #editor .secb>h4,#editor .secb>.h4r{margin-block:20px 8px}
 #editor .secb>.h4r:first-child{margin-top:0}
 #editor .secb>.fld{padding-block:10px}
@@ -1539,6 +1539,84 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 #editor .pattern-choice .psw{width:58px;height:30px;border-radius:8px;border:1px solid #b9cbd5}
 #editor .artc .arti{aspect-ratio:4/3}#editor .artc b{line-height:1.5}
 #editor .pal button[aria-pressed=true]{outline:3px solid #195d80;outline-offset:2px}
+</style>
+
+
+<style>
+#editor .it input[type=number].inp{flex:0 0 auto!important;width:4.5ch!important;min-width:4.5ch;max-width:6ch;padding-inline:5px;text-align:center}
+#editor .it>label:has(input[type=number]){flex:0 0 auto}
+#editor .it .row-trigger{padding-inline:5px;white-space:nowrap}
+#editor .it>.inp[data-f$=".text"]{max-width:calc(100% - 80px)}
+.tone-pick summary{list-style:none}.tone-pick summary::-webkit-details-marker{display:none}
+.tone-pick summary>span{font-size:0;width:9px;height:9px;border-right:2px solid #366b86;border-bottom:2px solid #366b86;transform:rotate(45deg);margin-inline:12px 4px}
+.tone-pick[open] summary>span{transform:rotate(225deg)}
+@media(prefers-reduced-motion:no-preference){.tone-pick summary>span{transition:transform .2s ease}}
+.font-example{font-synthesis:none}
+#modal .sheet.card-action-sheet{width:min(440px,calc(100vw - 32px))}
+.card-action-sheet h3{padding-inline-end:32px;font-size:21px}
+#modal .card-action-sheet .mlist .btn{box-shadow:none;border:0;border-radius:9px;text-align:start;justify-content:flex-start;min-height:44px;font-size:15px;padding:10px 12px}
+.card-action-sheet .mlist{gap:3px}.card-action-sheet .mlist .btn:hover{background:var(--bg)}
+.card-action-sheet .mlist [data-m=del]{border-top:1px solid var(--line)!important;margin-top:8px}
+</style>
+
+
+<style>
+body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #htabs{display:none!important}
+.surface-wrap{max-width:1050px;padding-block:clamp(24px,5vw,64px)}
+.surface-intro h1{text-align:center;font-size:clamp(28px,5vw,42px);margin:0 0 30px}
+.portal-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.portal-choice{display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:16px;border:1px solid #cfdee7;border-radius:24px;background:white;padding:26px;box-shadow:0 5px 0 #dee7ed;font:inherit;color:var(--ink);cursor:pointer}
+.portal-choice b{font-size:29px;display:block}.portal-choice small{font-size:16px;color:#526b79;display:block;max-width:29ch;line-height:1.7}.portal-choice i{font-size:25px;font-style:normal;color:#236e95;align-self:flex-end}
+.portal-art{display:grid;place-items:center;border-radius:18px;height:160px;background:#e4f5ff;color:#1786bf;font-size:80px}
+.portal-art svg{height:110px;max-width:100%;fill:#1aa1e1}.portal-communication .portal-art{background:#e9f5e1}
+.aac-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.aac-heading h1{font-size:clamp(25px,4vw,36px);margin:0}.aac-heading p{color:var(--mut);font-size:15px;margin:6px 0 0}.aac-heading>.btn{flex-shrink:0}
+.aac-language{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:16px}.aac-language .inp{width:auto;min-width:130px;font-size:14px}
+.aac-spoken{font-size:25px;font-weight:700;min-height:50px;margin:0 0 14px;padding:8px 16px;background:#e8f5fc;border-radius:12px}
+.aac-spoken:empty{display:none}
+.aac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px}
+.aac-tile-wrap{position:relative;min-width:0;display:flex}
+.aac-tile{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 12px;border:2px solid #dce6eb;border-radius:20px;background:white;box-shadow:0 4px 0 #dce6eb;font:inherit;color:var(--ink);cursor:pointer;min-height:180px}
+.aac-tile>span,.aac-tile>img{font-size:58px;line-height:1.3;height:76px;max-width:100%;object-fit:contain}
+.aac-tile b{font-size:21px;overflow-wrap:anywhere;text-align:center}.aac-tile i{font-style:normal;color:#32748e}
+.aac-tile small{position:absolute;top:8px;inset-inline-end:8px;font-size:13px;color:#3c7891;display:flex;align-items:center;gap:5px}
+.aac-category-edit{position:absolute;top:8px;inset-inline-end:8px;background:#edf6fb;border:1px solid #b6d4e5;border-radius:10px;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;color:#23688c}
+.aac-add{margin-top:20px}.aac-position{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px}
+.aac-media-pick{display:flex;align-items:center;gap:16px;min-height:90px;background:#edf6fb;border:1px solid #c5dfea;border-radius:14px;width:100%;padding:14px;font:inherit;font-weight:700;color:#265f7b;cursor:pointer}
+.aac-media-pick>span:first-child{font-size:42px}.aac-media-pick>img{width:64px;height:64px;object-fit:contain}
+.aac-form-footer{border-top:1px solid var(--line);padding-top:14px}
+.portal-choice:focus-visible,.aac-tile:focus-visible,.aac-category-edit:focus-visible{outline:3px solid #17739c;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.portal-choice,.aac-tile{transition:transform .16s,border-color .16s}.portal-choice:hover,.aac-tile:hover{transform:translateY(-2px);border-color:#61b9df}.portal-choice:active,.aac-tile:active{transform:translateY(2px)}}
+@media(max-width:700px){
+ .portal-choices{grid-template-columns:1fr;gap:16px}.portal-choice{padding:18px;display:grid;grid-template-columns:84px minmax(0,1fr) 20px;gap:14px;align-items:center}
+ .portal-art{height:92px;font-size:45px}.portal-art svg{height:65px}.portal-choice b{font-size:24px}.portal-choice small{font-size:14px}.portal-choice i{align-self:center}
+ .aac-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.aac-tile{padding:20px 8px;min-height:160px}
+ .aac-tile b{font-size:19px}.aac-tile>span,.aac-tile>img{font-size:48px;height:64px}
+ .aac-heading{flex-wrap:wrap}.aac-heading .btn{min-height:44px}
+ .surface-wrap{padding-inline:16px}.surface-intro h1{margin-bottom:20px}
+ #surface-back{padding:6px 8px;min-width:0}
+}
+</style>
+
+
+<style>
+.shortcut-section{margin-top:34px;border-top:1px solid var(--line);padding-top:20px}
+.shortcut-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.shortcut-heading h2{margin:0;font-size:21px}.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px}
+.shortcut-tile{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;border:1px solid transparent;background:transparent;border-radius:16px;padding:12px 6px;color:var(--ink);cursor:pointer;min-width:0}
+.shortcut-tile>span,.shortcut-tile>img{height:56px;width:56px;object-fit:contain;border-radius:16px;background:#e6f1f7;display:grid;place-items:center;font-size:32px}
+.shortcut-tile>b{text-align:center;font-size:15px;overflow-wrap:anywhere;line-height:1.4}.shortcut-tile small{position:absolute;top:4px;inset-inline-end:4px;display:flex;align-items:center;gap:4px;color:#3a728b;font-size:12px}
+.shortcut-tile:hover{border-color:#c6dae6;background:#fff}.shortcut-tile:focus-visible{outline:3px solid #176c94}
+.shortcut-add>span{background:#fff;border:1px dashed #90b6ca;color:#247299}
+.aac-category-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}.aac-category-tools .settings-back{margin:0}
+@media(max-width:700px){.shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shortcut-tile>b{font-size:14px}}
+</style>
+
+
+<style>
+.aac-heading{position:relative;display:block;padding-inline-end:58px;min-height:48px}
+.aac-heading>.btn{position:absolute;top:0;inset-inline-end:0}
+.shortcut-heading{position:relative;min-height:44px;padding-inline-end:54px}
+.shortcut-heading>[data-shortcut-edit]{position:absolute;inset-inline-end:0;top:0}
 </style>
 
 <script id="app">
@@ -1758,7 +1836,7 @@ async function syncAll(db){
  await syncMedia(db);
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());const ids=new Set();(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){ids.add(r.id);if(!logs.has(r.id)){r._sp=PRIV;logs.set(r.id,r);L.put('log',r)}}});for(const l of logs.values())if(!ids.has(l.id)&&!l._sp)logPut(l)}catch(e){}
  setSync(navigator.onLine===false?'off':'ok');
- if(view==='home')renderHome();
+ if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
 async function login(fromModal){
  const F=window.FBX;if(!F)return toast('ההתחברות עדיין נטענת. נסו שוב בעוד רגע');
@@ -2290,7 +2368,235 @@ $('#b-media').onclick=()=>setTab('files','top');
 
 /* ---------- home ---------- */
 let view='home',curFolder='',tplType='';
-function show(v){view=v;$('#home').hidden=v!=='home';$('#editor').hidden=v!=='editor';document.querySelector('.top').hidden=v==='editor';window.scrollTo(0,0)}
+/* ---------- communication board ---------- */
+const AAC_DEFAULTS=[
+ ['feelings','איך אני מרגיש','😊',[['שמח','😊'],['עצוב','😢'],['כועס','😠'],['מפחד','😨'],['עייף','😴'],['רגוע','😌'],['כואב לי','🤕'],['מתרגש','🤩']]],
+ ['needs','מה אני צריך','💧',[['מים','💧'],['אוכל','🍽️'],['שירותים','🚽'],['מנוחה','🛏️'],['עזרה','🙋'],['הפסקה','⏸️'],['חיבוק','🤗'],['שקט','🤫']]],
+ ['requests','מה אני רוצה להגיד','💬',[['כן','✅'],['לא','❌'],['עוד','➕'],['די','✋'],['בבקשה','🙏'],['תודה','💛'],['אני לא מבין','🤔'],['רוצה לבחור','👉']]],
+ ['people','אנשים','👥',[['אמא','👩'],['אבא','👨'],['מורה','🧑‍🏫'],['חבר','🧑'],['חברה','👩‍🦱'],['אני','🙋'],['משפחה','👪'],['כולם','👥']]],
+ ['activities','מה עושים','🎨',[['לשחק','🧩'],['לצייר','🎨'],['לקרוא','📖'],['לשמוע מוזיקה','🎵'],['לצאת','🚪'],['לשבת','🪑'],['לשטוף ידיים','🧼'],['לדבר','💬']]],
+ ['places','לאן הולכים','🏠',[['בית','🏠'],['כיתה','🏫'],['חצר','🌳'],['גינה','🌷'],['אוכל','🍽️'],['שירותים','🚽'],['חנות','🛒'],['רופא','🧑‍⚕️']]]
+].map(([id,text,emoji,items])=>({id,text,emoji,img:'',items:items.map(([text,emoji],i)=>({id:id+'-'+i,text,emoji,img:''}))}));
+const AAC_TRANSLATIONS={
+ 'שמח':['Happy','Мне радостно'],'עצוב':['Sad','Мне грустно'],'כועס':['Angry','Я злюсь'],'מפחד':['Scared','Мне страшно'],'עייף':['Tired','Я устал'],'רגוע':['Calm','Мне спокойно'],'כואב לי':["I'm in pain",'Мне больно'],'מתרגש':['Excited','Я волнуюсь'],
+ 'מים':['Water','Вода'],'אוכל':['Food','Еда'],'שירותים':['Toilet','Туалет'],'מנוחה':['Rest','Отдых'],'עזרה':['Help','Помощь'],'הפסקה':['Break','Перерыв'],'חיבוק':['Hug','Объятие'],'שקט':['Quiet','Тишина'],
+ 'כן':['Yes','Да'],'לא':['No','Нет'],'עוד':['More','Ещё'],'די':['Enough','Хватит'],'בבקשה':['Please','Пожалуйста'],'תודה':['Thank you','Спасибо'],'אני לא מבין':["I don't understand",'Я не понимаю'],'רוצה לבחור':['I want to choose','Я хочу выбрать'],
+ 'אמא':['Mom','Мама'],'אבא':['Dad','Папа'],'מורה':['Teacher','Учитель'],'חבר':['Friend','Друг'],'חברה':['Friend','Подруга'],'אני':['Me','Я'],'משפחה':['Family','Семья'],'כולם':['Everyone','Все'],
+ 'לשחק':['Play','Играть'],'לצייר':['Draw','Рисовать'],'לקרוא':['Read','Читать'],'לשמוע מוזיקה':['Listen to music','Слушать музыку'],'לצאת':['Go out','Выйти'],'לשבת':['Sit','Сидеть'],'לשטוף ידיים':['Wash hands','Мыть руки'],'לדבר':['Talk','Говорить'],
+ 'בית':['Home','Дом'],'כיתה':['Classroom','Класс'],'חצר':['Yard','Двор'],'גינה':['Garden','Сад'],'חנות':['Shop','Магазин'],'רופא':['Doctor','Врач']
+};
+let aacSpeechSequence=0;
+async function speakBoard(text){
+ hush();const sequence=++aacSpeechSequence,language=META.communicationBoard?.language||'he';
+ try{
+  const translated=language==='he'?text:AAC_TRANSLATIONS[text]?.[language==='en'?0:1]||await trText(text,language);
+  if(sequence!==aacSpeechSequence||view!=='aac')return;
+  const output=aac.querySelector('.aac-spoken');output.textContent=translated;output.lang=LANGS[language].v;output.dir=language==='he'?'rtl':'ltr';aacLast=translated;
+  if(CLOUD&&navigator.onLine!==false){
+   try{
+    const url=await cloudAudio(translated,language,0.95);
+    if(sequence!==aacSpeechSequence||view!=='aac')return;
+    CAUD=new Audio(url);await CAUD.play();return;
+   }catch(error){if(sequence!==aacSpeechSequence||view!=='aac')return}
+  }
+  webSay(translated,language);
+ }catch(error){if(sequence===aacSpeechSequence)toast('התרגום לא נטען. נסו שוב עם חיבור לאינטרנט.')}
+}
+let aacCategory='',aacEditing=false,aacLast='';
+const portal=document.createElement('main');portal.id='portal';portal.hidden=true;document.body.append(portal);
+const aac=document.createElement('main');aac.id='aac';aac.hidden=true;document.body.append(aac);
+const surfaceBack=document.createElement('button');surfaceBack.id='surface-back';surfaceBack.className='btn w sm';surfaceBack.textContent='→ גשר';surfaceBack.hidden=true;surfaceBack.onclick=()=>openPortal();document.querySelector('header.top .wrap').append(surfaceBack);
+function boardData(){return META.communicationBoard?.categories||AAC_DEFAULTS}
+function saveBoard(fn){
+ const categories=clone(boardData());fn(categories);
+ META.communicationBoard={...META.communicationBoard,version:1,categories};metaPut();renderBoard();
+}
+function boardVisual(o){
+ return safeSrc(o.img)?`<img src="${esc(o.img)}" alt="">`:`<span aria-hidden="true">${esc(o.emoji||'💬')}</span>`;
+}
+/* ---------- home shortcuts ---------- */
+let shortcutEditing=false;
+function shortcutData(){return META.shortcuts||[]}
+function shortcutTarget(value){
+ if(value==='board')return {kind:'board'};
+ if(value==='url')return {kind:'url',url:''};
+ const split=value.indexOf(':');return {kind:value.slice(0,split),id:value.slice(split+1)};
+}
+function shortcutValue(target){return target.kind==='url'||target.kind==='board'?target.kind:target.kind+':'+target.id}
+function renderShortcuts(){
+ const list=shortcutData();
+ return `<section class="shortcut-section" aria-label="קיצורי דרך"><div class="shortcut-heading"><h2>קיצורי דרך</h2><button class="btn w ic" data-shortcut-edit title="${shortcutEditing?'סיום עריכה':'עריכת קיצורי דרך'}" aria-label="${shortcutEditing?'סיום עריכת קיצורי דרך':'עריכת קיצורי דרך'}">${ic(shortcutEditing?'chk':'edit')}</button></div>
+ <div class="shortcut-grid">${list.map(item=>`<button class="shortcut-tile" aria-label="${esc((shortcutEditing?'עריכת קיצור הדרך ':'')+item.text)}" data-shortcut="${esc(item.id)}">${boardVisual(item)}<b>${esc(item.text)}</b>${shortcutEditing?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>`).join('')}${shortcutEditing||!list.length?`<button class="shortcut-tile shortcut-add" data-shortcut-add><span aria-hidden="true">＋</span><b>הוספת קיצור דרך</b></button>`:''}</div></section>`;
+}
+function saveShortcut(shortcut){
+ const list=clone(shortcutData()),i=list.findIndex(x=>x.id===shortcut.id);
+ if(i<0)list.push(shortcut);else list[i]=shortcut;
+ META.shortcuts=list;metaPut();closeM();openPortal();
+ requestAnimationFrame(()=>portal.querySelector('[data-shortcut="'+shortcut.id+'"]')?.focus());
+}
+function shortcutForm(initial){
+ const draft=clone(initial||{id:uid(),text:'לוח תקשורת',emoji:'💬',img:'',target:{kind:'board'}});
+ const existing=shortcutData().some(x=>x.id===draft.id);
+ const gamesList=[...new Map([...BUILT,...games.values()].filter(g=>g.kind!=='template'||g.builtin).map(g=>[g.id,g])).values()];
+ const options=[['board','לוח התקשורת'],...boardData().map(c=>['category:'+c.id,c.text]),...gamesList.map(g=>['game:'+g.id,g.title||T[g.type].n]),['url','קישור לאתר']];
+ if(!options.some(([value])=>value===shortcutValue(draft.target)))options.push([shortcutValue(draft.target),'היעד השמור']);
+ modal(`<h3>${existing?'עריכת':'הוספת'} קיצור דרך</h3>
+ <label class="fld"><span>לאן לעבור?</span><select class="inp" id="shortcut-target">${options.map(([value,label])=>`<option value="${esc(value)}" ${value===shortcutValue(draft.target)?'selected':''}>${esc(label)}</option>`).join('')}</select></label>
+ <label class="fld" id="shortcut-url-field" ${draft.target.kind==='url'?'':'hidden'}><span>כתובת האתר</span><input class="inp" id="shortcut-url" type="url" dir="ltr" placeholder="https://" value="${esc(draft.target.url||'')}"></label>
+ <label class="fld"><span>השם שיופיע במסך הכניסה</span><input class="inp" id="shortcut-name" maxlength="80" value="${esc(draft.text)}"></label>
+ <button class="aac-media-pick" data-shortcut-media>${boardVisual(draft)}<span>בחירת תמונה או אימוג׳י ←</span></button>
+ <div class="row aac-form-footer"><button class="btn g" data-shortcut-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" style="color:var(--r)" data-shortcut-remove>הסרה</button>':''}</div>`,e=>{
+  draft.text=$('#shortcut-name').value.trim();
+  const url=$('#shortcut-url').value.trim();if(draft.target.kind==='url')draft.target.url=url;
+  if(e.target.closest('[data-shortcut-media]'))return mediaModal('items.0',{game:{type:'flash',items:[draft],folder:'קיצורי דרך'},onChange:()=>shortcutForm(draft)});
+  if(e.target.closest('[data-shortcut-save]')){
+   if(!draft.text){$('#shortcut-name').focus();return toast('כתבו שם לקיצור הדרך')}
+   if(draft.target.kind==='url'){
+    try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error();draft.target.url=parsed.href}
+    catch(error){$('#shortcut-url').focus();return toast('הוסיפו כתובת שמתחילה ב־https:// או http://')}
+   }
+   return saveShortcut(draft);
+  }
+  if(e.target.closest('[data-shortcut-remove]'))return ask('להסיר את קיצור הדרך? המשחק או הלוח יישארו זמינים.','הסרה',()=>{
+   META.shortcuts=shortcutData().filter(x=>x.id!==draft.id);metaPut();openPortal();
+  },true);
+ });
+ $('#shortcut-target').addEventListener('change',e=>{
+  const previous=draft.target;draft.target=shortcutTarget(e.target.value);
+  $('#shortcut-url-field').hidden=draft.target.kind!=='url';
+  const target=draft.target;
+  let source=target.kind==='category'?boardData().find(c=>c.id===target.id):target.kind==='game'?getG(target.id):null;
+  if(source){
+   draft.text=source.text||source.title||'';draft.emoji=source.emoji||source.items?.find(i=>i.emoji)?.emoji||'🧩';draft.img=source.img||'';$('#shortcut-name').value=draft.text;
+  }else if(target.kind==='board'){draft.text='לוח תקשורת';draft.emoji='💬';draft.img='';$('#shortcut-name').value=draft.text}
+  else if(target.kind==='url'){draft.text='אתר';draft.emoji='🌐';draft.img='';$('#shortcut-name').value=draft.text}
+  const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה או אימוג׳י ←</span>';
+  if(previous.kind==='url'&&target.kind!=='url')$('#shortcut-url').value='';
+ });
+ $('#shortcut-name').focus();
+}
+function pinGame(g){
+ const face=g.items.find(hasVis);
+ shortcutForm({id:uid(),text:g.title||T[g.type].n,emoji:face?.emoji||'🧩',img:face?.img||'',target:{kind:'game',id:g.id}});
+}
+function pinCategory(category){
+ shortcutForm({id:uid(),text:category.text,emoji:category.emoji,img:category.img,target:{kind:'category',id:category.id}});
+}
+function followShortcut(item){
+ const target=item.target;
+ if(target.kind==='game'){
+  const game=getG(target.id);if(!game)return toast('המשחק כבר לא זמין. אפשר לערוך את קיצור הדרך.');
+  const issue=problem(game);if(issue)return toast(issue);
+  play(game,'portal');return;
+ }
+ if(target.kind==='board'||target.kind==='category'){
+  if(target.kind==='category'&&!boardData().some(c=>c.id===target.id))return toast('הקטגוריה כבר לא זמינה. אפשר לערוך את קיצור הדרך.');
+  aacCategory=target.kind==='category'?target.id:'';aacEditing=false;aacLast='';renderBoard();show('aac');return;
+ }
+ if(target.kind==='url'){
+  try{const url=new URL(target.url);if(['https:','http:'].includes(url.protocol))window.open(url.href,'_blank','noopener,noreferrer')}catch(error){toast('הכתובת אינה תקינה. ערכו את קיצור הדרך.')}
+ }
+}
+function openPortal(){hush();aacEditing=false;renderPortal();show('portal')}
+function renderPortal(){
+ portal.innerHTML=`<div class="wrap surface-wrap"><div class="surface-intro"><h1>מה נעשה היום?</h1></div><div class="portal-choices">
+ <button class="portal-choice portal-games" data-enter="games"><div class="portal-art" aria-hidden="true">${ART.memory}</div><span><b>משחקים</b><small>יוצרים, מתאימים ומשחקים ביחד</small></span><i aria-hidden="true">←</i></button>
+ <button class="portal-choice portal-communication" data-enter="aac"><div class="portal-art" aria-hidden="true">💬</div><span><b>לוח תקשורת</b><small>בוחרים תמונה או מילה כדי להגיד מה מרגישים ומה צריכים</small></span><i aria-hidden="true">←</i></button></div>${renderShortcuts()}</div>`;
+}
+portal.addEventListener('click',e=>{
+ if(e.target.closest('[data-shortcut-edit]')){shortcutEditing=!shortcutEditing;renderPortal();return}
+ if(e.target.closest('[data-shortcut-add]'))return shortcutForm();
+ const shortcut=e.target.closest('[data-shortcut]');if(shortcut){
+  const item=shortcutData().find(x=>x.id===shortcut.dataset.shortcut);
+  if(item)return shortcutEditing?shortcutForm(item):followShortcut(item);
+ }
+
+ const target=e.target.closest('[data-enter]')?.dataset.enter;
+ if(target==='games'){show('home');renderHome();setTab('home','top')}
+ if(target==='aac'){aacCategory='';aacEditing=false;aacLast='';renderBoard();show('aac')}
+});
+function renderBoard(){
+ aacSpeechSequence++;hush();
+ const categories=boardData(),category=categories.find(c=>c.id===aacCategory);
+ if(aacCategory&&!category)aacCategory='';
+ aac.innerHTML=`<div class="wrap surface-wrap">
+ <div class="aac-heading"><div><h1 tabindex="-1">${esc(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
+ ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>→ כל הקטגוריות</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
+ <label class="aac-language" for="aac-language">שפת ההקראה <select class="inp" id="aac-language">${Object.entries(LANGS).map(([key,language])=>`<option value="${key}" ${(META.communicationBoard?.language||'he')===key?'selected':''}>${language.n}</option>`).join('')}</select></label>
+ <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[META.communicationBoard?.language||'he'].v}" dir="${(META.communicationBoard?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
+ <div class="aac-grid">${(category?category.items:categories).map(item=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${boardVisual(item)}<b>${esc(item.text)}</b>${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:category?'':'<i aria-hidden="true">←</i>'}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
+ ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>`:''}
+ ${category&&!category.items.length?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
+ </div>`;
+}
+function aacForm(categoryId,itemId,draft){
+ const categories=boardData(),category=categories.find(c=>c.id===categoryId),isCategory=!categoryId;
+ const existing=isCategory?categories.find(c=>c.id===itemId):category?.items.find(i=>i.id===itemId);
+ if(!draft)draft=clone(existing||{id:uid(),text:'',emoji:isCategory?'💬':'',img:'',...(isCategory?{items:[]}: {})});
+ modal(`<h3>${existing?'עריכת':'הוספת'} ${isCategory?'קטגוריה':'כפתור'}</h3>
+ <label class="fld"><span>${isCategory?'שם הקטגוריה':'המילים שיופיעו ויושמעו'}</span><input class="inp" id="aac-label" maxlength="100" value="${esc(draft.text)}"></label>
+ <button class="aac-media-pick" data-aac-media>${boardVisual(draft)}<span>${draft.img||draft.emoji?'החלפת תמונה או אימוג׳י':'בחירת תמונה או אימוג׳י'} ←</span></button>
+ ${isCategory?'':`<label class="fld"><span>קטגוריה</span><select class="inp" id="aac-destination">${categories.map(c=>`<option value="${esc(c.id)}" ${c.id===categoryId?'selected':''}>${esc(c.text)}</option>`).join('')}</select></label>`}
+ ${existing?`<div class="aac-position"><button class="btn w sm" data-aac-shift="-1">→ העברה להתחלה</button><button class="btn w sm" data-aac-shift="1">העברה לסוף ←</button></div>`:''}
+ <div class="row aac-form-footer"><button class="btn g" data-aac-save>שמירה</button><button class="btn w" data-close>ביטול</button>${existing?'<button class="btn w" data-aac-remove style="color:var(--r)">מחיקה</button>':''}</div>`,e=>{
+  const field=$('#aac-label');draft.text=field.value.trim();
+  if(e.target.closest('[data-aac-media]')){
+   return mediaModal('items.0',{game:{type:'flash',items:[draft],folder:'לוח תקשורת'},onChange:()=>aacForm(categoryId,itemId,draft)});
+  }
+  if(e.target.closest('[data-aac-save]')){
+   if(!draft.text){field.focus();return toast('כתבו מילה או משפט קצר')}
+   const destination=$('#aac-destination')?.value;
+   saveBoard(list=>{
+    if(isCategory){const i=list.findIndex(c=>c.id===itemId);if(i<0)list.push(draft);else list[i]=draft}
+    else{
+     const source=list.find(c=>c.id===categoryId),target=list.find(c=>c.id===destination);if(!source||!target)return;
+     const index=source.items.findIndex(i=>i.id===itemId);
+     if(source===target&&index>=0)source.items[index]=draft;
+     else{if(index>=0)source.items.splice(index,1);target.items.push(draft)}
+    }
+   });closeM();return;
+  }
+  if(e.target.closest('[data-aac-remove]')){
+   return ask(isCategory?'למחוק את הקטגוריה ואת הכפתורים שבה?':'למחוק את הכפתור?','מחיקה',()=>{
+    saveBoard(list=>{const items=isCategory?list:list.find(c=>c.id===categoryId)?.items;if(!items)return;const i=items.findIndex(x=>x.id===itemId);if(i>=0)items.splice(i,1)});
+   },true);
+  }
+  const shift=e.target.closest('[data-aac-shift]');
+  if(shift){
+   saveBoard(list=>{const items=isCategory?list:list.find(c=>c.id===categoryId)?.items;if(!items)return;const i=items.findIndex(x=>x.id===itemId);if(i<0)return;const [item]=items.splice(i,1);items.splice(+shift.dataset.aacShift<0?0:items.length,0,item)});closeM();
+  }
+ });
+ $('#modal .sheet').classList.add('aac-form');
+ $('#aac-label').focus();
+}
+aac.addEventListener('change',e=>{
+ if(e.target.id==='aac-language'){
+  META.communicationBoard={...META.communicationBoard,version:1,categories:clone(boardData()),language:e.target.value};
+  metaPut();aacLast='';renderBoard();aac.querySelector('#aac-language').focus();
+ }
+});
+aac.addEventListener('click',e=>{
+ if(e.target.closest('[data-aac-pin]')){const category=boardData().find(c=>c.id===aacCategory);if(category)return pinCategory(category)}
+
+ if(e.target.closest('[data-aac-edit]')){aacEditing=!aacEditing;renderBoard();return}
+ if(e.target.closest('[data-aac-back]')){aacCategory='';aacLast='';renderBoard();aac.querySelector('h1').focus();return}
+ if(e.target.closest('[data-aac-add]'))return aacForm(aacCategory,null);
+ const categoryEdit=e.target.closest('[data-aac-category-edit]');if(categoryEdit)return aacForm('',categoryEdit.dataset.aacCategoryEdit);
+ const cat=e.target.closest('[data-aac-category]');
+ if(cat){aacCategory=cat.dataset.aacCategory;aacLast='';renderBoard();aac.querySelector('h1').focus();return}
+ const phrase=e.target.closest('[data-phrase]');
+ if(phrase){
+  if(aacEditing)return aacForm(aacCategory,phrase.dataset.phrase);
+  const item=boardData().find(c=>c.id===aacCategory)?.items.find(i=>i.id===phrase.dataset.phrase);
+  if(item){aacLast=item.text;aac.querySelector('.aac-spoken').textContent=item.text;speakBoard(item.text)}
+ }
+});
+function show(v){
+ if(view==='aac'&&v!=='aac'){aacSpeechSequence++;hush()}
+ view=v;$('#home').hidden=v!=='home';$('#editor').hidden=v!=='editor';
+ portal.hidden=v!=='portal';aac.hidden=v!=='aac';document.body.dataset.surface=v;
+ surfaceBack.hidden=!['home','aac'].includes(v);document.querySelector('.top').hidden=v==='editor';window.scrollTo(0,0)
+}
 const TGROUPS=[{n:'זיכרון ותשומת לב',e:'🧠',k:['memory','shadow','vanish','find']},{n:'שפה, מילים והקשבה',e:'🔤',k:['match','spell','listen','flash','quiz','tf']},{n:'חשבון, כסף וזמן',e:'🔢',k:['count','math','more','money','clock']},{n:'חשיבה, מיון וסדר',e:'🧩',k:['sort','order','odd','pattern']},{n:'משחקי כיתה ותנועה',e:'🎉',k:['wheel','snakes','balloon','puzzle']}];
 const CATEGORY_ART=["<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><filter id=\"c0\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"7\" stdDeviation=\"7\" flood-color=\"#123a52\" flood-opacity=\".17\"/></filter></defs><g filter=\"url(#c0)\"><g transform=\"translate(70 40) rotate(-6)\"><rect width=\"52\" height=\"64\" rx=\"12\" fill=\"#1cb0f6\"/><text x=\"26\" y=\"44\" font-family=\"Rubik,Arial\" font-size=\"30\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">?</text></g><g transform=\"translate(128 48) rotate(4)\"><rect width=\"52\" height=\"64\" rx=\"12\" fill=\"#fff\"/><path transform=\"translate(26 32) scale(1.6)\" d=\"M0-10 3-3 10-3 4 2 6 10 0 5-6 10-4 2-10-3-3-3Z\" fill=\"#ffc800\"/></g><g transform=\"translate(186 40) rotate(-3)\"><rect width=\"52\" height=\"64\" rx=\"12\" fill=\"#fff\"/><path transform=\"translate(26 32) scale(1.6)\" d=\"M0-10 3-3 10-3 4 2 6 10 0 5-6 10-4 2-10-3-3-3Z\" fill=\"#ffc800\"/></g><g transform=\"translate(244 48) rotate(7)\"><rect width=\"52\" height=\"64\" rx=\"12\" fill=\"#1cb0f6\"/><text x=\"26\" y=\"44\" font-family=\"Rubik,Arial\" font-size=\"30\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">?</text></g><g transform=\"translate(120 110) rotate(3)\"><rect width=\"52\" height=\"48\" rx=\"12\" fill=\"#ce82ff\"/><text x=\"26\" y=\"34\" font-family=\"Rubik,Arial\" font-size=\"24\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">?</text></g><g transform=\"translate(190 112) rotate(-5)\"><rect width=\"52\" height=\"48\" rx=\"12\" fill=\"#fff\"/><circle cx=\"26\" cy=\"24\" r=\"12\" fill=\"#ff4b4b\"/></g></g></svg>", "<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><filter id=\"c1\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"7\" stdDeviation=\"7\" flood-color=\"#123a52\" flood-opacity=\".17\"/></filter></defs><g filter=\"url(#c1)\"><g transform=\"translate(70 24) rotate(-6)\"><rect width=\"96\" height=\"120\" rx=\"22\" fill=\"#fff\"/><circle cx=\"48\" cy=\"52\" r=\"26\" fill=\"#ff4b4b\"/><path d=\"M48 28 Q52 16 62 14\" stroke=\"#6d4c41\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><text x=\"48\" y=\"104\" font-family=\"Rubik,Arial\" font-size=\"20\" font-weight=\"700\" fill=\"#26323a\" text-anchor=\"middle\">תפוח</text></g><g transform=\"translate(184 72) rotate(4)\"><rect width=\"38\" height=\"46\" rx=\"10\" fill=\"#58cc02\"/><text x=\"19\" y=\"32\" font-family=\"Rubik,Arial\" font-size=\"24\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">ח</text></g><g transform=\"translate(228 78) rotate(-5)\"><rect width=\"38\" height=\"46\" rx=\"10\" fill=\"#ff9600\"/><text x=\"19\" y=\"32\" font-family=\"Rubik,Arial\" font-size=\"24\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">ו</text></g><g transform=\"translate(272 72) rotate(6)\"><rect width=\"38\" height=\"46\" rx=\"10\" fill=\"#1cb0f6\"/><text x=\"19\" y=\"32\" font-family=\"Rubik,Arial\" font-size=\"24\" font-weight=\"800\" fill=\"#fff\" text-anchor=\"middle\">פ</text></g></g></svg>", "<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><filter id=\"c2\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"7\" stdDeviation=\"7\" flood-color=\"#123a52\" flood-opacity=\".17\"/></filter></defs><g filter=\"url(#c2)\"><g transform=\"translate(60 40) rotate(-5)\"><rect width=\"150\" height=\"84\" rx=\"22\" fill=\"#fff\"/><text x=\"75\" y=\"56\" font-family=\"Rubik,Arial\" font-size=\"34\" font-weight=\"800\" fill=\"#1cb0f6\" text-anchor=\"middle\" direction=\"ltr\" unicode-bidi=\"bidi-override\">2+3=5</text></g><g transform=\"translate(230 30) rotate(8)\"><rect width=\"84\" height=\"84\" rx=\"42\" fill=\"#fff\"/><circle cx=\"42\" cy=\"42\" r=\"32\" fill=\"none\" stroke=\"#ff9600\" stroke-width=\"6\"/><path d=\"M42 42V22M42 42h14\" stroke=\"#26323a\" stroke-width=\"6\" stroke-linecap=\"round\"/></g><circle cx=\"110\" cy=\"150\" r=\"15\" fill=\"#ffc800\" stroke=\"#e6a800\" stroke-width=\"3\"/><circle cx=\"144\" cy=\"150\" r=\"15\" fill=\"#ffc800\" stroke=\"#e6a800\" stroke-width=\"3\"/><circle cx=\"178\" cy=\"150\" r=\"15\" fill=\"#ffc800\" stroke=\"#e6a800\" stroke-width=\"3\"/><text x=\"110\" y=\"156\" font-family=\"Rubik,Arial\" font-size=\"14\" font-weight=\"800\" fill=\"#a06d00\" text-anchor=\"middle\">₪</text></g></svg>", "<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><filter id=\"c3\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"7\" stdDeviation=\"7\" flood-color=\"#123a52\" flood-opacity=\".17\"/></filter></defs><g filter=\"url(#c3)\"><g transform=\"translate(70 60) rotate(-4)\"><rect width=\"100\" height=\"90\" rx=\"22\" fill=\"#fff\"/><circle cx=\"34\" cy=\"40\" r=\"14\" fill=\"#ff4b4b\"/><circle cx=\"66\" cy=\"40\" r=\"14\" fill=\"#ff4b4b\"/><rect x=\"18\" y=\"68\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#ff4b4b\"/></g><g transform=\"translate(200 60) rotate(5)\"><rect width=\"100\" height=\"90\" rx=\"22\" fill=\"#fff\"/><rect x=\"22\" y=\"28\" width=\"24\" height=\"24\" rx=\"6\" fill=\"#58cc02\"/><rect x=\"54\" y=\"28\" width=\"24\" height=\"24\" rx=\"6\" fill=\"#58cc02\"/><rect x=\"18\" y=\"68\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#58cc02\"/></g><path d=\"M120 20v24m-10-10 10 10 10-10M250 20v24m-10-10 10 10 10-10\" stroke=\"#1cb0f6\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>", "<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><defs><filter id=\"c4\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"160%\"><feDropShadow dx=\"0\" dy=\"7\" stdDeviation=\"7\" flood-color=\"#123a52\" flood-opacity=\".17\"/></filter></defs><g filter=\"url(#c4)\"><g transform=\"translate(120 90)\"><circle r=\"62\" fill=\"#fff\"/><path d=\"M0 0 L54.0 0.0 A54 54 0 0 1 27.0 46.8Z\" fill=\"#ff4b4b\"/><path d=\"M0 0 L27.0 46.8 A54 54 0 0 1 -27.0 46.8Z\" fill=\"#ff9600\"/><path d=\"M0 0 L-27.0 46.8 A54 54 0 0 1 -54.0 -0.0Z\" fill=\"#ffc800\"/><path d=\"M0 0 L-54.0 -0.0 A54 54 0 0 1 -27.0 -46.8Z\" fill=\"#58cc02\"/><path d=\"M0 0 L-27.0 -46.8 A54 54 0 0 1 27.0 -46.8Z\" fill=\"#1cb0f6\"/><path d=\"M0 0 L27.0 -46.8 A54 54 0 0 1 54.0 0.0Z\" fill=\"#ce82ff\"/><circle r=\"10\" fill=\"#fff\"/><path d=\"M-10 -70 L10 -70 L0 -52Z\" fill=\"#26323a\"/></g><g transform=\"translate(224 62) rotate(12)\"><rect width=\"76\" height=\"76\" rx=\"16\" fill=\"#fff\"/><circle cx=\"20\" cy=\"20\" r=\"7\" fill=\"#26323a\"/><circle cx=\"56\" cy=\"20\" r=\"7\" fill=\"#26323a\"/><circle cx=\"38\" cy=\"38\" r=\"7\" fill=\"#26323a\"/><circle cx=\"20\" cy=\"56\" r=\"7\" fill=\"#26323a\"/><circle cx=\"56\" cy=\"56\" r=\"7\" fill=\"#26323a\"/></g></g></svg>"];
 const CATEGORY_EXAMPLES=["זיכרון, צללים ומה נעלם", "מילים, התאמה וזיהוי צלילים", "ספירה, קניות וקריאת שעון", "מיון, רצפים וסידור שלבים", "גלגל מזל, פאזל ומשחקי תנועה"];
@@ -2324,7 +2630,7 @@ function setTab(t,scroll){if(t==='new'){newGameModal();return}if(t==='admin'){if
  if(scroll)window.scrollTo({top:0,behavior:'auto'})}
 $('#htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b)setTab(b.dataset.ht,true)});
 $('#b-new').onclick=()=>newGameModal();
-$('#home-link')&&$('#home-link').addEventListener('click',e=>{e.preventDefault();if(view!=='home'){show('home');renderHome()}setTab('home','top')});
+$('#home-link')?.addEventListener('click',e=>{e.preventDefault();if(!KIOSK)openPortal()});
 const count=g=>['math','more','pattern','odd','vanish'].includes(g.type)?(+g.rounds||6):g.type==='clock'?g.items.length:g.items.filter(hasFace).length;
 function faces(g){
  const fs=[];for(const o of g.items){if(safeSrc(o.img))fs.push(`<span class="fx"><img src="${esc(safeSrc(o.img))}" alt=""></span>`);else if(o.emoji)fs.push(`<span class="fx">${esc(o.emoji)}</span>`);else if(o.text)fs.push(`<span class="fx t">${esc(o.text.slice(0,14))}</span>`);if(fs.length>=3)break}
@@ -2561,10 +2867,11 @@ function moreMenu(g){
   <button class="btn w" data-m="dup">${ic('copy')}שכפול</button>
   ${tpl?'':'<button class="btn w" data-m="tpl">שמירה כתבנית</button>'}
   ${OWNER?`<button class="btn w" data-m="pub">${g.pub?'הסרה מהספרייה המשותפת':'שיתוף בספרייה המשותפת'}</button>`:''}
-  <button class="btn w" data-m="exp">ייצוא לגיבוי</button>
+  <button class="btn w" data-m="shortcut">${ic('plus')}קיצור דרך לגשר</button><button class="btn w" data-m="exp">ייצוא לגיבוי</button>
   <button class="btn w" data-m="del" style="color:var(--r)">${ic('del')}מחיקה</button></div>
   <div class="row"><button class="btn w" data-close>סגירה</button></div>`,e=>{
   const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closeM();
+  if(m==='shortcut')pinGame(g);
   if(m==='edit')edit(g);
   if(m==='conv')convertModal(g);
   if(m==='print')printModal(g);
@@ -2576,6 +2883,7 @@ function moreMenu(g){
   if(m==='exp')exportGames([g],(g.title||'משחק'));
   if(m==='del')ask(`למחוק את "${g.title||'משחק ללא שם'}"?`,'מחיקה',()=>{const keep=clone(games.get(g.id)||g);remove(g.id);renderHome();toast('המשחק נמחק',['ביטול',()=>{delete keep._sp;persist(keep);renderHome()}])},true);
  });
+ $('#modal .sheet').classList.add('card-action-sheet');
 }
 
 /* ---------- files ---------- */
@@ -2613,7 +2921,7 @@ function importModal(){modal(`<h3>ייבוא משחקים</h3><p class="hint">ב
  if(e.target.closest('[data-paste]')){const v=$('#impt').value;closeM();importText(v)}
 })}
 $('#fjson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;closeM();importText(await f.text())};
-$('#home-link').onclick=e=>{e.preventDefault();if(view!=='home'){show('home');renderHome()}};
+
 
 /* ---------- editor ---------- */
 let STEPMEM={};try{STEPMEM=JSON.parse(localStorage.getItem('mk_steps')||'{}')}catch(e){}
@@ -2967,7 +3275,7 @@ const TAB={
   ${g.colorMode==='one'||g.type==='memory'?`<h4>${g.type==='memory'?'צבע גב הקלפים':'הצבע המשותף'}</h4><div class="pal">${P.map(c=>`<button ${g.colorMode==='none'?'disabled':''} data-a="col" data-v="${c}" class="${g.color===c?'on':''}" style="background:${c}" aria-label="${editorColors[c]}" title="${editorColors[c]}" aria-pressed="${g.color===c}"></button>`).join('')}</div>${g.type==='memory'&&g.colorMode==='none'?'<p class="hint">ללא תוספת צבע, גב הקלפים אפור.</p>':''}`:''}
   ${g.colorMode==='item'?'<p class="hint">לצבע של פריט אחד, לחצו על נקודת הצבע לידו בתוכן המשחק.</p><button class="btn w sm" data-a="recolor">בחירת צבעים חדשים לכל הפריטים</button>':''}`,'השוו את שלוש האפשרויות לפני הבחירה')}
 
-  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',8],['','לפי הסגנון',+(THEMES[g.theme]||THEMES.fun).rad.replace('px','')],['pill','עגול מאוד',34]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shape-example" style="border-radius:${r}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>${H4('עומק הכרטיס','depth')}${`<div class="chips depth-options">${[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']].map(([v,label])=>`<button class="chip ${(g.depth||'')===v?'on':''}" data-set="depth" data-v="${v}" aria-pressed="${(g.depth||'')===v}"><span class="depth-example ${v==='flat'||(!v&&(THEMES[g.theme]||THEMES.fun).flat)?'flat':''}" aria-hidden="true">א</span><b>${label}</b></button>`).join('')}</div>`}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${ff},sans-serif"><span class="font-example" aria-hidden="true">שָׁלוֹם</span><b>${l}</b></button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
+  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',8],['','לפי הסגנון',+(THEMES[g.theme]||THEMES.fun).rad.replace('px','')],['pill','עגול מאוד',34]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shape-example" style="border-radius:${r}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>${H4('עומק הכרטיס','depth')}${`<div class="chips depth-options">${[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']].map(([v,label])=>`<button class="chip ${(g.depth||'')===v?'on':''}" data-set="depth" data-v="${v}" aria-pressed="${(g.depth||'')===v}"><span class="depth-example ${v==='flat'||(!v&&(THEMES[g.theme]||THEMES.fun).flat)?'flat':''}" aria-hidden="true">א</span><b>${label}</b></button>`).join('')}</div>`}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${esc(ff)},sans-serif"><span class="font-example" aria-hidden="true">שָׁלוֹם</span><b>${l}</b></button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
   ${sec('screen','מה התלמיד יראה במסך?',`${tog('showTitle','שם המשחק למעלה','screen')}${tog('showBar','פס התקדמות')}`,'פחות דברים = פחות הסחות')}
   </div>${stepNav()}`;
  },
@@ -3004,7 +3312,7 @@ const TAB={
   <button class="btn g" data-a="play" ${pr?'disabled':''}>${ic('play')}הפעלה בכיתה</button>
   ${sec('delivery','שליחה לתלמיד',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`,'קישור, קוד לסריקה או עותק להורדה')}
   <div class="share-print"><button class="area-link" data-a="print" ${pr?'disabled':''}><span><b>להדפיס לכיתה</b><small>בחירת תוצר וגודל הדפסה</small></span><span aria-hidden="true">←</span></button></div>
-  <details class="maker-extra"><summary>שימוש חוזר ושיתוף עם מורות</summary><div class="bigacts"><button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button><button class="bact" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></details>
+  <details class="maker-extra"><summary>שימוש חוזר ושיתוף עם מורות</summary><div class="bigacts"><button class="bact" data-a="shortcut"><b>קיצור דרך לגשר</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button><button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button><button class="bact" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></details>
   <details class="maker-extra"><summary>סידור בתיקייה</summary><div class="fld folder-field"><div class="h4r"><label for="game-folder">תיקייה ${g.kind==='template'?'לתבנית':'למשחק'} <small>(לא חובה)</small></label><button class="hb" data-help="folder" aria-label="למה לבחור תיקייה?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
   <div class="tipw" id="folder-explanation" hidden><div><div class="tip">${g.kind==='template'?'התיקייה מרכזת תבניות לפי נושא.':'בלשונית ״המשחקים שלי״ אפשר לבחור תיקייה ולראות יחד את כל המשחקים ששייכים אליה.'} אפשר לבחור שם קיים או להקליד שם חדש. גם אם משאירים את השדה ריק, ${g.kind==='template'?'התבנית נשמרת':'המשחק נשמר'}.</div></div></div>
   ${inp('folder',g.folder,'למשל, רגשות','id="game-folder" list="fl-list"')}<datalist id="fl-list">${folders.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div></details>
@@ -3139,25 +3447,33 @@ function bulkLib(){
  };
  draw();
 }
-function mediaModal(p){
- const o=getP(E,p);let tab=safeSrc(o.img)?'img':(MEDIA.size?'mine':'lib');
+function mediaModal(p,context){
+ const game=context?.game||E;const commit=()=>{if(context){closeM();context.onChange()}else{change();closeM()}};
+ const o=getP(game,p);let tab=safeSrc(o.img)?'img':(MEDIA.size?'mine':'lib');
  const pn=(LIB.find(l=>l.e===o.emoji)||{}).n,emp=v=>!v||v===pn;
- const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(E.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(E.type)&&emp(o.text))o.text=x.n};
- const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});change();closeM()};
+ const auto=x=>{if(p.startsWith('cols.')){if(emp(o.title))o.title=x.n}else if(p.includes('.opts.')||p.endsWith('.b')){if(emp(o.text))o.text=x.n}else if(game.type==='match'){if(emp(o.b.text))o.b.text=x.n}else if(!['quiz','count','snakes'].includes(game.type)&&emp(o.text))o.text=x.n};
+ const pickMine=m=>{o.img=m.img;o.emoji='';auto({n:m.name});commit()};
  const draw=()=>{
   modal(`<h3>תמונה, סרטון או אימוג׳י</h3><div class="mtabs" role="tablist"><button class="${tab==='lib'?'on':''}" data-mt="lib" role="tab" aria-selected="${tab==='lib'}">${ic('dots')}אימוג׳י</button><button class="${tab==='mine'?'on':''}" data-mt="mine" role="tab" aria-selected="${tab==='mine'}">${ic('bmark')}התמונות שלי</button><button class="${tab==='img'?'on':''}" data-mt="img" role="tab" aria-selected="${tab==='img'}">${ic('image')}העלאה חדשה</button></div>
   <div class="media-content">${tab==='lib'?libHTML(false)+'<p class="hint" style="margin:8px 0 0">בלחיצה על אימוג׳י גם השם שלו נכתב לבד, אם השדה ריק.</p>':tab==='mine'?mineHTML(null,'pick')+'':`<div class="mprev" id="mprev">${safeSrc(o.img)?`<img src="${esc(safeSrc(o.img))}" alt="">`:'<span style="font-size:15px;color:var(--mut)">עוד אין תמונה</span>'}</div><div class="row" style="justify-content:center;margin:0"><button class="btn g" data-up>${ic('image')}${safeSrc(o.img)?'החלפה':'בחירת תמונה או סרטון מהמחשב'}</button></div><details class="media-filter"><summary>הוספת סרטון מיוטיוב</summary><div class="ytrow"><input class="inp" id="ytin" placeholder="או הדביקו כאן קישור לסרטון ביוטיוב" dir="ltr"><button class="btn w" data-yt>הוספה</button></div></details><p class="hint" style="text-align:center;margin-top:10px">אפשר גם לגרור תמונות לאזור ההעלאה בעורך, או להדביק תמונה (Ctrl+V).</p>`}
-  </div><div class="row media-footer">${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
+  </div><div class="row media-footer">
+  ${context?'<button class="btn w" data-media-return>→ חזרה לכפתור</button>':''}${o.img||o.emoji?'<button class="btn w" data-rm>הסרה</button>':''}<span style="flex:1"></span><button class="btn" data-close>סיום</button></div>`,e=>{
+   if(e.target.closest('[data-media-return]')){closeM();return context.onChange()}
    const mt=e.target.closest('[data-mt]');if(mt){tab=mt.dataset.mt;return draw()}
    if(tab==='lib'&&h&&h(e))return;
    if(tab==='mine'){if(mineCommon(e,draw))return;const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);window._pk=setTimeout(()=>{const m=MEDIA.get(it.dataset.mi);if(m)pickMine(m)},230);return}}
+   if(e.target.closest('[data-up]')&&context){
+    const input=document.createElement('input');input.type='file';input.accept='image/*';
+    input.onchange=async()=>{const file=input.files[0];if(!file)return;const picker=$('#modal .sheet');try{o.img=await procImg(file);o.emoji='';auto({n:nameOf(file)});addToLib(o.img,o.text||nameOf(file),game.folder);if(picker?.isConnected)commit();else toast('התמונה נשמרה באחסון')}catch(error){toast('התמונה לא נטענה')}};
+    input.click();return;
+   }
    if(e.target.closest('[data-up]')){pickTarget=p;$('#fimg').multiple=false;$('#fimg').click()}
-   if(e.target.closest('[data-rm]')){o.img='';o.emoji='';change();closeM()}
-   if(e.target.closest('[data-yt]')){const id=ytId($('#ytin').value);if(!id)return toast('זה לא נראה כמו קישור של יוטיוב');o.img=ytThumb(id);o.emoji='';addToLib(o.img,o.text||'סרטון',E.folder||'כללי');change();closeM()}
+   if(e.target.closest('[data-rm]')){o.img='';o.emoji='';commit()}
+   if(e.target.closest('[data-yt]')){const id=ytId($('#ytin').value);if(!id)return toast('זה לא נראה כמו קישור של יוטיוב');o.img=ytThumb(id);o.emoji='';addToLib(o.img,o.text||'סרטון',game.folder||'כללי');commit()}
   });
   $('#modal .sheet').classList.add('wide','media-sheet');
   mDbl=tab==='mine'?(e=>{const it=e.target.closest('[data-mi]');if(it){clearTimeout(window._pk);mediaPreview(it.dataset.mi,draw,pickMine)}}):null;
-  const h=tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);change();closeM()}):null;
+  const h=tab==='lib'?bindLib(null,x=>{o.emoji=x.e;o.img='';auto(x);addRecent([x]);commit()}):null;
  };
  draw();
 }
@@ -3652,6 +3968,7 @@ ed.addEventListener('click',e=>{
  if(a==='bgimg'){pickTarget='@bg';$('#fimg').multiple=false;return $('#fimg').click()}
  if(a==='bgrm'){E.bgImg='';return change()}
  if(a==='media')return mediaModal(p);
+ if(a==='shortcut'){persist(E);return pinGame(E)}
  if(a==='conv'){persist(E);return convertModal(clone(E))}
  if(a==='print'){persist(E);return printModal(clone(E))}
  if(a==='comm'){persist(E);return commPublish(games.get(E.id)||clone(E))}
@@ -3851,7 +4168,7 @@ function exitPlay(){
  $('#play').hidden=true;$('#play').innerHTML='';document.body.style.overflow='';S.g=null;
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  try{if(location.hash)location.replace('#')}catch(e){}
- if(S.from==='editor'&&E)show('editor');else{show('home');renderHome()}
+ if(S.from==='editor'&&E)show('editor');else if(S.from==='portal')openPortal();else{show('home');renderHome()}
 }
 let holdT;
 $('#play').addEventListener('pointerdown',e=>{const x=e.target.closest('#p-x');if(!x||!S.g||!S.g.lockExit)return;x.classList.add('holding');holdT=setTimeout(()=>{x.classList.remove('holding');x.dataset.done='1';exitPlay()},1150)});
@@ -4370,6 +4687,7 @@ async function start(hot){
  for(const m of await L.all('media'))if(m&&m.id&&(!m._sp||!lastPath||m._sp===lastPath))MEDIA.set(m.id,m);
  const m=(await L.all('meta')).find(x=>x.id==='main');if(m)META={...META,...m};
  renderHome();
+ if(hot?.v!=='editor'&&!location.hash&&view==='home'){renderPortal();show('portal')}
  if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
  route();
  renderAcct();refreshGate();
