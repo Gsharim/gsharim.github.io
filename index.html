@@ -2298,9 +2298,10 @@ document.addEventListener('click',e=>{
 /* ---------- small ui ---------- */
 /* ---------- access: approval by the site admin ---------- */
 const ADMIN_EMAIL='itayleor1408@gmail.com';
+const ADMIN_EMAILS=new Set([ADMIN_EMAIL,'batelronaramon@gmail.com']);
 const EMAILJS={pk:'KNbe0MnyJapu7akXI',svc:'service_6okjoih',tpl:'template_barzqac'}; /* filled after the EmailJS account is set up */
 let MEMBER=null;
-function isAdminU(u){return !!(u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL&&u.emailVerified!==false)}
+function isAdminU(u){return !!(u&&u.email&&ADMIN_EMAILS.has(u.email.trim().toLowerCase())&&u.emailVerified!==false)}
 function isAdmin(){return isAdminU(AUTH)}
 function canCreate(){if(!window.FBX)return true;return isAdmin()||MEMBER==='approved'}
 async function memberCheck(F,u){
@@ -2332,8 +2333,8 @@ let ADM={m:[],f:[],q:'',busy:false};
 async function admCount(){const F=window.FBX;if(!F)return;try{const r=await F.db.collection('members').getFresh();ADM.m=r.docs.map(d=>({...d.data(),uid:d.id}));const n=ADM.m.filter(x=>x.status==='pending').length;const b=$('#admbadge');if(b){b.hidden=!n;b.textContent=n}}catch(e){}}
 async function renderAdmin(){const el=$('#adm'),F=window.FBX;if(!el||!F||!isAdmin())return;
  if(!ADM.m.length)el.innerHTML='<div class="admload">טוען…</div>';
- try{const [m,f]=await Promise.all([F.db.collection('members').getFresh(),F.db.collection('feedback').getFresh().catch(()=>({docs:[]}))]);
-  ADM.m=m.docs.map(d=>({...d.data(),uid:d.id}));ADM.f=f.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.date||0)-(a.date||0))}catch(e){el.innerHTML='<div class="admload">לא הצלחנו לטעון. בדקו חיבור ונסו שוב.</div>';return}
+ try{const [m,f]=await Promise.all([F.db.collection('members').getFresh(),F.db.collection('feedback').getFresh()]);
+  ADM.m=m.docs.map(d=>({...d.data(),uid:d.id}));ADM.f=f.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.date||0)-(a.date||0))}catch(e){el.innerHTML='<div class="admload">'+(String(e?.code||'').includes('permission-denied')?'אין הרשאת ניהול בשרת לחשבון הזה. יש לעדכן את הרשאות Firestore.':'לא הצלחנו לטעון. בדקו חיבור ונסו שוב.')+'</div>';return}
  drawAdmin()}
 function admDate(t){if(!t)return '—';const d=new Date(t),days=Math.floor((Date.now()-t)/864e5);return days<1?'היום':days<2?'אתמול':days<30?'לפני '+days+' ימים':d.toLocaleDateString('he-IL')}
 function drawAdmin(){const el=$('#adm');if(!el)return;
@@ -2345,7 +2346,7 @@ function drawAdmin(){const el=$('#adm');if(!el)return;
  el.innerHTML=`<div class="admh"><h2>ניהול</h2><div class="admstats"><span><b>${ADM.m.filter(x=>x.status==='approved').length}</b> מאושרים</span><span><b>${pend.length}</b> ממתינים</span><span><b>${ADM.f.length}</b> דיווחים</span></div></div>
  ${pend.length?`<section class="admsec"><h3>בקשות הצטרפות</h3><div class="admpend">${pend.map(x=>`<div class="apc">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}</b><span>${esc(x.email)}</span><small>ביקש ${admDate(x.created)}</small></div><div class="apb"><button class="btn g sm" data-aok="${x.uid}">אישור</button><button class="btn w sm" data-ano="${x.uid}">דחייה</button></div></div>`).join('')}</div></section>`:''}
  <section class="admsec"><div class="admsh"><h3>משתמשים</h3><input class="search" id="admq" type="search" placeholder="חיפוש לפי שם או אימייל" value="${esc(ADM.q)}"></div>
- ${rest.length?`<div class="admlist">${rest.map(x=>`<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}${x.email&&x.email.toLowerCase()===ADMIN_EMAIL?' <i class="ame">אני</i>':''}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status]||x.status}</span><span class="aseen" title="פעילות אחרונה">${admDate(x.lastSeen)}</span>${x.email&&x.email.toLowerCase()===ADMIN_EMAIL?'<span class="amenu-sp"></span>':`<div class="aact">${x.status==='blocked'?`<button class="flink" data-aok="${x.uid}">החזרת גישה</button>`:`<button class="flink" data-ablk="${x.uid}">חסימה</button>`}<button class="flink red" data-adel="${x.uid}">הסרה</button></div>`}</div>`).join('')}</div>`:`<p class="admempty">${q?'לא נמצאו משתמשים':'עוד אין משתמשים מאושרים'}</p>`}</section>
+ ${rest.length?`<div class="admlist">${rest.map(x=>`<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}${isAdminU({...x,emailVerified:true})?' <i class="ame">'+(x.email.toLowerCase()===AUTH?.email?.toLowerCase()?'אני':'ניהול')+'</i>':''}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status]||x.status}</span><span class="aseen" title="פעילות אחרונה">${admDate(x.lastSeen)}</span>${isAdminU({...x,emailVerified:true})?'<span class="amenu-sp"></span>':`<div class="aact">${x.status==='blocked'?`<button class="flink" data-aok="${x.uid}">החזרת גישה</button>`:`<button class="flink" data-ablk="${x.uid}">חסימה</button>`}<button class="flink red" data-adel="${x.uid}">הסרה</button></div>`}</div>`).join('')}</div>`:`<p class="admempty">${q?'לא נמצאו משתמשים':'עוד אין משתמשים מאושרים'}</p>`}</section>
  <section class="admsec"><h3>באגים ובקשות</h3>${ADM.f.length?`<div class="admfb">${ADM.f.map(f=>`<div class="afb"><span class="aft t-${f.type}">${{bug:'🐞 באג',idea:'💡 בקשה',other:'💬 אחר'}[f.type]||'💬'}</span><p class="selectable">${esc(f.text||'')}</p><small>${esc(f.name||'')} · ${esc(f.email||'')} · ${admDate(f.date)}</small><button class="flink red" data-afd="${f.id}">מחיקה</button></div>`).join('')}</div>`:'<p class="admempty">אין דיווחים כרגע</p>'}</section>`}
 async function admSet(uid,status){const F=window.FBX;try{await F.db.doc('members/'+uid).merge({status,decided:Date.now()});const x=ADM.m.find(m=>m.uid===uid);if(x)x.status=status;drawAdmin();toast({approved:'אושר ✓',blocked:'נחסם',pending:'עודכן'}[status]||'עודכן')}catch(e){toast('הפעולה לא הצליחה')}}
 document.addEventListener('click',e=>{if(!e.target.closest('#adm'))return;
