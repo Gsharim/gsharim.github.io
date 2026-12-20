@@ -1767,6 +1767,9 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 <style>.emoji-jumps{mask-image:none;-webkit-mask-image:none}.emoji-jumps.can-left{mask-image:linear-gradient(to right,transparent,#000 16px);-webkit-mask-image:linear-gradient(to right,transparent,#000 16px)}.emoji-jumps.can-right{mask-image:linear-gradient(to left,transparent,#000 16px);-webkit-mask-image:linear-gradient(to left,transparent,#000 16px)}.emoji-jumps.can-left.can-right{mask-image:linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 16px),transparent)}</style>
 <style>.aac-students>button{min-width:0}.aac-students>button>span:nth-child(2){min-width:0;flex:1}.aac-students b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aac-heading h1{overflow-wrap:anywhere}.aac-board-context>span{overflow-wrap:anywhere;min-width:0}.aac-tile b{overflow-wrap:anywhere}#aac.aac-presenting .aac-phrases .aac-tile>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}</style>
 <style>.storage-secondary:empty{display:none}</style>
+<style>
+.aac-composer{position:fixed;z-index:120;bottom:0;inset-inline:0;background:#fff;border-top:1px solid #dce7ed;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px #294c6408}.aac-compose-inner{max-width:940px;margin:auto}.aac-compose-row{display:flex;align-items:center;gap:8px}.aac-compose-row input{flex:1;min-width:0;min-height:46px;font-size:17px}.aac-compose-row>.btn{width:46px;min-height:46px;flex:none}.aac-type-options{display:none;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#527185;padding:8px 2px 0}.aac-type-options label{display:flex;align-items:center;gap:7px;cursor:pointer}.aac-type-options input{accent-color:#1b8fb9;width:17px;height:17px}.aac-composer:focus-within .aac-type-options,.aac-composer.has-text .aac-type-options,.aac-composer.is-auto .aac-type-options{display:flex}#aac:has(.aac-composer)>.surface-wrap{padding-bottom:calc(var(--aac-composer-height,80px) + 24px)}#aac.aac-presenting .aac-composer{z-index:210}.aac-present-mute{display:none}#aac.aac-presenting .aac-present-mute{display:block}@media(max-width:600px){.aac-type-options{font-size:12px}.aac-type-options label{gap:5px}}
+</style>
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -2283,7 +2286,7 @@ async function cloudSay(t,raw){const my=++CSEQ,lang=raw?'he':SLANG,rt=Math.max(.
  try{spoken=raw?t:(lang==='he'?heFix(t):await translateContent(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(spoken,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
   if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(spoken,/[\u0590-\u05ff]/.test(spoken)?'he':lang)}}
 function setSlang(l){
- if(!LANGS[l]||l===SLANG)return;SLANG=l;hush();
+ if(!LANGS[l]||l===SLANG)return;cancelBoardTypingQueue();SLANG=l;hush();
  try{localStorage.setItem('mk_slang',l)}catch(e){}
  document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s);
  writeBoard({...aacBoard(),categories:clone(boardData()),language:l});
@@ -2655,8 +2658,8 @@ function refreshGameLabels(){
 }
 new MutationObserver(refreshGameLabels).observe($('#play'),{childList:true,subtree:true});
 let aacSpeechSequence=0;
-async function speakBoard(text){
- hush();const sequence=++aacSpeechSequence,language=aacBoard()?.language||'he';
+async function speakBoard(text,typing=false){
+ if(!typing)cancelBoardTypingQueue();hush();const sequence=++aacSpeechSequence,language=aacBoard()?.language||'he';
  try{
   const translated=await translateContent(text,language);
   if(sequence!==aacSpeechSequence||view!=='aac')return;
@@ -2833,9 +2836,31 @@ function categoryBanner(category,index){
 }
 function aacDescendants(id){const result=new Set([id]);let changed=true;while(changed){changed=false;for(const category of boardData())if(category.parentId&&result.has(category.parentId)&&!result.has(category.id)){result.add(category.id);changed=true}}return result}
 function aacCategoryTile(category,index){return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" aria-label="${esc(category.text)}">${categoryBanner(category,index)}</button>${aacEditing?`<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="עריכת ${esc(category.text)}">${ic('edit')}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="סידור ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')}</svg></button>`:''}</div>`}
+let aacTypingQueue=[],aacTypingReading=false,aacTypingEpoch=0;
+function cancelBoardTypingQueue(){aacTypingEpoch++;aacTypingQueue=[];aacTypingReading=false}
+async function enqueueBoardWords(text){
+ aacTypingQueue.push(text);if(aacTypingReading)return;aacTypingReading=true;const epoch=aacTypingEpoch,scope=aacScope,language=SLANG;
+ try{while(aacTypingQueue.length&&epoch===aacTypingEpoch&&view==='aac'&&scope===aacScope&&language===SLANG){
+  const words=aacTypingQueue.splice(0).join(' ');await speakBoard(words,true);await new Promise(resolve=>setTimeout(resolve,140));const started=Date.now();
+  while(epoch===aacTypingEpoch&&Date.now()-started<60000&&((CAUD&&!CAUD.paused&&!CAUD.ended)||window.speechSynthesis?.speaking||window.speechSynthesis?.pending))await new Promise(resolve=>setTimeout(resolve,100));
+ }}finally{if(epoch===aacTypingEpoch)aacTypingReading=false}
+}
+const aacTypingDrafts=new Map(),aacTypingCompleted=new Map();let aacTypingAuto=false,aacComposerObserver=null;
+try{aacTypingAuto=localStorage.getItem('mk_aac_typing_words')==='true'}catch(error){}
+function boardComposerHTML(){const text=aacTypingDrafts.get(aacScope)||'';return `<section class="aac-composer ${text?'has-text':''} ${aacTypingAuto?'is-auto':''}" aria-label="כתיבה והקראה"><div class="aac-compose-inner"><div class="aac-compose-row"><input class="inp" id="aac-typing" type="text" maxlength="500" value="${esc(text)}" placeholder="כתבו כאן…" aria-label="כתיבה להקראה" autocomplete="off" dir="auto"><button class="btn g ic" data-aac-type-speak aria-label="הקראת מה שכתבתי" title="הקראת מה שכתבתי" ${text.trim()?'':'disabled'}>${ic('snd')}</button></div><div class="aac-type-options"><label><input type="checkbox" data-aac-type-auto ${aacTypingAuto?'checked':''}>הקראת כל מילה בסיום כתיבתה</label><button class="flink" data-aac-type-clear ${text?'':'hidden'}>ניקוי</button></div></div></section>`}
+function typingWords(text){const done=/[\s.,!?;:…]$/.test(text),words=text.trim().split(/\s+/).filter(Boolean);if(!done)words.pop();return words.map(word=>word.replace(/[.,!?;:…]+$/g,'')).filter(Boolean)}
+function bindBoardComposer(){
+ const input=$('#aac-typing'),composer=aac.querySelector('.aac-composer');if(!input||!composer)return;
+ aacComposerObserver?.disconnect();aacComposerObserver=new ResizeObserver(()=>{aac.style.setProperty('--aac-composer-height',composer.offsetHeight+'px');if(aacPresenting)fitBoard()});aacComposerObserver.observe(composer);
+ const remember=()=>{aacTypingDrafts.set(aacScope,input.value);composer.classList.toggle('has-text',!!input.value);composer.querySelector('[data-aac-type-speak]').disabled=!input.value.trim();composer.querySelector('[data-aac-type-clear]').hidden=!input.value};
+ const changed=e=>{remember();if(e?.isComposing)return;const words=typingWords(input.value.slice(0,input.selectionStart??input.value.length)),previous=aacTypingCompleted.get(aacScope)||[];aacTypingCompleted.set(aacScope,words);if(!aacTypingAuto||e?.inputType?.startsWith('delete'))return;let same=0;while(same<words.length&&same<previous.length&&words[same]===previous[same])same++;const added=words.slice(same);if(added.length)enqueueBoardWords(added.join(' '))};
+ input.addEventListener('input',changed);input.addEventListener('compositionend',changed);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();readTypedBoardText()}});
+}
+function readTypedBoardText(){const text=($('#aac-typing')?.value||aacTypingDrafts.get(aacScope)||'').trim();if(!text)return;if(aacBoard()?.muted)toast('ההקראה מושתקת. אפשר להפעיל אותה בכפתור הרמקול של הלוח.');speakBoard(text)}
 function openBoards(){aacStep='choose';aacCategory='';aacEditing=false;aacLast='';renderBoard();show('aac')}
-function enterBoard(scope){aacScope=scope;aacStep='board';aacCategory='';aacEditing=false;aacLast='';if(!aacBoard())writeBoard({version:1,defaultsVersion:3,language:SLANG,categories:clone(AAC_DEFAULTS)});renderBoard();show('aac')}
-function renderBoardPicker(){
+function enterBoard(scope){cancelBoardTypingQueue();aacScope=scope;aacStep='board';aacCategory='';aacEditing=false;aacLast='';if(!aacBoard())writeBoard({version:1,defaultsVersion:3,language:SLANG,categories:clone(AAC_DEFAULTS)});renderBoard();show('aac')}
+function renderBoardPicker(){cancelBoardTypingQueue();aacSpeechSequence++;hush();
  aac.innerHTML=`<div class="wrap surface-wrap"><div class="aac-heading"><h1 tabindex="-1">${aacStep==='students'?'לוחות התלמידים':'לוח תקשורת'}</h1><p>${aacStep==='students'?'לכל תלמיד, המילים שלו.':'איזה לוח נפתח?'}</p></div>${aacStep==='students'?`<button class="settings-back" data-aac-scope-back>${ic('back')}כל הלוחות</button><div class="aac-students">${(META.students||[]).map(name=>`<button data-aac-student="${esc(name)}">${avatar(name,'sav lg')}<span><b>${esc(name)}</b><small>${Object.hasOwn(META.studentBoards||{},name)?'פתיחת הלוח האישי':'יצירת לוח אישי'}</small></span><span aria-hidden="true">${ic('back')}</span></button>`).join('')}</div>${!(META.students||[]).length?'<div class="aac-no-students"><b>עוד אין תלמידים ברשימה</b><p>מוסיפים תלמיד, ואז יוצרים עבורו לוח אישי.</p></div>':''}<button class="btn w" data-aac-students-settings>${ic('plus')}ניהול תלמידים</button>`:`<div class="aac-scope-options"><button data-aac-general><span aria-hidden="true">💬</span><b>לוח כללי</b><small>המילים והקטגוריות של כולם</small></button><button data-aac-students><span aria-hidden="true">😊</span><b>לוחות לפי תלמידים</b><small>לוח אישי לכל תלמיד ברשימה</small></button></div>`}</div>`;if(view==='aac')placeSurfaceReturn();
 }
 function renderBoard(){
@@ -2848,7 +2873,7 @@ function renderBoard(){
  if(aacCategory&&!category)aacCategory='';
  aac.innerHTML=`<div class="wrap surface-wrap">
  <nav class="aac-board-context"><button class="settings-back" data-aac-scope-back>${ic('back')}${aacScope==='general'?'כל הלוחות':'לוחות התלמידים'}</button><span>${esc(aacScope==='general'?'לוח כללי':aacScope)}</span></nav>
- <div class="aac-heading"><div><h1 tabindex="-1">${boardLabel(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><div class="aac-presentation-tools"><button class="btn w ic" data-aac-fullscreen aria-label="${aacPresenting?'יציאה ממסך מלא':'הצגת הלוח במסך מלא'}" title="${aacPresenting?'יציאה ממסך מלא':'הצגת הלוח במסך מלא'}">${ic(aacPresenting?'x':'full')}</button><details class="aac-size-control"><summary>גודל הכרטיסים</summary><label>קטן <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale*100)}" data-aac-scale aria-label="גודל הכרטיסים"> גדול</label><button class="flink" data-aac-fit>התאמה למסך</button></details><button class="btn w sm aac-present-language" data-aac-language-menu>${LANGS[SLANG].s}</button></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
+ <div class="aac-heading"><div><h1 tabindex="-1">${boardLabel(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><div class="aac-presentation-tools"><button class="btn w ic" data-aac-fullscreen aria-label="${aacPresenting?'יציאה ממסך מלא':'הצגת הלוח במסך מלא'}" title="${aacPresenting?'יציאה ממסך מלא':'הצגת הלוח במסך מלא'}">${ic(aacPresenting?'x':'full')}</button><details class="aac-size-control"><summary>גודל הכרטיסים</summary><label>קטן <input type="range" min="70" max="160" step="10" value="${Math.round(aacScale*100)}" data-aac-scale aria-label="גודל הכרטיסים"> גדול</label><button class="flink" data-aac-fit>התאמה למסך</button></details><button class="btn w ic aac-present-mute" data-aac-mute aria-label="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(aacBoard()?.muted?'mute':'snd')}</button><button class="btn w sm aac-present-language" data-aac-language-menu>${LANGS[SLANG].s}</button></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
  ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):'כל הקטגוריות'}</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
  ${aacEditing?'<button class="flink aac-import-action" data-aac-import>ייבוא לוח קיים</button>':''}<div class="aac-language"><button class="aac-mute" data-aac-mute aria-pressed="${!!aacBoard()?.muted}" aria-label="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}" title="${aacBoard()?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(aacBoard()?.muted?'mute':'snd')}</button><span class="aac-language-label">שפת הלוח</span><div class="aac-language-options" role="group" aria-label="שפת הלוח וההקראה">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${(aacBoard()?.language||'he')===key}">${language.n}</button>`).join('')}</div></div>
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[aacBoard()?.language||'he'].v}" dir="${(aacBoard()?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
@@ -2856,6 +2881,7 @@ function renderBoard(){
  ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>${category?`<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic('plus')}תת־קטגוריה</button>`:''}`:''}
  ${category&&!category.items.length&&!categories.some(c=>c.parentId===category.id)?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
  </div>`;
+ aac.insertAdjacentHTML('beforeend',boardComposerHTML());bindBoardComposer();
  for(const image of aac.querySelectorAll('.aac-tile img')){const fallback=()=>{const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='💬';image.replaceWith(icon)};image.onerror=fallback;if(image.complete&&!image.naturalWidth)fallback()}
  refreshBoardLanguage();if(view==='aac')placeSurfaceReturn();fitBoard();
 }
@@ -2992,17 +3018,20 @@ function fitBoard(){
  const category=boardData().find(c=>c.id===aacCategory);const count=grid.children.length,min=Math.max(64,(innerWidth<=700?92:124)*aacScale);let columns=Math.max(1,Math.floor((grid.clientWidth+14)/(min+14))),size=min;
  if(category?.columns&&!aacPresenting)columns=Math.min(columns,category.columns);
  aac.classList.toggle('aac-presenting',aacPresenting);
- if(aacPresenting){const minCell=grid.classList.contains('aac-categories')?96:80,gap=10;const top=grid.getBoundingClientRect().top,room=Math.max(140,innerHeight-top-24),width=grid.clientWidth;let best=null;for(let c=1;c<=Math.max(1,Math.floor(width/minCell));c++){const rows=Math.ceil(count/c),cell=Math.min((width-(c-1)*gap)/c,(room-(rows-1)*gap)/rows);if(cell>=minCell&&(!best||cell>best.size))best={columns:c,size:cell}}if(best){columns=best.columns;size=Math.min(220,best.size)*aacScale}else{columns=Math.max(1,Math.floor(width/(Math.max(minCell,96*aacScale)+gap)));size=Math.max(minCell,96*aacScale)}}
+ if(aacPresenting){const minCell=grid.classList.contains('aac-categories')?96:80,gap=10;const top=grid.getBoundingClientRect().top,room=Math.max(140,innerHeight-top-24-(aac.querySelector('.aac-composer')?.offsetHeight||0)),width=grid.clientWidth;let best=null;for(let c=1;c<=Math.max(1,Math.floor(width/minCell));c++){const rows=Math.ceil(count/c),cell=Math.min((width-(c-1)*gap)/c,(room-(rows-1)*gap)/rows);if(cell>=minCell&&(!best||cell>best.size))best={columns:c,size:cell}}if(best){columns=best.columns;size=Math.min(220,best.size)*aacScale}else{columns=Math.max(1,Math.floor(width/(Math.max(minCell,96*aacScale)+gap)));size=Math.max(minCell,96*aacScale)}}
  grid.style.setProperty('--aac-columns',columns);grid.style.setProperty('--aac-cell',Math.max(aacPresenting?80:64,size)+'px');grid.style.setProperty('--aac-scale',aacScale);
 }
 function exitBoardFullscreen(){aacPresenting=false;aac.classList.remove('aac-presenting');document.body.style.overflow='';if(document.fullscreenElement===aac)document.exitFullscreen?.().catch(()=>{});fitBoard()}
 async function toggleBoardFullscreen(){if(aacPresenting){exitBoardFullscreen();renderBoard();return}aacPresenting=true;aac.classList.add('aac-presenting');document.body.style.overflow='hidden';try{await aac.requestFullscreen?.()}catch(error){}renderBoard();requestAnimationFrame(fitBoard)}
 aac.addEventListener('toggle',e=>{if(e.target.matches('.aac-size-control'))requestAnimationFrame(fitBoard)},true);
+aac.addEventListener('change',e=>{if(e.target.matches('[data-aac-type-auto]')){aacTypingAuto=e.target.checked;if(!aacTypingAuto){cancelBoardTypingQueue();hush()}try{localStorage.setItem('mk_aac_typing_words',String(aacTypingAuto))}catch(error){}aacTypingCompleted.set(aacScope,typingWords($('#aac-typing').value));aac.querySelector('.aac-composer')?.classList.toggle('is-auto',aacTypingAuto)}});
 aac.addEventListener('input',e=>{if(e.target.matches('[data-aac-scale]')){aacScale=Math.max(.7,Math.min(1.6,+e.target.value/100));fitBoard()}});
 document.addEventListener('fullscreenchange',()=>{if(aacPresenting&&document.fullscreenElement!==aac){exitBoardFullscreen();renderBoard()}});
 window.addEventListener('resize',()=>{if(view==='aac')fitBoard()});
 aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-drag]')||Date.now()<aacSuppressClick)return;
+ if(e.target.closest('[data-aac-type-speak]'))return readTypedBoardText();
+ if(e.target.closest('[data-aac-type-clear]')){cancelBoardTypingQueue();aacTypingDrafts.delete(aacScope);aacTypingCompleted.delete(aacScope);const input=$('#aac-typing');input.value='';input.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}));input.focus();aacLast='';const output=aac.querySelector('.aac-spoken');if(output)output.textContent='';hush();return}
  if(e.target.closest('[data-aac-general]'))return enterBoard('general');
  if(e.target.closest('[data-aac-students]')){aacStep='students';return renderBoard()}
  const student=e.target.closest('[data-aac-student]');if(student)return enterBoard(student.dataset.aacStudent);
@@ -3014,7 +3043,7 @@ aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-import]'))return boardImportDialog();
 
  if(e.target.closest('[data-aac-mute]')){
-  writeBoard({...aacBoard(),version:1,categories:clone(boardData()),muted:!aacBoard()?.muted});renderBoard();aac.querySelector('[data-aac-mute]').focus({preventScroll:true});return;
+  cancelBoardTypingQueue();  writeBoard({...aacBoard(),version:1,categories:clone(boardData()),muted:!aacBoard()?.muted});renderBoard();aac.querySelector('[data-aac-mute]').focus({preventScroll:true});return;
  }
 
  const language=e.target.closest('[data-aac-language]');
@@ -3041,7 +3070,7 @@ aac.addEventListener('click',e=>{
  }
 });
 function show(v){
- if(view==='aac'&&v!=='aac'){aacSpeechSequence++;hush();if(aacPresenting)exitBoardFullscreen()}
+ if(view==='aac'&&v!=='aac'){cancelBoardTypingQueue();aacSpeechSequence++;hush();if(aacPresenting)exitBoardFullscreen()}
  view=v;$('#home').hidden=v!=='home';$('#editor').hidden=v!=='editor';
  portal.hidden=v!=='portal';aac.hidden=v!=='aac';document.body.dataset.surface=v;
  placeSurfaceReturn();document.querySelector('.top').hidden=v==='editor';window.scrollTo(0,0)
@@ -3935,10 +3964,10 @@ function mineHTML(sel,mode){
  const fs=mFolders(),items=[...MEDIA.values()];
  if(mFolder&&!fs.includes(mFolder))mFolder='';
  const list=items.filter(m=>(mQuery?!mFolder||(m.folder||'כללי')===mFolder:mFolder?(m.folder||'כללי')===mFolder:!(m.folder&&m.folder!=='כללי'&&fs.includes(m.folder)))&&(!mQuery||String(m.name||'').toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a,b)=>(b.created||0)-(a.created||0));
- const dirs=!mFolder&&!mQuery?fs.filter(f=>f!=='כללי'):[];
+ const dirs=!mFolder?fs.filter(f=>f!=='כללי'&&(!mQuery||f.includes(mQuery))):[];
  return `<div class="storage-browser"><div class="storage-toolbar"><button class="btn g ic sm" data-storage-add-menu aria-label="הוספה לאחסון" title="הוספה לאחסון" aria-haspopup="menu" aria-expanded="false">${ic('plus')}</button><nav class="storage-path" aria-label="מיקום באחסון">${mFolder?`<button data-mf="" aria-label="חזרה לאחסון הראשי">${ic('back')}</button><button data-mf="">האחסון שלי</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b>`:'<b>האחסון שלי</b>'}</nav></div>
- ${items.length?`<label class="storage-search-field"><span aria-hidden="true">${ic('search')}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="חיפוש באחסון" aria-label="חיפוש קבצים באחסון"></label>`:''}
- <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map(f=>`<button class="mi storage-directory" data-dir="${esc(f)}" title="פתיחת התיקייה ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join('')}${list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''}" ${sel?`aria-pressed="${sel.has(m.id)}"`:''} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join('')}${!list.length&&!dirs.length?`<div class="mempty">${ic('image')}<b>${mQuery?'לא נמצאו קבצים':items.length?'התיקייה ריקה':'האחסון שלכם מתחיל כאן'}</b><span>${mQuery?'נסו לחפש בשם אחר.':'לחצו על הפלוס כדי להוסיף קבצים או תיקיות.'}</span></div>`:''}</div></div>`;
+ ${items.length||fs.some(f=>f!=='כללי')?`<label class="storage-search-field"><span aria-hidden="true">${ic('search')}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="חיפוש באחסון" aria-label="חיפוש קבצים באחסון"></label>`:''}
+ <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map(f=>`<button class="mi storage-directory" data-dir="${esc(f)}" title="פתיחת התיקייה ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join('')}${list.map(m=>`<button class="mi ${sel&&sel.has(m.id)?'on':''}" ${sel?`aria-pressed="${sel.has(m.id)}"`:''} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img)?'<i class="vbad">▶</i>':''}</span><small>${esc(m.name)}</small></button>`).join('')}${!list.length&&!dirs.length?`<div class="mempty">${ic('image')}<b>${mQuery?'לא נמצאו קבצים':mFolder||items.length?'התיקייה ריקה':'האחסון שלכם מתחיל כאן'}</b><span>${mQuery?'נסו לחפש בשם אחר.':'לחצו על הפלוס כדי להוסיף קבצים או תיקיות.'}</span></div>`:''}</div></div>`;
 }
 function bindMine(redraw){
  libraryDrop={owner:$('#modal .sheet'),redraw,folder:mFolder||'כללי'};syncTransferUI();
