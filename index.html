@@ -1619,6 +1619,42 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 .shortcut-heading>[data-shortcut-edit]{position:absolute;inset-inline-end:0;top:0}
 </style>
 
+
+<style>
+#aac .aac-categories .aac-tile{padding:0;gap:0;overflow:hidden;min-height:0;text-align:start;align-items:stretch}
+.aac-categories .aac-tile>.category-banner-art{height:170px;font-size:inherit;max-width:none}.aac-categories .aac-tile>.category-banner-label{height:auto;min-height:64px;font-size:inherit;line-height:1.4;max-width:none}
+.category-banner-art{display:flex;position:relative;align-items:center;justify-content:center;height:170px;background:var(--banner-bg);padding:18px;isolation:isolate}
+.category-main-icon{display:grid;place-items:center;width:90px;height:96px;border-radius:22px;background:white;box-shadow:0 6px 0 color-mix(in srgb,var(--banner-ink) 18%,white);transform:rotate(6deg);z-index:1}
+.category-main-icon>span{font-size:57px}.category-main-icon>img{width:70px;height:70px;object-fit:contain}
+.category-mini-icons{display:flex;gap:8px;position:absolute;bottom:13px;left:50%;transform:translateX(-50%);z-index:2}
+.category-mini-icons>i{display:grid;place-items:center;background:white;border-radius:10px;width:34px;height:37px;box-shadow:0 3px 6px #23465c12;font-style:normal;transform:rotate(-5deg)}
+.category-mini-icons>i:nth-child(2){transform:translateY(4px) rotate(5deg)}.category-mini-icons>i>span{font-size:23px}.category-mini-icons img{max-width:28px;max-height:28px;object-fit:contain}
+.category-banner-label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px}
+#aac .category-banner-label>b{font-size:20px;text-align:start;line-height:1.4}
+.category-chevron{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border-radius:50%;background:#e9f3f9;color:#226d91}
+.category-chevron svg{width:21px;height:21px;stroke-width:3.5;transform:rotate(180deg)}
+#aac .aac-categories .aac-category-edit{background:white;box-shadow:0 2px 5px #163d4e18;z-index:3}
+#aac .aac-category-tools .settings-back{display:flex;gap:6px;align-items:center;font-weight:700}#aac .settings-back svg{stroke-width:3.5}
+#modal:has(.shortcut-form){align-items:center!important;padding:16px!important}
+#modal .sheet.shortcut-form{width:min(520px,100%)!important;min-width:0!important;max-width:520px!important;max-height:calc(100dvh - 32px)!important;border-radius:24px!important;margin:0!important;overflow:auto}
+.shortcut-form h3{padding-inline-end:30px}
+@media(prefers-reduced-motion:no-preference){
+ .aac-grid{animation:board-arrive .22s ease-out}.aac-categories .aac-tile:hover .category-main-icon{transform:rotate(0deg) translateY(-3px)}.category-main-icon{transition:transform .2s}
+ .aac-categories .aac-tile:hover .category-chevron svg{transform:rotate(180deg) translateX(2px)}
+}
+@keyframes board-arrive{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.aac-categories .aac-tile>.category-banner-art{height:140px}.category-main-icon{width:72px;height:77px;border-radius:17px}.category-main-icon>span{font-size:45px}.category-main-icon>img{width:58px;height:58px}.category-banner-label{padding:14px 10px;gap:5px}#aac .category-banner-label>b{font-size:17px}.category-chevron{width:26px;height:26px}}
+</style>
+
+
+<style>
+#modal{align-items:center!important;justify-items:center!important;justify-content:center!important;padding:16px!important}
+#modal .sheet{min-width:0!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;border-radius:22px!important;margin:0!important}
+#modal .sheet.media-sheet{width:min(760px,calc(100vw - 32px))!important;height:min(760px,calc(100dvh - 32px))!important;min-height:0!important;flex-shrink:0}
+#modal .sheet.media-sheet .media-content{width:100%;min-width:0}
+@media(max-width:700px){#modal .sheet.media-sheet{width:calc(100vw - 32px)!important;height:calc(100dvh - 32px)!important}}
+</style>
+
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -2473,7 +2509,8 @@ function shortcutForm(initial){
   const preview=$('#modal .aac-media-pick');if(preview)preview.innerHTML=boardVisual(draft)+'<span>בחירת תמונה או אימוג׳י ←</span>';
   if(previous.kind==='url'&&target.kind!=='url')$('#shortcut-url').value='';
  });
- $('#shortcut-name').focus();
+ $('#modal .sheet').classList.add('shortcut-form');
+ $('#shortcut-name').focus({preventScroll:true});
 }
 function pinGame(g){
  const face=g.items.find(hasVis);
@@ -2515,16 +2552,21 @@ portal.addEventListener('click',e=>{
  if(target==='games'){show('home');renderHome();setTab('home','top')}
  if(target==='aac'){aacCategory='';aacEditing=false;aacLast='';renderBoard();show('aac')}
 });
+function categoryBanner(category,index){
+ const tones=[['#e4f4ff','#168bc4'],['#e8f5df','#479b24'],['#fff2d7','#b67b00'],['#f1e9ff','#8754c6'],['#ffe8ee','#c6577b'],['#e2f5f1','#258b78']];
+ const [bg,ink]=tones[index%tones.length],items=category.items.slice(0,3);
+ return `<span class="category-banner-art" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true"><span class="category-main-icon">${boardVisual(category)}</span><span class="category-mini-icons">${items.map(item=>`<i>${boardVisual(item)}</i>`).join('')}</span></span><span class="category-banner-label"><b>${esc(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic('back')}</span></span>`;
+}
 function renderBoard(){
  aacSpeechSequence++;hush();
  const categories=boardData(),category=categories.find(c=>c.id===aacCategory);
  if(aacCategory&&!category)aacCategory='';
  aac.innerHTML=`<div class="wrap surface-wrap">
  <div class="aac-heading"><div><h1 tabindex="-1">${esc(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
- ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>→ כל הקטגוריות</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
+ ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}כל הקטגוריות</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
  <label class="aac-language" for="aac-language">שפת ההקראה <select class="inp" id="aac-language">${Object.entries(LANGS).map(([key,language])=>`<option value="${key}" ${(META.communicationBoard?.language||'he')===key?'selected':''}>${language.n}</option>`).join('')}</select></label>
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[META.communicationBoard?.language||'he'].v}" dir="${(META.communicationBoard?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
- <div class="aac-grid">${(category?category.items:categories).map(item=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${boardVisual(item)}<b>${esc(item.text)}</b>${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:category?'':'<i aria-hidden="true">←</i>'}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
+ <div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?category.items:categories).map((item,index)=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${esc(item.text)}</b>`:categoryBanner(item,index)}${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
  ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>`:''}
  ${category&&!category.items.length?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
  </div>`;
