@@ -1697,6 +1697,42 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 @media(max-width:700px){#home .surface-return-row{padding:12px 16px}}
 </style>
 
+
+<style>
+.portal-choice{position:relative;overflow:hidden;border:1px solid #d6e4ed;box-shadow:0 5px 0 #dde8ee}
+.portal-choice .portal-chevron{margin-top:auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e5f3fc;color:#247ba8;align-self:flex-end}
+.portal-chevron svg{width:22px;height:22px;stroke-width:3;transform:rotate(180deg)}
+.portal-communication .portal-chevron{background:#e8f4df;color:#4f8030}
+.portal-choice .portal-art{height:190px;border-radius:18px;background:linear-gradient(130deg,#dcefff,#f2faff);position:relative}
+.portal-choice .portal-art>svg{width:100%;height:100%;fill:none}
+.portal-choice .portal-chat{background:linear-gradient(130deg,#e4f1d9,#f5faed);font-size:76px}
+.portal-small-card{position:absolute;display:grid;place-items:center;width:57px;height:62px;background:white;border-radius:14px;font-size:36px;box-shadow:0 4px 0 #cfddc2}
+.portal-smile{left:22%;bottom:24px;transform:rotate(-9deg)}.portal-wave{right:20%;top:20px;transform:rotate(8deg)}
+@media(prefers-reduced-motion:no-preference){.portal-chevron svg{transition:transform .2s}.portal-choice:hover .portal-chevron svg{transform:rotate(180deg) translateX(3px)}.portal-choice .portal-art{transition:filter .2s}.portal-choice:hover .portal-art{filter:saturate(1.15)}}
+@media(max-width:700px){
+ .portal-choice{grid-template-columns:100px minmax(0,1fr) 30px;padding:16px;gap:13px;border-radius:22px}
+ .portal-choice .portal-art{height:110px;border-radius:15px}.portal-games .portal-art>svg{transform:scale(1.4)}.portal-choice .portal-chat{font-size:47px}
+ .portal-choice .portal-chevron{width:30px;height:30px;align-self:center;margin-top:0}
+ .portal-chevron svg{width:19px;height:19px}.portal-choice b{font-size:24px}
+ .portal-small-card{width:32px;height:35px;font-size:23px;border-radius:9px}
+ .portal-smile{left:5%;bottom:8px}.portal-wave{right:4%;top:7px}
+}
+@media(max-width:350px){.portal-choice{grid-template-columns:76px minmax(0,1fr) 26px;gap:9px;padding:13px}.portal-choice .portal-art{height:100px}.portal-choice b{font-size:22px}.portal-choice small{font-size:13px}}
+</style>
+
+<style>
+.portal-welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(115deg,#e5f3ec,#e1f2fc 65%);border:1px solid #d5e9ef;border-radius:26px;padding:22px 36px;margin-bottom:28px;overflow:hidden;min-height:226px}
+.portal-welcome-copy{position:relative;z-index:1}.portal-welcome h1{font-size:clamp(28px,3.2vw,40px);line-height:1.25;font-weight:800;margin:0 0 12px;letter-spacing:-.5px}.portal-welcome p{font-size:16px;color:#526e7b;line-height:1.6;margin:0}.portal-welcome-art{width:330px;max-width:42%;flex:none}.portal-welcome-art svg{width:100%;height:auto;display:block}.portal-section-title{text-align:center;font-size:22px;margin:0 0 22px}
+.shortcut-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.shortcut-row{display:flex;justify-content:center;gap:14px}.shortcut-row>.shortcut-tile{flex:0 0 112px;max-width:calc((100% - 70px)/6);min-height:112px}.shortcut-tile>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.shortcut-pages{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}.shortcut-pages>span{font-size:13px;color:var(--mut)}.shortcut-next svg{transform:rotate(180deg)}
+@media(max-width:1000px) and (min-width:701px){.shortcut-row>.shortcut-tile{max-width:calc((100% - 42px)/4)}}
+@media(max-width:700px){.portal-welcome{padding:20px 18px;gap:4px;min-height:174px;border-radius:22px;margin-bottom:24px}.portal-welcome h1{font-size:clamp(20px,5.3vw,27px);letter-spacing:0;margin-bottom:8px}.portal-welcome p{font-size:13px;max-width:21ch}.portal-welcome-art{width:135px;max-width:38%}.portal-section-title{font-size:20px;margin-bottom:16px}.shortcut-row{gap:8px}.shortcut-row>.shortcut-tile{flex-basis:96px;max-width:calc((100% - 16px)/3)}}
+@media(prefers-reduced-motion:no-preference){.portal-welcome{animation:settings-in .35s ease-out}.shortcut-grid{animation:settings-in .2s ease-out}}
+</style>
+
+<style>
+@media(min-width:1001px){.portal-choice{display:grid;grid-template-columns:124px minmax(0,1fr) 30px;align-items:center;gap:16px;padding:20px}.portal-choice .portal-art{height:136px}.portal-choice .portal-chevron{width:30px;height:30px;align-self:center;margin-top:0}.portal-choice b{font-size:25px}.portal-choice small{font-size:14px}.portal-games .portal-art>svg{transform:scale(1.25)}.portal-choice .portal-chat{font-size:54px}.portal-small-card{width:37px;height:41px;font-size:26px;border-radius:10px}.portal-smile{left:5%;bottom:12px}.portal-wave{right:4%;top:12px}}
+</style>
+
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -2196,7 +2232,7 @@ let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.ge
 let CAUD=null,CSEQ=0;const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
 async function trText(t,to){if(to==='he')return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
- const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,source:'he',target:to,format:'text'})});
+ const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
 async function cloudAudio(t,lang,rt){const L=LANGS[lang],k=lang+'|'+rt+'|'+t;if(CMEM.has(k))return CMEM.get(k);
@@ -2208,19 +2244,34 @@ async function cloudAudio(t,lang,rt){const L=LANGS[lang],k=lang+'|'+rt+'|'+t;if(
 const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד']];
 function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
 async function cloudSay(t,raw){const my=++CSEQ,lang=raw?'he':SLANG,rt=Math.max(.7,Math.min(1.4,.95*rate()));
- try{const tt=raw?t:(lang==='he'?heFix(t):await trText(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(tt,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
-  if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(t,'he')}}
-function setSlang(l){SLANG=l;try{localStorage.setItem('mk_slang',l)}catch(e){}document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s)}
+ let spoken=t;
+ try{spoken=raw?t:(lang==='he'?heFix(t):await translateContent(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(spoken,raw?'he':lang,+rt.toFixed(2));if(my!==CSEQ)return;
+  if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(spoken,/[\u0590-\u05ff]/.test(spoken)?'he':lang)}}
+function setSlang(l){
+ if(!LANGS[l]||l===SLANG)return;SLANG=l;hush();
+ try{localStorage.setItem('mk_slang',l)}catch(e){}
+ document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s);
+ META.communicationBoard={...META.communicationBoard,categories:clone(boardData()),language:l};metaPut();
+ if(view==='aac'){aacLast='';renderBoard()}
+ if(S.g&&!$('#play').hidden){
+  const source=S.original||S.base,from=S.from,active=!$('#pinw').hidden,level=S.level,student=S.student,team=S.team;
+  const result=play(source,from),request=gameLanguageRequest;
+  Promise.resolve(result).then(()=>{if(request!==gameLanguageRequest||SLANG!==l||$('#play').hidden)return;if(active&&S.base.startScreen!==false)begin(level,student,team);toast('השפה הוחלפה. המשחק מתחיל מחדש בשפה שנבחרה.');refreshGameLabels()});
+ }
+}
 function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.createElement('div');m.id='lmenu';
  m.innerHTML=Object.entries(LANGS).map(([k,L])=>`<button data-l="${k}" class="${SLANG===k?'on':''}">${L.n}</button>`).join('');
  document.body.append(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,r.left)+'px';
- m.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setSlang(b.dataset.l);m.remove();S.g&&say(S.g.instr,true)};
+ m.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setSlang(b.dataset.l);m.remove()};
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#lmenu,.plang')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0)}
 function say(t,force,raw){
  t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);
  if(CLOUD&&navigator.onLine!==false)return cloudSay(t,raw);
+ if(!raw&&SLANG!=='he'){
+  const sequence=++CSEQ,language=SLANG;translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
+ }
  if(TTS){TTS.speak(t,{language:'he',rate:Math.max(.7,Math.min(1.5,.95*rate()))}).catch(e=>{if(!e||e.code!=='viewer_stopped')webSay(t)});return}
  webSay(t);
 }
@@ -2467,11 +2518,99 @@ const AAC_TRANSLATIONS={
  'בית':['Home','Дом'],'כיתה':['Classroom','Класс'],'חצר':['Yard','Двор'],'גינה':['Garden','Сад'],'חנות':['Shop','Магазин'],'רופא':['Doctor','Врач']
 };
 Object.assign(AAC_TRANSLATIONS,{"מבולבל": ["Confused", "Я растерян"], "מתוסכל": ["Frustrated", "Я расстроен"], "משועמם": ["Bored", "Мне скучно"], "בודד": ["Lonely", "Мне одиноко"], "נבוך": ["Embarrassed", "Мне неловко"], "גאה": ["Proud", "Я горжусь собой"], "מתגעגע": ["I miss you", "Я скучаю"], "לא מרגיש טוב": ["I don't feel well", "Я плохо себя чувствую"], "קר לי": ["I'm cold", "Мне холодно"], "חם לי": ["I'm hot", "Мне жарко"], "אני רעב": ["I'm hungry", "Я хочу есть"], "אני צמא": ["I'm thirsty", "Я хочу пить"], "אני רוצה להפסיק": ["I want to stop", "Я хочу остановиться"], "אפשר לחזור?": ["Can we go back?", "Можно вернуться?"], "לא עכשיו": ["Not now", "Не сейчас"], "אני מוכן": ["I'm ready", "Я готов"], "אח": ["Brother", "Брат"], "אחות": ["Sister", "Сестра"], "סבא": ["Grandfather", "Дедушка"], "סבתא": ["Grandmother", "Бабушка"], "ללכת": ["Walk", "Идти"], "לשתות": ["Drink", "Пить"], "לאכול": ["Eat", "Есть"], "להקשיב": ["Listen", "Слушать"], "הסעה": ["School bus", "Школьный автобус"], "ספרייה": ["Library", "Библиотека"], "חדר אוכל": ["Dining room", "Столовая"], "בית ספר": ["School", "Школа"]});
+/* Translate display copies while retaining authored Hebrew data. */
+const languageRequests=new Map();
+const CATEGORY_TRANSLATIONS={
+ 'איך אני מרגיש':['How I feel','Как я себя чувствую'],'מה אני צריך':['What I need','Что мне нужно'],
+ 'מה אני רוצה להגיד':['What I want to say','Что я хочу сказать'],'אנשים':['People','Люди'],
+ 'מה עושים':['Activities','Занятия'],'לאן הולכים':['Places','Куда идём'],'לוח תקשורת':['Communication board','Коммуникационная доска']
+};
+function knownTranslation(text,language){
+ return language==='he'?text:(AAC_TRANSLATIONS[text]||CATEGORY_TRANSLATIONS[text])?.[language==='en'?0:1]||TRC[language+'|'+text];
+}
+function translateContent(text,language){
+ text=String(text||'');
+ if(!text.trim()||!/[\u0590-\u05ff]/.test(text)||language==='he')return Promise.resolve(text);
+ const known=knownTranslation(text,language);if(known)return Promise.resolve(known);
+ const key=language+'|'+text;
+ if(!languageRequests.has(key)){
+  const request=trText(text,language).finally(()=>languageRequests.delete(key));languageRequests.set(key,request);
+ }
+ return languageRequests.get(key);
+}
+function boardLabel(text){
+ return `<span data-board-source="${esc(text)}">${esc(knownTranslation(text,SLANG)||text)}</span>`;
+}
+let boardTranslationVersion=0;
+async function refreshBoardLanguage(){
+ const version=++boardTranslationVersion,language=SLANG;
+ aac.lang=LANGS[language].v;
+ const nodes=[...aac.querySelectorAll('[data-board-source]')],unique=[...new Set(nodes.map(n=>n.dataset.boardSource))];
+ const result=await Promise.allSettled(unique.map(async text=>[text,await translateContent(text,language)]));
+ if(version!==boardTranslationVersion||view!=='aac')return;
+ const labels=new Map(result.filter(x=>x.status==='fulfilled').map(x=>x.value));
+ for(const node of nodes){
+  if(!node.isConnected)continue;
+  const translated=labels.get(node.dataset.boardSource);if(translated===undefined)continue;
+  node.textContent=translated;node.dir=language==='he'?'rtl':'ltr';
+  const button=node.closest('[data-phrase],[data-aac-category]');if(button&&!aacEditing)button.setAttribute('aria-label',translated);
+ }
+ if(result.some(x=>x.status==='rejected'))toast('חלק מהמילים עדיין בעברית. נדרש חיבור לאינטרנט לתרגום חדש.');
+}
+function prepareBoardTranslations(text){
+ return Promise.allSettled(['en','ru'].map(language=>translateContent(text,language)));
+}
+let gameLanguageRequest=0;
+async function translatedGame(source,language){
+ const game=norm(clone(source)),fields=[];
+ for(const key of ['title','instr','focus','endMsg','tryMsg','praise'])if(game[key])fields.push([game,key]);
+ for(const item of game.items){
+  for(const node of [item,item.b,...(item.opts||[])])if(node?.text)fields.push([node,'text']);
+ }
+ for(const column of game.cols)for(const key of ['text','title'])if(column[key])fields.push([column,key]);
+ const unique=[...new Set(fields.map(([node,key])=>node[key]))],map=new Map(await Promise.all(unique.map(async text=>[text,await translateContent(text,language)])));
+ for(const [node,key] of fields)node[key]=map.get(node[key]);
+ game._contentLang=language;return game;
+}
+function play(source,from){
+ if(!source)return;
+ const request=++gameLanguageRequest,language=SLANG,original=clone(source);
+ const launch=game=>{
+  if(request!==gameLanguageRequest)return;
+  launchGame(game,from);S.original=original;refreshGameLabels();
+ };
+ if(language==='he'||source._pv)return launch(norm({...clone(source),_contentLang:'he'}));
+ toast('מכין את המשחק בשפה שנבחרה…');
+ return translatedGame(original,language).then(launch).catch(()=>{
+  if(request!==gameLanguageRequest)return;
+  toast('התרגום לא נטען. המשחק נפתח בשפת המקור.');launch(norm({...original,_contentLang:'he'}));
+ });
+}
+let gameLabelFrame=0;
+function refreshGameLabels(){
+ cancelAnimationFrame(gameLabelFrame);
+ gameLabelFrame=requestAnimationFrame(async()=>{
+  const root=$('#play'),language=SLANG;if(root.hidden||language==='he')return;
+  root.lang=LANGS[language].v;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),work=[];
+  while(walker.nextNode()){
+   const node=walker.currentNode,text=node.nodeValue.trim();
+   if(!text||!/[\u0590-\u05ff]/.test(text)||text.length<2)continue;
+   if(node.parentElement.closest('[data-who],.sav,#pst,.pstudent'))continue;
+   work.push([node,node.nodeValue,text]);
+  }
+  await Promise.allSettled(work.map(async([node,raw,text])=>{
+   const translated=await translateContent(text,language);
+   if(node.isConnected&&SLANG===language&&node.nodeValue===raw)node.nodeValue=raw.replace(text,translated);
+  }));
+ });
+}
+new MutationObserver(refreshGameLabels).observe($('#play'),{childList:true,subtree:true});
 let aacSpeechSequence=0;
 async function speakBoard(text){
  hush();const sequence=++aacSpeechSequence,language=META.communicationBoard?.language||'he';
  try{
-  const translated=language==='he'?text:AAC_TRANSLATIONS[text]?.[language==='en'?0:1]||await trText(text,language);
+  const translated=await translateContent(text,language);
   if(sequence!==aacSpeechSequence||view!=='aac')return;
   const output=aac.querySelector('.aac-spoken');output.textContent=translated;output.lang=LANGS[language].v;output.dir=language==='he'?'rtl':'ltr';aacLast=translated;
   if(META.communicationBoard?.muted)return;
@@ -2500,7 +2639,8 @@ function upgradeBoardDefaults(){
 }
 function boardData(){return META.communicationBoard?.categories||AAC_DEFAULTS}
 function saveBoard(fn){
- const categories=clone(boardData());fn(categories);
+ const previous=new Set(boardData().flatMap(c=>[c.text,...c.items.map(i=>i.text)])),categories=clone(boardData());fn(categories);
+ for(const text of new Set(categories.flatMap(c=>[c.text,...c.items.map(i=>i.text)])))if(!previous.has(text))prepareBoardTranslations(text);
  META.communicationBoard={...META.communicationBoard,version:1,defaultsVersion:2,categories};metaPut();renderBoard();
 }
 function boardVisual(o){
@@ -2515,15 +2655,26 @@ function shortcutTarget(value){
  const split=value.indexOf(':');return {kind:value.slice(0,split),id:value.slice(split+1)};
 }
 function shortcutValue(target){return target.kind==='url'||target.kind==='board'?target.kind:target.kind+':'+target.id}
+let shortcutPage=0;
+const shortcutColumns=()=>innerWidth<=700?3:innerWidth<=1000?4:6;
 function renderShortcuts(){
- const list=shortcutData();
+ const list=shortcutData(),columns=shortcutColumns(),capacity=columns*2;
+ const entries=[...list,...(shortcutEditing||!list.length?[null]:[])],pages=Math.max(1,Math.ceil(entries.length/capacity));
+ shortcutPage=Math.max(0,Math.min(shortcutPage,pages-1));
+ const visible=entries.slice(shortcutPage*capacity,(shortcutPage+1)*capacity),rows=[];
+ for(let i=0;i<visible.length;i+=columns)rows.push(visible.slice(i,i+columns));
+ const tile=item=>item?`<button class="shortcut-tile" title="${esc(item.text)}" aria-label="${esc((shortcutEditing?'עריכת קיצור הדרך ':'')+item.text)}" data-shortcut="${esc(item.id)}">${boardVisual(item)}<b>${esc(item.text)}</b>${shortcutEditing?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>`:`<button class="shortcut-tile shortcut-add" data-shortcut-add><span aria-hidden="true">＋</span><b>הוספת קיצור דרך</b></button>`;
  return `<section class="shortcut-section" aria-label="קיצורי דרך"><div class="shortcut-heading"><h2>קיצורי דרך</h2><button class="btn w ic" data-shortcut-edit title="${shortcutEditing?'סיום עריכה':'עריכת קיצורי דרך'}" aria-label="${shortcutEditing?'סיום עריכת קיצורי דרך':'עריכת קיצורי דרך'}">${ic(shortcutEditing?'chk':'edit')}</button></div>
- <div class="shortcut-grid">${list.map(item=>`<button class="shortcut-tile" aria-label="${esc((shortcutEditing?'עריכת קיצור הדרך ':'')+item.text)}" data-shortcut="${esc(item.id)}">${boardVisual(item)}<b>${esc(item.text)}</b>${shortcutEditing?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>`).join('')}${shortcutEditing||!list.length?`<button class="shortcut-tile shortcut-add" data-shortcut-add><span aria-hidden="true">＋</span><b>הוספת קיצור דרך</b></button>`:''}</div></section>`;
+ <div class="shortcut-grid">${rows.map(row=>`<div class="shortcut-row">${row.map(tile).join('')}</div>`).join('')}</div>
+ ${pages>1?`<nav class="shortcut-pages" aria-label="עמודי קיצורי דרך"><button class="btn w ic" data-shortcut-page="-1" aria-label="קיצורי הדרך הקודמים" ${shortcutPage===0?'disabled':''}>${ic('back')}</button><span role="status" aria-live="polite">${shortcutPage+1} מתוך ${pages}</span><button class="btn w ic shortcut-next" data-shortcut-page="1" aria-label="קיצורי הדרך הבאים" ${shortcutPage===pages-1?'disabled':''}>${ic('back')}</button></nav>`:''}</section>`;
 }
+for(const query of ['(max-width:700px)','(max-width:1000px)'])matchMedia(query).addEventListener('change',()=>{
+ if(view==='portal'&&portal.querySelector('.shortcut-section'))portal.querySelector('.shortcut-section').outerHTML=renderShortcuts();
+});
 function saveShortcut(shortcut){
  const list=clone(shortcutData()),i=list.findIndex(x=>x.id===shortcut.id);
  if(i<0)list.push(shortcut);else list[i]=shortcut;
- META.shortcuts=list;metaPut();closeM();openPortal();
+ META.shortcuts=list;shortcutPage=Math.floor(Math.max(0,list.findIndex(x=>x.id===shortcut.id))/(shortcutColumns()*2));metaPut();closeM();openPortal();
  requestAnimationFrame(()=>portal.querySelector('[data-shortcut="'+shortcut.id+'"]')?.focus());
 }
 function shortcutForm(initial){
@@ -2602,11 +2753,12 @@ function placeSurfaceReturn(){
 }
 function openPortal(){hush();aacEditing=false;renderPortal();show('portal')}
 function renderPortal(){
- portal.innerHTML=`<div class="wrap surface-wrap"><div class="surface-intro"><h1>מה נעשה היום?</h1></div><div class="portal-choices">
- <button class="portal-choice portal-games" data-enter="games"><div class="portal-art" aria-hidden="true">${ART.memory}</div><span><b>משחקים</b><small>יוצרים, מתאימים ומשחקים ביחד</small></span><i aria-hidden="true">←</i></button>
- <button class="portal-choice portal-communication" data-enter="aac"><div class="portal-art" aria-hidden="true">💬</div><span><b>לוח תקשורת</b><small>בוחרים תמונה או מילה כדי להגיד מה מרגישים ומה צריכים</small></span><i aria-hidden="true">←</i></button></div>${renderShortcuts()}</div>`;
+ portal.innerHTML=`<div class="wrap surface-wrap"><section class="portal-welcome" aria-labelledby="welcome-title"><div class="portal-welcome-copy"><h1 id="welcome-title">לומדים ומשחקים.<br>מוצאים מילים ביחד.</h1><p>משחקים ולוחות תקשורת, בקצב שלכם.</p></div><div class="portal-welcome-art" aria-hidden="true"><svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="199" rx="132" ry="10" fill="#bddce6" opacity=".45"/><circle cx="181" cy="105" r="88" fill="#ffffff" opacity=".42"/><g transform="translate(48 55) rotate(-9 49 61)"><rect y="6" width="98" height="122" rx="20" fill="#b3d4e5"/><rect width="98" height="122" rx="20" fill="white"/><path d="M48 37c-21-15-37 9-27 30 7 17 18 20 27 15 11 5 22 2 28-15 10-21-7-45-28-30" fill="#ff746f"/><path d="M49 37q-2-16 10-20" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 29q18-18 24-7-2 14-24 7" fill="#79bd60"/><rect x="24" y="96" width="50" height="5" rx="2.5" fill="#d0e2eb"/></g><g transform="translate(185 30) rotate(7 60 49)"><path d="M18 5h87q15 0 15 15v57q0 15-15 15H60L38 110V92H18Q3 92 3 77V20Q3 5 18 5" fill="#b6d4aa"/><path d="M18 0h87q15 0 15 15v57q0 15-15 15H60l-22 18V87H18Q3 87 3 72V15Q3 0 18 0" fill="white"/><g fill="#7faf6b"><circle cx="37" cy="44" r="6"/><circle cx="62" cy="44" r="6"/><circle cx="87" cy="44" r="6"/></g></g><g transform="translate(182 120) rotate(8 36 36)"><rect y="5" width="74" height="74" rx="20" fill="#dcc290"/><rect width="74" height="74" rx="20" fill="#ffe4a5"/><circle cx="25" cy="29" r="3" fill="#745d3a"/><circle cx="49" cy="29" r="3" fill="#745d3a"/><path d="M24 43q13 15 26 0" stroke="#745d3a" stroke-width="4" fill="none" stroke-linecap="round"/></g><g fill="#f4c75d"><path d="m32 30 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="m313 130 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g><circle cx="146" cy="24" r="4" fill="#80bfcd"/><circle cx="290" cy="183" r="5" fill="#b7c5ea"/><path d="m318 56 8-7M28 151l9 5" stroke="#80bfcd" stroke-width="5" stroke-linecap="round"/></svg></div></section><h2 class="portal-section-title">מה נעשה היום?</h2><div class="portal-choices">
+ <button class="portal-choice portal-games" data-enter="games"><div class="portal-art" aria-hidden="true">${uniqArt(CATEGORY_ART[0])}</div><span><b>משחקים</b><small>יוצרים, מתאימים ומשחקים ביחד</small></span><span class="portal-chevron" aria-hidden="true">${ic('back')}</span></button>
+ <button class="portal-choice portal-communication" data-enter="aac"><div class="portal-art portal-chat" aria-hidden="true"><span>💬</span><span class="portal-small-card portal-smile">😊</span><span class="portal-small-card portal-wave">👋</span></div><span><b>לוח תקשורת</b><small>בוחרים תמונה או מילה כדי להגיד מה מרגישים ומה צריכים</small></span><span class="portal-chevron" aria-hidden="true">${ic('back')}</span></button></div>${renderShortcuts()}</div>`;
 }
 portal.addEventListener('click',e=>{
+ const page=e.target.closest('[data-shortcut-page]');if(page){const direction=page.dataset.shortcutPage;shortcutPage+=+direction;portal.querySelector('.shortcut-section').outerHTML=renderShortcuts();const next=portal.querySelector('[data-shortcut-page="'+direction+'"]');(next&&!next.disabled?next:portal.querySelector('[data-shortcut]'))?.focus({preventScroll:true});return}
  if(e.target.closest('[data-shortcut-edit]')){shortcutEditing=!shortcutEditing;renderPortal();return}
  if(e.target.closest('[data-shortcut-add]'))return shortcutForm();
  const shortcut=e.target.closest('[data-shortcut]');if(shortcut){
@@ -2621,23 +2773,24 @@ portal.addEventListener('click',e=>{
 function categoryBanner(category,index){
  const tones=[['#e4f4ff','#168bc4'],['#e8f5df','#479b24'],['#fff2d7','#b67b00'],['#f1e9ff','#8754c6'],['#ffe8ee','#c6577b'],['#e2f5f1','#258b78']];
  const [bg,ink]=tones[index%tones.length],items=category.items.slice(0,3);
- return `<span class="category-banner-art" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true"><span class="category-main-icon">${boardVisual(category)}</span><span class="category-mini-icons">${items.map(item=>`<i>${boardVisual(item)}</i>`).join('')}</span></span><span class="category-banner-label"><b>${esc(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic('back')}</span></span>`;
+ return `<span class="category-banner-art" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true"><span class="category-main-icon">${boardVisual(category)}</span><span class="category-mini-icons">${items.map(item=>`<i>${boardVisual(item)}</i>`).join('')}</span></span><span class="category-banner-label"><b>${boardLabel(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic('back')}</span></span>`;
 }
 function renderBoard(){
  upgradeBoardDefaults();
+ if((META.communicationBoard?.language||'he')!==SLANG){META.communicationBoard={...META.communicationBoard,categories:clone(boardData()),language:SLANG}}
  aacSpeechSequence++;hush();
  const categories=boardData(),category=categories.find(c=>c.id===aacCategory);
  if(aacCategory&&!category)aacCategory='';
  aac.innerHTML=`<div class="wrap surface-wrap">
- <div class="aac-heading"><div><h1 tabindex="-1">${esc(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
+ <div class="aac-heading"><div><h1 tabindex="-1">${boardLabel(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
  ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}כל הקטגוריות</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
- <div class="aac-language"><button class="aac-mute" data-aac-mute aria-pressed="${!!META.communicationBoard?.muted}" aria-label="${META.communicationBoard?.muted?'הפעלת ההקראה':'השתקת ההקראה'}" title="${META.communicationBoard?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(META.communicationBoard?.muted?'mute':'snd')}</button><span class="aac-language-label">שפת ההקראה</span><div class="aac-language-options" role="group" aria-label="שפת ההקראה">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${(META.communicationBoard?.language||'he')===key}">${language.n}</button>`).join('')}</div></div>
+ <div class="aac-language"><button class="aac-mute" data-aac-mute aria-pressed="${!!META.communicationBoard?.muted}" aria-label="${META.communicationBoard?.muted?'הפעלת ההקראה':'השתקת ההקראה'}" title="${META.communicationBoard?.muted?'הפעלת ההקראה':'השתקת ההקראה'}">${ic(META.communicationBoard?.muted?'mute':'snd')}</button><span class="aac-language-label">שפת הלוח</span><div class="aac-language-options" role="group" aria-label="שפת הלוח וההקראה">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${(META.communicationBoard?.language||'he')===key}">${language.n}</button>`).join('')}</div></div>
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[META.communicationBoard?.language||'he'].v}" dir="${(META.communicationBoard?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
- <div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?category.items:categories).map((item,index)=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${esc(item.text)}</b>`:categoryBanner(item,index)}${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
+ <div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?category.items:categories).map((item,index)=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${boardLabel(item.text)}</b>`:categoryBanner(item,index)}${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
  ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>`:''}
  ${category&&!category.items.length?`<p class="hint">הקטגוריה ריקה. בחרו ״עריכת הלוח״ כדי להוסיף כפתורים.</p>`:''}
  </div>`;
- if(view==='aac')placeSurfaceReturn();
+ refreshBoardLanguage();if(view==='aac')placeSurfaceReturn();
 }
 function aacForm(categoryId,itemId,draft){
  const categories=boardData(),category=categories.find(c=>c.id===categoryId),isCategory=!categoryId;
@@ -2688,8 +2841,7 @@ aac.addEventListener('click',e=>{
  const language=e.target.closest('[data-aac-language]');
  if(language){
   const key=language.dataset.aacLanguage;if(!LANGS[key])return;
-  META.communicationBoard={...META.communicationBoard,version:1,categories:clone(boardData()),language:key};
-  metaPut();aacLast='';renderBoard();aac.querySelector('[data-aac-language="'+key+'"]').focus({preventScroll:true});return;
+  setSlang(key);aac.querySelector('[data-aac-language="'+key+'"]').focus({preventScroll:true});return;
  }
 
  if(e.target.closest('[data-aac-pin]')){const category=boardData().find(c=>c.id===aacCategory);if(category)return pinCategory(category)}
@@ -4221,7 +4373,7 @@ function applyLevel(g,lv){
  if(lv==='easy'){g.hints=true;g.autoSolve=g.autoSolve||3;g.preview=Math.max(g.preview,3)}
  return g;
 }
-function play(g,from){
+function launchGame(g,from){
  musicResume=false;stopMusic();
  if(!g)return;g=norm(clone(g));
  const pr=problem(g);if(pr)return toast(pr);
@@ -4229,9 +4381,9 @@ function play(g,from){
  clearInterval(S.timer);
  if(from!=='kiosk')markPlayed(g.id);
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false});
- const pl=$('#play');
+ const pl=$('#play');pl.lang=LANGS[g._contentLang||'he'].v;
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${CLOUD?`<button class="pb plang" id="p-l" aria-label="שפת ההקראה" title="שפת ההקראה">${LANGS[SLANG].s}</button>`:''}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button><button class="pb plang" id="p-l" aria-label="שפת המשחק" title="שפת המשחק">${LANGS[SLANG].s}</button><button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
@@ -4279,6 +4431,7 @@ function begin(lv,who,team){
  if(g.speak)setTimeout(()=>say(g.instr),200);
 }
 function exitPlay(){
+ gameLanguageRequest++;
  musicResume=false;stopMusic();
  hush();clearInterval(S.timer);if(S.ro){S.ro.disconnect();S.ro=null}
  if(KIOSK){return play(KIOSK,'kiosk')}
@@ -4469,13 +4622,13 @@ const ENG={
  spell(g,st){
   const ws=g.items.filter(it=>(it.text||'').trim());S.total=ws.length;let wi=0;
   const segs=s=>{try{return [...new Intl.Segmenter('he',{granularity:'grapheme'}).segment(s)].map(x=>x.segment)}catch(e){return Array.from(s)}};
-  const AB='אבגדהוזחטיכלמנסעפצקרשת';
+  const AB=({en:'abcdefghijklmnopqrstuvwxyz',ru:'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'})[g._contentLang]||'אבגדהוזחטיכלמנסעפצקרשת';
   const show=()=>{
    const it=ws[wi],word=it.text.trim(),ls=segs(word),letters=ls.filter(c=>c.trim());
    let tiles=letters.slice();for(let i=0;i<(+g.extraLetters||0);i++)tiles.push(AB[Math.floor(Math.random()*AB.length)]);
    if(tiles.length>1){let n=0;do{shuffle(tiles);n++}while(n<20&&tiles.join('')===letters.join(''))}
    let got=0;
-   st.innerHTML=`<div class="qz">${hasVis(it)?`<div class="qimg pc">${face({img:it.img,emoji:it.emoji},false)}</div>`:''}<button class="pb" data-sw aria-label="השמעת המילה">${ic('snd')}</button><div class="sps">${ls.map(c=>c.trim()?`<div class="ls pc dt" tabindex="0" data-l="${esc(c)}">${g.ghost?`<span class="gh">${esc(c)}</span>`:''}</div>`:'<span class="sgap"></span>').join('')}</div>${trayHtml(tiles.map(c=>`<div class="dr pc lt" tabindex="0" role="button" data-l="${esc(c)}">${esc(c)}</div>`).join(''),false)}</div>`;
+   st.innerHTML=`<div class="qz">${hasVis(it)?`<div class="qimg pc">${face({img:it.img,emoji:it.emoji},false)}</div>`:''}<button class="pb" data-sw aria-label="השמעת המילה">${ic('snd')}</button><div class="sps" dir="${g._contentLang&&g._contentLang!=='he'?'ltr':'rtl'}">${ls.map(c=>c.trim()?`<div class="ls pc dt" tabindex="0" data-l="${esc(c)}">${g.ghost?`<span class="gh">${esc(c)}</span>`:''}</div>`:'<span class="sgap"></span>').join('')}</div>${trayHtml(tiles.map(c=>`<div class="dr pc lt" tabindex="0" role="button" data-l="${esc(c)}">${esc(c)}</div>`).join(''),false)}</div>`;
    st.querySelector('[data-sw]').onclick=()=>say(word,true);
    if(g.speak)setTimeout(()=>say(word),wi?300:1600);
    board(st,{one:true,instant:true,body:t=>t,ok:(el,t)=>el.dataset.l===t.dataset.l,hint:el=>[...st.querySelectorAll('.ls')].find(t=>t.dataset.l===el.dataset.l&&!t.querySelector('.dr')),
@@ -4803,6 +4956,7 @@ async function start(hot){
  for(const l of await L.all('log'))if(l&&l.id)logs.set(l.id,l);
  for(const m of await L.all('media'))if(m&&m.id&&(!m._sp||!lastPath||m._sp===lastPath))MEDIA.set(m.id,m);
  const m=(await L.all('meta')).find(x=>x.id==='main');if(m)META={...META,...m};
+ try{if(!localStorage.getItem('mk_slang')&&LANGS[META.communicationBoard?.language])SLANG=META.communicationBoard.language}catch(e){}
  renderHome();
  if(hot?.v!=='editor'&&!location.hash&&view==='home'){renderPortal();show('portal')}
  if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
