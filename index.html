@@ -3745,6 +3745,9 @@ function applyLook(pl,g){
  for(const k in v)pl.style.setProperty(k,v[k]);
  const bi=safeSrc(g.bgImg);
  pl.style.backgroundImage=!bi&&art?artURL(g.bgArt):bi?`linear-gradient(color-mix(in srgb,${bg} 45%,transparent),color-mix(in srgb,${bg} 45%,transparent)),url("${bi}")`:'';
+ pl.style.backgroundSize=bi||art?'cover':({dots:'26px 26px',grid:'34px 34px',stripes:'auto',bubbles:'100% 100%'})[g.pattern]||'auto';
+ pl.style.backgroundPosition=bi||art?'center':'0 0';
+
 }
 
 /* ---------- play ---------- */
