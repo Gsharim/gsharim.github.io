@@ -2409,7 +2409,7 @@ function settingsModal(){
  modal(`<div class="setw"><nav class="snav" aria-label="אזורי הגדרות"><h3>הגדרות</h3>${NAV.map(([k,l])=>`<button class="${(isDefaults?k==='defaults':setTabK===k)?'on':''}" data-stab="${k}" aria-current="${(isDefaults?k==='defaults':setTabK===k)?'page':'false'}">${l}</button>`).join('')}</nav><div class="sbody ${sectionChanged?'settings-enter':''}">${body}</div></div>`,e=>{
   const sample=e.target.closest('[data-sample]');if(sample)return playSettingSample(+sample.dataset.sample,sample);
 
-  const fl=e.target.closest('[data-stab="files"]');if(fl){closeM();return setTab('files','top')}
+  const fl=e.target.closest('[data-stab="files"]');if(fl)return mediaManager(settingsModal)
   const tb=e.target.closest('[data-stab]');if(tb){setTabK=tb.dataset.stab;stuEdit=null;return settingsModal()}
   const sb=e.target.closest('[data-sbm]');if(sb){setBgMode=sb.dataset.sbm;if(setBgMode==='solid'){META.defaults={...META.defaults,bgArt:''};metaPut()}return settingsModal()}
   const ft=e.target.closest('[data-fbt]');if(ft){fbType=ft.dataset.fbt;const t=$('#fbtx').value;settingsModal();$('#fbtx').value=t;return}
@@ -3632,13 +3632,14 @@ function mediaPreview(id,back,pick){
  $('#modal .sheet').classList.add('wide');
  const save=()=>{const n=$('#mpn')&&$('#mpn').value.trim(),f=$('#mpf')&&$('#mpf').value;if(n&&(n!==m.name||f!==m.folder)){m.name=n.slice(0,40);m.folder=f;mediaPut(m)}};
 }
-function mediaManager(){
+function mediaManager(onBack=null){
  const sel=new Set();
  const draw=()=>{
   mDbl=e=>{const it=e.target.closest('[data-mi]');if(it)mediaPreview(it.dataset.mi,draw)};
-  modal(`<div class="mhead"><h3>התמונות שלי</h3><span class="row" style="margin:0;gap:8px"><button class="btn w" data-myt>▶ קישור מיוטיוב</button><button class="btn g" data-mup>${ic('image')}העלאת תמונות וסרטונים</button></span></div><p class="hint">מעלים פעם אחת, ומשתמשים בכל משחק. <b>לחיצה כפולה</b> פותחת תמונה בגדול. אפשר גם לגרור קבצים לחלון הזה.</p>${mineHTML(sel,'manage')}
+  modal(`${onBack?`<button class="settings-back" data-storage-back>${ic('back')}<span>חזרה להגדרות</span></button>`:''}<div class="mhead"><h3>האחסון שלי</h3><span class="row" style="margin:0;gap:8px"><button class="btn w" data-myt>▶ קישור מיוטיוב</button><button class="btn g" data-mup>${ic('image')}העלאת תמונות וסרטונים</button></span></div><p class="hint">מעלים פעם אחת, ומשתמשים בכל משחק. <b>לחיצה כפולה</b> פותחת תמונה בגדול. אפשר גם לגרור קבצים לחלון הזה.</p>${mineHTML(sel,'manage')}
   ${sel.size?`<div class="lfoot"><span>נבחרו ${sel.size}</span><span class="row" style="margin:0"><select class="inp" id="mmv" style="width:auto;min-height:40px"><option value="">העברה לתיקייה…</option>${mFolders().map(f=>`<option>${esc(f)}</option>`).join('')}</select><button class="btn w sm" data-mdsel style="color:var(--r)">מחיקה</button></span></div>`:''}
   <div class="row"><span style="flex:1"></span><button class="btn" data-close>סגירה</button></div>`,e=>{
+   if(e.target.closest('[data-storage-back]'))return onBack?.();
    if(mineCommon(e,draw))return;
    if(e.target.closest('[data-myt]'))return askLink(v=>{const id=ytId(v);if(!id)return toast('זה לא נראה כמו קישור של יוטיוב');addToLib(ytThumb(id),'סרטון',mFolder||'כללי');toast('הסרטון נוסף לספרייה');draw()},draw);
    if(e.target.closest('[data-mup]')){pickTarget='@lib';$('#fimg').multiple=true;return $('#fimg').click()}
