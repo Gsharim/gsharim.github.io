@@ -1655,6 +1655,18 @@ body[data-surface=portal] header.top #htabs,body[data-surface=aac] header.top #h
 @media(max-width:700px){#modal .sheet.media-sheet{width:calc(100vw - 32px)!important;height:calc(100dvh - 32px)!important}}
 </style>
 
+
+<style>
+.aac-language{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:530px;padding:8px 10px 8px 14px;margin:0 0 22px;border:1px solid #dce6ed;background:white;border-radius:16px}
+.aac-language-label{display:flex;align-items:center;gap:7px;color:#486371;font-size:14px;white-space:nowrap}.aac-language-label svg{width:18px;height:18px;color:#377a9c}
+.aac-language-options{display:flex;gap:3px;padding:4px;border-radius:12px;background:#f0f5f8;min-width:0}
+.aac-language-options button{display:grid;place-items:center;font:inherit;font-size:14px;font-weight:500;min-height:40px;min-width:62px;padding:7px 12px;border:1px solid transparent;border-radius:9px;color:#566d7b;background:transparent;cursor:pointer}
+.aac-language-options button[aria-pressed=true]{background:white;color:#155f87;border-color:#c5e0ee;box-shadow:0 2px 3px #254c6412;font-weight:700}
+.aac-language-options button:focus-visible{outline:3px solid #176a94;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.aac-language-options button{transition:background .16s,color .16s,box-shadow .16s}.aac-language-options button:hover{background:#e4eff5}}
+@media(max-width:520px){.aac-language{display:block;padding:12px;max-width:none}.aac-language-label{margin-bottom:8px}.aac-language-options button{flex:1;min-width:0}.aac-language-options{width:100%}}
+</style>
+
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -2564,7 +2576,7 @@ function renderBoard(){
  aac.innerHTML=`<div class="wrap surface-wrap">
  <div class="aac-heading"><div><h1 tabindex="-1">${esc(category?.text||'לוח תקשורת')}</h1><p>${aacEditing?(category?'בחרו כרטיס כדי לערוך אותו.':'בחרו קטגוריה לעריכת הכפתורים שבתוכה.'):category?'לחיצה על כרטיס משמיעה את המילים.':'מה תרצו להגיד?'}</p></div><button class="btn w ic" data-aac-edit aria-label="${aacEditing?'סיום עריכת הלוח':'עריכת הלוח'}" title="${aacEditing?'סיום עריכה':'עריכת הלוח'}">${ic(aacEditing?'chk':'edit')}</button></div>
  ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}כל הקטגוריות</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
- <label class="aac-language" for="aac-language">שפת ההקראה <select class="inp" id="aac-language">${Object.entries(LANGS).map(([key,language])=>`<option value="${key}" ${(META.communicationBoard?.language||'he')===key?'selected':''}>${language.n}</option>`).join('')}</select></label>
+ <div class="aac-language"><span class="aac-language-label">${ic('snd')}שפת ההקראה</span><div class="aac-language-options" role="group" aria-label="שפת ההקראה">${Object.entries(LANGS).map(([key,language])=>`<button type="button" data-aac-language="${key}" lang="${language.v}" aria-pressed="${(META.communicationBoard?.language||'he')===key}">${language.n}</button>`).join('')}</div></div>
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[META.communicationBoard?.language||'he'].v}" dir="${(META.communicationBoard?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
  <div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?category.items:categories).map((item,index)=>`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${esc(item.text)}</b>`:categoryBanner(item,index)}${aacEditing&&category?`<small aria-hidden="true">${ic('edit')}</small>`:''}</button>${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
  ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>`:''}
@@ -2611,13 +2623,14 @@ function aacForm(categoryId,itemId,draft){
  $('#modal .sheet').classList.add('aac-form');
  $('#aac-label').focus();
 }
-aac.addEventListener('change',e=>{
- if(e.target.id==='aac-language'){
-  META.communicationBoard={...META.communicationBoard,version:1,categories:clone(boardData()),language:e.target.value};
-  metaPut();aacLast='';renderBoard();aac.querySelector('#aac-language').focus();
- }
-});
 aac.addEventListener('click',e=>{
+ const language=e.target.closest('[data-aac-language]');
+ if(language){
+  const key=language.dataset.aacLanguage;if(!LANGS[key])return;
+  META.communicationBoard={...META.communicationBoard,version:1,categories:clone(boardData()),language:key};
+  metaPut();aacLast='';renderBoard();aac.querySelector('[data-aac-language="'+key+'"]').focus({preventScroll:true});return;
+ }
+
  if(e.target.closest('[data-aac-pin]')){const category=boardData().find(c=>c.id===aacCategory);if(category)return pinCategory(category)}
 
  if(e.target.closest('[data-aac-edit]')){aacEditing=!aacEditing;renderBoard();return}
