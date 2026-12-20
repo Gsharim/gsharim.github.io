@@ -2095,19 +2095,25 @@ async function syncAll(db){
  setSync(navigator.onLine===false?'off':'ok');
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
+let loginAttempt=0,loginAuthResolve=null;
+const AUTH_LOGIN_TIMEOUT=30000;
 async function login(fromModal){
  const F=window.FBX;if(!F)return toast('ההתחברות עדיין נטענת. נסו שוב בעוד רגע');
- if(LOGGING)return;LOGGING=true;
- const b=$('#modal .gbtn');if(b){b.disabled=true;b.classList.add('wait');b.querySelector('span').textContent='פותח את חלון Google…'}
- renderAcct();
- try{await F.login();closeM()}
- catch(e){const c=String(e&&e.code||'');
+ if(LOGGING)return;LOGGING=true;const attempt=++loginAttempt,owner=$('#modal .sheet'),b=owner?.querySelector('.gbtn');let timer;
+ if(b){b.disabled=true;b.classList.add('wait');b.querySelector('span').textContent='פותח את חלון Google…'}renderAcct();
+ try{
+  const observed=new Promise(resolve=>loginAuthResolve=resolve);
+  const timeout=new Promise((_,reject)=>timer=setTimeout(()=>reject({code:'auth/login-timeout'}),AUTH_LOGIN_TIMEOUT));
+  await Promise.race([F.login(),observed,timeout]);
+  if(attempt===loginAttempt&&owner?.isConnected)closeM();
+ }catch(e){if(attempt!==loginAttempt)return;const c=String(e?.code||'');
   if(c.includes('popup-blocked')||c.includes('operation-not-supported')){toast('ממשיכים להתחברות בעמוד של Google…');try{await F.loginRedirect()}catch(x){toast('ההתחברות לא הצליחה. נסו שוב')}}
+  else if(c.includes('login-timeout'))toast('ההתחברות מתעכבת. אפשר לנסות שוב; אם חלון Google פתוח, השלימו בו את ההתחברות.');
   else if(c.includes('network'))toast('אין חיבור לאינטרנט. נסו שוב כשהחיבור יחזור');
   else if(!c.includes('cancelled')&&!c.includes('closed'))toast('ההתחברות לא הצליחה. נסו שוב');
-  if(b){b.disabled=false;b.classList.remove('wait');b.querySelector('span').textContent='המשך עם Google'}}
- LOGGING=false;renderAcct();
+ }finally{clearTimeout(timer);if(attempt===loginAttempt){loginAuthResolve=null;LOGGING=false;if(b?.isConnected){b.disabled=false;b.classList.remove('wait');b.querySelector('span').textContent='המשך עם Google'}renderAcct()}}
 }
+
 async function clearLocal(){
  for(const g of await L.all('g'))if(g._sp)L.del('g',g.id);
  for(const l of await L.all('log'))L.del('log',l.id);
@@ -2606,7 +2612,7 @@ function acctMenu(){
  m.addEventListener('click',e=>{if(e.target.closest('[data-aadd],[data-asw]')){m.remove();return switchAcct()}if(e.target.closest('[data-aout]')){m.remove();return logout()}});
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#amenu,#acct')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0);
 }
-$('#acct').onclick=()=>AUTH?acctMenu():ACST==='checking'?null:loginModal();
+$('#acct').onclick=()=>AUTH?acctMenu():loginModal();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('#amenu');m&&m.remove()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-login]'))loginModal()});
 let settingSample=null,settingSampleSeq=0;
@@ -5492,7 +5498,7 @@ async function start(hot){
  route();
  renderAcct();refreshGate();
  const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}setTimeout(()=>{if(ACST==='checking'&&!AUTH){ACST='local';renderAcct()}},8000);F.onUser(u=>{
-  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';renderAcct();refreshGate();memberCheck(F,u).then(ok=>{if(ok&&AUTH?.uid===u.uid)syncAll(F.db)}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
+  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();memberCheck(F,u).then(ok=>{if(ok&&AUTH?.uid===u.uid)syncAll(F.db)}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
   else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome()}
  });
  F.redirectResult&&F.redirectResult().catch(e=>{const c=String(e&&e.code||'');if(!c.includes('cancelled'))toast('ההתחברות לא הצליחה. נסו שוב')});
