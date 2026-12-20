@@ -2578,7 +2578,7 @@ function renderAcct(){
  const a=$('#acct');if(!a)return;
  if(AUTH){const dot=SYNC==='busy'?'<i class="sd busy" title="שומר…"></i>':SYNC==='off'?'<i class="sd off" title="אין חיבור, נשמר במחשב ויעלה לענן כשהחיבור יחזור"></i>':'<i class="sd ok" title="הכול שמור בענן"></i>';
   a.className='acct in';a.innerHTML=`<span class="avw">${avHTML()}${dot}</span><span>${esc(firstName()||'החשבון שלי')}</span>`;a.setAttribute('aria-label','החשבון שלי: '+((ME&&ME.name)||''))}
- else if(ACST==='checking'||LOGGING){a.className='acct';a.innerHTML='<span class="av spin"></span><span>מתחבר…</span>'}
+ else if(LOGGING){a.className='acct';a.innerHTML='<span class="av spin"></span><span>מתחבר…</span>'}
  else{a.className='acct loc';a.innerHTML=`<span class="av gw">${GLOGO}</span><span>התחברות</span>`;a.setAttribute('aria-label','התחברות עם Google')}
  const ls=$('#loginsec');if(ls)ls.hidden=!!AUTH||ACST==='checking'||!window.FB_CONFIG||!window.FB_CONFIG.apiKey;
  if(ACST==='local'&&!AUTH)maybeWelcome();
@@ -5483,22 +5483,10 @@ function pvMsg(e){
  play(g,'kiosk');
  if(d.mode!=='start'){begin('full','');if(d.mode==='win'){S.mist=0;win()}}
 }
-async function start(hot){
- const emb=document.getElementById('emb');
- if(emb){try{const d=JSON.parse(emb.textContent);KIOSK=norm(d);document.body.classList.add('kiosk');if(d._pv){document.body.classList.add('pv');MUTE=true;window.addEventListener('message',pvMsg)}play(KIOSK,'kiosk');return}catch(e){}}
- await L.open();
- for(const g of await L.all('g'))if(g&&g.id&&g.type&&(!g._sp||!lastPath||g._sp===lastPath))games.set(g.id,g);
- for(const l of await L.all('log'))if(l&&l.id)logs.set(l.id,l);
- for(const m of await L.all('media'))if(m&&m.id&&(!m._sp||!lastPath||m._sp===lastPath))MEDIA.set(m.id,m);
- const m=(await L.all('meta')).find(x=>x.id==='main');if(m)META={...META,...m};
- try{if(!localStorage.getItem('mk_slang')&&LANGS[aacBoard()?.language])SLANG=META.communicationBoard.language}catch(e){}
- renderHome();
- if(hot?.v!=='editor'&&!location.hash&&view==='home'){renderPortal();show('portal')}
- if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
- route();
- renderAcct();refreshGate();
+let accountBooted=false,localCacheReady=false,pendingAccountSync=null;
+function startAccount(){if(accountBooted)return;accountBooted=true;
  const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}setTimeout(()=>{if(ACST==='checking'&&!AUTH){ACST='local';renderAcct()}},8000);F.onUser(u=>{
-  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();memberCheck(F,u).then(ok=>{if(ok&&AUTH?.uid===u.uid)syncAll(F.db)}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
+  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();memberCheck(F,u).then(ok=>{if(ok&&AUTH?.uid===u.uid){if(localCacheReady)syncAll(F.db);else pendingAccountSync={F,u}}}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
   else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome()}
  });
  F.redirectResult&&F.redirectResult().catch(e=>{const c=String(e&&e.code||'');if(!c.includes('cancelled'))toast('ההתחברות לא הצליחה. נסו שוב')});
@@ -5507,6 +5495,23 @@ async function start(hot){
  window.addEventListener('offline',()=>AUTH&&setSync('off'));window.addEventListener('online',()=>{if(AUTH&&DB)syncAll(DB)});
  };
  if(window.FBX)boot();else{window.addEventListener('fbready',boot,{once:true});setTimeout(()=>{if(!window.FBX){ACST='local';renderAcct()}},6000)}
+}
+async function start(hot){
+ const emb=document.getElementById('emb');
+ if(emb){try{const d=JSON.parse(emb.textContent);KIOSK=norm(d);document.body.classList.add('kiosk');if(d._pv){document.body.classList.add('pv');MUTE=true;window.addEventListener('message',pvMsg)}play(KIOSK,'kiosk');return}catch(e){}}
+ renderAcct();startAccount();
+ await L.open();
+ for(const g of await L.all('g'))if(g&&g.id&&g.type&&(!g._sp||!lastPath||g._sp===lastPath))games.set(g.id,g);
+ for(const l of await L.all('log'))if(l&&l.id)logs.set(l.id,l);
+ for(const m of await L.all('media'))if(m&&m.id&&(!m._sp||!lastPath||m._sp===lastPath))MEDIA.set(m.id,m);
+ const m=(await L.all('meta')).find(x=>x.id==='main');if(m)META={...META,...m};localCacheReady=true;if(pendingAccountSync){const {F,u}=pendingAccountSync;pendingAccountSync=null;if(AUTH?.uid===u.uid)syncAll(F.db)}
+ try{if(!localStorage.getItem('mk_slang')&&LANGS[aacBoard()?.language])SLANG=META.communicationBoard.language}catch(e){}
+ renderHome();
+ if(hot?.v!=='editor'&&!location.hash&&view==='home'){renderPortal();show('portal')}
+ if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
+ route();
+ renderAcct();refreshGate();
+
 }
 try{window.claude?.hot?.snapshot?.(()=>({v:view,id:E?E.id:null}))}catch(e){}
 const H=window.claude&&window.claude.hot;
