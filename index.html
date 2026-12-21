@@ -4078,7 +4078,7 @@ const settingContext={
  confetti:'תנועה וצבע בסיום המשחק.',mathVis:'חפצים לספירה מוצגים לאורך כל המשחק. מעל 10 הם מקובצים בעשיריות כדי שיהיה קל לספור.'
 };
 const tog=(k,l,h)=>{
- const t=`<label class="tg setting-toggle"><input type="checkbox" data-f="${k}" ${E[k]?'checked':''}><i></i><span><b>${esc(l)}</b>${settingContext[k]?`<small>${esc(settingContext[k])}</small>`:''}</span></label>`;
+ const t=`<label class="tg setting-toggle"><input type="checkbox" data-f="${k}" ${E[k]?'checked':''}><i></i><span><b>${esc(l)}</b>${(()=>{const c=k==='ghost'&&E&&E.type==='puzzle'?'התמונה המלאה תופיע שקופה על הלוח.':settingContext[k];return c?`<small>${esc(c)}</small>`:''})()}</span></label>`;
  return h?`<div class="hrow">${t}${hp(h,l)}</div>${tipw(h)}`:t;
 };
 const QH={memory:'מילה בכל שורה',sort:'פריט | שם הקבוצה  (למשל: גזר | בריא)',order:'שלב בכל שורה, לפי הסדר הנכון',match:'מילה בכל שורה, או: משפט | מילה',quiz:'שאלה | תשובה נכונה | שגויה | שגויה',tf:'משפט | נכון  או  משפט | לא',find:'פריט | כן   (כן = צריך למצוא, בלי = מסיח)',spell:'מילה בכל שורה',count:'אימוג׳י | מספר | שאלה  (למשל: 🍎 | 4 | כמה תפוחים?)',flash:'מילה | הסבר (לא חובה)',wheel:'אפשרות בכל שורה',money:'מוצר | מחיר  (למשל: חלב | 6)',clock:'שעה | מה עושים  (למשל: 07:30 | קמים)',puzzle:'אימוג׳י בכל שורה (למשל: 🦁)',snakes:'שאלה | תשובה נכונה | שגויה | שגויה',shadow:'אימוג׳י | שם',listen:'אימוג׳י | שם (מה שהמשחק אומר)',pattern:'אימוג׳י בכל שורה',odd:'פריט | שייך  או  פריט | לא',vanish:'אימוג׳י | שם',balloon:'פריט | כן  (כן = לפוצץ)'};
@@ -4365,7 +4365,7 @@ const TAB={
    g.type==='wheel'?tog('removeAfter','להוציא מהגלגל מה שכבר נבחר','removeAfter'):'',
    g.type==='order'?tog('showNums','מספרים על המשבצות'):'',
    LV_OK?tog('levels','בחירת רמה לפני המשחק (קל, בינוני, מלא)','levels'):'',
-   ['math','snakes','clock','more','pattern','vanish','odd'].includes(g.type)?'':tog('shuffle','ערבוב הסדר בכל משחק','shuffle')].filter(Boolean).join('');
+   ['math','snakes','clock','more','pattern','vanish','odd','balloon','plate','meal'].includes(g.type)?'':tog('shuffle','ערבוב הסדר בכל משחק','shuffle')].filter(Boolean).join('');
   return `
   <h3 class="editor-section-title">מה ישמעו במשחק?</h3><div class="tlist">
   ${tog('speak','הקראה בקול במשחק','speak')}
