@@ -5707,6 +5707,12 @@ html body #modal .sheet:has(.ngm){width:min(1100px,94vw)!important}
 html body #modal .sheet.media-sheet{width:min(760px,calc(100vw - 32px))!important}
 html body #modal .sheet.print-sheet{width:min(960px,calc(100vw - 32px))!important}
 @media(max-width:600px){html body #modal .sheet,html body #modal .sheet[class],html body #modal .sheet:has(.ngm){width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important}}
+/* deep-scan fixes: refresh never squeezed; teacher actions are real buttons */
+html body :is(.community-refresh,.community-add,.community-filter>summary){flex:none!important;min-width:44px!important}
+html body .community-toolbar .search{min-width:60px!important}
+html body .aac-teacher-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 14px}
+html body .aac-teacher-actions .flink{box-sizing:border-box;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700;text-decoration:none;cursor:pointer}
+html body .aac-teacher-actions .flink:active{transform:translateY(3px);box-shadow:none}
 </style>
 </body>
 </html>
