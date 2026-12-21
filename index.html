@@ -2334,8 +2334,8 @@ function refreshGate(){
  if(isAdmin())admCount();
  const nb=$('#gatebar');if(nb){const st=document.body.dataset.member;nb.hidden=!(st==='pending'||st==='blocked');nb.innerHTML=st==='pending'?'⏳ החשבון שלך ממתין לאישור. בינתיים אפשר לשחק בתבניות.':'החשבון הזה לא מאושר לשימוש באתר.'}}
 const accountOK=()=>!!(AUTH&&canCreate());
-function accountGateHTML(what){const pending=AUTH&&!canCreate();return `<div class="gate inline"><span class="gi">${pending?'⏳':'🔐'}</span><h3>${pending?'החשבון ממתין לאישור':'כדי להמשיך צריך חשבון'}</h3><p>${pending?'אחרי שהמנהל יאשר את החשבון אפשר '+what+'.':'המידע על תלמידים נשמר בחשבון האישי שלכם, ולכן '+what+' רק אחרי התחברות. אחרי שהחשבון מאושר, הכול נשמר ומסתנכרן בין המכשירים.'}</p>${pending?'':`<button class="gbtn" data-li>${GLOGO}<span>התחברות / הרשמה עם Google</span></button>`}</div>`}
-function needAccount(what){if(accountOK())return false;modal(accountGateHTML(what)+'<button class="btn w" data-close>סגירה</button>',e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});return true}
+function accountGateHTML(what){const pending=AUTH&&!canCreate();return `<div class="gate inline"><span class="gi">${pending?'⏳':'🔐'}</span><h3>${pending?'החשבון ממתין לאישור':'צריך להתחבר'}</h3><p>${pending?'אחרי האישור אפשר '+what+'.':'כדי '+what+' מתחברים עם חשבון Google.'}</p>${pending?'':`<button class="gbtn" data-li>${GLOGO}<span>התחברות עם Google</span></button>`}</div>`}
+function needAccount(what){if(accountOK())return false;modal(accountGateHTML(what),e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});return true}
 function needAccess(){
  const st=window.FBX?(AUTH?(MEMBER||'pending'):'visitor'):'local';
  if(st==='visitor')return modal(`<div class="gate"><span class="gi">✨</span><h3>כדי ליצור משחקים צריך חשבון</h3><p>מתחברים עם Google, ואחרי שהחשבון מאושר אפשר ליצור, לשמור ולשתף משחקים.</p><button class="gbtn" data-li>${GLOGO}<span>התחברות / הרשמה עם Google</span></button><button class="btn w" data-close>אולי אחר כך</button></div>`,e=>{if(e.target.closest('[data-li]')){closeM();login(true)}});
@@ -2651,7 +2651,7 @@ function settingsModal(){
  }else if(setTabK==='files'){
   body=storageSettingsHTML();
  }else if(setTabK==='stu'&&!accountOK()){
-  body=`<h3>התלמידים שלי</h3>`+accountGateHTML('להוסיף תלמידים ולנהל את הלוחות והקבצים שלהם');
+  body=`<h3>התלמידים שלי</h3>`+accountGateHTML('לנהל תלמידים');
  }else if(setTabK==='stu'&&stuEdit!==null&&studs.includes(stuEdit)){
   const n=stuEdit,inf=stuInfo(n);
   body=studentWorkspaceHTML(n);
@@ -3397,8 +3397,8 @@ aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-type-speak]'))return readTypedBoardText();
  if(e.target.closest('[data-aac-type-clear]')){cancelBoardTypingQueue();aacTypingDrafts.delete(aacScope);aacTypingCompleted.delete(aacScope);const input=$('#aac-typing');input.value='';input.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}));input.focus();aacLast='';const output=aac.querySelector('.aac-spoken');if(output)output.textContent='';hush();return}
  if(e.target.closest('[data-aac-general]'))return enterBoard('general');
- if(e.target.closest('[data-aac-students]')){if(needAccount('ליצור ולפתוח לוחות לתלמידים'))return;aacStep='students';return renderBoard()}
- const student=e.target.closest('[data-aac-student]');if(student){if(needAccount('לפתוח לוחות של תלמידים'))return;return enterBoard(student.dataset.aacStudent)}
+ if(e.target.closest('[data-aac-students]')){if(needAccount('לעבוד עם לוחות תלמידים'))return;aacStep='students';return renderBoard()}
+ const student=e.target.closest('[data-aac-student]');if(student){if(needAccount('לעבוד עם לוחות תלמידים'))return;return enterBoard(student.dataset.aacStudent)}
  if(e.target.closest('[data-aac-students-settings]')){if(needAccount('לנהל תלמידים'))return;setTabK='stu';stuEdit=null;return settingsModal()}
  if(e.target.closest('[data-aac-scope-back]')){aacStep=aacStep==='students'||aacScope==='general'?'choose':'students';aacEditing=false;aacCategory='';return renderBoard()}
  if(e.target.closest('[data-aac-language-menu]'))return langMenu(e.target.closest('[data-aac-language-menu]'));
