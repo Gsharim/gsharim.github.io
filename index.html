@@ -3343,18 +3343,18 @@ async function parseTouchChat(file){
    const cols=Math.max(1,Math.min(20,Math.round(10000/unitX))),rws=Math.max(1,Math.min(30,Math.round(10000/unitY))),layout=new Array(cols*rws).fill(null),items=[];let n=0;
    for(const box of list){const bc=Math.max(1,box.cols||1),cw=(box.w||10000)/bc,ch=(box.h||10000)/Math.max(1,box.rws||1);
     for(const c of (cells.get(box.box)||[]).sort((a,b)=>a.loc-b.loc)){
-     if(c.visible===0)continue;const acts=actions.get(c.res)||[],t=target(c.res),label=String(c.label||'').replace(/\s*\/\/\s*/g,' ').trim(),message=String(c.message||'').replace(/\s*\/\/\s*/g,' ').trim();
-     if(t&&tcSystemPage(t)){skipped++;continue}
-     if(!t&&!message&&acts.some(a=>TC_SKIP_CODES.has(a.code))){skipped++;continue}
-     if(acts.some(a=>a.code===6)&&!message){skipped++;continue}
+     if(c.visible===0)continue;const gx=Math.round(((box.x||0)+(c.loc%bc)*cw)/unitX),gy=Math.round(((box.y||0)+Math.floor(c.loc/bc)*ch)/unitY),at=gy*cols+(cols-1-gx),drop=()=>{if(gx<cols&&gy<rws&&layout[at]===null)layout[at]='skip'};const acts=actions.get(c.res)||[],t=target(c.res),label=String(c.label||'').replace(/\s*\/\/\s*/g,' ').trim(),message=String(c.message||'').replace(/\s*\/\/\s*/g,' ').trim();
+     if(t&&tcSystemPage(t)){skipped++;drop();continue}
+     if(!t&&!message&&acts.some(a=>TC_SKIP_CODES.has(a.code))){if(label||c.sym){skipped++;drop()}continue}
+     if(acts.some(a=>a.code===6)&&!message){if(label||c.sym){skipped++;drop()}continue}
      const text=(label||message).slice(0,100),img=images.get(c.sym)||'';if(!text&&!img&&!t)continue;
      const item={id:catId.get(page.id)+'-'+(n++),text:text||(t?tcName(t.name):'תמונה'),speech:message&&message!==text?message.slice(0,300):'',emoji:'',img};
      if(t){if(catId.has(t.id))item.targetCategory=catId.get(t.id);}
      if(img)photos++;else{const e=emojiFor(text||message,map);if(e){item.emoji=e;matched++}else item.plain=true}
      words++;items.push(item);
-     const gx=Math.round(((box.x||0)+(c.loc%bc)*cw)/unitX),gy=Math.round(((box.y||0)+Math.floor(c.loc/bc)*ch)/unitY),at=gy*cols+(cols-1-gx);
      if(gx<cols&&gy<rws&&layout[at]===null)layout[at]=item.id;
     }}
+   for(let r=0;r<rws;r++){const row=layout.slice(r*cols,(r+1)*cols);if(!row.includes('skip'))continue;const kept=row.filter(x=>x!=='skip');while(kept.length<cols)kept.push(null);layout.splice(r*cols,cols,...kept)}
    let end=layout.length;while(end>0&&layout.slice(Math.max(0,end-cols),end).every(x=>x===null))end-=cols;
    const name=page.id===start.id?(vars.Name||'TouchChat'):(tcName(page.name)||'דף');
    categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:emojiFor(name,map)||'💬',img:'',items,layout:layout.slice(0,Math.max(cols,end)),columns:cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
@@ -3407,7 +3407,7 @@ function boardImportDialog(){
   }catch(error){if(owner.isConnected){status.textContent='הייבוא לא הושלם. הלוח הקיים לא השתנה.';input.disabled=false;button.disabled=false}}
  });
  const input=$('#board-import-file'),preview=$('#board-import-preview'),save=$('[data-board-import-save]');let sequence=0;
- input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כפתורים</b></p>`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
+ input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כפתורים</b>${result.touchchat&&result.warnings?` · ${result.warnings} כפתורי מערכת לא הועברו (מקלדת, מחיקה ועוד)`:''}</p>`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
 }
 let aacDrag=null,aacSuppressClick=0;
 function updateBoardDragTarget(){if(!aacDrag)return;const hit=document.elementFromPoint(aacDrag.pointerX,aacDrag.pointerY)?.closest('.aac-tile-wrap');aac.querySelectorAll('.aac-drop-target').forEach(n=>n.classList.remove('aac-drop-target'));if(hit&&hit.closest('.aac-grid')){hit.classList.add('aac-drop-target');aacDrag.target=[...hit.parentElement.children].indexOf(hit)}}
