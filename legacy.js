@@ -2108,7 +2108,7 @@ var _a, _b, _c, _d, _e, _f;
     renderPortal2();
     show2("portal");
   }, renderPortal2 = function() {
-    portal.innerHTML = `<section class="portal-welcome" aria-labelledby="welcome-title"><i class="pw-bub b1" aria-hidden="true"></i><i class="pw-bub b2" aria-hidden="true"></i><i class="pw-bub b3" aria-hidden="true"></i><i class="pw-bub b4" aria-hidden="true"></i><svg class="pw-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22Q180 0 360 14T720 18T1080 8T1440 20V40Z" fill="#f2f7fb"/></svg><div class="wrap portal-welcome-inner"><div class="portal-welcome-copy"><span class="pw-hello">${AUTH ? `\u05E9\u05DC\u05D5\u05DD ${esc(firstName())}! \u{1F44B}` : "\u05D1\u05E8\u05D5\u05DB\u05D9\u05DD \u05D4\u05D1\u05D0\u05D9\u05DD \u{1F44B}"}</span><h1 id="welcome-title"><mark class="pw-hl a">\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</mark>.<br>\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05D9\u05D7\u05D3.</h1><p>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA, \u05D1\u05E7\u05E6\u05D1 \u05E9\u05DC\u05DB\u05DD.</p></div><div class="portal-welcome-art" aria-hidden="true"><svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="199" rx="132" ry="10" fill="#bddce6" opacity=".45"/><circle cx="181" cy="105" r="88" fill="#ffffff" opacity=".42"/><g transform="translate(48 55) rotate(-9 49 61)"><rect y="6" width="98" height="122" rx="20" fill="#b3d4e5"/><rect width="98" height="122" rx="20" fill="white"/><path d="M48 37c-21-15-37 9-27 30 7 17 18 20 27 15 11 5 22 2 28-15 10-21-7-45-28-30" fill="#ff746f"/><path d="M49 37q-2-16 10-20" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 29q18-18 24-7-2 14-24 7" fill="#79bd60"/><rect x="24" y="96" width="50" height="5" rx="2.5" fill="#d0e2eb"/></g><g transform="translate(185 30) rotate(7 60 49)"><path d="M18 5h87q15 0 15 15v57q0 15-15 15H60L38 110V92H18Q3 92 3 77V20Q3 5 18 5" fill="#b6d4aa"/><path d="M18 0h87q15 0 15 15v57q0 15-15 15H60l-22 18V87H18Q3 87 3 72V15Q3 0 18 0" fill="white"/><g fill="#7faf6b"><circle cx="37" cy="44" r="6"/><circle cx="62" cy="44" r="6"/><circle cx="87" cy="44" r="6"/></g></g><g transform="translate(182 120) rotate(8 36 36)"><rect y="5" width="74" height="74" rx="20" fill="#dcc290"/><rect width="74" height="74" rx="20" fill="#ffe4a5"/><circle cx="25" cy="29" r="3" fill="#745d3a"/><circle cx="49" cy="29" r="3" fill="#745d3a"/><path d="M24 43q13 15 26 0" stroke="#745d3a" stroke-width="4" fill="none" stroke-linecap="round"/></g><g fill="#f4c75d"><path d="m32 30 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="m313 130 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g><circle cx="146" cy="24" r="4" fill="#80bfcd"/><circle cx="290" cy="183" r="5" fill="#b7c5ea"/><path d="m318 56 8-7M28 151l9 5" stroke="#80bfcd" stroke-width="5" stroke-linecap="round"/></svg></div></div></section><div class="wrap surface-wrap"><h2 class="portal-section-title">\u05DE\u05D4 \u05E0\u05E2\u05E9\u05D4 \u05D4\u05D9\u05D5\u05DD?</h2><div class="portal-choices">
+    portal.innerHTML = `<section class="portal-welcome" aria-labelledby="welcome-title"><i class="pw-bub b1" aria-hidden="true"></i><i class="pw-bub b2" aria-hidden="true"></i><i class="pw-bub b3" aria-hidden="true"></i><i class="pw-bub b4" aria-hidden="true"></i><svg class="pw-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22Q180 0 360 14T720 18T1080 8T1440 20V40Z" fill="#f2f7fb"/></svg><div class="wrap portal-welcome-inner"><div class="portal-welcome-copy"><span class="pw-hello">${AUTH ? `\u05E9\u05DC\u05D5\u05DD ${esc(firstName())}! \u{1F44B}` : "\u05D1\u05E8\u05D5\u05DB\u05D9\u05DD \u05D4\u05D1\u05D0\u05D9\u05DD \u{1F44B}"}</span><h1 id="welcome-title"><mark class="pw-hl a">\u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</mark><br>\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05D9\u05D7\u05D3</h1><p>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05DC\u05D5\u05D7\u05D5\u05EA \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA, \u05D1\u05E7\u05E6\u05D1 \u05E9\u05DC\u05DB\u05DD.</p></div><div class="portal-welcome-art" aria-hidden="true"><svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="199" rx="132" ry="10" fill="#bddce6" opacity=".45"/><circle cx="181" cy="105" r="88" fill="#ffffff" opacity=".42"/><g transform="translate(48 55) rotate(-9 49 61)"><rect y="6" width="98" height="122" rx="20" fill="#b3d4e5"/><rect width="98" height="122" rx="20" fill="white"/><path d="M48 37c-21-15-37 9-27 30 7 17 18 20 27 15 11 5 22 2 28-15 10-21-7-45-28-30" fill="#ff746f"/><path d="M49 37q-2-16 10-20" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 29q18-18 24-7-2 14-24 7" fill="#79bd60"/><rect x="24" y="96" width="50" height="5" rx="2.5" fill="#d0e2eb"/></g><g transform="translate(185 30) rotate(7 60 49)"><path d="M18 5h87q15 0 15 15v57q0 15-15 15H60L38 110V92H18Q3 92 3 77V20Q3 5 18 5" fill="#b6d4aa"/><path d="M18 0h87q15 0 15 15v57q0 15-15 15H60l-22 18V87H18Q3 87 3 72V15Q3 0 18 0" fill="white"/><g fill="#7faf6b"><circle cx="37" cy="44" r="6"/><circle cx="62" cy="44" r="6"/><circle cx="87" cy="44" r="6"/></g></g><g transform="translate(182 120) rotate(8 36 36)"><rect y="5" width="74" height="74" rx="20" fill="#dcc290"/><rect width="74" height="74" rx="20" fill="#ffe4a5"/><circle cx="25" cy="29" r="3" fill="#745d3a"/><circle cx="49" cy="29" r="3" fill="#745d3a"/><path d="M24 43q13 15 26 0" stroke="#745d3a" stroke-width="4" fill="none" stroke-linecap="round"/></g><g fill="#f4c75d"><path d="m32 30 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="m313 130 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g><circle cx="146" cy="24" r="4" fill="#80bfcd"/><circle cx="290" cy="183" r="5" fill="#b7c5ea"/><path d="m318 56 8-7M28 151l9 5" stroke="#80bfcd" stroke-width="5" stroke-linecap="round"/></svg></div></div></section><div class="wrap surface-wrap"><h2 class="portal-section-title">\u05DE\u05D4 \u05E0\u05E2\u05E9\u05D4 \u05D4\u05D9\u05D5\u05DD?</h2><div class="portal-choices">
  ${[["games", "#e4f5ff", "#1cb0f6", (() => {
       try {
         return sectionArt2("new");
@@ -3116,7 +3116,7 @@ var _a, _b, _c, _d, _e, _f;
     $("#mine").closest(".sec").querySelector(".sech").hidden = !mineAll.length && !q;
     {
       const nm = (typeof ME !== "undefined" && ME && ME.name || "").trim().split(/\s+/)[0];
-      $("#hhello").textContent = "\u05D2\u05E9\u05E8 \u05E8\u05D5\u05E0\u05D4 \u05E8\u05DE\u05D5\u05DF";
+      $("#hhello").textContent = "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD";
       $("#hsub").textContent = nm ? "\u05DE\u05D4 \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?" : "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D4 \u05D1\u05DB\u05DE\u05D4 \u05D3\u05E7\u05D5\u05EA, \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E2\u05DC \u05DB\u05DC \u05D4\u05DE\u05E1\u05DA.";
     }
     setTab2(HTAB);
@@ -3205,15 +3205,16 @@ var _a, _b, _c, _d, _e, _f;
     };
     draw();
   }, enhanceFilter2 = function(sel) {
-    var _a2, _b2;
+    var _a2, _b2, _c2;
     sel.hidden = true;
+    sel.dataset.enh = "1";
     const host = sel.parentElement;
     (_a2 = host.querySelector(".filter-pick")) == null ? void 0 : _a2.remove();
     const menu = document.createElement("details");
     menu.className = "filter-pick";
     const summary = document.createElement("summary");
     summary.textContent = ((_b2 = sel.selectedOptions[0]) == null ? void 0 : _b2.textContent) || "\u05D4\u05DB\u05D5\u05DC";
-    summary.setAttribute("aria-label", host.querySelector("span").textContent + ": " + summary.textContent);
+    summary.setAttribute("aria-label", (((_c2 = host.querySelector("span")) == null ? void 0 : _c2.textContent) || sel.getAttribute("aria-label") || "") + ": " + summary.textContent);
     menu.append(summary);
     const opts = document.createElement("div");
     opts.className = "filter-options";
@@ -8078,6 +8079,17 @@ var _a, _b, _c, _d, _e, _f;
       if (!m.contains(e.target)) m.open = false;
     });
   });
+  {
+    const mo = new MutationObserver(() => {
+      document.querySelectorAll("#modal select.inp:not([multiple]):not([data-enh])").forEach((sel) => {
+        try {
+          enhanceFilter2(sel);
+        } catch (e) {
+        }
+      });
+    });
+    mo.observe($("#modal"), { childList: true, subtree: true });
+  }
   $("#ftopic").addEventListener("change", (e) => {
     curTopic = e.target.value;
     renderHome2();
