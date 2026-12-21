@@ -1953,7 +1953,7 @@ var _a, _b, _c, _d, _e, _f;
       sh.id = "qwsheet";
       document.body.append(sh);
     }
-    sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwedit aria-label="\u05E2\u05E8\u05D9\u05DB\u05D4" class="${QWEDIT ? "on" : ""}">${QWEDIT ? "\u2713" : "\u270F\uFE0F"}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">\u2715</button></span></div><div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${esc(q.e || "")}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwx" data-qwdel="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05D4">\u2715</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u270F\uFE0F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><input id="qw-e" maxlength="4" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9"><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}${A11Y.qwSound ? "" : '<small class="hint">\u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E8\u05E7 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D5\u05EA \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA</small>'}`;
+    sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div><div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${esc(q.e || "")}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwx" data-qwdel="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u270F\uFE0F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><input id="qw-e" maxlength="4" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9"><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}${A11Y.qwSound ? "" : '<small class="hint">\u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9: \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E8\u05E7 \u05DE\u05D5\u05E4\u05D9\u05E2\u05D5\u05EA \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA</small>'}`;
   }, captionShow22 = function(t) {
     let c = $("#qwsay");
     if (!c) {
@@ -2077,7 +2077,7 @@ var _a, _b, _c, _d, _e, _f;
       if (on) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
-    document.querySelectorAll('#htabs [data-ht="prog"]').forEach((button) => button.hidden = !logs.size);
+    document.querySelectorAll('#htabs [data-ht="prog"]').forEach((button) => button.hidden = true);
     requestAnimationFrame(refreshSelections2);
   }, navigateSite2 = function(section, options = {}) {
     var _a2;
@@ -3207,6 +3207,7 @@ var _a, _b, _c, _d, _e, _f;
     navIndicator.style.width = Math.max(20, r.width - 24) + "px";
     requestAnimationFrame(() => navIndicator.classList.remove("initial"));
   }, setTab2 = function(t, scroll) {
+    if (t === "prog") t = "mine";
     if (t === "comm" && !siteNavigating) return navigateSite2("community");
     if (t === "new") {
       newGameModal2();
@@ -3604,7 +3605,7 @@ var _a, _b, _c, _d, _e, _f;
  <section class="ds"><h2 class="dh2">\u05DE\u05D4 \u05D1\u05D5\u05E0\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?</h2>${hrow2(POP.map(tile).join(""), "new", "\u05DB\u05DC \u05D4\u05E1\u05D5\u05D2\u05D9\u05DD", Object.keys(T).length)}</section>
  <section class="ds"><h2 class="dh2">\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA</h2>${hrow2(FEAT.map(card2).join(""), "tpl", "\u05DC\u05DB\u05DC \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA", TP.length)}</section>
  ${studs.length ? `<section class="ds dclass"><h2 class="dh2">\u05D4\u05DB\u05D9\u05EA\u05D4 \u05E9\u05DC\u05D9</h2>
-  <div class="dstu">${studs.slice(0, 14).map((n) => `<span class="ds1">${avatar2(n, "sav lg")}<b>${esc(n)}</b></span>`).join("")}${studs.length > 14 ? `<span class="ds1 more">+${studs.length - 14}</span>` : ""}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>\u05E0\u05D9\u05D4\u05D5\u05DC</button>${logs.size ? '<button class="btn w" data-goto="prog">\u{1F4C8} \u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA</button>' : ""}</div></div>
+  <div class="dstu">${studs.slice(0, 14).map((n) => `<span class="ds1">${avatar2(n, "sav lg")}<b>${esc(n)}</b></span>`).join("")}${studs.length > 14 ? `<span class="ds1 more">+${studs.length - 14}</span>` : ""}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>\u05E0\u05D9\u05D4\u05D5\u05DC</button></div></div>
  </section>` : ""}
  ${window.FBX ? `<section class="page-banner hban comm-only" style="--banner:#ddf3ff"><div class="wrap"><div><h1>\u05E7\u05D4\u05D9\u05DC\u05EA \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD</h1><p>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DE\u05D5\u05E8\u05D5\u05EA \u05D5\u05DE\u05D5\u05E8\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD \u05E9\u05D9\u05EA\u05E4\u05D5. \u05DC\u05D5\u05E7\u05D7\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05D5\u05DE\u05E9\u05E0\u05D9\u05DD.</p><button class="btn g" data-goto="comm">\u05DC\u05E7\u05D4\u05D9\u05DC\u05D4</button></div><span class="banner-art" aria-hidden="true">${sectionArt2("comm")}</span></div></section>` : ""}
  <div id="dcomm"></div>`;
@@ -5178,7 +5179,7 @@ var _a, _b, _c, _d, _e, _f;
     if (g.startScreen === false && !KIOSK) return begin2(S.level && g.levels ? S.level : "full", S.student);
     startScreen2();
   }, startScreen2 = function() {
-    const g = S.base, st = $("#stage"), studs = KIOSK ? [] : META.students || [];
+    const g = S.base, st = $("#stage"), studs = [];
     $("#pinw").hidden = true;
     S.drop = null;
     const first = g.items.find(hasVis) || g.items.find(hasFace);
@@ -7077,6 +7078,7 @@ var _a, _b, _c, _d, _e, _f;
     if (e.target.closest("[data-qwadd]")) {
       const tx = ($("#qw-t").value || "").trim();
       if (!tx) return toast2("\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4");
+      if (QW.length >= 36) return toast2("\u05D0\u05E4\u05E9\u05E8 \u05E2\u05D3 36 \u05DE\u05D9\u05DC\u05D9\u05DD");
       QW.push({ e: ($("#qw-e").value || "").trim(), t: tx });
       a11ySave2();
       qwSheet2();
@@ -8473,7 +8475,7 @@ var _a, _b, _c, _d, _e, _f;
     HTAB = localStorage.getItem("mk_htab") || "home";
   } catch (e) {
   }
-  if (!["home", "mine", "tpl", "prog"].includes(HTAB)) HTAB = "home";
+  if (!["home", "mine", "tpl"].includes(HTAB)) HTAB = "home";
   const navIndicator = document.createElement("span");
   navIndicator.className = "nav-indicator initial";
   navIndicator.setAttribute("aria-hidden", "true");

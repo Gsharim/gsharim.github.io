@@ -2132,6 +2132,17 @@ html[data-az="130"] #play .pt,html[data-az="150"] #play .pt{min-width:0;font-siz
 html[data-az] #qwfab,html[data-az] #qwsheet{zoom:1}
 html:not(.signed) .comm-only{display:none!important}
 .hp.show{animation:none}
+#htabs [data-ht="prog"]{display:none!important}
+#qwsheet .qws-g{grid-template-columns:repeat(3,1fr);gap:10px}
+#qwsheet .qwb{flex-direction:column;justify-content:center;gap:6px;min-height:92px;width:100%;padding:10px 6px;border-radius:20px;text-align:center}
+#qwsheet .qwb span{font-size:36px;line-height:1}#qwsheet .qwb b{font-size:15px;line-height:1.15;word-break:break-word}
+#qwsheet .qwb:active{transform:translateY(2px)}
+.qws-h button{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:14px;background:#eef3f6;color:#4b6677;cursor:pointer}
+.qws-h button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.qws-h button.on{background:#58cc02;color:#fff}
+.qwx{display:grid;place-items:center}.qwx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#qwsheet .qws-g{padding:8px;margin:-4px -8px 0}.qwx{top:2px;inset-inline-start:2px}
+#qwsheet .qws-g{max-height:min(300px,42vh);overflow-y:auto;padding:16px 8px;margin:-8px -8px 0;-webkit-mask-image:linear-gradient(transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);scrollbar-width:none;overscroll-behavior:contain}#qwsheet .qws-g::-webkit-scrollbar{display:none}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -3211,12 +3222,12 @@ function qwFab(){let f=$('#qwfab');const on=A11Y.qw&&A11Y.qwFab!==false;if(!on){
  if(!f){f=document.createElement('button');f.id='qwfab';f.setAttribute('aria-label','מילים קבועות');f.innerHTML='<span aria-hidden="true">💬</span><b>מילים</b>';document.body.append(f)}}
 let QWEDIT=false;
 function qwSheet(){let sh=$('#qwsheet');if(!sh){sh=document.createElement('div');sh.id='qwsheet';document.body.append(sh)}
- sh.innerHTML=`<div class="qws-h"><b>מילים קבועות</b><span><button data-qwedit aria-label="עריכה" class="${QWEDIT?'on':''}">${QWEDIT?'✓':'✏️'}</button><button data-qwclose aria-label="סגירה">✕</button></span></div><div class="qws-g">${QW.map((q,i)=>`<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${esc(q.e||'')}</span><b>${esc(q.t)}</b></button>${QWEDIT?`<button class="qwx" data-qwdel="${i}" aria-label="מחיקה">✕</button>`:''}</div>`).join('')||'<small class="hint">אין עדיין מילים. לחצו על ✏️ כדי להוסיף.</small>'}</div>${QWEDIT?`<div class="qws-add"><input id="qw-e" maxlength="4" placeholder="🙂" aria-label="אימוג'י"><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button class="btn" data-qwadd>הוספה</button></div>`:''}${A11Y.qwSound?'':'<small class="hint">הקול כבוי: המילים רק מופיעות על המסך</small>'}`}
+ sh.innerHTML=`<div class="qws-h"><b>מילים קבועות</b><span><button data-qwedit aria-label="${QWEDIT?'סיום עריכה':'עריכה'}" class="${QWEDIT?'on':''}">${ic(QWEDIT?'chk':'edit')}</button><button data-qwclose aria-label="סגירה">${ic('x')}</button></span></div><div class="qws-g">${QW.map((q,i)=>`<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${esc(q.e||'')}</span><b>${esc(q.t)}</b></button>${QWEDIT?`<button class="qwx" data-qwdel="${i}" aria-label="מחיקה">${ic('x')}</button>`:''}</div>`).join('')||'<small class="hint">אין עדיין מילים. לחצו על ✏️ כדי להוסיף.</small>'}</div>${QWEDIT?`<div class="qws-add"><input id="qw-e" maxlength="4" placeholder="🙂" aria-label="אימוג'י"><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button class="btn" data-qwadd>הוספה</button></div>`:''}${A11Y.qwSound?'':'<small class="hint">הקול כבוי: המילים רק מופיעות על המסך</small>'}`}
 document.addEventListener('click',e=>{if(e.target.closest('#qwfab')){if($('#qwsheet')){$('#qwsheet').remove();QWEDIT=false;$('#qwfab').classList.remove('open')}else{qwSheet();$('#qwfab').classList.add('open')}return}
  if(e.target.closest('[data-qwclose]')){$('#qwsheet')?.remove();QWEDIT=false;$('#qwfab')?.classList.remove('open');return}
  if(e.target.closest('[data-qwedit]')){QWEDIT=!QWEDIT;qwSheet();return}
  const dl=e.target.closest('[data-qwdel]');if(dl){QW.splice(+dl.dataset.qwdel,1);a11ySave();qwSheet();if(view==='aac')renderBoard();return}
- if(e.target.closest('[data-qwadd]')){const tx=($('#qw-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:($('#qw-e').value||'').trim(),t:tx});a11ySave();qwSheet();if(view==='aac')renderBoard();return}
+ if(e.target.closest('[data-qwadd]')){const tx=($('#qw-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');if(QW.length>=36)return toast('אפשר עד 36 מילים');QW.push({e:($('#qw-e').value||'').trim(),t:tx});a11ySave();qwSheet();if(view==='aac')renderBoard();return}
  const q=e.target.closest('[data-qwf]');if(q){const w=QW[+q.dataset.qwf];if(w){captionShow2(w.t);if(A11Y.qwSound){try{hush();say(w.t,true,true)}catch(er){}}}}});
 function captionShow2(t){let c=$('#qwsay');if(!c){c=document.createElement('div');c.id='qwsay';document.body.append(c)}c.textContent=t;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),3000)}
 qwFab();
@@ -3380,7 +3391,7 @@ function refreshSelections(){moveSelection($('#site-nav'),'a.on');moveSelection(
 {const snap=()=>{for(const el of [$('#site-nav'),$('.community-types')])el&&el.classList.remove('selection-ready');refreshSelections()};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(snap);const nv=$('#site-nav');if(nv&&window.ResizeObserver){let w=nv.offsetWidth;new ResizeObserver(()=>{if(nv.offsetWidth!==w){w=nv.offsetWidth;snap()}}).observe(nv)}}
 window.addEventListener('resize',()=>requestAnimationFrame(refreshSelections));document.fonts?.ready.then(()=>requestAnimationFrame(refreshSelections));
 function renderSiteNav(){const nav=$('#site-nav');nav.innerHTML=SITE_PAGES.map(([key,label,icon,href])=>`<a href="${href}" aria-label="${label}" title="${label}" data-site="${key}" ${key==='community'?'class="comm-only"':''} ${key==='admin'&&!isAdmin()?'hidden':''}><span class="site-nav-icon" aria-hidden="true">${siteIcon(icon,false)}${siteIcon(icon,true)}</span><span class="site-nav-label">${label}</span>${key==='admin'?'<i class="nbadge" id="admbadge" hidden></i>':''}</a>`).join('');updateSiteNav()}
-function updateSiteNav(){const gameNav=$('.game-navigation');if(gameNav)gameNav.hidden=view!=='home'||HTAB==='admin';const active=view==='portal'?'home':view==='aac'?'boards':view==='community'?'community':view==='home'&&HTAB==='admin'?'admin':'games';document.querySelectorAll('#site-nav [data-site]').forEach(link=>{const on=link.dataset.site===active;link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});document.querySelectorAll('#htabs [data-ht="prog"]').forEach(button=>button.hidden=!logs.size);requestAnimationFrame(refreshSelections)}
+function updateSiteNav(){const gameNav=$('.game-navigation');if(gameNav)gameNav.hidden=view!=='home'||HTAB==='admin';const active=view==='portal'?'home':view==='aac'?'boards':view==='community'?'community':view==='home'&&HTAB==='admin'?'admin':'games';document.querySelectorAll('#site-nav [data-site]').forEach(link=>{const on=link.dataset.site===active;link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});document.querySelectorAll('#htabs [data-ht="prog"]').forEach(button=>button.hidden=true);requestAnimationFrame(refreshSelections)}
 let siteNavigating=false;
 function navigateSite(section,options={}){
  if(KIOSK)return;if(view==='editor'&&E)persist(E);
@@ -4120,12 +4131,12 @@ let SAN=0;function sectionArt(key){const u='s'+(++SAN);return (BANART[key]||BANA
 for(const [key,[title,sub,art,bg]] of Object.entries(PAGE_BANNERS)){const page=document.querySelector('.hp[data-hp="'+key+'"]');if(!page)continue;const banner=document.createElement('div');banner.className='page-banner';banner.style.setProperty('--banner',bg);banner.innerHTML=`<div class="wrap"><div><h1>${title}</h1><p>${sub}</p>${key==='mine'?'<button class="btn g newg" data-newgame>＋ משחק חדש</button>':''}</div><span class="banner-art" aria-hidden="true">${sectionArt(key,art)}</span></div>`;page.prepend(banner)}
 document.querySelector('[data-hp="new"] .sech').hidden=true;
 
-let HTAB='home';try{HTAB=localStorage.getItem('mk_htab')||'home'}catch(e){}if(!['home','mine','tpl','prog'].includes(HTAB))HTAB='home';
+let HTAB='home';try{HTAB=localStorage.getItem('mk_htab')||'home'}catch(e){}if(!['home','mine','tpl'].includes(HTAB))HTAB='home';
 const navIndicator=document.createElement('span');navIndicator.className='nav-indicator initial';navIndicator.setAttribute('aria-hidden','true');$('#htabs').append(navIndicator);
 function moveNavIndicator(){const nav=$('#htabs'),active=nav.querySelector('[data-ht].on');if(!active)return;const r=active.getBoundingClientRect(),p=nav.getBoundingClientRect();navIndicator.style.left=(r.left-p.left+nav.scrollLeft+12)+'px';navIndicator.style.width=Math.max(20,r.width-24)+'px';requestAnimationFrame(()=>navIndicator.classList.remove('initial'))}
 new ResizeObserver(moveNavIndicator).observe($('#htabs'));
 document.fonts?.ready.then(moveNavIndicator);renderSiteNav();
-function setTab(t,scroll){if(t==='comm'&&!siteNavigating)return navigateSite('community');if(t==='new'){newGameModal();return}if(t==='admin'){if(!isAdmin())t='home';else setTimeout(renderAdmin,0)}HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
+function setTab(t,scroll){if(t==='prog')t='mine';if(t==='comm'&&!siteNavigating)return navigateSite('community');if(t==='new'){newGameModal();return}if(t==='admin'){if(!isAdmin())t='home';else setTimeout(renderAdmin,0)}HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
  document.querySelectorAll('#htabs [data-ht]').forEach(b=>{const on=b.dataset.ht===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  {const ord=['home','mine','tpl','prog','files','comm','admin'],prev=document.body.dataset.htabPrev||t,dir=ord.indexOf(t)>=ord.indexOf(prev)?'hp-fwd':'hp-back';document.body.dataset.htabPrev=t;document.querySelectorAll('.hp[data-hp]').forEach(p=>{const on=p.dataset.hp===t;const was=p.classList.contains('show');p.classList.toggle('show',on);if(on&&!was&&prev!==t){p.classList.remove('hp-fwd','hp-back');void p.offsetWidth;p.classList.add(dir);setTimeout(()=>p.classList.remove(dir),600)}})}
  requestAnimationFrame(moveNavIndicator);refreshCardText();if(view==='home')placeSurfaceReturn();updateSiteNav();
@@ -4356,7 +4367,7 @@ function renderDash(mineAll,TP){
  <section class="ds"><h2 class="dh2">מה בונים היום?</h2>${hrow(POP.map(tile).join(''),'new','כל הסוגים',Object.keys(T).length)}</section>
  <section class="ds"><h2 class="dh2">תבניות מוכנות</h2>${hrow(FEAT.map(card).join(''),'tpl','לכל התבניות',TP.length)}</section>
  ${studs.length?`<section class="ds dclass"><h2 class="dh2">הכיתה שלי</h2>
-  <div class="dstu">${studs.slice(0,14).map(n=>`<span class="ds1">${avatar(n,'sav lg')}<b>${esc(n)}</b></span>`).join('')}${studs.length>14?`<span class="ds1 more">+${studs.length-14}</span>`:''}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>ניהול</button>${logs.size?'<button class="btn w" data-goto="prog">📈 התקדמות</button>':''}</div></div>
+  <div class="dstu">${studs.slice(0,14).map(n=>`<span class="ds1">${avatar(n,'sav lg')}<b>${esc(n)}</b></span>`).join('')}${studs.length>14?`<span class="ds1 more">+${studs.length-14}</span>`:''}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>ניהול</button></div></div>
  </section>`:''}
  ${window.FBX?`<section class="page-banner hban comm-only" style="--banner:#ddf3ff"><div class="wrap"><div><h1>קהילת המורים</h1><p>משחקים שמורות ומורים אחרים שיתפו. לוקחים עותק ומשנים.</p><button class="btn g" data-goto="comm">לקהילה</button></div><span class="banner-art" aria-hidden="true">${sectionArt('comm')}</span></div></section>`:''}
  <div id="dcomm"></div>`;
@@ -5712,7 +5723,7 @@ function launchGame(g,from){
  startScreen();
 }
 function startScreen(){
- const g=S.base,st=$('#stage'),studs=KIOSK?[]:(META.students||[]);
+ const g=S.base,st=$('#stage'),studs=[];
  $('#pinw').hidden=true;S.drop=null;
  const first=g.items.find(hasVis)||g.items.find(hasFace);
  let lv=S.level&&g.levels?S.level:(g.levels?'easy':'full'),who=S.student||'',mode=S.team&&S.team.length>1?'team':'one',team=(S.team||[]).filter(n=>studs.includes(n));
