@@ -1856,7 +1856,7 @@ var _a, _b, _c, _d, _e, _f;
     });
   }, qwBar2 = function() {
     if (!A11Y.qw || !QW.length) return `<div class="qwbar off"><button class="qwcfg" data-a11y>${"\u2699\uFE0F"} \u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</button></div>`;
-    return `<div class="qwbar" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">${QW.map((q, i) => `<button class="qwb" data-qw="${i}"><span aria-hidden="true">${esc(q.e || "")}</span><b>${esc(q.t)}</b></button>`).join("")}<button class="qwcfg" data-a11y aria-label="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">\u2699\uFE0F</button></div>`;
+    return `<div class="qwbar" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">${QW.map((q, i) => `<button class="qwb" data-qw="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>`).join("")}<button class="qwcfg" data-a11y aria-label="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05D4\u05EA\u05D0\u05DE\u05EA \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E2\u05D5\u05EA">\u2699\uFE0F</button></div>`;
   }, captionShow3 = function(t) {
     if (!A11Y.captions || !t) return;
     let c = $("#caption");
@@ -1968,7 +1968,7 @@ var _a, _b, _c, _d, _e, _f;
       sh.id = "qwsheet";
       document.body.append(sh);
     }
-    sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwsnd class="${A11Y.qwSound ? "" : "off"}" aria-label="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}" title="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}">${ic(A11Y.qwSound ? "snd" : "mute")}</button><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div><div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${esc(q.e || "")}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwx" data-qwdel="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u270F\uFE0F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><input id="qw-e" maxlength="4" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9"><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}`;
+    sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwsnd class="${A11Y.qwSound ? "" : "off"}" aria-label="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}" title="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}">${ic(A11Y.qwSound ? "snd" : "mute")}</button><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div><div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" data-qwf="${i}"><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwe" data-qwface="${i}" aria-label="\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4">${ic("edit")}</button><button class="qwx" data-qwdel="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u270F\uFE0F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><button class="qw-eb" data-qwface="new" aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9 \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}`;
   }, captionShow22 = function(t) {
     let c = $("#qwsay");
     if (!c) {
@@ -7175,8 +7175,10 @@ var _a, _b, _c, _d, _e, _f;
     }
   }, true);
   scanApply2();
-  let QWEDIT = false;
+  let QWEDIT = false, QWD = { emoji: "\u{1F642}", img: "", text: "" };
+  const qwFace = (q) => q.img && safeSrc(q.img) ? `<img class="qwimg" src="${esc(safeSrc(q.img))}" alt="">` : esc(q.e || "");
   document.addEventListener("click", (e) => {
+    var _a2;
     if (e.target.closest("#qwfab")) {
       if ($("#qwsheet")) {
         qwClose2();
@@ -7201,6 +7203,26 @@ var _a, _b, _c, _d, _e, _f;
       qwSheet2();
       return;
     }
+    const fc = e.target.closest("[data-qwface]");
+    if (fc) {
+      const id = fc.dataset.qwface, tv = ((_a2 = $("#qw-t")) == null ? void 0 : _a2.value) || "";
+      const it = id === "new" ? QWD : { emoji: QW[+id].e || "", img: QW[+id].img || "", text: QW[+id].t };
+      const draft = __spreadValues({}, it);
+      mediaModal2("items.0", { game: { type: "flash", items: [draft], folder: "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" }, onChange: () => {
+        if (id === "new") {
+          QWD = { emoji: draft.emoji || "\u{1F642}", img: draft.img || "", text: "" };
+        } else {
+          QW[+id].e = draft.img ? "" : draft.emoji || QW[+id].e || "\u{1F642}";
+          QW[+id].img = draft.img || "";
+          a11ySave2();
+          if (view === "aac") renderBoard2();
+        }
+        qwSheet2();
+        const t = $("#qw-t");
+        if (t && tv) t.value = tv;
+      } });
+      return;
+    }
     const dl = e.target.closest("[data-qwdel]");
     if (dl) {
       QW.splice(+dl.dataset.qwdel, 1);
@@ -7213,7 +7235,8 @@ var _a, _b, _c, _d, _e, _f;
       const tx = ($("#qw-t").value || "").trim();
       if (!tx) return toast2("\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05DC\u05D4\u05D5\u05E1\u05E4\u05D4");
       if (QW.length >= 36) return toast2("\u05D0\u05E4\u05E9\u05E8 \u05E2\u05D3 36 \u05DE\u05D9\u05DC\u05D9\u05DD");
-      QW.push({ e: ($("#qw-e").value || "").trim(), t: tx });
+      QW.push({ e: QWD.img ? "" : QWD.emoji, img: QWD.img || "", t: tx });
+      QWD = { emoji: "\u{1F642}", img: "", text: "" };
       a11ySave2();
       qwSheet2();
       if (view === "aac") renderBoard2();
