@@ -5713,6 +5713,9 @@ html body .community-toolbar .search{min-width:60px!important}
 html body .aac-teacher-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 14px}
 html body .aac-teacher-actions .flink{box-sizing:border-box;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700;text-decoration:none;cursor:pointer}
 html body .aac-teacher-actions .flink:active{transform:translateY(3px);box-shadow:none}
+/* phone bottom bar: icons only (names stay as aria-label) */
+@media(max-width:700px){html body #site-nav .site-nav-label{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+html body #site-nav a{justify-content:center!important}html body #site-nav svg{width:28px!important;height:28px!important}}
 </style>
 </body>
 </html>
