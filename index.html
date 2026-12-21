@@ -2660,14 +2660,14 @@ async function shrink(file,max,q){
  const url=URL.createObjectURL(file);
  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*sc));cv.height=Math.max(1,Math.round(im.naturalHeight*sc));
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/webp',q))}
+  const c2=cv.getContext('2d');c2.drawImage(im,0,0,cv.width,cv.height);let al=false;try{const d=c2.getImageData(0,0,cv.width,cv.height).data;for(let k=3;k<d.length;k+=16)if(d[k]<250){al=true;break}}catch(e){al=true}return await new Promise(r=>cv.toBlob(r,al?'image/png':'image/jpeg',q))}
  finally{URL.revokeObjectURL(url)}
 }
 async function procImg(file,mx,onp){
  if(file&&/^video\//.test(file.type))return procVideo(file,onp);
  if(!cloudOK())return procImgLocal(file,mx);
  let compressed;try{compressed=await shrink(file,Math.max(mx||0,900),.82)}catch(e){}
- if(compressed)return await cloudUp(compressed,'webp',onp);
+ if(compressed)return await cloudUp(compressed,compressed.type==='image/png'?'png':'jpg',onp);
  return procImgLocal(file,mx);
 }
 async function procVideo(file,onp){
@@ -2678,10 +2678,10 @@ async function procVideo(file,onp){
   await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(res,8000)});
   try{v.currentTime=Math.min(.6,(v.duration||1)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)})}catch(e){}
   const W=v.videoWidth||640,H=v.videoHeight||360,sc=Math.min(1,900/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
-  cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);poster=await new Promise(r=>cv.toBlob(r,'image/webp',.8));
+  cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);poster=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
  }catch(e){}finally{URL.revokeObjectURL(url)}
  const ext=((file.name.match(/\.(\w{2,4})$/)||[])[1]||'mp4').toLowerCase();
- const pu=poster?await cloudUp(poster,'webp'):'';
+ const pu=poster?await cloudUp(poster,'jpg'):'';
  let last=-1;const vu=await cloudUp(file,ext,p=>{onp&&onp(p);const k=Math.floor(p*10);if(!onp&&k!==last){last=k;toast(`מעלה סרטון… ${Math.round(p*100)}%`)}});
  return (pu||ytThumb('00000000000'))+'#v='+encodeURIComponent(vu);
 }
@@ -2711,9 +2711,11 @@ async function procImgLocal(file,mx){
   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const max=mx||(ASSETS?720:360),sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*sc));cv.height=Math.max(1,Math.round(im.naturalHeight*sc));
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-  if(ASSETS){try{const blob=await new Promise(r=>cv.toBlob(r,'image/webp',.86));if(blob){const a=await ASSETS.upload(blob);if(a&&a.id)return'/_blob/'+a.id}}catch(e){}}
-  return cv.toDataURL('image/webp',.74);
+  const cx2=cv.getContext('2d');cx2.drawImage(im,0,0,cv.width,cv.height);
+  let alpha=false;try{const d=cx2.getImageData(0,0,cv.width,cv.height).data;for(let q=3;q<d.length;q+=16)if(d[q]<250){alpha=true;break}}catch(e){alpha=true}
+  const fmt=alpha?'image/png':'image/jpeg';
+  if(ASSETS){try{const blob=await new Promise(r=>cv.toBlob(r,fmt,.86));if(blob){const a=await ASSETS.upload(blob);if(a&&a.id)return'/_blob/'+a.id}}catch(e){}}
+  return cv.toDataURL(fmt,.8);
  }finally{URL.revokeObjectURL(url)}
 }
 const nameOf=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^(img|image|dsc|photo|screenshot|whatsapp.*)\s*\d*$/i,'').trim().slice(0,40);
@@ -2905,7 +2907,7 @@ function workspaceAddResource(target,back){let busy=false;const scopeOwner=AUTH?
 }
 function pickStudentPhoto(name){const input=document.createElement('input');input.type='file';input.accept='image/*';input.hidden=true;document.body.append(input);input.oncancel=()=>input.remove();input.onchange=()=>{const file=input.files[0];input.remove();if(file)cropStudentPhoto(file,img=>{if((META.students||[]).includes(name))setStuInfo(name,{img,emoji:''});settingsModal()},settingsModal)};input.click()}
 function cropStudentPhoto(source,save,back){const photoOwner=AUTH?.uid||'local';
- modal(`<button class="settings-back" data-crop-back>${ic('back')}חזרה</button><h3>התאמת תמונת התלמיד</h3><p class="hint">גוררים למיקום הרצוי ומשנים את ההגדלה.</p><div class="student-crop-stage"><canvas id="student-crop" width="400" height="400" tabindex="0" aria-label="מיקום התמונה: גררו או השתמשו בחצים במקלדת"></canvas></div><label class="student-crop-zoom"><span>הגדלה</span><input id="student-crop-zoom" type="range" min="1" max="3" value="1" step="0.05"><output id="student-crop-value">100%</output></label><div class="student-crop-tools"><button class="flink" data-crop-reset>איפוס</button><button class="flink" data-crop-rotate>סיבוב</button></div><p class="snote" id="student-crop-status" role="status">טוען תמונה…</p><div class="row"><button class="btn g" data-crop-save disabled>שמירת התמונה</button><button class="btn w" data-crop-back>ביטול</button></div>`,async e=>{if(e.target.closest('[data-crop-back]'))return back();if(e.target.closest('[data-crop-reset]')){zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-rotate]')&&picture){const rotated=document.createElement('canvas');rotated.width=picture.height;rotated.height=picture.width;const c=rotated.getContext('2d');c.translate(rotated.width/2,rotated.height/2);c.rotate(Math.PI/2);c.drawImage(picture,-picture.width/2,-picture.height/2);picture=rotated;zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-save]')&&picture){const button=e.target.closest('[data-crop-save]');button.disabled=true;button.textContent='שומר…';try{let result=canvas.toDataURL('image/webp',.88);if(cloudOK()){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.88));if(!blob)throw Error('image');try{result=await cloudUp(blob,'webp')}catch(error){toast('התמונה נשמרה בדפדפן. ההעלאה לענן לא הצליחה.')}}if(owner.isConnected&&photoOwner===(AUTH?.uid||'local'))save(result)}catch(error){if(owner.isConnected){$('#student-crop-status').textContent='לא הצלחנו לשמור. נסו להעלות את התמונה מחדש.';button.disabled=false;button.textContent='שמירת התמונה'}}}});
+ modal(`<button class="settings-back" data-crop-back>${ic('back')}חזרה</button><h3>התאמת תמונת התלמיד</h3><p class="hint">גוררים למיקום הרצוי ומשנים את ההגדלה.</p><div class="student-crop-stage"><canvas id="student-crop" width="400" height="400" tabindex="0" aria-label="מיקום התמונה: גררו או השתמשו בחצים במקלדת"></canvas></div><label class="student-crop-zoom"><span>הגדלה</span><input id="student-crop-zoom" type="range" min="1" max="3" value="1" step="0.05"><output id="student-crop-value">100%</output></label><div class="student-crop-tools"><button class="flink" data-crop-reset>איפוס</button><button class="flink" data-crop-rotate>סיבוב</button></div><p class="snote" id="student-crop-status" role="status">טוען תמונה…</p><div class="row"><button class="btn g" data-crop-save disabled>שמירת התמונה</button><button class="btn w" data-crop-back>ביטול</button></div>`,async e=>{if(e.target.closest('[data-crop-back]'))return back();if(e.target.closest('[data-crop-reset]')){zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-rotate]')&&picture){const rotated=document.createElement('canvas');rotated.width=picture.height;rotated.height=picture.width;const c=rotated.getContext('2d');c.translate(rotated.width/2,rotated.height/2);c.rotate(Math.PI/2);c.drawImage(picture,-picture.width/2,-picture.height/2);picture=rotated;zoom=1;x=y=0;$('#student-crop-zoom').value=1;return draw()}if(e.target.closest('[data-crop-save]')&&picture){const button=e.target.closest('[data-crop-save]');button.disabled=true;button.textContent='שומר…';try{let result=canvas.toDataURL('image/jpeg',.88);if(cloudOK()){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));if(!blob)throw Error('image');try{result=await cloudUp(blob,'webp')}catch(error){toast('התמונה נשמרה בדפדפן. ההעלאה לענן לא הצליחה.')}}if(owner.isConnected&&photoOwner===(AUTH?.uid||'local'))save(result)}catch(error){if(owner.isConnected){$('#student-crop-status').textContent='לא הצלחנו לשמור. נסו להעלות את התמונה מחדש.';button.disabled=false;button.textContent='שמירת התמונה'}}}});
  const owner=$('#modal .sheet');owner.classList.add('student-crop-sheet');mDismiss=back;const canvas=$('#student-crop'),context=canvas.getContext('2d'),image=new Image();let picture=null,zoom=1,x=0,y=0,drag=null;
  const draw=()=>{if(!picture||!canvas.isConnected)return;const scale=Math.max(400/picture.width,400/picture.height)*zoom,limitX=(picture.width*scale-400)/2,limitY=(picture.height*scale-400)/2;x=Math.max(-limitX,Math.min(limitX,x));y=Math.max(-limitY,Math.min(limitY,y));context.clearRect(0,0,400,400);context.drawImage(picture,(400-picture.width*scale)/2+x,(400-picture.height*scale)/2+y,picture.width*scale,picture.height*scale);$('#student-crop-value').textContent=Math.round(zoom*100)+'%'};
  $('#student-crop-zoom').oninput=e=>{zoom=+e.target.value;draw()};canvas.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,offsetX:x,offsetY:y};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const ratio=400/canvas.getBoundingClientRect().width;x=drag.offsetX+(e.clientX-drag.x)*ratio;y=drag.offsetY+(e.clientY-drag.y)*ratio;draw()};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;canvas.onkeydown=e=>{const delta={ArrowRight:[8,0],ArrowLeft:[-8,0],ArrowDown:[0,8],ArrowUp:[0,-8]}[e.key];if(delta){e.preventDefault();x+=delta[0];y+=delta[1];draw()}};

@@ -1562,9 +1562,9 @@ var _a, _b, _c, _d, _e, _f;
         button.disabled = true;
         button.textContent = "\u05E9\u05D5\u05DE\u05E8\u2026";
         try {
-          let result = canvas.toDataURL("image/webp", 0.88);
+          let result = canvas.toDataURL("image/jpeg", 0.88);
           if (cloudOK()) {
-            const blob = yield new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
+            const blob = yield new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
             if (!blob) throw Error("image");
             try {
               result = yield cloudUp(blob, "webp");
@@ -6093,8 +6093,19 @@ var _a, _b, _c, _d, _e, _f;
         const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
         cv.width = Math.max(1, Math.round(im.naturalWidth * sc));
         cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-        return yield new Promise((r) => cv.toBlob(r, "image/webp", q));
+        const c2 = cv.getContext("2d");
+        c2.drawImage(im, 0, 0, cv.width, cv.height);
+        let al = false;
+        try {
+          const d = c2.getImageData(0, 0, cv.width, cv.height).data;
+          for (let k = 3; k < d.length; k += 16) if (d[k] < 250) {
+            al = true;
+            break;
+          }
+        } catch (e) {
+          al = true;
+        }
+        return yield new Promise((r) => cv.toBlob(r, al ? "image/png" : "image/jpeg", q));
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -6109,7 +6120,7 @@ var _a, _b, _c, _d, _e, _f;
         compressed = yield shrink(file, Math.max(mx || 0, 900), 0.82);
       } catch (e) {
       }
-      if (compressed) return yield cloudUp(compressed, "webp", onp);
+      if (compressed) return yield cloudUp(compressed, compressed.type === "image/png" ? "png" : "jpg", onp);
       return procImgLocal(file, mx);
     });
   }
@@ -6148,13 +6159,13 @@ var _a, _b, _c, _d, _e, _f;
         cv.width = Math.round(W * sc);
         cv.height = Math.round(H2 * sc);
         cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
-        poster = yield new Promise((r) => cv.toBlob(r, "image/webp", 0.8));
+        poster = yield new Promise((r) => cv.toBlob(r, "image/jpeg", 0.8));
       } catch (e) {
       } finally {
         URL.revokeObjectURL(url);
       }
       const ext = ((file.name.match(/\.(\w{2,4})$/) || [])[1] || "mp4").toLowerCase();
-      const pu = poster ? yield cloudUp(poster, "webp") : "";
+      const pu = poster ? yield cloudUp(poster, "jpg") : "";
       let last = -1;
       const vu = yield cloudUp(file, ext, (p) => {
         onp && onp(p);
@@ -6214,10 +6225,22 @@ var _a, _b, _c, _d, _e, _f;
         const cv = document.createElement("canvas");
         cv.width = Math.max(1, Math.round(im.naturalWidth * sc));
         cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        const cx2 = cv.getContext("2d");
+        cx2.drawImage(im, 0, 0, cv.width, cv.height);
+        let alpha = false;
+        try {
+          const d = cx2.getImageData(0, 0, cv.width, cv.height).data;
+          for (let q = 3; q < d.length; q += 16) if (d[q] < 250) {
+            alpha = true;
+            break;
+          }
+        } catch (e) {
+          alpha = true;
+        }
+        const fmt = alpha ? "image/png" : "image/jpeg";
         if (ASSETS) {
           try {
-            const blob = yield new Promise((r) => cv.toBlob(r, "image/webp", 0.86));
+            const blob = yield new Promise((r) => cv.toBlob(r, fmt, 0.86));
             if (blob) {
               const a = yield ASSETS.upload(blob);
               if (a && a.id) return "/_blob/" + a.id;
@@ -6225,7 +6248,7 @@ var _a, _b, _c, _d, _e, _f;
           } catch (e) {
           }
         }
-        return cv.toDataURL("image/webp", 0.74);
+        return cv.toDataURL(fmt, 0.8);
       } finally {
         URL.revokeObjectURL(url);
       }
