@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2240,6 +2241,7 @@ html body #play #stage .tray .dr.pzp{width:var(--pz)!important;height:var(--pz)!
 .wz-arow .wz-tin{flex:1;min-width:140px}.wz-num{width:36px;height:36px;border-radius:50%;background:#1cb0f6;color:#fff;display:grid;place-items:center;flex:none;font-size:17px}.wz-mv{display:flex;gap:6px}.wz-arw{font-size:22px;color:#8aa0ad}
 .wz-qlist{display:grid;gap:14px;margin-bottom:14px}.wz-qcard{background:#fff;border:2px solid #e5e5e5;border-radius:18px;padding:14px 16px;box-shadow:0 3px 0 #e5e5e5;display:grid;gap:10px}.wz-qh{display:flex;align-items:center;justify-content:space-between}.wz-ans{display:flex;align-items:center;gap:10px}.wz-ans .inp{flex:1}.wz-rad{width:36px;height:36px;border-radius:50%;border:2px solid #cfdbe3;background:#fff;color:#fff;font-weight:900;cursor:pointer;flex:none}.wz-ans.ok .wz-rad{background:#58cc02;border-color:#58cc02}.wz-ans.ok .inp{border-color:#58cc02}
 body[data-surface=editor] #wiz{animation:none!important}
+#stg-ribbon{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:100000;background:#ff9600;color:#fff;font:800 13px Rubik,Arial;padding:4px 14px 5px;border-radius:0 0 12px 12px;box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;gap:10px;align-items:center;direction:rtl}#stg-ribbon a{color:#fff;text-decoration:underline;font-weight:700}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -2480,7 +2482,7 @@ let curTopic='';
 const games=new Map(),shared=new Map(),logs=new Map();
 let META={id:'main',students:[],defaults:{},updated:0};
 const L={db:null,
- open(){return new Promise(res=>{try{const r=indexedDB.open('mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשר ופתחו את האתר שוב.')}catch(e){res()}})},
+ open(){return new Promise(res=>{try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשר ופתחו את האתר שוב.')}catch(e){res()}})},
  all(s){return new Promise(res=>{if(!this.db)return res([]);try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
  put(s,o){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).put(clone(o))}catch(e){}},
  del(s,id){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).delete(id)}catch(e){}}
@@ -3886,8 +3888,8 @@ async function parseBoardImport(file){
 }
 /* ---------- TouchChat (.ce) import ---------- */
 let SQLJS=null,EMOJI_WORDS=null;
-async function loadSqlJs(){if(SQLJS)return SQLJS;if(!window.initSqlJs)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='vendor/sql-wasm.js';script.onload=resolve;script.onerror=()=>reject(Error('לא הצלחנו לטעון את קורא קובצי TouchChat. בדקו את החיבור ונסו שוב.'));document.head.append(script)});SQLJS=await initSqlJs({locateFile:name=>'vendor/'+name});return SQLJS}
-async function emojiWords(){if(EMOJI_WORDS)return EMOJI_WORDS;const own={};const walk=o=>{if(Array.isArray(o))return o.forEach(walk);if(o&&typeof o==='object'){if(o.text&&o.emoji)own[normWord(o.text)]=o.emoji;Object.values(o).forEach(walk)}};walk([AAC_DEFAULTS,AAC_EXTRA_DEFAULTS]);let words={};try{const r=await fetch('vendor/emoji-words.json');if(r.ok)words=await r.json()}catch(e){}EMOJI_WORDS={...words,...own};return EMOJI_WORDS}
+async function loadSqlJs(){if(SQLJS)return SQLJS;if(!window.initSqlJs)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=ROOT+'vendor/sql-wasm.js';script.onload=resolve;script.onerror=()=>reject(Error('לא הצלחנו לטעון את קורא קובצי TouchChat. בדקו את החיבור ונסו שוב.'));document.head.append(script)});SQLJS=await initSqlJs({locateFile:name=>ROOT+'vendor/'+name});return SQLJS}
+async function emojiWords(){if(EMOJI_WORDS)return EMOJI_WORDS;const own={};const walk=o=>{if(Array.isArray(o))return o.forEach(walk);if(o&&typeof o==='object'){if(o.text&&o.emoji)own[normWord(o.text)]=o.emoji;Object.values(o).forEach(walk)}};walk([AAC_DEFAULTS,AAC_EXTRA_DEFAULTS]);let words={};try{const r=await fetch(ROOT+'vendor/emoji-words.json');if(r.ok)words=await r.json()}catch(e){}EMOJI_WORDS={...words,...own};return EMOJI_WORDS}
 function normWord(t){return String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[.,!?;:"'״׳()\[\]…]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
 function emojiFor(text,map){const t=normWord(text);if(!t)return '';if(map[t])return map[t];const tries=[t.replace(/^(ה|ו|ל|ב|מ|ש)(?=[\u05d0-\u05ea]{2})/,''),t.replace(/(ים|ות|ה)$/,''),t.replace(/(s|es|ing|ed)$/,'')];for(const x of tries)if(x&&map[x])return map[x];const words=t.split(' ');if(words.length>1&&words.length<=4){for(const w of words)if(w.length>1&&map[w])return map[w]}return ''}
 const tcSystemPage=p=>/^\._|KB-|QWERTY|ABC-KB|SMS_/i.test(String(p.name||''));const tcName=t=>String(t||'').replace(/\s*\/\/\s*/g,' ').replace(/^[._\s]+/,'').trim();
@@ -6610,6 +6612,7 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 window.__appReady=1;
 }
 </script>
+<script>if(window.STAGING){var rb=document.createElement('div');rb.id='stg-ribbon';rb.innerHTML='🧪 גרסת בדיקה פרטית · השינויים כאן לא נשמרים בענן <a href="../">לאתר האמיתי</a>';document.body.appendChild(rb)}</script>
 <script id="legacy-loader">if(window.__legacy){var ls=document.createElement('script');ls.src='legacy.js';ls.onerror=function(){window.__bootCheck&&window.__bootCheck()};document.body.appendChild(ls)}</script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -6621,13 +6624,13 @@ if(cfg&&cfg.apiKey){
  const app=initializeApp(cfg),auth=getAuth(app);
  let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){db=initializeFirestore(app,{})}
  const A={
-  doc:p=>({set:o=>setDoc(doc(db,p),o),merge:o=>setDoc(doc(db,p),o,{merge:true}),getFresh:async()=>{const s=await getDocFromServer(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},get:async()=>{const s=await getDoc(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},delete:()=>deleteDoc(doc(db,p))}),
+  doc:p=>({set:o=>window.STAGING?Promise.resolve():setDoc(doc(db,p),o),merge:o=>window.STAGING?Promise.resolve():setDoc(doc(db,p),o,{merge:true}),getFresh:async()=>{const s=await getDocFromServer(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},get:async()=>{const s=await getDoc(doc(db,p));return{exists:s.exists(),data:()=>s.data()}},delete:()=>window.STAGING?Promise.resolve():deleteDoc(doc(db,p))}),
   collection:p=>({get:async()=>{const s=await getDocs(collection(db,p));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata}},getFresh:async()=>{const s=await getDocsFromServer(collection(db,p));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}}})
  };
  auth.languageCode='he';try{setPersistence(auth,browserLocalPersistence)}catch(e){}
  const prov=()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
  let st=null;try{st=getStorage(app)}catch(e){}
- const ST=st&&{upload:(path,blob,onp)=>new Promise((res,rej)=>{const tk=uploadBytesResumable(sref(st,path),blob,{contentType:blob.type||undefined,cacheControl:'public,max-age=31536000'});tk.on('state_changed',s=>onp&&s.totalBytes&&onp(s.bytesTransferred/s.totalBytes),rej,async()=>{try{res(await getDownloadURL(tk.snapshot.ref))}catch(e){rej(e)}})}),delUrl:async u=>{const r=sref(st,u);let n=0;try{n=(await getMetadata(r)).size||0}catch(e){}await deleteObject(r);return n}};
+ const ST=st&&{upload:(path,blob,onp)=>new Promise((res,rej)=>{const tk=uploadBytesResumable(sref(st,path),blob,{contentType:blob.type||undefined,cacheControl:'public,max-age=31536000'});tk.on('state_changed',s=>onp&&s.totalBytes&&onp(s.bytesTransferred/s.totalBytes),rej,async()=>{try{res(await getDownloadURL(tk.snapshot.ref))}catch(e){rej(e)}})}),delUrl:async u=>{if(window.STAGING)return 0;const r=sref(st,u);let n=0;try{n=(await getMetadata(r)).size||0}catch(e){}await deleteObject(r);return n}};
  window.FBX={st:ST,db:A,login:()=>signInWithPopup(auth,prov()),loginRedirect:()=>signInWithRedirect(auth,prov()),redirectResult:()=>getRedirectResult(auth),logout:()=>signOut(auth),onUser:cb=>onAuthStateChanged(auth,cb)};
  window.dispatchEvent(new Event('fbready'));
 }

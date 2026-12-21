@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* Builds legacy.js: the app script of index.html converted for old Safari (iPad, iOS 10+).
-   Usage: npm i --no-save esbuild && node tools/build-legacy.js
+   Usage: npm i --no-save esbuild && node tools/build-legacy.js [staging]
    index.html stays the only source file; legacy.js is generated (a GitHub Action rebuilds it on every push). */
 const fs = require('fs'), path = require('path'), esbuild = require('esbuild');
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '..', process.argv[2] || ''); /* optional folder, e.g. staging */
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const m = /<script id="app">([\s\S]*?)<\/script>/.exec(html);
 if (!m) throw new Error('app script not found');

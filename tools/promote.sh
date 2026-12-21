@@ -1,0 +1,9 @@
+#!/bin/sh
+# Publishes the tested staging copy to the live site: staging/index.html -> index.html.
+# Run only when the owner says the staging version is ready for everyone.
+set -e
+cd "$(dirname "$0")/.."
+git pull -q --rebase
+cp staging/index.html index.html
+node tools/build-legacy.js
+echo "index.html now matches staging/index.html. Review git diff --stat, then commit and push."
