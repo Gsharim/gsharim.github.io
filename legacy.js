@@ -10608,7 +10608,7 @@ ${printCSS}</style>
           if (S.g !== g) return;
           const c = $("#vct");
           if (t > 0) {
-            c && (c.textContent = `\u05EA\u05E1\u05EA\u05DB\u05DC\u05D5 \u05D8\u05D5\u05D1\u2026 ${t}`);
+            c && (c.textContent = `\u05D4\u05E1\u05EA\u05DB\u05DC\u05D5 \u05D8\u05D5\u05D1\u2026 ${t}`);
             t--;
             setTimeout(tick, 1e3);
             return;
