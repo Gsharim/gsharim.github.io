@@ -5813,6 +5813,13 @@ html body :is(#aac,#community) .page-banner .banner-art,html body :is(#aac,#comm
 @media(prefers-reduced-motion:no-preference){
 html body :is(#aac,#community) .page-banner:before{animation:pwDrift 9s ease-in-out infinite}
 html body :is(#aac,#community) .page-banner :is(.banner-art,.aac-banner-svg) svg{animation:pwBob 5s ease-in-out infinite}}
+/* home banner: readable text, livelier picture */
+html body #portal .portal-welcome{background:radial-gradient(ellipse 60% 90% at 78% 50%,#ffffffd9,#ffffff66 55%,transparent 80%),radial-gradient(circle at 92% 10%,#ffe46bcc,transparent 30%),radial-gradient(circle at 8% 90%,#ffb3d4cc,transparent 40%),linear-gradient(120deg,#8fe6b8,#7fd0ff 55%,#bba8ff)!important}
+html body #portal .portal-welcome h1{color:#10293a!important;text-shadow:0 1px 0 #ffffffaa}
+html body #portal .portal-welcome p{color:#1d4257!important;font-weight:600;text-shadow:0 1px 0 #ffffff99}
+html body #portal .portal-welcome-art{filter:saturate(1.5) contrast(1.05) drop-shadow(0 10px 14px #1d5f8a44)!important}
+html body #portal .portal-welcome-art{filter:saturate(1.9) contrast(1.08) drop-shadow(0 0 22px #ffffffcc) drop-shadow(0 10px 14px #1d5f8a55)!important}
+@media(max-width:700px){html body #portal .portal-welcome-art{width:150px!important;height:150px!important;max-width:42%!important}html body .pw-bub.b2,html body .pw-bub.b4{display:none}}
 </style>
 </body>
 </html>
