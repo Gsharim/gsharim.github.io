@@ -2648,8 +2648,14 @@ var _a, _b, _c, _d, _e, _f;
         return wrap(`<div class="mvq">${mv2(V[0], "mvc lg")}<span class="mvqt">${esc(String((its[0] || {}).text || "").slice(0, 26))}</span></div><div class="mvopts"><span class="mvo ok big">\u2713</span><span class="mvo no big">\u2717</span></div>`);
       case "find":
       case "odd": {
-        const okI = t === "odd" ? [2] : [0, 3];
-        return wrap(`<div class="mvg3">${pick2(vis.length ? vis : its, 6).map((x, i) => `<span class="mvp ${okI.includes(i) ? t === "odd" ? "bad" : "hit" : ""}">${mv2(x)}</span>`).join("")}</div>`);
+        const src = vis.length ? vis : its, yes = src.filter((x) => +x.ok), no = src.filter((x) => !+x.ok);
+        let cells;
+        if (t === "odd") cells = [...yes.slice(0, 5).map((x) => [x, ""]), ...no.slice(0, 1).map((x) => [x, "bad"])];
+        else cells = [...yes.slice(0, 3).map((x) => [x, "hit"]), ...no.slice(0, 3).map((x) => [x, ""])];
+        if (cells.length < 3) cells = pick2(src, 6).map((x) => [x, ""]);
+        const ord = [0, 3, 1, 4, 2, 5];
+        cells = ord.filter((i) => i < cells.length).map((i) => cells[i]).concat(cells.slice(6));
+        return wrap(`<div class="mvg3">${cells.slice(0, 6).map(([x, c]) => `<span class="mvp ${c}">${mv2(x)}</span>`).join("")}</div>`);
       }
       case "spell": {
         const w = String((its[0] || {}).text || "\u05E9\u05DC\u05D5\u05DD").replace(/\s/g, "").slice(0, 5);
@@ -2663,7 +2669,7 @@ var _a, _b, _c, _d, _e, _f;
         return wrap(`<div class="mvflip"><span class="f1">${mv2(V[0], "mvc lg")}</span><span class="f2">${esc(String((its[0] || {}).text || "\u05DE\u05D9\u05DC\u05D4").slice(0, 10))}</span></div>`);
       case "wheel": {
         const n = Math.min(Math.max(its.length, 4), 8), cs = P;
-        return wrap(`<div class="mvwheel" style="background:conic-gradient(${Array.from({ length: n }, (_, i) => `${cs[i % cs.length]} ${i * 360 / n}deg ${(i + 1) * 360 / n}deg`).join(",")})"><i></i></div><span class="mvptr">\u25BC</span>`);
+        return wrap(`<div class="mvwheel" style="background:conic-gradient(${Array.from({ length: n }, (_, i) => `${cs[i % cs.length]} ${i * 360 / n}deg ${(i + 1) * 360 / n}deg`).join(",")})"><i></i>${its.slice(0, n).map((x, i) => `<span class="mvwe" style="transform:rotate(${(i + 0.5) * 360 / n}deg) translateY(-30px) rotate(-${(i + 0.5) * 360 / n}deg)">${esc(x.emoji || "")}</span>`).join("")}</div><span class="mvptr">\u25BC</span>`);
       }
       case "money": {
         const x = its[0] || {};
