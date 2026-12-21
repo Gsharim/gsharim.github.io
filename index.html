@@ -2104,7 +2104,7 @@ async function metaWrite(db,path,doc){
  try{
   for(let i=0;i<parts.length;i+=3)await Promise.all(parts.slice(i,i+3).map(x=>db.doc(path+'/lists/boardparts/'+x.id).set(x.data)));
   await db.doc(path+'/lists/meta/main').set(main);
-  if(parts.length||shardsKnown){shardsKnown=parts.length>0;const keep=new Set(parts.map(x=>x.id)),old=await db.collection(path+'/lists/boardparts').get();await Promise.all((old.docs||[]).filter(d=>!keep.has(d.id)).map(d=>d.ref.delete()))}
+  if(parts.length||shardsKnown){shardsKnown=parts.length>0;const keep=new Set(parts.map(x=>x.id)),old=await db.collection(path+'/lists/boardparts').get();await Promise.all((old.docs||[]).filter(d=>!keep.has(d.id)).map(d=>db.doc(path+'/lists/boardparts/'+d.id).delete()))}
  }catch(e){
   if(!parts.length)throw e;
   if(!shardWarned){shardWarned=true;toast('הלוח הגדול נשמר במכשיר הזה. הגרסה בענן מכילה רק את הדפים הראשונים.')}
@@ -3355,6 +3355,7 @@ async function parseTouchChat(file){
      if(gx<cols&&gy<rws&&layout[at]===null)layout[at]=item.id;
     }}
    for(let r=0;r<rws;r++){const row=layout.slice(r*cols,(r+1)*cols);if(!row.includes('skip'))continue;const kept=row.filter(x=>x!=='skip');while(kept.length<cols)kept.push(null);layout.splice(r*cols,cols,...kept)}
+   for(let r=Math.ceil(layout.length/cols)-1;r>=0;r--)if(layout.slice(r*cols,(r+1)*cols).every(x=>x===null))layout.splice(r*cols,cols);
    let end=layout.length;while(end>0&&layout.slice(Math.max(0,end-cols),end).every(x=>x===null))end-=cols;
    const name=page.id===start.id?(vars.Name||'TouchChat'):(tcName(page.name)||'דף');
    categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:emojiFor(name,map)||'💬',img:'',items,layout:layout.slice(0,Math.max(cols,end)),columns:cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
