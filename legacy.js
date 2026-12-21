@@ -2680,8 +2680,10 @@ var _a, _b, _c, _d, _e, _f;
         const a = sub ? 5 : 2, c = sub ? 2 : 3;
         return wrap(`<div class="mveq"><span>${a}</span><b>${sym}</b><span>${c}</span><b>=</b><span class="q">?</span></div><div class="mvdots">${sub ? Array.from({ length: 5 }, (_, k) => `<i class="${k >= 3 ? "x" : ""}"></i>`).join("") : "<i></i><i></i><em></em><i></i><i></i><i></i>"}</div>`);
       }
-      case "clock":
-        return wrap(`<div class="mvclock"><i class="h"></i><i class="m"></i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<b style="transform:rotate(${i * 30}deg)"></b>`).join("")}</div>`);
+      case "clock": {
+        const tm = String((its.find((x) => x.time) || {}).time || "10:10").split(":"), hh = +tm[0] % 12, mm = +tm[1] || 0, it0 = its.find((x) => x.time && x.emoji);
+        return wrap(`${it0 ? `<span class="mvcle">${esc(it0.emoji)}</span>` : ""}<div class="mvclock"><i class="h" style="transform:rotate(${hh * 30 + mm / 2}deg)"></i><i class="m" style="transform:rotate(${mm * 6}deg)"></i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<b style="transform:rotate(${i * 30}deg)"></b>`).join("")}</div>`);
+      }
       case "puzzle": {
         const x = V[0];
         const s = safeSrc(x.img);
