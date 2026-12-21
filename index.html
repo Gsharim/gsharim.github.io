@@ -3095,8 +3095,9 @@ portal.addEventListener('click',e=>{
 });
 function categoryBanner(category,index){
  const tones=[['#e4f4ff','#168bc4'],['#e8f5df','#479b24'],['#fff2d7','#b67b00'],['#f1e9ff','#8754c6'],['#ffe8ee','#c6577b'],['#e2f5f1','#258b78']];
- const [bg,ink]=tones[index%tones.length],items=category.items.slice(0,3);
- return `<span class="category-banner-art" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true"><span class="category-main-icon">${boardVisual(category)}</span><span class="category-mini-icons">${items.map(item=>`<i>${boardVisual(item)}</i>`).join('')}</span></span><span class="category-banner-label"><b>${boardLabel(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic('back')}</span></span>`;
+ const [bg,ink]=tones[index%tones.length],own=safeSrc(category.img)||(category.emoji&&category.emoji!=='💬'),items=category.items.filter(item=>(item.img||item.emoji)&&!(own&&(item.img?item.img===category.img:item.emoji===category.emoji))).slice(0,own?3:4);
+ const cells=own?[category,...items.slice(0,3)]:items;
+ return `<span class="category-banner-art ${cells.length>1?'has-mosaic':''}" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true">${cells.length>1?`<span class="category-mosaic n${cells.length}">${cells.map((item,k)=>`<i class="${own&&k===0?'is-main':''}">${boardVisual(item)}</i>`).join('')}</span>`:`<span class="category-main-icon">${boardVisual(cells[0]||category)}</span>`}</span><span class="category-banner-label"><b>${boardLabel(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic('back')}</span></span>`;
 }
 function aacDescendants(id){const result=new Set([id]);let changed=true;while(changed){changed=false;for(const category of boardData())if(category.parentId&&result.has(category.parentId)&&!result.has(category.id)){result.add(category.id);changed=true}}return result}
 function aacCategoryTile(category,index){return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" aria-label="${esc(category.text)}">${categoryBanner(category,index)}</button>${aacEditing?`<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="עריכת ${esc(category.text)}">${ic('edit')}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="סידור ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')}</svg></button>`:''}</div>`}
@@ -5666,6 +5667,14 @@ html body .aac-board-context>span{display:none}
 html body .aac-student-manage.is-empty>strong{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:44px;padding:8px 20px;border-radius:14px;background:var(--g);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--gd)}
 html body .aac-student-manage.is-empty>svg:last-child{display:none}
 html body .aac-student-manage.is-empty:active>strong{transform:translateY(4px);box-shadow:none}
+html body .category-banner-art.has-mosaic{padding:16px}
+html body .category-mosaic{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(210px,100%);height:100%}
+html body .category-mosaic.n2,html body .category-mosaic.n3{grid-template-rows:1fr}html body .category-mosaic.n2{grid-template-columns:repeat(2,1fr)}html body .category-mosaic.n3{grid-template-columns:repeat(3,1fr)}
+html body .category-mosaic>i{display:grid;place-items:center;min-height:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--banner-ink) 18%,white);font-style:normal;overflow:hidden}
+html body .category-mosaic>i>span{font-size:clamp(24px,3.2vw,40px);line-height:1}
+html body .category-mosaic>i>img{width:80%;height:80%;object-fit:contain}
+html body .category-mosaic>i.is-main{background:color-mix(in srgb,var(--banner-ink) 14%,white)}
+@media(hover:hover){html body .aac-categories .aac-tile:hover .category-mosaic>i{transform:translateY(-2px);transition:transform .18s}}
 </style>
 </body>
 </html>
