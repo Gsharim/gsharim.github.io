@@ -1886,6 +1886,13 @@ if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:functio
 if(!Array.prototype.flat)Object.defineProperty(Array.prototype,'flat',{value:function(d){d=d===undefined?1:d;return d<1?this.slice():this.reduce(function(a,x){return a.concat(Array.isArray(x)&&d>0?x.flat(d-1):x)},[])},writable:true,configurable:true});
 if(!Object.fromEntries)Object.fromEntries=function(it){var o={};for(var e of it)o[e[0]]=e[1];return o};
 if(typeof AbortSignal!=='undefined'&&!AbortSignal.timeout)AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal};
+if(!Promise.allSettled)Promise.allSettled=function(ps){return Promise.all(Array.from(ps).map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v}},function(r){return{status:'rejected',reason:r}})}))};
+if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{value:function(f,t){return this.map(f,t).flat()},writable:true,configurable:true});
+if(window.Blob&&!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsArrayBuffer(b)})};
+if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsText(b)})};
+if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],self=this,t=0;function run(){cb(els.map(function(e){return{target:e,contentRect:e.getBoundingClientRect()}}),self)}function later(){clearTimeout(t);t=setTimeout(run,60)}window.addEventListener('resize',later);this.observe=function(e){els.push(e);later()};this.unobserve=function(e){els=els.filter(function(x){return x!==e})};this.disconnect=function(){els=[]}};
+/* browsers older than Safari 13.4 can't parse the modern script: legacy.js (generated copy) is loaded instead, see tools/build-legacy.js */
+window.__legacy=false;try{new Function('var a={b:1};return a?.b??2')}catch(e){window.__legacy=true}
 var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'')+(e.lineno?' @'+e.lineno:''))});
 window.addEventListener('unhandledrejection',function(e){errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});
 function show(){if(window.__appReady||document.getElementById('boot-fail'))return;
@@ -5697,6 +5704,7 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 window.__appReady=1;
 }
 </script>
+<script id="legacy-loader">if(window.__legacy){var ls=document.createElement('script');ls.src='legacy.js';ls.onerror=function(){window.__bootCheck&&window.__bootCheck()};document.body.appendChild(ls)}</script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
