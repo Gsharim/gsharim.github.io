@@ -2209,7 +2209,7 @@ function communityResourceCard(post){
 }
 function communityBoardSnapshot(board){
  if(!Array.isArray(board?.categories)||board.categories.length>150)throw Error('הלוח אינו תקין או גדול מדי לשיתוף.');
- const categories=board.categories.map((category,index)=>({id:String(category.id||'category-'+index).slice(0,150),text:String(category.text||'קטגוריה').slice(0,100),emoji:String(category.emoji||'💬').slice(0,24),img:safeSrc(category.img)||'',parentId:String(category.parentId||'').slice(0,150),columns:Math.max(1,Math.min(20,+category.columns||4)),...(Array.isArray(category.layout)?{layout:category.layout.slice(0,2500).map(id=>id===null?null:String(id).slice(0,200))}:{}),...(category.source?{source:{format:String(category.source.format||''),license:String(category.source.license||'').slice(0,2000)}}:{}),items:(Array.isArray(category.items)?category.items:[]).slice(0,1500).map((item,i)=>({id:String(item.id||'item-'+index+'-'+i).slice(0,200),text:String(item.text||'').slice(0,100),speech:String(item.speech||'').slice(0,300),emoji:String(item.emoji||'').slice(0,24),img:safeSrc(item.img)||'',...(item.targetCategory?{targetCategory:String(item.targetCategory).slice(0,150)}:{})}))}));
+ const categories=board.categories.map((category,index)=>({id:String(category.id||'category-'+index).slice(0,150),text:String(category.text||'קטגוריה').slice(0,100),emoji:String(category.emoji||'💬').slice(0,24),img:safeSrc(category.img)||'',parentId:String(category.parentId||'').slice(0,150),columns:Math.max(1,Math.min(20,+category.columns||4)),...(Array.isArray(category.layout)?{layout:category.layout.slice(0,2500).map(id=>id===null?null:String(id).slice(0,200))}:{}),...(category.source?{source:{format:String(category.source.format||''),license:String(category.source.license||'').slice(0,2000)}}:{}),items:(Array.isArray(category.items)?category.items:[]).slice(0,1500).map((item,i)=>({id:String(item.id||'item-'+index+'-'+i).slice(0,200),text:String(item.text||'').slice(0,100),speech:String(item.speech||'').slice(0,300),emoji:String(item.emoji||'').slice(0,24),...(item.plain?{plain:true}:{}),img:safeSrc(item.img)||'',...(item.targetCategory?{targetCategory:String(item.targetCategory).slice(0,150)}:{})}))}));
  const ids=new Set(categories.map(c=>c.id));if(ids.size!==categories.length)throw Error('יש בלוח מזהים כפולים.');for(const category of categories){if(!ids.has(category.parentId))category.parentId='';const itemIds=new Set();for(const item of category.items){if(itemIds.has(item.id))throw Error('יש בלוח כרטיסים עם מזהה כפול.');itemIds.add(item.id);if(item.targetCategory&&!ids.has(item.targetCategory))delete item.targetCategory}}
  return {version:1,categories};
 }
@@ -2964,6 +2964,7 @@ function saveBoard(fn,options={}){
  writeBoard({...aacBoard(),version:1,defaultsVersion:3,categories});renderBoard();
 }
 function boardVisual(o){
+ if(o.plain&&!safeSrc(o.img))return '';
  return safeSrc(o.img)?`<img src="${esc(o.img)}" alt="">`:`<span aria-hidden="true">${esc(o.emoji||'💬')}</span>`;
 }
 /* ---------- home shortcuts ---------- */
@@ -3196,7 +3197,7 @@ function aacForm(categoryId,itemId,draft){
  $('#modal .sheet').classList.add('aac-form');
  $('#aac-label').focus();
 }
-async function readBoardZip(buffer){
+async function readBoardZip(buffer,limits={}){const maxEntry=limits.maxEntry||12*1024*1024,maxTotal=limits.maxTotal||80*1024*1024;
  const bytes=new Uint8Array(buffer),view=new DataView(buffer),dec=new TextDecoder(),entries=new Map();let end=-1,total=0;
  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(view.getUint32(i,true)===0x06054b50){end=i;break}
  if(end<0)throw Error('הארכיון פגום או שאינו קובץ לוח תקין.');
@@ -3206,12 +3207,12 @@ async function readBoardZip(buffer){
   const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),packed=view.getUint32(offset+20,true),size=view.getUint32(offset+24,true),nl=view.getUint16(offset+28,true),el=view.getUint16(offset+30,true),cl=view.getUint16(offset+32,true),local=view.getUint32(offset+42,true),name=dec.decode(bytes.subarray(offset+46,offset+46+nl));offset+=46+nl+el+cl;
   if(name.endsWith('/'))continue;
   if(flags&1)throw Error('אין תמיכה בקובץ מוגן. ייצאו עותק פתוח מהאפליקציה המקורית.');
-  if(size>12*1024*1024||(total+=size)>80*1024*1024||name.includes('..')||entries.has(name)||local+30>bytes.length)throw Error('הארכיון מכיל נתונים לא תקינים או גדולים מדי.');
+  if(size>maxEntry||(total+=size)>maxTotal||name.includes('..')||entries.has(name)||local+30>bytes.length)throw Error('הארכיון מכיל נתונים לא תקינים או גדולים מדי.');
   if(view.getUint32(local,true)!==0x04034b50)throw Error('קובץ חסר בארכיון.');
   const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true);if(start+packed>bytes.length)throw Error('הארכיון נקטע.');
   let data=bytes.slice(start,start+packed);
   if(method===8){let stream;try{stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))}catch(error){throw Error('הדפדפן אינו תומך בארכיון הזה. נסו Chrome מעודכן או קובץ OBF בודד.')}
-   const reader=stream.getReader(),parts=[];let length=0;while(true){const part=await reader.read();if(part.done)break;length+=part.value.length;if(length>size||length>12*1024*1024){await reader.cancel();throw Error('גודל הקובץ שחולץ אינו תקין.')}parts.push(part.value)}data=new Uint8Array(length);let at=0;for(const part of parts){data.set(part,at);at+=part.length}
+   const reader=stream.getReader(),parts=[];let length=0;while(true){const part=await reader.read();if(part.done)break;length+=part.value.length;if(length>size||length>maxEntry){await reader.cancel();throw Error('גודל הקובץ שחולץ אינו תקין.')}parts.push(part.value)}data=new Uint8Array(length);let at=0;for(const part of parts){data.set(part,at);at+=part.length}
   }else if(method!==0)throw Error('סוג הדחיסה אינו נתמך.');
   if(data.length!==size)throw Error('קובץ בארכיון פגום.');entries.set(name,data);
  }
@@ -3219,8 +3220,10 @@ async function readBoardZip(buffer){
 }
 const boardBase64=bytes=>{let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text)};
 async function parseBoardImport(file){
+ const ext=String(file?.name||'').split('.').pop().toLowerCase();
+ if(ext==='ce'){if(file.size>150*1024*1024)throw Error('קובץ TouchChat גדול מדי (עד 150MB).');return parseTouchChat(file)}
  if(!file||file.size>40*1024*1024)throw Error('בחרו קובץ לוח עד 40MB.');
- const ext=file.name.split('.').pop().toLowerCase();if(!['obf','obz','json'].includes(ext))throw Error('הקובץ הזה עדיין אינו נתמך. השתמשו בייצוא OBF או OBZ.');
+ if(!['obf','obz','json'].includes(ext))throw Error('הקובץ הזה עדיין אינו נתמך. אפשר לייבא קובץ TouchChat (‎.ce) או OBF/OBZ.');
  let files=new Map(),boards=[],root='',warnings=0;const dec=new TextDecoder();
  const json=bytes=>{try{return JSON.parse(dec.decode(bytes))}catch(error){throw Error('הקובץ מכיל מידע פגום ואינו ניתן לייבוא.')}};
  if(ext==='obz'){
@@ -3256,10 +3259,66 @@ async function parseBoardImport(file){
  const first=byPath.get(root)||categories[0]?.id,visited=new Set();for(const start of [first,...categories.map(c=>c.id)]){if(visited.has(start))continue;visited.add(start);const queue=[start];while(queue.length){const current=categories.find(c=>c.id===queue.shift());for(const item of current?.items||[]){const child=categories.find(c=>c.id===item.targetCategory);if(child&&!visited.has(child.id)){visited.add(child.id);child.parentId=current.id;queue.push(child.id)}}}}categories.sort((a,b)=>a.id===first?-1:b.id===first?1:0);
  return {categories,warnings,buttons:categories.reduce((n,c)=>n+c.items.length,0)};
 }
+/* ---------- TouchChat (.ce) import ---------- */
+let SQLJS=null,EMOJI_WORDS=null;
+async function loadSqlJs(){if(SQLJS)return SQLJS;if(!window.initSqlJs)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='vendor/sql-wasm.js';script.onload=resolve;script.onerror=()=>reject(Error('לא הצלחנו לטעון את קורא קובצי TouchChat. בדקו את החיבור ונסו שוב.'));document.head.append(script)});SQLJS=await initSqlJs({locateFile:name=>'vendor/'+name});return SQLJS}
+async function emojiWords(){if(EMOJI_WORDS)return EMOJI_WORDS;const own={};const walk=o=>{if(Array.isArray(o))return o.forEach(walk);if(o&&typeof o==='object'){if(o.text&&o.emoji)own[normWord(o.text)]=o.emoji;Object.values(o).forEach(walk)}};walk([AAC_DEFAULTS,AAC_EXTRA_DEFAULTS]);let words={};try{const r=await fetch('vendor/emoji-words.json');if(r.ok)words=await r.json()}catch(e){}EMOJI_WORDS={...words,...own};return EMOJI_WORDS}
+function normWord(t){return String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[.,!?;:"'״׳()\[\]…]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+function emojiFor(text,map){const t=normWord(text);if(!t)return '';if(map[t])return map[t];const tries=[t.replace(/^(ה|ו|ל|ב|מ|ש)(?=[\u05d0-\u05ea]{2})/,''),t.replace(/(ים|ות|ה)$/,''),t.replace(/(s|es|ing|ed)$/,'')];for(const x of tries)if(x&&map[x])return map[x];const words=t.split(' ');if(words.length>1&&words.length<=4){for(const w of words)if(w.length>1&&map[w])return map[w]}return ''}
+const tcSystemPage=p=>/^\._|KB-|QWERTY|ABC-KB|SMS_/i.test(String(p.name||''));const tcName=t=>String(t||'').replace(/\s*\/\/\s*/g,' ').replace(/^[._\s]+/,'').trim();
+const TC_SKIP_CODES=new Set([5,6,16,23,24,28,40,41,42,43,44,45,60,63,66,67,68,70,71,74,77,82]),TC_NAV_CODES=new Set([8,9,73]);
+async function parseTouchChat(file){
+ const files=await readBoardZip(await file.arrayBuffer(),{maxEntry:250*1024*1024,maxTotal:400*1024*1024});
+ const vocabName=[...files.keys()].find(n=>n.toLowerCase().endsWith('.c4v'));if(!vocabName)throw Error('זה אינו קובץ TouchChat תקין (חסר בו קובץ האוצר מילים).');
+ const SQL=await loadSqlJs(),db=new SQL.Database(files.get(vocabName)),imagesName=[...files.keys()].find(n=>n.toLowerCase().endsWith('images.c4s'));
+ const rows=(sql,params)=>{const st=db.prepare(sql);if(params)st.bind(params);const out=[];while(st.step())out.push(st.getAsObject());st.free();return out};
+ try{
+  const vars=Object.fromEntries(rows("SELECT name,value FROM variables").map(v=>[v.name,v.value]));
+  const pages=new Map(rows("SELECT p.id AS id,r.name AS name,r.rid AS rid FROM pages p JOIN resources r ON r.id=p.resource_id").map(p=>[p.id,p])),byRid=new Map([...pages.values()].map(p=>[String(p.rid).toLowerCase(),p]));
+  const home=rows("SELECT page_id FROM special_pages WHERE name='HOME'")[0]?.page_id;if(!pages.size)throw Error('לא נמצאו דפים בקובץ.');
+  const boxes=new Map();for(const b of rows("SELECT bbi.page_id AS page,bbi.button_box_id AS box,bbi.position_x AS x,bbi.position_y AS y,bbi.size_x AS w,bbi.size_y AS h,bb.layout_x AS cols,bb.layout_y AS rws FROM button_box_instances bbi JOIN button_boxes bb ON bb.id=bbi.button_box_id")){if(!boxes.has(b.page))boxes.set(b.page,[]);boxes.get(b.page).push(b)}
+  const cells=new Map();for(const c of rows("SELECT bbc.button_box_id AS box,bbc.location AS loc,b.resource_id AS res,b.label AS label,b.message AS message,b.symbol_link_id AS sym,b.visible AS visible FROM button_box_cells bbc JOIN buttons b ON b.resource_id=bbc.resource_id UNION ALL SELECT bbc.button_box_id,bbc.location,b.resource_id,b.label,b.message,b.symbol_link_id,b.visible FROM button_box_cells bbc JOIN button_sets bs ON bs.resource_id=bbc.resource_id JOIN button_set_modifiers bsm ON bsm.button_set_id=bs.id AND bsm.modifier=0 JOIN buttons b ON b.id=bsm.button_id")){if(!cells.has(c.box))cells.set(c.box,[]);cells.get(c.box).push(c)}
+  const actions=new Map();for(const a of rows("SELECT a.resource_id AS res,a.code AS code,ad.value AS value FROM actions a LEFT JOIN action_data ad ON ad.action_id=a.id ORDER BY a.resource_id,a.rank")){if(!actions.has(a.res))actions.set(a.res,[]);actions.get(a.res).push(a)}
+  const target=res=>{for(const a of actions.get(res)||[])if(TC_NAV_CODES.has(a.code)&&a.value){const p=byRid.get(String(a.value).toLowerCase());if(p)return p}return null};
+  /* walk pages from home, so the main page and what it opens come first */
+  const start=pages.get(home)||[...pages.values()][0],order=[],seen=new Set([start.id]),queue=[start];
+  while(queue.length){const page=queue.shift();order.push(page);for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[]){const t=target(c.res);if(t&&!seen.has(t.id)&&!tcSystemPage(t)){seen.add(t.id);queue.push(t)}}}
+  const MAX_PAGES=80,MAX_BUTTONS=3000,kept=[];let count=0;for(const page of order){const n=(boxes.get(page.id)||[]).reduce((s,b)=>s+(cells.get(b.box)||[]).length,0);if(kept.length>=MAX_PAGES||count+n>MAX_BUTTONS)break;kept.push(page);count+=n}
+  const prefix='tc-'+uid()+'-',catId=new Map(kept.map((p,i)=>[p.id,prefix+i]));
+  let images=new Map();const usedSym=new Set();for(const page of kept)for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[])if(c.sym)usedSym.add(c.sym);
+  if(imagesName&&usedSym.size){const links=new Map(rows("SELECT id,rid FROM symbol_links").filter(l=>usedSym.has(l.id)).map(l=>[l.id,String(l.rid).toLowerCase()]));const idb=new SQL.Database(files.get(imagesName));try{const st=idb.prepare("SELECT rid,data FROM symbols");const want=new Set(links.values()),blobs=new Map();while(st.step()){const r=st.getAsObject(),k=String(r.rid).toLowerCase();if(want.has(k)&&r.data?.length&&r.data.length<8*1024*1024)blobs.set(k,r.data)}st.free();for(const [id,rid] of links)if(blobs.has(rid)){const d=blobs.get(rid),mime=d[0]===0x89?'image/png':d[0]===0xff?'image/jpeg':d[0]===0x47?'image/gif':'';if(mime)images.set(id,'data:'+mime+';base64,'+boardBase64(d))}}finally{idb.close()}}
+  const map=await emojiWords();let skipped=0,matched=0,photos=0,words=0;const categories=[];
+  for(const page of kept){
+   const list=boxes.get(page.id)||[];if(!list.length)continue;
+   const unitX=Math.min(...list.map(b=>(b.w||10000)/Math.max(1,b.cols||1))),unitY=Math.min(...list.map(b=>(b.h||10000)/Math.max(1,b.rws||1)));
+   const cols=Math.max(1,Math.min(20,Math.round(10000/unitX))),rws=Math.max(1,Math.min(30,Math.round(10000/unitY))),layout=new Array(cols*rws).fill(null),items=[];let n=0;
+   for(const box of list){const bc=Math.max(1,box.cols||1),cw=(box.w||10000)/bc,ch=(box.h||10000)/Math.max(1,box.rws||1);
+    for(const c of (cells.get(box.box)||[]).sort((a,b)=>a.loc-b.loc)){
+     if(c.visible===0)continue;const acts=actions.get(c.res)||[],t=target(c.res),label=String(c.label||'').replace(/\s*\/\/\s*/g,' ').trim(),message=String(c.message||'').replace(/\s*\/\/\s*/g,' ').trim();
+     if(!t&&!message&&acts.some(a=>TC_SKIP_CODES.has(a.code))){skipped++;continue}
+     if(acts.some(a=>a.code===6)&&!message){skipped++;continue}
+     const text=(label||message).slice(0,100),img=images.get(c.sym)||'';if(!text&&!img&&!t)continue;
+     const item={id:catId.get(page.id)+'-'+(n++),text:text||(t?tcName(t.name):'תמונה'),speech:message&&message!==text?message.slice(0,300):'',emoji:'',img};
+     if(t){if(catId.has(t.id))item.targetCategory=catId.get(t.id);}
+     if(img)photos++;else{const e=emojiFor(text||message,map);if(e){item.emoji=e;matched++}else item.plain=true}
+     words++;items.push(item);
+     const gx=Math.round(((box.x||0)+(c.loc%bc)*cw)/unitX),gy=Math.round(((box.y||0)+Math.floor(c.loc/bc)*ch)/unitY),at=gy*cols+gx;
+     if(gx<cols&&gy<rws&&layout[at]===null)layout[at]=item.id;
+    }}
+   let end=layout.length;while(end>0&&layout.slice(Math.max(0,end-cols),end).every(x=>x===null))end-=cols;
+   const name=page.id===start.id?(vars.Name||'TouchChat'):(tcName(page.name)||'דף');
+   categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:emojiFor(name,map)||'💬',img:'',items,layout:layout.slice(0,Math.max(cols,end)),columns:cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
+  }
+  if(!words)throw Error('לא נמצאו מילים לייבוא בקובץ הזה.');
+  const visited=new Set([categories[0].id]),q=[categories[0]];while(q.length){const cur=q.shift();for(const it of cur.items){const child=categories.find(c=>c.id===it.targetCategory);if(child&&!visited.has(child.id)){visited.add(child.id);child.parentId=cur.id;q.push(child)}}}
+  for(const c of categories)if(!visited.has(c.id))c.parentId=categories[0].id;
+  return {categories,warnings:skipped,buttons:words,touchchat:{pages:order.length,kept:categories.length,matched,photos,plain:words-matched-photos}};
+ }finally{db.close()}
+}
 function boardDisplayItems(category){if(!category.layout)return category.items;const seen=new Set(),items=category.layout.map((id,index)=>{const item=category.items.find(i=>i.id===id);if(item)seen.add(item.id);return item||{blank:true,id:'blank-'+index}});return [...items,...category.items.filter(item=>!seen.has(item.id))]}
 function boardImportDialog(){
  const scope=aacScope;let draft=null;
- modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p><label class="fld"><span>קובץ לוח או אוסף לוחות</span><input class="inp" id="board-import-file" type="file" accept=".obf,.obz,.json"></label><div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. קובצי TouchChat, Grid ו־Proloquo2Go דורשים המרה נפרדת ואינם מיובאים ישירות כאן עדיין.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
+ modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p><label class="fld"><span>קובץ לוח או אוסף לוחות</span><input class="inp" id="board-import-file" type="file" accept=".ce,.obf,.obz,.json"></label><div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce) שמייצאים מ־TouchChat או מ־ChatEditor. Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
   const button=e.target.closest('[data-board-import-save]');if(!button||!draft||button.disabled)return;const owner=$('#modal .sheet');if(aacScope!==scope)return toast('הלוח הפעיל השתנה. פתחו את הייבוא מחדש.');button.disabled=true;const status=$('#board-import-preview'),input=$('#board-import-file'),progress=$('#board-import-progress');input.disabled=true;progress.hidden=false;progress.max=draft.buttons;progress.value=0;let prepared=0;const tick=p=>{progress.value=prepared+(p||0);status.textContent=`מכין כרטיסים: ${prepared} מתוך ${draft.buttons}`};tick();
   try{
    const categories=clone(draft.categories),imageCache=new Map();let missing=0;
@@ -3272,7 +3331,7 @@ function boardImportDialog(){
   }catch(error){if(owner.isConnected){status.textContent='הייבוא לא הושלם. הלוח הקיים לא השתנה.';input.disabled=false;button.disabled=false}}
  });
  const input=$('#board-import-file'),preview=$('#board-import-preview'),save=$('[data-board-import-save]');let sequence=0;
- input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כרטיסים</b></p><p class="hint">${result.categories.map(c=>esc(c.text)).slice(0,8).join(' · ')}</p>${result.warnings?'<p class="hint">יש קישורים, תמונות חיצוניות או פעולות הדורשים התאמה. תמונות חיצוניות ייטענו בזמן ההוספה; פעולות מיוחדות והקלטות לא יועברו.</p>':''}`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
+ input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כרטיסים</b></p><p class="hint">${result.categories.map(c=>esc(c.text)).slice(0,8).join(' · ')}</p>${result.touchchat?`<p class="hint">מ־TouchChat: ${result.touchchat.photos?result.touchchat.photos+' תמונות אישיות, ':''}${result.touchchat.matched} כרטיסים קיבלו סמל מתאים, ${result.touchchat.plain} יופיעו כמילה בלבד (סמלי SymbolStix לא נשמרים בקובץ, ואפשר להוסיף תמונה בעריכה).${result.touchchat.pages>result.touchchat.kept?` יובאו ${result.touchchat.kept} הדפים הראשונים מתוך ${result.touchchat.pages}.`:''}${result.warnings?` כפתורי פעולה (כמו מחיקה או חזרה) לא הועברו, כי ללוח יש כפתורים משלו.`:''}</p>`:result.warnings?'<p class="hint">יש קישורים, תמונות חיצוניות או פעולות הדורשים התאמה. תמונות חיצוניות ייטענו בזמן ההוספה; פעולות מיוחדות והקלטות לא יועברו.</p>':''}`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
 }
 let aacDrag=null,aacSuppressClick=0;
 function updateBoardDragTarget(){if(!aacDrag)return;const hit=document.elementFromPoint(aacDrag.pointerX,aacDrag.pointerY)?.closest('.aac-tile-wrap');aac.querySelectorAll('.aac-drop-target').forEach(n=>n.classList.remove('aac-drop-target'));if(hit&&hit.closest('.aac-grid')){hit.classList.add('aac-drop-target');aacDrag.target=[...hit.parentElement.children].indexOf(hit)}}
