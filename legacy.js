@@ -2669,8 +2669,11 @@ var _a, _b, _c, _d, _e, _f;
         const x = its[0] || {};
         return wrap(`<div class="mvq">${mv2(x, "mvc lg")}<span class="mvtag">${+x.price || 5} \u20AA</span></div><div class="mvcoins"><span>5</span><span>2</span><span class="b">10</span></div>`);
       }
-      case "math":
-        return wrap(`<div class="mveq"><span>2</span><b>+</b><span>3</span><b>=</b><span class="q">?</span></div><div class="mvdots">${"\u25CF\u25CF".split("").map(() => "<i></i>").join("")}<em></em>${"\u25CF\u25CF\u25CF".split("").map(() => "<i></i>").join("")}</div>`);
+      case "math": {
+        const op = g.op || "+", sub = op === "-", mix = op !== "+" && !sub, sym = sub ? "\u2212" : mix ? "\xB1" : "+";
+        const a = sub ? 5 : 2, c = sub ? 2 : 3;
+        return wrap(`<div class="mveq"><span>${a}</span><b>${sym}</b><span>${c}</span><b>=</b><span class="q">?</span></div><div class="mvdots">${sub ? Array.from({ length: 5 }, (_, k) => `<i class="${k >= 3 ? "x" : ""}"></i>`).join("") : "<i></i><i></i><em></em><i></i><i></i><i></i>"}</div>`);
+      }
       case "clock":
         return wrap(`<div class="mvclock"><i class="h"></i><i class="m"></i>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `<b style="transform:rotate(${i * 30}deg)"></b>`).join("")}</div>`);
       case "puzzle": {
@@ -2695,7 +2698,7 @@ var _a, _b, _c, _d, _e, _f;
         return wrap(`<div class="mvbal">${pick2(vis.length ? vis : its, 4).map((x, i) => `<span class="bl" style="--bc:${P[i % P.length]};--d:${i * 7}px">${mv2(x, "mvc xs")}</span>`).join("")}</div>`);
       case "more": {
         const x = V[0];
-        return wrap(`<div class="mvmore"><span>${[0, 1].map(() => mv2(x, "mvc xs")).join("")}</span><b>?</b><span class="ok">${[0, 1, 2, 3].map(() => mv2(x, "mvc xs")).join("")}</span></div>`);
+        return wrap(`<div class="mvmore"><span class="${g.cmode === "less" ? "ok" : ""}">${[0, 1].map(() => mv2(x, "mvc xs")).join("")}</span><b>?</b><span class="${g.cmode === "less" || g.cmode === "both" ? "" : "ok"}">${[0, 1, 2, 3].map(() => mv2(x, "mvc xs")).join("")}</span></div>`);
       }
     }
     return wrap(faces2(g));
