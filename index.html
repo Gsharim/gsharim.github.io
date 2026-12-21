@@ -1891,6 +1891,10 @@ if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{val
 if(window.Blob&&!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsArrayBuffer(b)})};
 if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsText(b)})};
 if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],self=this,t=0;function run(){cb(els.map(function(e){return{target:e,contentRect:e.getBoundingClientRect()}}),self)}function later(){clearTimeout(t);t=setTimeout(run,60)}window.addEventListener('resize',later);this.observe=function(e){els.push(e);later()};this.unobserve=function(e){els=els.filter(function(x){return x!==e})};this.disconnect=function(){els=[]}};
+if(window.MediaQueryList&&!MediaQueryList.prototype.addEventListener){MediaQueryList.prototype.addEventListener=function(t,f){if(t==='change')this.addListener(f)};MediaQueryList.prototype.removeEventListener=function(t,f){if(t==='change')this.removeListener(f)}}
+if(!window.queueMicrotask)window.queueMicrotask=function(f){Promise.resolve().then(f)};
+if(!window.CSS)window.CSS={};if(!CSS.escape)CSS.escape=function(s){return String(s).replace(/[^\w-]/g,function(c){return'\\'+c})};
+if(!window.structuredClone)window.structuredClone=function(o){return JSON.parse(JSON.stringify(o))};
 /* browsers older than Safari 13.4 can't parse the modern script: legacy.js (generated copy) is loaded instead, see tools/build-legacy.js */
 window.__legacy=false;try{new Function('var a={b:1};return a?.b??2')}catch(e){window.__legacy=true}
 var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'')+(e.lineno?' @'+e.lineno:''))});
