@@ -2016,6 +2016,12 @@ html body #modal .filter-pick summary{min-height:50px;border-radius:16px;font-si
 html body #modal .filter-pick summary:hover{border-color:#1cb0f6}html body #modal .filter-pick[open] summary{border-color:#1cb0f6}
 html body #modal .filter-options{z-index:30;border-radius:16px;border:2px solid #dbe8f1;box-shadow:0 14px 30px rgba(18,58,82,.16);padding:6px;max-height:260px;overflow:auto;background:#fff}
 html body #modal .filter-options button{border-radius:12px;padding:11px 14px;font-weight:700}
+.chip.off{opacity:.38;cursor:not-allowed}
+.wz-spk{display:inline-flex;align-items:center;gap:8px;margin:6px 0;padding:8px 14px;border-radius:14px;border:2px solid #dbe8f1;border-bottom-width:4px;background:#fff;font:700 14px Rubik,Arial;color:#2b6a8c;cursor:pointer}
+.wz-spk:hover{border-color:#1cb0f6}.wz-spk span{font-size:18px}
+.wz-eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;opacity:0;transition:opacity .2s}.wz-eq u{width:3px;background:#1cb0f6;border-radius:2px;height:4px}
+.wz-spk.playing .wz-eq{opacity:1}.wz-spk.playing .wz-eq u{animation:eqb .5s ease-in-out infinite alternate}.wz-eq u:nth-child(2){animation-delay:.12s!important}.wz-eq u:nth-child(3){animation-delay:.24s!important}.wz-eq u:nth-child(4){animation-delay:.06s!important}
+@keyframes eqb{to{height:14px}}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -2678,6 +2684,9 @@ function startMusic(){stopMusic();if(MUTE||!S.g?.music||S.g.sound===false||docum
  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,293.66,349.23,392,329.63];
  const tick=()=>{if(MUTE||!S.g||S.won||document.hidden)return stopMusic();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.value=notes[step++%notes.length];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.65);o.connect(g).connect(AC.destination);musicNodes.push(o);o.onended=()=>{musicNodes=musicNodes.filter(n=>n!==o);o.disconnect();g.disconnect()};o.start(t);o.stop(t+.7)};tick();musicTimer=setInterval(tick,720)
  }catch(e){stopMusic()}}
+let MSAMP=0;
+function musicSample(btn){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();clearTimeout(MSAMP);const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];let t0=AC.currentTime;notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*.42;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.65);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.7)});if(btn){btn.classList.add('playing');MSAMP=setTimeout(()=>btn.classList.remove('playing'),3600)}}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-musamp]');if(b){e.preventDefault();e.stopPropagation();musicSample(b)}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){musicResume=musicTimer!==null;stopMusic()}else if(musicResume){musicResume=false;startMusic()}});
 const rate=()=>S.g&&+S.g.rate||1;
 let VOICES=[],noVoiceTold=false;
@@ -3824,6 +3833,20 @@ const DEMOS={
 };
 const HOWTO={memory:'הופכים שני קלפים. אם הם זהים, הם נשארים פתוחים.',shadow:'גוררים כל תמונה אל הצל השחור שמתאים לה.',vanish:'מסתכלים על התמונות. אחת נעלמת, וצריך לזכור איזו.',find:'לוחצים על כל הפריטים שצריך למצוא.',match:'גוררים מילה אל התמונה שמתאימה לה.',spell:'מסדרים אותיות למילה שמתאימה לתמונה.',listen:'שומעים מילה ולוחצים על התמונה הנכונה.',flash:'כרטיס עם תמונה. הופכים ורואים את המילה.',quiz:'שאלה עם כמה תשובות. בוחרים את הנכונה.',tf:'קוראים משפט ובוחרים נכון או לא נכון.',count:'סופרים את הפריטים ובוחרים את המספר.',math:'פותרים תרגיל חיבור או חיסור, עם ציור שעוזר.',more:'משווים שתי קבוצות ובוחרים איפה יותר או פחות.',money:'משלמים על מוצר עם מטבעות, בדיוק לפי המחיר.',clock:'מסתכלים על השעון ובוחרים מה השעה.',sort:'גוררים כל פריט לקבוצה שלו.',order:'מסדרים שלבים לפי הסדר הנכון.',odd:'מוצאים את הפריט שלא שייך לשאר.',pattern:'ממשיכים את הדוגמה החוזרת.',wheel:'מסובבים גלגל מזל ורואים על מה הוא עוצר.',snakes:'זורקים קובייה ומתקדמים על הלוח.',balloon:'מפוצצים רק את הבלונים הנכונים.',puzzle:'מרכיבים תמונה מחלקים.',plate:'בונים צלחת בריאה מהמאכלים הנכונים.',meal:'שמים כל מאכל בחלק הנכון של הצלחת.'};
 Object.assign(DEMOS,DDEMOS);
+
+const dmBad=t=>{const n='box-shadow:0 0 0 0 rgba(229,72,77,0);border-color:#e3edf3;background-color:#fff',y='box-shadow:0 0 0 5px rgba(229,72,77,.3);border-color:#e5484d;background-color:#ffe9e9';return [[0,n],[t,n],[t+3,y],[t+12,y],[t+16,n],[100,n]]};
+const dmShake=t=>{const b=`transform:${TFM}`;return [[0,b],[t,b],[t+2,b.replace(')',' translateX(-5px))').replace('translate(-50%,-50%)','translate(-50%,-50%)')],[t+4,b+' translateX(5px)'],[t+6,b+' translateX(-4px)'],[t+8,b],[100,b]]};
+const DDEMOS2={
+ find:()=>[['🍎',20,28,1],['🚗',50,28,0],['🍎',80,28,1],['🐶',20,66,0],['🍎',50,66,1],['⭐',80,66,0]].map(([c,x,y,ok],i)=>{const t=[14,38,60][[0,2,4].indexOf(i)];return ok?DX(c,x,y,'dm-card',dmRing(t),dmPop(t)):DX(c,x,y,'dm-card')}).join('')+[[20,28,14],[80,28,38],[50,66,60]].map(([x,y,t])=>DH(x,y,t)).join('')+DX('מוצאים את כל התפוחים',50,92,'dm-lbl'),
+ quiz:()=>DX('<b class="dm-q">איזה פרי צהוב?</b>',50,16)+DX('🍇',22,56,'dm-card',dmBad(30),dmShake(30))+DX('🍌',50,56,'dm-card',dmRing(62),dmPop(62))+DX('🍎',78,56,'dm-card',dmDim(66))+DH(22,56,26)+DH(50,56,58)+DX('✓ כל הכבוד',50,88,'dm-okm sm',dmIn(70,76)),
+ listen:()=>DX('🔊',50,18,'dm-big',[[0,`transform:${TFM} scale(1)`],[10,`transform:${TFM} scale(1.25)`],[20,`transform:${TFM} scale(1)`],[30,`transform:${TFM} scale(1.25)`],[40,`transform:${TFM} scale(1)`],[100,`transform:${TFM} scale(1)`]])+DX('🐮',22,64,'dm-card',dmDim(62))+DX('🐶',50,64,'dm-card',dmRing(62),dmPop(62))+DX('🐱',78,64,'dm-card',dmDim(66))+DX('<b class="dm-q">"כלב"</b>',50,40,'',dmWin(4,8,36,42))+DH(50,64,56),
+ clock:()=>{const rot=(a,b)=>[[0,`transform:rotate(${a}deg)`],[10,`transform:rotate(${a}deg)`],[50,`transform:rotate(${b}deg)`],[100,`transform:rotate(${b}deg)`]];return `<span class="dm dm-clock" style="left:30%;top:50%"><i class="h" style="${'animation:'+dmK(rot(60,90))+' 5s ease-in-out infinite'}"></i><i class="m" style="animation:${dmK(rot(240,360))} 5s ease-in-out infinite"></i></span>`+[['2:00',0],['3:00',1],['4:00',0]].map(([t,ok],i)=>ok?DX(`<b class="dm-btn dm-pill">${t}</b>`,74,22+i*28,'',dmRing(66,1),dmPop(66)):DX(`<b class="dm-btn dm-pill">${t}</b>`,74,22+i*28,'',dmDim(68))).join('')+DH(74,50,60)},
+ pattern:()=>['🔴','🔵','🔴','🔵','🔴'].map((c,i)=>DX(c,10+i*13,30,'dm-big',dmIn(4+i*6,9+i*6))).join('')+DX('',84,30,'dm-slotw sq')+DX('🔴',32,80,'dm-card')+DX('🔵',68,80,'dm-card')+DX('🔵',68,80,'dm-card',[[0,'opacity:0'],[100,'opacity:0']])+DX('🔴',32,80,'dm-big dm-z',dmMove(32,80,84,30,46,66))+DD(32,80,84,30,46,66),
+ wheel:()=>{const f=[[0,`transform:${TFM} rotate(0deg)`],[12,`transform:${TFM} rotate(0deg)`],[62,`transform:${TFM} rotate(1100deg)`],[100,`transform:${TFM} rotate(1100deg)`]];return DX(['🍎','🐶','⭐','🚗','🎈','🌸'].map((e,i)=>`<i style="--a:${i*60}deg">${e}</i>`).join(''),50,54,'dm-wheel',f)+DX('🔻',50,10,'dm-mid')+DX('<b class="dm-tot">🎉 יצא: 🌸</b>',50,92,'',dmIn(66,72))},
+ snakes:()=>{const cell=(i)=>`<i>${i+1}</i>`;const pos=k=>`opacity:1;left:calc(38% + ${48-33*k}px);top:calc(52% + 48px);transform:${TFM}`;const pz=k=>`opacity:1;left:calc(38% + ${48-33*k}px);top:calc(52% + 30px);transform:${TFM}`;const tok=[[0,pos(0)],[44,pos(0)]];for(let k=1;k<=3;k++){tok.push([44+k*9-4,pz(k-1+0.5)],[44+k*9,pos(k)])}tok.push([93,pos(3)],[100,pos(3)]);const die=[[0,`transform:${TFM} rotate(0deg)`],[8,`transform:${TFM} rotate(0deg)`],[34,`transform:${TFM} rotate(720deg) scale(1.1)`],[40,`transform:${TFM} rotate(720deg) scale(1)`],[100,`transform:${TFM} rotate(720deg)`]];return `<span class="dm dm-grid" style="left:38%;top:52%">${Array.from({length:16},(_,i)=>cell(15-i)).join('')}</span>`+DX('🎲',84,36,'dm-big',die)+DX('<b class="dm-tot">3</b>',84,66,'',dmIn(38,42))+DX('🔵',38,52,'dm-mid',tok)},
+ flash:()=>`<span class="dm dm-card dm-wide dm-flip2" style="left:50%;top:50%"><i class="f1">🍎</i><i class="f2">תפוח</i></span>`+DH(50,60,24)
+};
+Object.assign(DEMOS,DDEMOS2);
 const DEMO_VID=new Set(''.split(' '));const DEMO_VID_OLD=new Set('balloon clock count find flash match math meal memory money more odd order pattern plate puzzle quiz shadow sort spell tf vanish wheel'.split(' '));
 function wzDemoShow(btn,typeKey){let p=$('#wzpop');if(!p){p=document.createElement('div');p.id='wzpop';p.setAttribute('aria-hidden','true');document.body.append(p)}
  const k=typeKey||btn.dataset.wzt;if(!T[k])return;if(p.dataset.k===k&&!p.hidden)return;p.dataset.k=k;
@@ -3847,7 +3870,7 @@ function wizSteps(){const t=WZ.type;return ['type',...(t&&WZ_NOCONTENT.includes(
 const WZ_LBL={game:'איך משחקים',type:'סוג המשחק',content:'תמונות ומילים',look:'רקע וצבעים',opts:'הגדרות',name:'שם המשחק'};
 const WZ_GC=['#1899d6','#a560e8','#e08600','#46a302','#e5454c','#12a37f'];
 function wzMix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,'0')).join('')}
-function wzApplyColor(c){E.bgArt='';E.bgImg='';E.pattern='';E.cBg=c;const white=c.toLowerCase()==='#ffffff';E.cCard=white?'':wzMix(c,'#ffffff',.72);E.cInk=white?'':wzMix(c,'#000000',.78)}
+function wzApplyColor(c){E.bgArt='';E.bgImg='';E.cBg=c;const white=c.toLowerCase()==='#ffffff';E.cCard=white?'':wzMix(c,'#ffffff',.72);E.cInk=white?'':wzMix(c,'#000000',.78)}
 function wizClose(){wzDemoHide();const w=$('#wiz');if(w)w.hidden=true;document.documentElement.classList.remove('wzopen');WZ=null}
 function wizSync(){if(WZ&&WZ.step>0&&!$('#wiz')?.hidden){const k=wizSteps()[WZ.step];if(k!=='type'&&k!=='name')wizRender(true)}}
 function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizSteps(),k=steps[WZ.step];
@@ -3866,9 +3889,9 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const light=Object.entries(THEMES).filter(([t,v])=>!['night','hc'].includes(t)&&!dark(v.bg));
   body=`<h2 class="wz-h">איך המשחק ייראה?</h2><p class="wz-p">בוחרים טפט מצויר או צבע אחיד. אפשר לשנות את זה גם אחר כך בהגדרות.</p>
   <h3 class="wz-sub">טפט</h3><div class="wz-arts">${Object.entries(BGART).filter(([a])=>a!=='space').map(([a,v])=>`<button class="wz-art ${E.bgArt===a?'on':''}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join('')}</div>
-  <h3 class="wz-sub">או צבע אחד שמתאים גם את הכרטיסים</h3><div class="wz-ths">${['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div>`;
+  <h3 class="wz-sub">או צבע אחד שמתאים גם את הכרטיסים</h3><div class="wz-ths">${['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div><h3 class="wz-sub">דוגמה ברקע</h3><div class="wz-chips">${PATS.map(([v,l])=>`<button class="wz-chip ${(E.pattern||'')===v?'on':''}" data-wzpat="${v}">${l}</button>`).join('')}</div><h3 class="wz-sub">צורת הכרטיסים</h3><div class="wz-chips">${[['','עגולים'],['sq','מרובעים'],['pill','עגלגלים']].map(([v,l])=>`<button class="wz-chip ${(E.shape||'')===v?'on':''}" data-wzsh="${v}">${l}</button>`).join('')}</div>`;
   const th=THEMES[E.theme]||THEMES.fun,art=E.bgArt&&BGART[E.bgArt],sample=(E.items.filter(hasFace).slice(0,3).length?E.items.filter(hasFace).slice(0,3):[{e:'🍎'},{e:'🐶'},{e:'⭐'}]);
-  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox" style="background:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
+  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox" style="background:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line};border-radius:${({sq:'8px',pill:'26px'})[E.shape]||'18px'}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='game'){
   const N=E.items.filter(hasFace).length;
@@ -3880,7 +3903,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const TG=(key,label,sub)=>`<button class="wz-opt ${E[key]?'on':''}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
   body=`<h2 class="wz-h">עוד כמה הגדרות</h2><p class="wz-p">אפשר להשאיר הכול כמו שזה. כל אחת מההגדרות האלה ניתנת לשינוי גם אחר כך.</p>
   <h3 class="wz-sub">גודל הכרטיסים</h3><div class="wz-sizes">${[[1,'קטן','🍎'],[2,'רגיל','🍎'],[3,'גדול','🍎']].map(([v,l,e],i)=>`<button class="wz-size ${(+E.size||2)===v?'on':''}" data-wzs="${v}"><em style="font-size:${22+i*12}px">${e}</em><b>${l}</b></button>`).join('')}</div>
-  <div class="wz-opts">${TG('showText','שם מתחת לתמונה','המילה מופיעה על כל כרטיס')}${TG('speak','הקראה בקול','המשחק מקריא את ההוראות והמילים')}${TG('sound','צלילים','צליל קטן על תשובה נכונה או שגויה')}${TG('music','מוזיקת רקע','מנגינה שקטה בזמן המשחק')}${TG('confetti','קונפטי בסיום','חגיגה כשמסיימים')}${TG('hints','רמזים','אחרי טעות, המשחק מראה רמז')}${['balloon','plate','meal'].includes(E.type)?'':TG('shuffle','סדר אקראי','בכל פעם הפריטים בסדר אחר')}</div>`;
+  <div class="wz-opts">${TG('showText','שם מתחת לתמונה','המילה מופיעה על כל כרטיס')}${TG('speak','הקראה בקול','המשחק מקריא את ההוראות והמילים')}${TG('sound','צלילים','צליל קטן על תשובה נכונה או שגויה')}${TG('music','מוזיקת רקע','מנגינה שקטה בזמן המשחק')}<button class="wz-spk" data-musamp aria-label="שמעו דוגמה של מוזיקת הרקע"><span>🔊</span>שמעו דוגמה למוזיקת הרקע<i class="wz-eq"><u></u><u></u><u></u><u></u></i></button>${TG('confetti','קונפטי בסיום','חגיגה כשמסיימים')}${TG('hints','רמזים','אחרי טעות, המשחק מראה רמז')}${['balloon','plate','meal'].includes(E.type)?'':TG('shuffle','סדר אקראי','בכל פעם הפריטים בסדר אחר')}</div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='name'){
   body=`<h2 class="wz-h">איך נקרא למשחק?</h2><p class="wz-p">השם יופיע בראש המשחק וב"המשחקים שלי". המשחק נשמר אוטומטית.</p><input id="wzname" class="inp wz-name" maxlength="60" value="${esc(E.title||T[E.type].n)}" aria-label="שם המשחק">`;
@@ -3896,6 +3919,8 @@ function wizClick(e){const w=$('#wiz');wzDemoHide();
  const t=e.target.closest('[data-wzt]');if(t){const type=t.dataset.wzt;newGame(type);if(!E)return wizClose();WZ.type=type;E.title=E.title||T[type].n;WZ.step=1;return wizRender()}
  const a=e.target.closest('[data-wza]');if(a){E.bgArt=a.dataset.wza;E.bgImg='';E.cBg='';E.pattern='';const L=TLOOK&&Object.values(TLOOK).find(x=>x[0]===E.bgArt);if(L)E.theme=L[1];change();return}
  const ck=e.target.closest('[data-wzk]');if(ck){let v=ck.dataset.v;if(/^\d+$/.test(v))v=+v;E[ck.dataset.wzk]=v;change();return}
+ const pt=e.target.closest('[data-wzpat]');if(pt){E.pattern=pt.dataset.wzpat;if(E.pattern){E.bgArt='';E.bgImg=''}change();return}
+ const shp=e.target.closest('[data-wzsh]');if(shp){E.shape=shp.dataset.wzsh;change();return}
  const cc=e.target.closest('[data-wzcol]');if(cc){wzApplyColor(cc.dataset.wzcol);change();return}
  const o=e.target.closest('[data-wzo]');if(o){E[o.dataset.wzo]=!E[o.dataset.wzo];change();return}
  const sz=e.target.closest('[data-wzs]');if(sz){E.size=+sz.dataset.wzs;E.scale=0;change();return}
@@ -4071,6 +4096,7 @@ function enhanceFilter(sel){
 }
 document.addEventListener('click',e=>{document.querySelectorAll('.filter-pick[open]').forEach(m=>{if(!m.contains(e.target))m.open=false})});
 
+document.addEventListener('change',e=>{const n=e.target.closest&&e.target.closest('[data-edn]');if(n&&E){const lo=+n.min,hi=+n.max;let v=Math.round(+n.value);if(!n.value||isNaN(v))return;E[n.dataset.edn]=Math.max(lo,Math.min(hi,v));change()}});
 {const mo=new MutationObserver(()=>{document.querySelectorAll('#modal select.inp:not([multiple]):not([data-enh])').forEach(sel=>{try{enhanceFilter(sel)}catch(e){}})});mo.observe($('#modal'),{childList:true,subtree:true})}
 $('#ftopic').addEventListener('change',e=>{curTopic=e.target.value;renderHome()});
 $('#ftype').addEventListener('change',e=>{tplType=e.target.value;renderHome()});
@@ -4328,7 +4354,8 @@ function colorMenu(path,current,label){
 }
 const dot=(p,o,i)=>E.colorMode==='item'?colorMenu(p,o.color||P[i%P.length],'צבע הפריט'):'';
 const inp=(p,v,ph,ex='')=>`<input class="inp" data-f="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(p==='tryMsg'?'משפט עידוד אחרי טעות':ph||'טקסט')}" ${ex}>`;
-const chipSet=(k,opts)=>`<div class="chips">${opts.map(([v,l,sw])=>`<button class="chip ${String(E[k]??'')===String(v)?'on':''}" aria-pressed="${String(E[k]??'')===String(v)}" data-set="${k}" data-v="${v}">${sw?`<span class="sw" style="background:${sw}"></span>`:''}${esc(l)}</button>`).join('')}</div>`;
+const chipSet=(k,opts)=>{const lim=WZL[k],N=E.items.filter(hasFace).length,needs=lim&&lim[1]==='N',lo=lim?lim[0]:0,hi=lim?(needs?Math.max(N,lo):lim[1]):0,cur=E[k]??DEF[k],known=opts.some(([v])=>String(v)===String(cur));
+ return `<div class="chips">${opts.map(([v,l,sw])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="chip ${String(E[k]??'')===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בתוכן המשחק"':''} aria-pressed="${String(E[k]??'')===String(v)}" data-set="${k}" data-v="${v}">${sw?`<span class="sw" style="background:${sw}"></span>`:''}${esc(l)}</button>`}).join('')}${lim?`<label class="chip wz-cu ${!known&&cur?'on':''}"><span>אחר</span><input type="number" inputmode="numeric" data-edn="${k}" min="${lo}" max="${hi}" value="${!known&&cur?cur:''}" placeholder="${lo} עד ${hi}" aria-label="מספר לבחירה"></label>`:''}</div>${needs&&N<Math.max(...opts.map(o=>+o[0]||0))?`<p class="hint" style="color:#9a6a00">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר.</p>`:''}`};
 const seg=(p,cur,opts)=>`<span class="seg">${opts.map(([v,l,no])=>`<button class="chip ${+cur===v?'on':''} ${no?'no':''}" aria-pressed="${+cur===v}" data-a="setv" data-p="${p}" data-v="${v}">${esc(l)}</button>`).join('')}</span>`;
 const settingContext={
  speak:'הטקסט במשחק יוקרא בקול הזמין במכשיר.',
@@ -4422,7 +4449,7 @@ function contentBody(){
  if(g.type==='memory')h+=pairSummary(g);
  if(!n&&g.type!=='snakes'&&g.type!=='sort'&&g.type!=='meal'){h+=`<div class="emptyc drop"><b>עוד אין ${TI[1]}</b><span>איך להתחיל?</span><div class="ewys"><button class="ew" data-a="pick">${ic('image')}<b>להעלות תמונות</b><small>כל תמונה = ${TI[0]}. אפשר גם לגרור לכאן</small></button><button class="ew" data-a="bulklib">${ic('dots')}<b>לבחור מהספרייה</b><small>מאות אימוג׳י עם שמות בעברית</small></button></div></div>`}
  
- const rows=f=>`<div class="its">${g.items.map((it,i)=>f(it,i).replace(/^<div class="(it|qc)"/,`<div data-rid="${it.id}" class="$1"`)).join('')}</div>`;
+ const rows=f=>`<div class="its">${g.items.map((it,i)=>f(it,i).replace(/^<div class="(it|qc)"/,`<div data-rid="${it.id}" class="$1"`)).join('')}</div><!--ADDROW-->`;
  const P_='items.';
  if(g.type==='memory'){
   if(g.memPair==='custom'){
@@ -4477,13 +4504,13 @@ function contentBody(){
   h+=`<div class="its">${g.items.map((it,i)=>`<div class="qc" data-rid="${it.id}"><div class="qh">${thumb(P_+i,it)}<textarea class="inp" data-f="items.${i}.text" placeholder="השאלה" aria-label="שאלה ${i+1}">${esc(it.text)}</textarea>${tools(P_+i,i,n)}</div><div class="ol">${it.opts.map((o,j)=>`<div class="or ${it.ans===j?'on':''}"><input type="radio" name="ans${i}" data-f="items.${i}.ans" data-num value="${j}" ${it.ans===j?'checked':''} aria-label="תשובה נכונה">${inp(`items.${i}.opts.${j}.text`,o.text,j===it.ans?'התשובה הנכונה':'תשובה שגויה')}${it.opts.length>2?`<button class="tb del" data-a="delopt" data-p="items.${i}.opts.${j}" aria-label="מחיקת תשובה">${ic('x')}</button>`:''}</div>`).join('')}${it.opts.length<4?`<div><button class="btn w sm" data-a="addopt" data-p="items.${i}">${ic('plus')}תשובה</button></div>`:''}</div></div>`).join('')}</div>`;
  }
  if(['shadow','listen','vanish'].includes(g.type))h+=rows((it,i)=>`<div class="it">${g.type==='shadow'?dot(P_+i,it,i):''}${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,g.type==='listen'?'מה המשחק אומר (למשל: כלב)':'שם (לא חובה)')}${tools(P_+i,i,n)}</div>`);
- if(g.type==='vanish')h+=`<h4>כמה תמונות בכל פעם</h4>${chipSet('vshow',[[3,'3'],[4,'4'],[5,'5'],[6,'6']])}${H4('כמה זמן מסתכלים','vsec')}${chipSet('vsec',[[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']])}<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8']])}`;
+ if(g.type==='vanish')h+=`${H4('כמה תמונות בכל פעם','vshow')}${chipSet('vshow',[[3,'3'],[4,'4'],[5,'5'],[6,'6']])}${H4('כמה זמן מסתכלים','vsec')}${chipSet('vsec',[[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']])}<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8']])}`;
  if(g.type==='pattern'){h+=rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${tools(P_+i,i,n)}</div>`);h+=`${H4('אילו רצפים','pkinds')}<div class="chips">${[['AB','🔴🔵🔴🔵'],['AAB','🔴🔴🔵🔴🔴🔵'],['ABB','🔴🔵🔵🔴🔵🔵'],['ABC','🔴🔵🟡🔴🔵🟡']].map(([v,l])=>`<button class="chip ${(g.pkinds||[]).includes(v)?'on':''}" aria-pressed="${(g.pkinds||[]).includes(v)}" data-a="pk" data-v="${v}">${l}</button>`).join('')}</div><h4>איפה יופיע החלק החסר?</h4>${chipSet('pmiss',[['last','תמיד בסוף'],['any','בכל מקום']])}<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8']])}`}
  if(g.type==='odd'){h+=rows((it,i)=>`<div class="it">${dot(P_+i,it,i)}${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${seg(`items.${i}.ok`,it.ok,[[1,'שייך'],[0,'לא שייך',1]])}${tools(P_+i,i,n)}</div>`);h+=`<h4>כמה סיבובים</h4>${chipSet('rounds',[[4,'4'],[6,'6'],[8,'8'],[12,'12']])}`}
  if(g.type==='plate'){h+=`<p class="hint">כל מאכל: "בריא" נשאר בצלחת, "לא בריא" הילד מוציא. אפשר להוסיף כמה מאכלים שרוצים: בכל סיבוב המשחק בוחר אחרים ומחליף צלחת.</p>`+rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם המאכל')}${seg(`items.${i}.ok`,it.ok,[[1,'בריא'],[0,'לא בריא',1]])}${tools(P_+i,i,n)}</div>`)}
  if(g.type==='balloon'){h+=rows((it,i)=>`<div class="it">${thumb(P_+i,it)}${inp(`items.${i}.text`,it.text,'שם (לא חובה)')}${seg(`items.${i}.ok`,it.ok,[[1,'לפוצץ'],[0,'לא',1]])}${tools(P_+i,i,n)}</div>`);h+=`${H4('מהירות הבלונים','bspeed')}${chipSet('bspeed',[['slow','לאט'],['mid','בינוני'],['fast','מהר']])}`}
  const addL={quiz:'שאלה',snakes:'שאלה',shadow:'תמונה',listen:'מילה',pattern:'סמל',vanish:'תמונה',money:'מוצר',clock:'שעה',puzzle:'תמונה',count:'סיבוב',memory:'זוג',tf:'משפט',spell:'מילה',flash:'כרטיס',wheel:'אפשרות'}[g.type]||'פריט';
- if(n||g.type==='snakes'||g.type==='sort'||g.type==='meal')h+=`<button class="addrow" data-a="add">${ic('plus')}הוספת ${addL}</button>`;
+ {const AB=(n||g.type==='snakes'||g.type==='sort'||g.type==='meal')?`<button class="addrow" data-a="add">${ic('plus')}הוספת ${addL}</button>`:'';h=h.includes('<!--ADDROW-->')?h.replace('<!--ADDROW-->',AB):h+AB}
 
  return h;
 }
@@ -4508,6 +4535,7 @@ const SECI={texts:'lines',colors:'palette',bg:'image',items:'dots',shape:'shape'
 const sec=(id,title,body,sub='')=>`<div class="sec2 ${OPEN.has(id)?'open':''}" data-sec="${id}"><button class="sech2" data-acc="${id}" aria-expanded="${OPEN.has(id)}"><span class="secT"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><span class="chev" aria-hidden="true">${ic('back')}</span></button><div class="secw" ${OPEN.has(id)?'':'inert'}><div><div class="secb">${body}</div></div></div></div>`;
 const X=(...a)=>`<div class="ex">${a.map(x=>Array.isArray(x)?`<span class="${x[1]}">${x[0]}</span>`:x==='→'?'<b>←</b>':`<span>${x}</span>`).join('')}</div>`;
 const HELP={
+ vshow:WZH.vshow,rounds:WZH.rounds,oddN:WZH.oddN,countOpts:WZH.countOpts,wait:WZH.wait,max:WZH.max,plateN:WZH.plateN,plateBad:WZH.plateBad,mealPer:WZH.mealPer,players:WZH.players,
  speak:'המשחק מקריא בקול את ההוראה, את השאלות ואת מה שהילד לוחץ עליו. עוזר לילדים שעוד לא קוראים.<br><b>שימו לב:</b> זו הגדרה של המשחק עצמו. בתצוגה המקדימה הקול כבוי, אלא אם מדליקים אותו שם.',
  wait:'הילד לא יכול לענות עד שהטיימר בראש המסך נגמר. עוזר לילדים שממהרים ולוחצים לפני שחושבים. בכל שאלה חדשה הטיימר מתחיל מחדש.',
  pick:'אפשר להוסיף הרבה יותר פריטים ממה שצריך. בכל משחק יוגרלו מהם רק כמה שבחרתם, אחרים בכל פעם, כך שהמשחק לא חוזר על עצמו.',
@@ -4637,7 +4665,7 @@ const TAB={
   ${tog('speak','הקראה בקול במשחק','speak')}
   ${g.speak?`<div class="hrow sub">${chipSet('rate',[[0.75,'קצב איטי'],[1,'קצב רגיל']])}${hp('rate')}</div>${tipw('rate')}`:''}
   ${tog('sound','צלילים במשחק','sound')}
-  ${g.sound!==false?tog('music','מוזיקת רקע עדינה','music'):''}
+  ${g.sound!==false?tog('music','מוזיקת רקע עדינה','music')+'<button class="wz-spk" data-musamp aria-label="שמעו דוגמה של מוזיקת הרקע"><span>🔊</span>שמעו דוגמה<i class="wz-eq"><u></u><u></u><u></u><u></u></i></button>':''}
   </div>
   <div class="secs">
   ${sc?sec('help','מה קורה אחרי תשובה?',`${FB.includes(g.type)?`${H4('מתי התלמיד מקבל תשובה?','feedback').replace('margin:16px','margin:0')}${chipSet('feedback',[['instant','מיד אחרי כל פעולה'],['check',g.type==='quiz'||g.type==='tf'?'רק בסוף (סיכום)':'בכפתור "בדיקה"']])}`:''}${!['memory','find','snakes','puzzle','balloon'].includes(g.type)?`${H4(g.type==='money'?'אחרי כמה טעויות להזכיר את המחיר':'אחרי כמה טעויות להראות את התשובה',g.type==='money'?'moneyReminder':'autoSolve')}${chipSet('autoSolve',[[0,'אף פעם'],[2,'2'],[3,'3'],[4,'4']])}`:''}<div style="height:6px"></div>${tog('hints','רמז אחרי שתי טעויות','hints')}${tog('starsByMist','כוכבים לפי מספר הטעויות','starsByMist')}<div class="h4r"><h4>משפט אחרי טעות</h4>${hp('tryMsg')}</div>${tipw('tryMsg')}${inp('tryMsg',g.tryMsg,'כמעט! נסו שוב')}`,'רמזים, הצגת תשובה ומשפט עידוד'):''}
