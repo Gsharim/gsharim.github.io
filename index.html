@@ -6130,6 +6130,10 @@ html body #stage .opt.good,html body #stage .fo.found{animation:popin .4s}
 }
 
 @media(max-width:1000px){html body{--site-nav-height:calc(60px + env(safe-area-inset-bottom,0px))}html body #site-nav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}}
+
+/* sort columns */
+html body #stage .col .cbd{min-height:clamp(110px,18vh,170px);background:color-mix(in srgb,var(--c) 10%,#fff);position:relative}
+html body #stage .col .cbd:empty:before{content:"גררו לכאן";position:absolute;inset:0;display:grid;place-items:center;color:color-mix(in srgb,var(--c) 55%,#6a7f8c);font-weight:800;opacity:.7;pointer-events:none}
 </style>
 </body>
 </html>
