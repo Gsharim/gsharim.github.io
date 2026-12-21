@@ -2632,6 +2632,14 @@ var _a, _b, _c, _d, _e, _f;
           E.title = e.target.value;
           saveSoon2();
         }
+        if (e.target.id === "wzcolor" && E) {
+          E.bgArt = "";
+          E.bgImg = "";
+          E.pattern = "";
+          E.cBg = e.target.value;
+          clearTimeout(WZ.ct);
+          WZ.ct = setTimeout(change2, 120);
+        }
       });
     }
     w.hidden = false;
@@ -2639,7 +2647,7 @@ var _a, _b, _c, _d, _e, _f;
     wizRender2();
   }, wizSteps2 = function() {
     const t = WZ.type;
-    return ["type", ...t && WZ_NOCONTENT.includes(t) ? [] : ["content"], "look", "opts", "name"];
+    return ["type", ...t && WZ_NOCONTENT.includes(t) ? [] : ["content"], ...t && WZT[t] ? ["game"] : [], "look", "opts", "name"];
   }, wizClose2 = function() {
     wzDemoHide2();
     const w = $("#wiz");
@@ -2650,14 +2658,14 @@ var _a, _b, _c, _d, _e, _f;
     var _a2;
     if (WZ && WZ.step > 0 && !((_a2 = $("#wiz")) == null ? void 0 : _a2.hidden)) {
       const k = wizSteps2()[WZ.step];
-      if (k === "content" || k === "look" || k === "opts") wizRender2(true);
+      if (k !== "type" && k !== "name") wizRender2(true);
     }
   }, wizRender2 = function(soft) {
     var _a2;
     const w = $("#wiz");
     if (!w || !WZ) return;
     const steps = wizSteps2(), k = steps[WZ.step];
-    const bar = `<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">\u2715</button><ol class="wz-steps">${steps.map((s, i) => `<li class="${i < WZ.step ? "done" : i === WZ.step ? "on" : ""}"><i>${i < WZ.step ? "\u2713" : i + 1}</i><span>${WZ_LBL[s]}</span></li>`).join("")}</ol></div>`;
+    const bar = `<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">\u2715</button><ol class="wz-steps">${steps.map((s, i) => `<li class="${i < WZ.step ? "done" : i === WZ.step ? "on" : ""}"><i>${i < WZ.step ? "\u2713" : i + 1}</i><span>${WZ_LBL[s]}</span></li>`).join("")}</ol></div><div class="wz-note">\u{1F4A1} \u05D0\u05DC \u05D3\u05D0\u05D2\u05D4, \u05DB\u05DC \u05DE\u05D4 \u05E9\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05DB\u05D0\u05DF \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05EA\u05DE\u05D9\u05D3, \u05D2\u05DD \u05D0\u05D7\u05E8\u05D9 \u05E9\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D5\u05DB\u05DF.</div>`;
     let body = "", foot = "";
     if (k === "type") {
       body = `<h2 class="wz-h">\u05D0\u05D9\u05D6\u05D4 \u05DE\u05E9\u05D7\u05E7 \u05E0\u05D9\u05E6\u05D5\u05E8?</h2><p class="wz-p">\u05E2\u05D1\u05E8\u05D5 \u05E2\u05DD \u05D4\u05E2\u05DB\u05D1\u05E8 \u05E2\u05DC \u05DE\u05E9\u05D7\u05E7 \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D9\u05DA \u05D4\u05D5\u05D0 \u05E2\u05D5\u05D1\u05D3, \u05D5\u05DC\u05D7\u05E6\u05D5 \u05DB\u05D3\u05D9 \u05DC\u05D1\u05D7\u05D5\u05E8.</p>${TGROUPS.map((g, gi) => `<section class="wz-grp" style="--gc:${WZ_GC[gi % 6]}"><h3><span>${g.e}</span>${g.n}</h3><div class="wz-tys">${g.k.filter((x) => T[x]).map((x) => `<button class="wz-ty" data-wzt="${x}" style="--c:${T[x].c}"><span class="art">${ART[x]}</span><b>${T[x].n}</b><small>${T[x].d}</small></button>`).join("")}</div></section>`).join("")}`;
@@ -2666,16 +2674,24 @@ var _a, _b, _c, _d, _e, _f;
       const its = E.items.filter(hasFace);
       body = `<h2 class="wz-h">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD ${TI[1]}</h2><p class="wz-p">${esc(TI[2] || "")}<br>\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05E9\u05EA\u05D5\u05E1\u05D9\u05E4\u05D5 ${"= " + TI[0]} \u05D1\u05DE\u05E9\u05D7\u05E7. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05DB\u05DE\u05D4 \u05DE\u05E7\u05D5\u05E8\u05D5\u05EA.</p>
   <div class="wz-src"><button class="wz-big" data-wz="lib"><span>${ic("dots")}</span><b>\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4</b><small>\u05DE\u05D0\u05D5\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD, \u05DB\u05DC \u05D0\u05D7\u05D3 \u05E2\u05DD \u05D4\u05E9\u05DD \u05E9\u05DC\u05D5 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA</small></button><button class="wz-big" data-wz="up"><span>${ic("image")}</span><b>\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA</b><small>\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D4\u05E2\u05DC\u05D0\u05D4 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DD</small></button></div>
-  <div class="wz-have">${its.length ? `<b>\u05E0\u05D5\u05E1\u05E4\u05D5 ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-24).map((it) => `<span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span>`).join("")}</div>` : '<span class="wz-none">\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</span>'}</div>`;
+  <div class="wz-have">${its.length ? `<b>\u05E0\u05D5\u05E1\u05E4\u05D5 ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map((it) => `<span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span>`).join("")}</div>` : '<span class="wz-none">\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</span>'}</div>`;
       const pr = its.length ? "" : "\u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
       foot = `<button class="btn g wz-next" data-wz="next" ${pr ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${pr ? `<span class="wz-why">${pr}</span>` : ""}`;
     } else if (k === "look") {
       const light = Object.entries(THEMES).filter(([t, v]) => !["night", "hc"].includes(t) && !dark(v.bg));
       body = `<h2 class="wz-h">\u05D0\u05D9\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4?</h2><p class="wz-p">\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D8\u05E4\u05D8 \u05DE\u05E6\u05D5\u05D9\u05E8 \u05D0\u05D5 \u05E6\u05D1\u05E2 \u05D0\u05D7\u05D9\u05D3. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05EA \u05D6\u05D4 \u05D2\u05DD \u05D0\u05D7\u05E8 \u05DB\u05DA \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA.</p>
   <h3 class="wz-sub">\u05D8\u05E4\u05D8</h3><div class="wz-arts">${Object.entries(BGART).filter(([a]) => a !== "space").map(([a, v]) => `<button class="wz-art ${E.bgArt === a ? "on" : ""}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join("")}</div>
-  <h3 class="wz-sub">\u05D0\u05D5 \u05E6\u05D1\u05E2 \u05D0\u05D7\u05D9\u05D3</h3><div class="wz-ths">${light.map(([t, v]) => `<button class="wz-th ${!E.bgArt && (E.theme || "fun") === t ? "on" : ""}" data-wzth="${t}" style="background:${v.bg};color:${v.ink}"><i style="background:${v.pc || "#fff"};border:2px solid ${v.line}"></i><b>${v.n || t}</b></button>`).join("")}</div>`;
+  <h3 class="wz-sub">\u05D0\u05D5 \u05E6\u05D1\u05E2 \u05D0\u05D7\u05D9\u05D3</h3><div class="wz-ths">${["#ffffff", "#fff6d6", "#ffe3ec", "#e3f4ff", "#e6f8dc", "#efe6ff", "#ffe9d6"].map((c) => `<button class="wz-col ${!E.bgArt && E.cBg === c ? "on" : ""}" data-wzcol="${c}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}<label class="wz-col wz-colpick ${!E.bgArt && E.cBg && !["#ffffff", "#fff6d6", "#ffe3ec", "#e3f4ff", "#e6f8dc", "#efe6ff", "#ffe9d6"].includes(E.cBg) ? "on" : ""}" style="background:${E.cBg || "#fff"}" title="\u05E6\u05D1\u05E2 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4">\u{1F3A8}<input type="color" id="wzcolor" value="${E.cBg || "#e3f4ff"}"></label></div><h3 class="wz-sub">\u05E2\u05E8\u05DB\u05D5\u05EA \u05E6\u05D1\u05E2\u05D9\u05DD</h3><div class="wz-ths">${light.map(([t, v]) => `<button class="wz-th ${!E.bgArt && !E.cBg && (E.theme || "fun") === t ? "on" : ""}" data-wzth="${t}" style="background:${v.bg};color:${v.ink}"><i style="background:${v.pc || "#fff"};border:2px solid ${v.line}"></i><b>${v.n || t}</b></button>`).join("")}</div>`;
       const th = THEMES[E.theme] || THEMES.fun, art = E.bgArt && BGART[E.bgArt], sample = E.items.filter(hasFace).slice(0, 3).length ? E.items.filter(hasFace).slice(0, 3) : [{ e: "\u{1F34E}" }, { e: "\u{1F436}" }, { e: "\u2B50" }];
-      body = `<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox" style="background:${art ? art.bg : th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards">${sample.map((it) => `<span style="background:${th.pc};border-color:${th.line}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
+      body = `<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox" style="background:${art ? art.bg : E.cBg || th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards">${sample.map((it) => `<span style="background:${th.pc};border-color:${th.line}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
+      foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
+    } else if (k === "game") {
+      body = `<h2 class="wz-h">\u05D0\u05D9\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05EA\u05E0\u05D4\u05DC?</h2><p class="wz-p">${esc(HOWTO[E.type] || T[E.type].d)} \u05DB\u05D0\u05DF \u05DE\u05EA\u05D0\u05D9\u05DE\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05E6\u05D1 \u05D5\u05D4\u05E7\u05D5\u05E9\u05D9.</p><div class="wz-gopts">${WZT[E.type].map((key) => {
+        var _a3;
+        const [l, o] = WZC[key];
+        const cur = (_a3 = E[key]) != null ? _a3 : DEF[key];
+        return `<div class="wz-gopt"><b>${l}</b><div class="wz-chips">${o.map(([v, t]) => `<button class="wz-chip ${String(cur) === String(v) ? "on" : ""}" data-wzk="${key}" data-v="${v}">${t}</button>`).join("")}</div></div>`;
+      }).join("")}</div>`;
       foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
     } else if (k === "opts") {
       const TG = (key, label, sub) => `<button class="wz-opt ${E[key] ? "on" : ""}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
@@ -2690,7 +2706,14 @@ var _a, _b, _c, _d, _e, _f;
     const back = WZ.step > 0 ? `<button class="btn w wz-back" data-wz="back">\u05D4\u05E7\u05D5\u05D3\u05DD</button>` : "";
     const sc = ((_a2 = w.querySelector(".wz-body")) == null ? void 0 : _a2.scrollTop) || 0;
     w.innerHTML = `<div class="wz-card">${bar}<div class="wz-body ${soft ? "" : "wz-in"}" data-k="${k}">${body}</div>${k === "type" ? "" : `<div class="wz-foot">${back}<span class="wz-sp"></span>${foot}</div>`}</div>`;
-    if (soft) w.querySelector(".wz-body").scrollTop = sc;
+    const bd = w.querySelector(".wz-body");
+    if (soft) bd.scrollTop = sc;
+    const fade = () => {
+      bd.classList.toggle("fade-t", bd.scrollTop > 4);
+      bd.classList.toggle("fade-b", bd.scrollTop + bd.clientHeight < bd.scrollHeight - 4);
+    };
+    bd.addEventListener("scroll", fade, { passive: true });
+    setTimeout(fade, 30);
     if (k === "name" && !soft) setTimeout(() => {
       const i = $("#wzname");
       i && (i.focus(), i.select());
@@ -2716,6 +2739,23 @@ var _a, _b, _c, _d, _e, _f;
       E.pattern = "";
       const L2 = TLOOK && Object.values(TLOOK).find((x) => x[0] === E.bgArt);
       if (L2) E.theme = L2[1];
+      change2();
+      return;
+    }
+    const ck = e.target.closest("[data-wzk]");
+    if (ck) {
+      let v2 = ck.dataset.v;
+      if (/^\d+$/.test(v2)) v2 = +v2;
+      E[ck.dataset.wzk] = v2;
+      change2();
+      return;
+    }
+    const cc = e.target.closest("[data-wzcol]");
+    if (cc) {
+      E.bgArt = "";
+      E.bgImg = "";
+      E.pattern = "";
+      E.cBg = cc.dataset.wzcol;
       change2();
       return;
     }
@@ -7736,9 +7776,11 @@ var _a, _b, _c, _d, _e, _f;
     meal: () => `<span class="dm dm-plate dm-plate3" style="left:50%;top:56%"></span>` + [["\u{1F957}", "-34px,-14px"], ["\u{1F35D}", "30px,-14px"], ["\u{1F34E}", "0px,26px"]].map(([c, t], i) => DM(c, 50, 8, "dm-drag dm-big", "--tx:" + t.split(",")[0] + ";--ty:calc(70px + " + t.split(",")[1] + ");--d:" + i * 0.5 + "s")).join("")
   };
   const HOWTO = { memory: "\u05D4\u05D5\u05E4\u05DB\u05D9\u05DD \u05E9\u05E0\u05D9 \u05E7\u05DC\u05E4\u05D9\u05DD. \u05D0\u05DD \u05D4\u05DD \u05D6\u05D4\u05D9\u05DD, \u05D4\u05DD \u05E0\u05E9\u05D0\u05E8\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD.", shadow: "\u05D2\u05D5\u05E8\u05E8\u05D9\u05DD \u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05DC \u05D4\u05E6\u05DC \u05D4\u05E9\u05D7\u05D5\u05E8 \u05E9\u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05D4.", vanish: "\u05DE\u05E1\u05EA\u05DB\u05DC\u05D9\u05DD \u05E2\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA. \u05D0\u05D7\u05EA \u05E0\u05E2\u05DC\u05DE\u05EA, \u05D5\u05E6\u05E8\u05D9\u05DA \u05DC\u05D6\u05DB\u05D5\u05E8 \u05D0\u05D9\u05D6\u05D5.", find: "\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05DB\u05DC \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05E9\u05E6\u05E8\u05D9\u05DA \u05DC\u05DE\u05E6\u05D5\u05D0.", match: "\u05D2\u05D5\u05E8\u05E8\u05D9\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D0\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D4 \u05DC\u05D4.", spell: "\u05DE\u05E1\u05D3\u05E8\u05D9\u05DD \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05DC\u05DE\u05D9\u05DC\u05D4 \u05E9\u05DE\u05EA\u05D0\u05D9\u05DE\u05D4 \u05DC\u05EA\u05DE\u05D5\u05E0\u05D4.", listen: "\u05E9\u05D5\u05DE\u05E2\u05D9\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D5\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4.", flash: "\u05DB\u05E8\u05D8\u05D9\u05E1 \u05E2\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4. \u05D4\u05D5\u05E4\u05DB\u05D9\u05DD \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D4.", quiz: "\u05E9\u05D0\u05DC\u05D4 \u05E2\u05DD \u05DB\u05DE\u05D4 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA. \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4.", tf: "\u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DE\u05E9\u05E4\u05D8 \u05D5\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E0\u05DB\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF.", count: "\u05E1\u05D5\u05E4\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D5\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05E1\u05E4\u05E8.", math: "\u05E4\u05D5\u05EA\u05E8\u05D9\u05DD \u05EA\u05E8\u05D2\u05D9\u05DC \u05D7\u05D9\u05D1\u05D5\u05E8 \u05D0\u05D5 \u05D7\u05D9\u05E1\u05D5\u05E8, \u05E2\u05DD \u05E6\u05D9\u05D5\u05E8 \u05E9\u05E2\u05D5\u05D6\u05E8.", more: "\u05DE\u05E9\u05D5\u05D5\u05D9\u05DD \u05E9\u05EA\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05D5\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05D9\u05E4\u05D4 \u05D9\u05D5\u05EA\u05E8 \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA.", money: "\u05DE\u05E9\u05DC\u05DE\u05D9\u05DD \u05E2\u05DC \u05DE\u05D5\u05E6\u05E8 \u05E2\u05DD \u05DE\u05D8\u05D1\u05E2\u05D5\u05EA, \u05D1\u05D3\u05D9\u05D5\u05E7 \u05DC\u05E4\u05D9 \u05D4\u05DE\u05D7\u05D9\u05E8.", clock: "\u05DE\u05E1\u05EA\u05DB\u05DC\u05D9\u05DD \u05E2\u05DC \u05D4\u05E9\u05E2\u05D5\u05DF \u05D5\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05DE\u05D4 \u05D4\u05E9\u05E2\u05D4.", sort: "\u05D2\u05D5\u05E8\u05E8\u05D9\u05DD \u05DB\u05DC \u05E4\u05E8\u05D9\u05D8 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05D5.", order: "\u05DE\u05E1\u05D3\u05E8\u05D9\u05DD \u05E9\u05DC\u05D1\u05D9\u05DD \u05DC\u05E4\u05D9 \u05D4\u05E1\u05D3\u05E8 \u05D4\u05E0\u05DB\u05D5\u05DF.", odd: "\u05DE\u05D5\u05E6\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E4\u05E8\u05D9\u05D8 \u05E9\u05DC\u05D0 \u05E9\u05D9\u05D9\u05DA \u05DC\u05E9\u05D0\u05E8.", pattern: "\u05DE\u05DE\u05E9\u05D9\u05DB\u05D9\u05DD \u05D0\u05EA \u05D4\u05D3\u05D5\u05D2\u05DE\u05D4 \u05D4\u05D7\u05D5\u05D6\u05E8\u05EA.", wheel: "\u05DE\u05E1\u05D5\u05D1\u05D1\u05D9\u05DD \u05D2\u05DC\u05D2\u05DC \u05DE\u05D6\u05DC \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD \u05E2\u05DC \u05DE\u05D4 \u05D4\u05D5\u05D0 \u05E2\u05D5\u05E6\u05E8.", snakes: "\u05D6\u05D5\u05E8\u05E7\u05D9\u05DD \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4 \u05D5\u05DE\u05EA\u05E7\u05D3\u05DE\u05D9\u05DD \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7.", balloon: "\u05DE\u05E4\u05D5\u05E6\u05E6\u05D9\u05DD \u05E8\u05E7 \u05D0\u05EA \u05D4\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05D4\u05E0\u05DB\u05D5\u05E0\u05D9\u05DD.", puzzle: "\u05DE\u05E8\u05DB\u05D9\u05D1\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D7\u05DC\u05E7\u05D9\u05DD.", plate: "\u05D1\u05D5\u05E0\u05D9\u05DD \u05E6\u05DC\u05D7\u05EA \u05D1\u05E8\u05D9\u05D0\u05D4 \u05DE\u05D4\u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05D4\u05E0\u05DB\u05D5\u05E0\u05D9\u05DD.", meal: "\u05E9\u05DE\u05D9\u05DD \u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05D1\u05D7\u05DC\u05E7 \u05D4\u05E0\u05DB\u05D5\u05DF \u05E9\u05DC \u05D4\u05E6\u05DC\u05D7\u05EA." };
+  const WZC = { pick: ["\u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D1\u05DB\u05DC \u05DE\u05E9\u05D7\u05E7?", [[0, "\u05DB\u05D5\u05DC\u05DD"], [4, "4"], [6, "6"], [8, "8"], [10, "10"]]], preview: ["\u05DC\u05D7\u05E9\u05D5\u05E3 \u05D0\u05EA \u05D4\u05E7\u05DC\u05E4\u05D9\u05DD \u05D1\u05D4\u05EA\u05D7\u05DC\u05D4?", [[0, "\u05D1\u05DC\u05D9"], [3, "3 \u05E9\u05E0\u05D9\u05D5\u05EA"], [5, "5 \u05E9\u05E0\u05D9\u05D5\u05EA"], [10, "10 \u05E9\u05E0\u05D9\u05D5\u05EA"]]], vshow: ["\u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D1\u05DB\u05DC \u05E4\u05E2\u05DD", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]]], vsec: ["\u05DB\u05DE\u05D4 \u05D6\u05DE\u05DF \u05DE\u05E1\u05EA\u05DB\u05DC\u05D9\u05DD", [[3, "3 \u05E9\u05E0\u05D9\u05D5\u05EA"], [5, "5 \u05E9\u05E0\u05D9\u05D5\u05EA"], [8, "8 \u05E9\u05E0\u05D9\u05D5\u05EA"]]], rounds: ["\u05DB\u05DE\u05D4 \u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD", [[4, "4"], [6, "6"], [8, "8"], [12, "12"]]], extraLetters: ["\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05E0\u05D5\u05E1\u05E4\u05D5\u05EA \u05DC\u05D1\u05DC\u05D1\u05D5\u05DC", [[0, "\u05D1\u05DC\u05D9"], [2, "2"], [4, "4"]]], countOpts: ["\u05DB\u05DE\u05D4 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4", [[2, "2"], [3, "3"], [4, "4"], [5, "5"]]], wait: ["\u05DC\u05D4\u05DE\u05EA\u05D9\u05DF \u05DC\u05E4\u05E0\u05D9 \u05E9\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E2\u05E0\u05D5\u05EA", [[0, "\u05D1\u05DC\u05D9"], [3, "3 \u05E9\u05E0\u05D9\u05D5\u05EA"], [5, "5 \u05E9\u05E0\u05D9\u05D5\u05EA"], [8, "8 \u05E9\u05E0\u05D9\u05D5\u05EA"]]], max: ["\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD \u05E2\u05D3", [[5, "5"], [10, "10"], [20, "20"]]], oddN: ["\u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D1\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]]], pmiss: ["\u05D0\u05D9\u05E4\u05D4 \u05D9\u05D5\u05E4\u05D9\u05E2 \u05D4\u05D7\u05DC\u05E7 \u05D4\u05D7\u05E1\u05E8?", [["last", "\u05EA\u05DE\u05D9\u05D3 \u05D1\u05E1\u05D5\u05E3"], ["any", "\u05D1\u05DB\u05DC \u05DE\u05E7\u05D5\u05DD"]]], board: ["\u05D2\u05D5\u05D3\u05DC \u05D4\u05DC\u05D5\u05D7", [[20, "20 \u05DE\u05E9\u05D1\u05E6\u05D5\u05EA"], [30, "30"], [40, "40"]]], ladders: ["\u05E1\u05D5\u05DC\u05DE\u05D5\u05EA \u05D5\u05E0\u05D7\u05E9\u05D9\u05DD", [["both", "\u05D2\u05DD \u05D5\u05D2\u05DD"], ["ladders", "\u05E8\u05E7 \u05E1\u05D5\u05DC\u05DE\u05D5\u05EA"], ["none", "\u05D1\u05DC\u05D9"]]], dice: ["\u05E7\u05D5\u05D1\u05D9\u05D9\u05D4", [[3, "1 \u05E2\u05D3 3"], [6, "1 \u05E2\u05D3 6"]]], players: ["\u05DB\u05DE\u05D4 \u05E9\u05D7\u05E7\u05E0\u05D9\u05DD", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]]], bspeed: ["\u05DE\u05D4\u05D9\u05E8\u05D5\u05EA \u05D4\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD", [["slow", "\u05DC\u05D0\u05D8"], ["mid", "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9"], ["fast", "\u05DE\u05D4\u05E8"]]], pieces: ["\u05DB\u05DE\u05D4 \u05D7\u05DC\u05E7\u05D9\u05DD", [[4, "4"], [6, "6"], [9, "9"], [12, "12"]]], plateN: ["\u05DB\u05DE\u05D4 \u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05D1\u05DB\u05DC \u05E6\u05DC\u05D7\u05EA", [[4, "4"], [5, "5"], [6, "6"], [8, "8"]]], plateBad: ["\u05DB\u05DE\u05D4 \u05DE\u05D4\u05DD \u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0\u05D9\u05DD", [[1, "1"], [2, "2"], [3, "3"]]], mealPer: ["\u05DB\u05DE\u05D4 \u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05DE\u05DB\u05DC \u05D7\u05DC\u05E7", [[1, "1"], [2, "2"], [3, "3"]]] };
+  const WZT = { memory: ["preview", "pick"], shadow: ["pick"], vanish: ["vshow", "vsec", "rounds"], find: ["pick"], match: ["pick"], spell: ["extraLetters"], listen: ["countOpts", "pick", "wait"], quiz: ["wait"], tf: ["wait"], count: ["max", "rounds", "countOpts"], math: ["max", "rounds"], more: ["rounds"], clock: ["rounds"], sort: ["pick"], odd: ["oddN", "rounds", "wait"], pattern: ["pmiss", "rounds"], snakes: ["board", "ladders", "dice", "players"], balloon: ["bspeed", "pick"], puzzle: ["pieces"], plate: ["rounds", "plateN", "plateBad"], meal: ["rounds", "mealPer"] };
   const WZ_NOCONTENT = ["quiz", "tf", "math", "snakes", "more", "money", "clock", "spell"];
   let WZ = null;
-  const WZ_LBL = { type: "\u05E1\u05D5\u05D2 \u05D4\u05DE\u05E9\u05D7\u05E7", content: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD", look: "\u05E8\u05E7\u05E2 \u05D5\u05E6\u05D1\u05E2\u05D9\u05DD", opts: "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA", name: "\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7" };
+  const WZ_LBL = { game: "\u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", type: "\u05E1\u05D5\u05D2 \u05D4\u05DE\u05E9\u05D7\u05E7", content: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD", look: "\u05E8\u05E7\u05E2 \u05D5\u05E6\u05D1\u05E2\u05D9\u05DD", opts: "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA", name: "\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7" };
   const WZ_GC = ["#1899d6", "#a560e8", "#e08600", "#46a302", "#e5454c", "#12a37f"];
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && WZ && $("#modal").hidden) wizClose2();

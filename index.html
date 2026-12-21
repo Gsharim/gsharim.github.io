@@ -3687,16 +3687,18 @@ function wzDemoShow(btn){let p=$('#wzpop');if(!p){p=document.createElement('div'
  const r=btn.getBoundingClientRect(),W=320,H=310;let x=r.left+r.width/2-W/2;x=Math.max(10,Math.min(innerWidth-W-10,x));let y=r.top-H-10;if(y<10)y=r.bottom+10;if(y+H>innerHeight-10)y=Math.max(10,innerHeight-H-10);
  p.style.left=x+'px';p.style.top=y+'px';p.hidden=false;p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
 function wzDemoHide(){const p=$('#wzpop');if(p){p.hidden=true;p.dataset.k=''}}
+const WZC={pick:['כמה פריטים בכל משחק?',[[0,'כולם'],[4,'4'],[6,'6'],[8,'8'],[10,'10']]],preview:['לחשוף את הקלפים בהתחלה?',[[0,'בלי'],[3,'3 שניות'],[5,'5 שניות'],[10,'10 שניות']]],vshow:['כמה תמונות בכל פעם',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],vsec:['כמה זמן מסתכלים',[[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']]],rounds:['כמה סיבובים',[[4,'4'],[6,'6'],[8,'8'],[12,'12']]],extraLetters:['אותיות נוספות לבלבול',[[0,'בלי'],[2,'2'],[4,'4']]],countOpts:['כמה תשובות לבחירה',[[2,'2'],[3,'3'],[4,'4'],[5,'5']]],wait:['להמתין לפני שמותר לענות',[[0,'בלי'],[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']]],max:['מספרים עד',[[5,'5'],[10,'10'],[20,'20']]],oddN:['כמה תמונות בכל סיבוב',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],pmiss:['איפה יופיע החלק החסר?',[['last','תמיד בסוף'],['any','בכל מקום']]],board:['גודל הלוח',[[20,'20 משבצות'],[30,'30'],[40,'40']]],ladders:['סולמות ונחשים',[['both','גם וגם'],['ladders','רק סולמות'],['none','בלי']]],dice:['קובייה',[[3,'1 עד 3'],[6,'1 עד 6']]],players:['כמה שחקנים',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],bspeed:['מהירות הבלונים',[['slow','לאט'],['mid','בינוני'],['fast','מהר']]],pieces:['כמה חלקים',[[4,'4'],[6,'6'],[9,'9'],[12,'12']]],plateN:['כמה מאכלים בכל צלחת',[[4,'4'],[5,'5'],[6,'6'],[8,'8']]],plateBad:['כמה מהם לא בריאים',[[1,'1'],[2,'2'],[3,'3']]],mealPer:['כמה מאכלים מכל חלק',[[1,'1'],[2,'2'],[3,'3']]]};
+const WZT={memory:['preview','pick'],shadow:['pick'],vanish:['vshow','vsec','rounds'],find:['pick'],match:['pick'],spell:['extraLetters'],listen:['countOpts','pick','wait'],quiz:['wait'],tf:['wait'],count:['max','rounds','countOpts'],math:['max','rounds'],more:['rounds'],clock:['rounds'],sort:['pick'],odd:['oddN','rounds','wait'],pattern:['pmiss','rounds'],snakes:['board','ladders','dice','players'],balloon:['bspeed','pick'],puzzle:['pieces'],plate:['rounds','plateN','plateBad'],meal:['rounds','mealPer']};
 const WZ_NOCONTENT=['quiz','tf','math','snakes','more','money','clock','spell'];
 let WZ=null;
-function newGameModal(){if(!canCreate())return needAccess();closeM&&!$('#modal').hidden&&closeM();WZ={step:0,type:null};let w=$('#wiz');if(!w){w=document.createElement('div');w.id='wiz';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','יצירת משחק חדש');document.body.append(w);w.addEventListener('click',wizClick);w.addEventListener('mouseover',e=>{const t=e.target.closest('.wz-ty');if(t)wzDemoShow(t);else wzDemoHide()});w.addEventListener('focusin',e=>{const t=e.target.closest('.wz-ty');if(t&&t.matches(':focus-visible'))wzDemoShow(t)});w.addEventListener('mouseleave',wzDemoHide);w.addEventListener('scroll',wzDemoHide,true);w.addEventListener('input',e=>{if(e.target.id==='wzname'&&E){E.title=e.target.value;saveSoon()}})}w.hidden=false;document.documentElement.classList.add('wzopen');wizRender()}
-function wizSteps(){const t=WZ.type;return ['type',...(t&&WZ_NOCONTENT.includes(t)?[]:['content']),'look','opts','name']}
-const WZ_LBL={type:'סוג המשחק',content:'תמונות ומילים',look:'רקע וצבעים',opts:'הגדרות',name:'שם המשחק'};
+function newGameModal(){if(!canCreate())return needAccess();closeM&&!$('#modal').hidden&&closeM();WZ={step:0,type:null};let w=$('#wiz');if(!w){w=document.createElement('div');w.id='wiz';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','יצירת משחק חדש');document.body.append(w);w.addEventListener('click',wizClick);w.addEventListener('mouseover',e=>{const t=e.target.closest('.wz-ty');if(t)wzDemoShow(t);else wzDemoHide()});w.addEventListener('focusin',e=>{const t=e.target.closest('.wz-ty');if(t&&t.matches(':focus-visible'))wzDemoShow(t)});w.addEventListener('mouseleave',wzDemoHide);w.addEventListener('scroll',wzDemoHide,true);w.addEventListener('input',e=>{if(e.target.id==='wzname'&&E){E.title=e.target.value;saveSoon()}if(e.target.id==='wzcolor'&&E){E.bgArt='';E.bgImg='';E.pattern='';E.cBg=e.target.value;clearTimeout(WZ.ct);WZ.ct=setTimeout(change,120)}})}w.hidden=false;document.documentElement.classList.add('wzopen');wizRender()}
+function wizSteps(){const t=WZ.type;return ['type',...(t&&WZ_NOCONTENT.includes(t)?[]:['content']),...(t&&WZT[t]?['game']:[]),'look','opts','name']}
+const WZ_LBL={game:'איך משחקים',type:'סוג המשחק',content:'תמונות ומילים',look:'רקע וצבעים',opts:'הגדרות',name:'שם המשחק'};
 const WZ_GC=['#1899d6','#a560e8','#e08600','#46a302','#e5454c','#12a37f'];
 function wizClose(){wzDemoHide();const w=$('#wiz');if(w)w.hidden=true;document.documentElement.classList.remove('wzopen');WZ=null}
-function wizSync(){if(WZ&&WZ.step>0&&!$('#wiz')?.hidden){const k=wizSteps()[WZ.step];if(k==='content'||k==='look'||k==='opts')wizRender(true)}}
+function wizSync(){if(WZ&&WZ.step>0&&!$('#wiz')?.hidden){const k=wizSteps()[WZ.step];if(k!=='type'&&k!=='name')wizRender(true)}}
 function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizSteps(),k=steps[WZ.step];
- const bar=`<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="סגירה">✕</button><ol class="wz-steps">${steps.map((s,i)=>`<li class="${i<WZ.step?'done':i===WZ.step?'on':''}"><i>${i<WZ.step?'✓':i+1}</i><span>${WZ_LBL[s]}</span></li>`).join('')}</ol></div>`;
+ const bar=`<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="סגירה">✕</button><ol class="wz-steps">${steps.map((s,i)=>`<li class="${i<WZ.step?'done':i===WZ.step?'on':''}"><i>${i<WZ.step?'✓':i+1}</i><span>${WZ_LBL[s]}</span></li>`).join('')}</ol></div><div class="wz-note">💡 אל דאגה, כל מה שבוחרים כאן אפשר לשנות תמיד, גם אחרי שהמשחק מוכן.</div>`;
  let body='',foot='';
  if(k==='type'){
   body=`<h2 class="wz-h">איזה משחק ניצור?</h2><p class="wz-p">עברו עם העכבר על משחק כדי לראות איך הוא עובד, ולחצו כדי לבחור.</p>${TGROUPS.map((g,gi)=>`<section class="wz-grp" style="--gc:${WZ_GC[gi%6]}"><h3><span>${g.e}</span>${g.n}</h3><div class="wz-tys">${g.k.filter(x=>T[x]).map(x=>`<button class="wz-ty" data-wzt="${x}" style="--c:${T[x].c}"><span class="art">${ART[x]}</span><b>${T[x].n}</b><small>${T[x].d}</small></button>`).join('')}</div></section>`).join('')}`;
@@ -3704,16 +3706,19 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const TI=TINFO[E.type]||['פריט','פריטים','',x=>x];const its=E.items.filter(hasFace);
   body=`<h2 class="wz-h">מוסיפים ${TI[1]}</h2><p class="wz-p">${esc(TI[2]||'')}<br>כל תמונה או אימוג׳י שתוסיפו ${'= '+TI[0]} במשחק. אפשר להוסיף מכמה מקורות.</p>
   <div class="wz-src"><button class="wz-big" data-wz="lib"><span>${ic('dots')}</span><b>בחירה מהספרייה</b><small>מאות אימוג׳י מוכנים, כל אחד עם השם שלו בעברית</small></button><button class="wz-big" data-wz="up"><span>${ic('image')}</span><b>העלאת תמונות</b><small>תמונות מהמחשב או מהטלפון. אחרי ההעלאה אפשר לכתוב לכל תמונה שם</small></button></div>
-  <div class="wz-have">${its.length?`<b>נוספו ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-24).map(it=>`<span class="wz-it">${it.img?`<img src="${esc(it.img)}" alt="">`:`<em>${esc(it.e||'')}</em>`}<small>${esc(it.text||'')}</small></span>`).join('')}</div>`:'<span class="wz-none">עוד לא נוספו פריטים</span>'}</div>`;
+  <div class="wz-have">${its.length?`<b>נוספו ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map(it=>`<span class="wz-it">${it.img?`<img src="${esc(it.img)}" alt="">`:`<em>${esc(it.emoji||it.e||'')}</em>`}<small>${esc(it.text||'')}</small></span>`).join('')}</div>`:'<span class="wz-none">עוד לא נוספו פריטים</span>'}</div>`;
   const pr=its.length?'':'הוסיפו לפחות פריט אחד';
   foot=`<button class="btn g wz-next" data-wz="next" ${pr?'disabled':''}>הבא</button>${pr?`<span class="wz-why">${pr}</span>`:''}`;
  }else if(k==='look'){
   const light=Object.entries(THEMES).filter(([t,v])=>!['night','hc'].includes(t)&&!dark(v.bg));
   body=`<h2 class="wz-h">איך המשחק ייראה?</h2><p class="wz-p">בוחרים טפט מצויר או צבע אחיד. אפשר לשנות את זה גם אחר כך בהגדרות.</p>
   <h3 class="wz-sub">טפט</h3><div class="wz-arts">${Object.entries(BGART).filter(([a])=>a!=='space').map(([a,v])=>`<button class="wz-art ${E.bgArt===a?'on':''}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join('')}</div>
-  <h3 class="wz-sub">או צבע אחיד</h3><div class="wz-ths">${light.map(([t,v])=>`<button class="wz-th ${!E.bgArt&&(E.theme||'fun')===t?'on':''}" data-wzth="${t}" style="background:${v.bg};color:${v.ink}"><i style="background:${v.pc||"#fff"};border:2px solid ${v.line}"></i><b>${v.n||t}</b></button>`).join('')}</div>`;
+  <h3 class="wz-sub">או צבע אחיד</h3><div class="wz-ths">${['#ffffff','#fff6d6','#ffe3ec','#e3f4ff','#e6f8dc','#efe6ff','#ffe9d6'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#fff6d6','#ffe3ec','#e3f4ff','#e6f8dc','#efe6ff','#ffe9d6'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div><h3 class="wz-sub">ערכות צבעים</h3><div class="wz-ths">${light.map(([t,v])=>`<button class="wz-th ${!E.bgArt&&!E.cBg&&(E.theme||'fun')===t?'on':''}" data-wzth="${t}" style="background:${v.bg};color:${v.ink}"><i style="background:${v.pc||"#fff"};border:2px solid ${v.line}"></i><b>${v.n||t}</b></button>`).join('')}</div>`;
   const th=THEMES[E.theme]||THEMES.fun,art=E.bgArt&&BGART[E.bgArt],sample=(E.items.filter(hasFace).slice(0,3).length?E.items.filter(hasFace).slice(0,3):[{e:'🍎'},{e:'🐶'},{e:'⭐'}]);
-  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox" style="background:${art?art.bg:th.bg};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards">${sample.map(it=>`<span style="background:${th.pc};border-color:${th.line}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
+  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox" style="background:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards">${sample.map(it=>`<span style="background:${th.pc};border-color:${th.line}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
+  foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
+ }else if(k==='game'){
+  body=`<h2 class="wz-h">איך המשחק יתנהל?</h2><p class="wz-p">${esc(HOWTO[E.type]||T[E.type].d)} כאן מתאימים את הקצב והקושי.</p><div class="wz-gopts">${WZT[E.type].map(key=>{const [l,o]=WZC[key];const cur=E[key]??DEF[key];return `<div class="wz-gopt"><b>${l}</b><div class="wz-chips">${o.map(([v,t])=>`<button class="wz-chip ${String(cur)===String(v)?'on':''}" data-wzk="${key}" data-v="${v}">${t}</button>`).join('')}</div></div>`}).join('')}</div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='opts'){
   const TG=(key,label,sub)=>`<button class="wz-opt ${E[key]?'on':''}" data-wzo="${key}" aria-pressed="${!!E[key]}"><span class="wz-sw"><i></i></span><span><b>${label}</b><small>${sub}</small></span></button>`;
@@ -3728,12 +3733,14 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
  const back=WZ.step>0?`<button class="btn w wz-back" data-wz="back">הקודם</button>`:'';
  const sc=w.querySelector('.wz-body')?.scrollTop||0;
  w.innerHTML=`<div class="wz-card">${bar}<div class="wz-body ${soft?'':'wz-in'}" data-k="${k}">${body}</div>${k==='type'?'':`<div class="wz-foot">${back}<span class="wz-sp"></span>${foot}</div>`}</div>`;
- if(soft)w.querySelector('.wz-body').scrollTop=sc;
+ const bd=w.querySelector('.wz-body');if(soft)bd.scrollTop=sc;const fade=()=>{bd.classList.toggle('fade-t',bd.scrollTop>4);bd.classList.toggle('fade-b',bd.scrollTop+bd.clientHeight<bd.scrollHeight-4)};bd.addEventListener('scroll',fade,{passive:true});setTimeout(fade,30);
  if(k==='name'&&!soft)setTimeout(()=>{const i=$('#wzname');i&&(i.focus(),i.select())},60);
 }
 function wizClick(e){const w=$('#wiz');wzDemoHide();
  const t=e.target.closest('[data-wzt]');if(t){const type=t.dataset.wzt;newGame(type);if(!E)return wizClose();WZ.type=type;E.title=E.title||T[type].n;WZ.step=1;return wizRender()}
  const a=e.target.closest('[data-wza]');if(a){E.bgArt=a.dataset.wza;E.bgImg='';E.cBg='';E.pattern='';const L=TLOOK&&Object.values(TLOOK).find(x=>x[0]===E.bgArt);if(L)E.theme=L[1];change();return}
+ const ck=e.target.closest('[data-wzk]');if(ck){let v=ck.dataset.v;if(/^\d+$/.test(v))v=+v;E[ck.dataset.wzk]=v;change();return}
+ const cc=e.target.closest('[data-wzcol]');if(cc){E.bgArt='';E.bgImg='';E.pattern='';E.cBg=cc.dataset.wzcol;change();return}
  const o=e.target.closest('[data-wzo]');if(o){E[o.dataset.wzo]=!E[o.dataset.wzo];change();return}
  const sz=e.target.closest('[data-wzs]');if(sz){E.size=+sz.dataset.wzs;E.scale=0;change();return}
  const th=e.target.closest('[data-wzth]');if(th){E.bgArt='';E.bgImg='';E.theme=th.dataset.wzth;E.cBg=E.cCard=E.cInk=E.cGood='';change();return}
@@ -6479,6 +6486,22 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 .wz-sw{width:46px;height:28px;border-radius:99px;background:#dfe8ee;position:relative;flex:none;transition:.2s}.wz-sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
 .wz-opt.on{border-color:#a8e07a}.wz-opt.on .wz-sw{background:#58cc02}.wz-opt.on .wz-sw i{right:21px}
 @media(max-width:800px){.wz-lookrow{grid-template-columns:1fr}.wz-prev{position:static;order:-1}.wz-prevbox{height:170px}.wz-prevcards span{width:56px;height:56px;font-size:28px}#wiz{align-items:stretch!important}.wz-card{height:100dvh;max-height:none}}
+
+.wz-body.fade-b{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 60px),transparent)}
+.wz-body.fade-t{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 60px);mask-image:linear-gradient(to bottom,transparent,#000 60px)}
+.wz-body.fade-t.fade-b{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 60px,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 60px,#000 calc(100% - 60px),transparent)}
+.wz-opts{display:flex!important;flex-wrap:wrap;justify-content:center}.wz-opts>.wz-opt{flex:0 1 260px}
+.wz-col{width:52px;height:52px;border-radius:50%;border:3px solid #e3edf3;cursor:pointer;display:grid;place-items:center;font-size:22px;position:relative;overflow:hidden}
+.wz-col.on{border-color:#1cb0f6;box-shadow:0 0 0 4px #c9ecff}.wz-colpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.wz-gopts{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:640px;margin:0 auto}
+.wz-gopt{width:100%;background:#f8fbfd;border:2px solid #e3edf3;border-radius:20px;padding:14px}
+.wz-gopt>b{display:block;font-size:17px;margin-bottom:10px}
+.wz-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.wz-chip{min-width:64px;padding:10px 16px;border-radius:14px;border:2px solid #e3edf3;border-bottom-width:4px;background:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;transition:.15s}
+.wz-chip:hover{transform:translateY(-2px)}.wz-chip.on{background:#1cb0f6;border-color:#1593d0;color:#fff}
+.wz-have{text-align:center}.wz-its{justify-content:center}
+.wz-it{width:84px}.wz-it img{width:60px;height:60px}.wz-it em{font-size:46px;line-height:60px}
+.wz-note{text-align:center;font-size:14px;font-weight:700;color:#6a5a00;background:#fff8d9;border-bottom:2px solid #f6e7a6;padding:7px 12px}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
