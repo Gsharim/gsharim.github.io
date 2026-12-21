@@ -3010,7 +3010,7 @@ var _a, _b, _c, _d, _e, _f;
     wizRender2();
   }, wizSteps2 = function() {
     const t = WZ.type;
-    return ["type", ...t && WZ_NOCONTENT.includes(t) ? [] : ["content"], ...t && WZT[t] ? ["game"] : [], "look", "opts", "name"];
+    return ["type", ...t === "sort" ? ["groups"] : [], ...t && WZ_NOCONTENT.includes(t) ? [] : ["content"], ...t === "sort" ? ["assign"] : [], ...t && WZT[t] ? ["game"] : [], "look", "opts", "name"];
   }, wzMix2 = function(a, b, t) {
     const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b);
     return "#" + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, "0")).join("");
@@ -3091,6 +3091,22 @@ var _a, _b, _c, _d, _e, _f;
   <div class="wz-have">${its.length ? `<b>\u05E0\u05D5\u05E1\u05E4\u05D5 ${its.length} ${TI[1]}</b><div class="wz-its">${its.slice(-30).map((it) => `<span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span>`).join("")}</div>` : '<span class="wz-none">\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD</span>'}</div>`;
       const pr = its.length ? "" : "\u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
       foot = `<button class="btn g wz-next" data-wz="next" ${pr ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${pr ? `<span class="wz-why">${pr}</span>` : ""}`;
+    } else if (k === "groups") {
+      const cs = E.cols;
+      const ok = cs.filter((c) => (c.title || "").trim()).length >= 2;
+      body = `<h2 class="wz-h">\u05DE\u05D4 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA?</h2><p class="wz-p">\u05E7\u05D5\u05D3\u05DD \u05DE\u05D2\u05D3\u05D9\u05E8\u05D9\u05DD \u05DC\u05D0\u05D9\u05DC\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05DE\u05DE\u05D9\u05D9\u05E0\u05D9\u05DD, \u05DC\u05DE\u05E9\u05DC "\u05D1\u05E8\u05D9\u05D0" \u05D5"\u05E4\u05D7\u05D5\u05EA \u05D1\u05E8\u05D9\u05D0". \u05D0\u05EA \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05E0\u05D5\u05E1\u05D9\u05E3 \u05D1\u05E9\u05DC\u05D1 \u05D4\u05D1\u05D0. \u05D0\u05E4\u05E9\u05E8 2 \u05E2\u05D3 6 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA.</p>
+  <div class="wz-cols">${cs.map((c, i) => `<div class="wz-col-row" style="--cc:${c.color}"><button class="wz-cdot" data-wzcc="${i}" aria-label="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2" title="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2"></button><input class="inp wz-cemo" data-wzce="${i}" maxlength="4" value="${esc(c.emoji || "")}" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}"><input class="inp" data-wzct="${i}" maxlength="30" value="${esc(c.title)}" placeholder="\u05E9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4" aria-label="\u05E9\u05DD \u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}">${cs.length > 2 ? `<button class="btn w sm" data-wzcx="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA \u05E7\u05D1\u05D5\u05E6\u05D4">\u2715</button>` : ""}</div>`).join("")}</div>
+  ${cs.length < 6 ? `<button class="btn w sm" data-wzca>\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4</button>` : ""}`;
+      foot = `<button class="btn g wz-next" data-wz="next" ${ok ? "" : "disabled"}>\u05D4\u05D1\u05D0</button>${ok ? "" : '<span class="wz-why">\u05E6\u05E8\u05D9\u05DA \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05E2\u05DD \u05E9\u05DD</span>'}`;
+    } else if (k === "assign") {
+      const its = E.items.filter(hasFace), cs = E.cols.filter((c) => (c.title || "").trim());
+      const miss3 = its.filter((it) => !cs.some((c) => c.id === it.col)).length;
+      body = `<h2 class="wz-h">\u05DC\u05D0\u05D9\u05D6\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D4 \u05DB\u05DC \u05E4\u05E8\u05D9\u05D8 \u05E9\u05D9\u05D9\u05DA?</h2><p class="wz-p">\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4 \u05DC\u05D9\u05D3 \u05DB\u05DC \u05E4\u05E8\u05D9\u05D8. \u05D6\u05D5 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05E6\u05E8\u05D9\u05DA \u05DC\u05DE\u05E6\u05D5\u05D0.</p>
+  <div class="wz-assign">${its.map((it) => {
+        const i = E.items.indexOf(it);
+        return `<div class="wz-arow"><span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span><div class="wz-chips">${cs.map((c) => `<button class="wz-chip ${it.col === c.id ? "on" : ""}" style="--cc:${c.color}" data-wzas="${i}" data-c="${c.id}">${esc((c.emoji ? c.emoji + " " : "") + c.title)}</button>`).join("")}</div></div>`;
+      }).join("")}</div>`;
+      foot = `<button class="btn g wz-next" data-wz="next" ${miss3 ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${miss3 ? `<span class="wz-why">\u05E0\u05E9\u05D0\u05E8\u05D5 ${miss3} \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D1\u05DC\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4</span>` : ""}`;
     } else if (k === "look") {
       const light = Object.entries(THEMES).filter(([t, v]) => !["night", "hc"].includes(t) && !dark(v.bg));
       const bgm = WZ.bgMode || (E.bgArt ? "art" : "color");
@@ -3147,6 +3163,27 @@ var _a, _b, _c, _d, _e, _f;
   }, wizClick2 = function(e) {
     const w = $("#wiz");
     wzDemoHide2();
+    {
+      const x = e.target.closest("[data-wzcc],[data-wzcx],[data-wzca],[data-wzas]");
+      if (x) {
+        const d = x.dataset;
+        if (d.wzcc !== void 0) {
+          const i = +d.wzcc;
+          E.cols[i].color = P[(P.indexOf(E.cols[i].color) + 1) % P.length];
+        } else if (d.wzcx !== void 0) {
+          const c = E.cols.splice(+d.wzcx, 1)[0];
+          E.items.forEach((it) => {
+            if (it.col === c.id) it.col = "";
+          });
+        } else if (d.wzca !== void 0) {
+          E.cols.push({ id: uid(), title: "", emoji: "", img: "", text: "", color: P[E.cols.length % P.length] });
+        } else {
+          E.items[+d.wzas].col = d.c;
+        }
+        change2();
+        return;
+      }
+    }
     const t = e.target.closest("[data-wzt]");
     if (t) {
       const type = t.dataset.wzt;
@@ -8679,8 +8716,16 @@ var _a, _b, _c, _d, _e, _f;
   const WZH = { pick: '\u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05DE\u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D1\u05DB\u05DC \u05E4\u05E2\u05DD \u05E9\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD. "\u05DB\u05D5\u05DC\u05DD" \u05DE\u05E6\u05D9\u05D2 \u05D0\u05EA \u05DB\u05DC \u05DE\u05D4 \u05E9\u05D4\u05D5\u05E1\u05E4\u05EA\u05DD.', preview: "\u05D1\u05EA\u05D7\u05D9\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D4\u05E7\u05DC\u05E4\u05D9\u05DD \u05E0\u05D7\u05E9\u05E4\u05D9\u05DD \u05DC\u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA, \u05DB\u05D3\u05D9 \u05E9\u05D0\u05E4\u05E9\u05E8 \u05D9\u05D4\u05D9\u05D4 \u05DC\u05D6\u05DB\u05D5\u05E8 \u05D0\u05D9\u05E4\u05D4 \u05DB\u05DC \u05D0\u05D7\u05D3.", vshow: "\u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05D5\u05E6\u05D2\u05D5\u05EA \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05D1\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1. \u05E6\u05E8\u05D9\u05DA \u05DC\u05E4\u05D7\u05D5\u05EA \u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4.", vsec: "\u05DB\u05DE\u05D4 \u05D6\u05DE\u05DF \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E0\u05E9\u05D0\u05E8\u05D5\u05EA \u05E2\u05DC \u05D4\u05DE\u05E1\u05DA \u05DC\u05E4\u05E0\u05D9 \u05E9\u05D0\u05D7\u05EA \u05E0\u05E2\u05DC\u05DE\u05EA.", rounds: "\u05DB\u05DE\u05D4 \u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD \u05D9\u05E9 \u05D1\u05DE\u05E9\u05D7\u05E7 \u05E2\u05D3 \u05DC\u05E1\u05D9\u05D5\u05DD.", extraLetters: "\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05E9\u05DC\u05D0 \u05E9\u05D9\u05D9\u05DB\u05D5\u05EA \u05DC\u05DE\u05D9\u05DC\u05D4, \u05E9\u05DE\u05D1\u05DC\u05D1\u05DC\u05D5\u05EA \u05E7\u05E6\u05EA \u05D5\u05DE\u05D5\u05E1\u05D9\u05E4\u05D5\u05EA \u05D0\u05EA\u05D2\u05E8.", countOpts: "\u05DB\u05DE\u05D4 \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05D0\u05E4\u05E9\u05E8\u05D9\u05D5\u05EA \u05DE\u05D5\u05E6\u05D2\u05D5\u05EA \u05DC\u05DB\u05DC \u05E9\u05D0\u05DC\u05D4.", wait: "\u05DB\u05DE\u05D4 \u05E9\u05E0\u05D9\u05D5\u05EA \u05E6\u05E8\u05D9\u05DA \u05DC\u05D7\u05DB\u05D5\u05EA \u05DC\u05E4\u05E0\u05D9 \u05E9\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E2\u05E0\u05D5\u05EA. \u05E2\u05D5\u05D6\u05E8 \u05DC\u05D9\u05DC\u05D3\u05D9\u05DD \u05E9\u05DE\u05DE\u05D4\u05E8\u05D9\u05DD \u05DC\u05DC\u05D7\u05D5\u05E5.", max: "\u05D4\u05DE\u05E1\u05E4\u05E8 \u05D4\u05D2\u05D3\u05D5\u05DC \u05D1\u05D9\u05D5\u05EA\u05E8 \u05E9\u05D9\u05D5\u05E4\u05D9\u05E2 \u05D1\u05DE\u05E9\u05D7\u05E7.", oddN: "\u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05D5\u05E4\u05D9\u05E2\u05D5\u05EA \u05D1\u05DB\u05DC \u05E1\u05D9\u05D1\u05D5\u05D1, \u05D5\u05D0\u05D7\u05EA \u05DE\u05D4\u05DF \u05DC\u05D0 \u05E9\u05D9\u05D9\u05DB\u05EA.", pmiss: "\u05D4\u05D0\u05DD \u05D4\u05D7\u05DC\u05E7 \u05D4\u05D7\u05E1\u05E8 \u05D1\u05EA\u05D1\u05E0\u05D9\u05EA \u05EA\u05DE\u05D9\u05D3 \u05D1\u05E1\u05D5\u05E3, \u05D0\u05D5 \u05D9\u05DB\u05D5\u05DC \u05DC\u05D4\u05D5\u05E4\u05D9\u05E2 \u05D1\u05D0\u05DE\u05E6\u05E2.", pieces: "\u05DB\u05DE\u05D4 \u05D7\u05DC\u05E7\u05D9\u05DD \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D7\u05D5\u05DC\u05E7\u05EA. \u05D9\u05D5\u05EA\u05E8 \u05D7\u05DC\u05E7\u05D9\u05DD \u05D6\u05D4 \u05D9\u05D5\u05EA\u05E8 \u05E7\u05E9\u05D4.", plateN: "\u05DB\u05DE\u05D4 \u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05DE\u05D5\u05E6\u05E2\u05D9\u05DD \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4 \u05D1\u05DB\u05DC \u05E6\u05DC\u05D7\u05EA.", plateBad: "\u05DB\u05DE\u05D4 \u05DE\u05D4\u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05E9\u05DE\u05D5\u05E6\u05E2\u05D9\u05DD \u05D0\u05D9\u05E0\u05DD \u05D1\u05E8\u05D9\u05D0\u05D9\u05DD \u05D5\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05D0\u05D5\u05EA\u05DD \u05D1\u05D7\u05D5\u05E5.", mealPer: "\u05DB\u05DE\u05D4 \u05DE\u05D0\u05DB\u05DC\u05D9\u05DD \u05E6\u05E8\u05D9\u05DA \u05DC\u05E9\u05D9\u05DD \u05D1\u05DB\u05DC \u05D7\u05DC\u05E7 \u05E9\u05DC \u05D4\u05E6\u05DC\u05D7\u05EA.", bspeed: "\u05DB\u05DE\u05D4 \u05DE\u05D4\u05E8 \u05D4\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05E2\u05D5\u05DC\u05D9\u05DD.", board: "\u05DB\u05DE\u05D4 \u05DE\u05E9\u05D1\u05E6\u05D5\u05EA \u05D9\u05E9 \u05D1\u05DC\u05D5\u05D7.", ladders: "\u05D4\u05D0\u05DD \u05D1\u05DC\u05D5\u05D7 \u05D9\u05E9 \u05E1\u05D5\u05DC\u05DE\u05D5\u05EA \u05E9\u05DE\u05E7\u05D3\u05DE\u05D9\u05DD \u05D5\u05E0\u05D7\u05E9\u05D9\u05DD \u05E9\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05D0\u05D7\u05D5\u05E8\u05D4.", dice: "\u05DE\u05D4 \u05D4\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD \u05D4\u05D0\u05E4\u05E9\u05E8\u05D9\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05D9\u05D9\u05D4.", players: "\u05DB\u05DE\u05D4 \u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05EA\u05D5\u05E8\u05D5\u05EA." };
   const WZ_NOCONTENT = ["quiz", "tf", "math", "snakes", "more", "money", "clock", "spell"];
   let WZ = null;
-  const WZ_LBL = { game: "\u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", type: "\u05E1\u05D5\u05D2 \u05D4\u05DE\u05E9\u05D7\u05E7", content: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD", look: "\u05E8\u05E7\u05E2 \u05D5\u05E6\u05D1\u05E2\u05D9\u05DD", opts: "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA", name: "\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7" };
+  const WZ_LBL = { groups: "\u05D4\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA", assign: "\u05DC\u05D0\u05D9\u05D6\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D4?", game: "\u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", type: "\u05E1\u05D5\u05D2 \u05D4\u05DE\u05E9\u05D7\u05E7", content: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD", look: "\u05E8\u05E7\u05E2 \u05D5\u05E6\u05D1\u05E2\u05D9\u05DD", opts: "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA", name: "\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7" };
   const WZ_GC = ["#1899d6", "#a560e8", "#e08600", "#46a302", "#e5454c", "#12a37f"];
+  document.addEventListener("input", (e) => {
+    const x = e.target.closest && e.target.closest("#wiz [data-wzct],#wiz [data-wzce]");
+    if (!x || !E) return;
+    const d = x.dataset;
+    if (d.wzct !== void 0) E.cols[+d.wzct].title = x.value;
+    else E.cols[+d.wzce].emoji = x.value;
+    change2();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && WZ && $("#modal").hidden) wizClose2();
   });
