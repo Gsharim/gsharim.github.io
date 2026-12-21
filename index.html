@@ -5698,6 +5698,15 @@ html body .asz{font-weight:800;color:#2f3a40;text-align:end;font-variant-numeric
 html body .asz.sm{font-size:14px;font-weight:700;min-width:62px}
 @media(max-width:700px){html body .asr{grid-template-columns:1fr auto}html body .asbar{grid-column:1/-1;order:3}}
 @media(min-width:1001px){html body .page-banner>.wrap,html body .portal-welcome>.wrap,html body #home .hero3 .h3row{max-width:1000px!important;margin-inline:auto!important;box-sizing:border-box}html body .portal-welcome-inner{max-width:1000px!important;margin-inline:auto!important}}
+
+/* one window width: fixed per device, never content-driven */
+html body #modal .sheet{box-sizing:border-box!important;width:min(520px,calc(100vw - 32px))!important;min-width:0!important;max-width:calc(100vw - 32px)!important;margin-inline:auto!important}
+html body #modal .sheet.card-action-sheet,html body #modal .sheet.ask-sheet{width:min(440px,calc(100vw - 32px))!important}
+html body #modal .sheet.wide,html body #modal .sheet.setsheet{width:min(760px,calc(100vw - 32px))!important}
+html body #modal .sheet:has(.ngm){width:min(1100px,94vw)!important}
+html body #modal .sheet.media-sheet{width:min(760px,calc(100vw - 32px))!important}
+html body #modal .sheet.print-sheet{width:min(960px,calc(100vw - 32px))!important}
+@media(max-width:600px){html body #modal .sheet,html body #modal .sheet[class],html body #modal .sheet:has(.ngm){width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important}}
 </style>
 </body>
 </html>
