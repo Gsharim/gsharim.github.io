@@ -5784,6 +5784,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const upd = () => {
       if (chk) chk.hidden = !!tray.querySelector(".dr") || S.won;
     };
+    if (tray) {
+      const fit = () => {
+        if (!tray.isConnected) return removeEventListener("resize", fit);
+        tray.style.maxHeight = "";
+        const r = tray.getBoundingClientRect(), room = innerHeight - r.top - 22;
+        if (r.height > room) tray.style.maxHeight = Math.max(140, room) + "px";
+      };
+      requestAnimationFrame(() => requestAnimationFrame(fit));
+      addEventListener("resize", fit);
+    }
     const place = (el, t, quiet) => {
       cfg.body(t).append(el);
       el.classList.add("good", "done");
@@ -11820,8 +11830,46 @@ ${printCSS}</style>
             }
           }
         }
-        x.fillStyle = it.color || "#dff3ff";
-        x.fillRect(0, 0, W, H2);
+        {
+          const base = it.color || "#dff3ff", gr = x.createLinearGradient(0, 0, W, H2);
+          gr.addColorStop(0, wzMix2(base.length === 7 ? base : "#dff3ff", "#ffffff", 0.55));
+          gr.addColorStop(1, wzMix2(base.length === 7 ? base : "#dff3ff", "#1c4f7a", 0.18));
+          x.fillStyle = gr;
+          x.fillRect(0, 0, W, H2);
+          let sd = 0;
+          for (const ch of String(it.emoji || "x")) sd = sd * 31 + ch.codePointAt(0) >>> 0;
+          const rnd = () => (sd = sd * 1103515245 + 12345 >>> 0) / 4294967296;
+          x.save();
+          x.globalAlpha = 0.16;
+          x.strokeStyle = "#ffffff";
+          x.lineWidth = Math.max(W, H2) / 40;
+          for (let d = -H2; d < W; d += Math.max(W, H2) / 9) {
+            x.beginPath();
+            x.moveTo(d, 0);
+            x.lineTo(d + H2, H2);
+            x.stroke();
+          }
+          x.restore();
+          const PAL = ["#ff8fb1", "#ffd166", "#7bdff2", "#b2f7a1", "#cdb4ff", "#ffb38a", "#8ecbff"];
+          for (let i = 0; i < Math.max(14, cols * rows * 2); i++) {
+            x.globalAlpha = 0.55 + rnd() * 0.35;
+            x.fillStyle = PAL[i % PAL.length];
+            const r = (8 + rnd() * 26) * Math.max(W, H2) / 720, cx = rnd() * W, cy = rnd() * H2;
+            x.beginPath();
+            if (i % 3 === 0) {
+              for (let k = 0; k < 10; k++) {
+                const a = k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r;
+                x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+              }
+            } else x.arc(cx, cy, r, 0, 7);
+            x.fill();
+          }
+          x.globalAlpha = 1;
+          x.fillStyle = "rgba(255,255,255,.55)";
+          x.beginPath();
+          x.ellipse(W / 2, H2 / 2 + H2 * 0.05, Math.min(W, H2) * 0.42, Math.min(W, H2) * 0.42, 0, 0, 7);
+          x.fill();
+        }
         x.font = `${Math.min(W, H2) * 0.72}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
         x.textAlign = "center";
         x.textBaseline = "middle";
@@ -11832,6 +11880,27 @@ ${printCSS}</style>
       const show3 = () => __async(null, null, function* () {
         const it = ims[pi], url = yield sq(it);
         if (!S.g || S.g !== g) return;
+        let sig = [];
+        try {
+          const im = yield loadI(url), c2 = document.createElement("canvas");
+          c2.width = cols * 8;
+          c2.height = rows * 8;
+          const y = c2.getContext("2d");
+          y.drawImage(im, 0, 0, c2.width, c2.height);
+          const d = y.getImageData(0, 0, c2.width, c2.height).data;
+          for (let k = 0; k < n; k++) {
+            const cx = k % cols * 8, cy = Math.floor(k / cols) * 8;
+            let h = "";
+            for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 8; xx++) {
+              const o = ((cy + yy) * c2.width + cx + xx) * 4;
+              h += (d[o] >> 4).toString(16) + (d[o + 1] >> 4).toString(16) + (d[o + 2] >> 4).toString(16);
+            }
+            sig[k] = h;
+          }
+        } catch (e) {
+          sig = [];
+        }
+        const same = (a, b) => a === b || sig.length && sig[a] === sig[b];
         const bg = (k) => `background-image:url('${url}');background-size:${cols * 100}% ${rows * 100}%;background-position:${bp(k)}`;
         let ord = [...Array(n).keys()];
         if (n > 1) {
@@ -11863,21 +11932,24 @@ ${printCSS}</style>
           one: true,
           instant: true,
           body: (t) => t,
-          ok: (el, t) => el.dataset.k === t.dataset.s,
-          hint: (el) => st.querySelector(`.pzs[data-s="${el.dataset.k}"]`),
+          ok: (el, t) => same(+el.dataset.k, +t.dataset.s) && !t.querySelector(".pzp"),
+          hint: (el) => [...st.querySelectorAll(".pzs")].find((z) => same(+el.dataset.k, +z.dataset.s) && !z.querySelector(".pzp")) || st.querySelector(`.pzs[data-s="${el.dataset.k}"]`),
           onOk: () => {
             got++;
             if (got >= n) {
               S.done++;
               prog2();
-              st.querySelector(".pzb").classList.add("pzdone");
-              if (it.text) setTimeout(() => say2(it.text, true), 300);
+              setTimeout(() => {
+                var _a2;
+                return (_a2 = st.querySelector(".pzb")) == null ? void 0 : _a2.classList.add("pzdone");
+              }, 350);
+              if (it.text) setTimeout(() => say2(it.text, true), 500);
               setTimeout(() => {
                 if (S.g !== g) return;
                 pi++;
                 if (pi >= ims.length) win2();
                 else show3();
-              }, 1800);
+              }, 3e3);
             }
           }
         });
