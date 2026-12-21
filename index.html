@@ -3259,8 +3259,7 @@ function placeSurfaceReturn(){surfaceReturnRow.remove();surfaceReturnRow.hidden=
 function openPortal(){hush();aacEditing=false;renderPortal();show('portal')}
 function renderPortal(){
  portal.innerHTML=`<section class="portal-welcome" aria-labelledby="welcome-title"><i class="pw-bub b1" aria-hidden="true"></i><i class="pw-bub b2" aria-hidden="true"></i><i class="pw-bub b3" aria-hidden="true"></i><i class="pw-bub b4" aria-hidden="true"></i><svg class="pw-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22Q180 0 360 14T720 18T1080 8T1440 20V40Z" fill="#f2f7fb"/></svg><div class="wrap portal-welcome-inner"><div class="portal-welcome-copy"><span class="pw-hello">${AUTH?`שלום ${esc(firstName())}! 👋`:'ברוכים הבאים 👋'}</span><h1 id="welcome-title"><mark class="pw-hl a">לומדים ומשחקים</mark>.<br>מוצאים מילים ביחד.</h1><p>משחקים ולוחות תקשורת, בקצב שלכם.</p></div><div class="portal-welcome-art" aria-hidden="true"><svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="199" rx="132" ry="10" fill="#bddce6" opacity=".45"/><circle cx="181" cy="105" r="88" fill="#ffffff" opacity=".42"/><g transform="translate(48 55) rotate(-9 49 61)"><rect y="6" width="98" height="122" rx="20" fill="#b3d4e5"/><rect width="98" height="122" rx="20" fill="white"/><path d="M48 37c-21-15-37 9-27 30 7 17 18 20 27 15 11 5 22 2 28-15 10-21-7-45-28-30" fill="#ff746f"/><path d="M49 37q-2-16 10-20" stroke="#6d7052" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 29q18-18 24-7-2 14-24 7" fill="#79bd60"/><rect x="24" y="96" width="50" height="5" rx="2.5" fill="#d0e2eb"/></g><g transform="translate(185 30) rotate(7 60 49)"><path d="M18 5h87q15 0 15 15v57q0 15-15 15H60L38 110V92H18Q3 92 3 77V20Q3 5 18 5" fill="#b6d4aa"/><path d="M18 0h87q15 0 15 15v57q0 15-15 15H60l-22 18V87H18Q3 87 3 72V15Q3 0 18 0" fill="white"/><g fill="#7faf6b"><circle cx="37" cy="44" r="6"/><circle cx="62" cy="44" r="6"/><circle cx="87" cy="44" r="6"/></g></g><g transform="translate(182 120) rotate(8 36 36)"><rect y="5" width="74" height="74" rx="20" fill="#dcc290"/><rect width="74" height="74" rx="20" fill="#ffe4a5"/><circle cx="25" cy="29" r="3" fill="#745d3a"/><circle cx="49" cy="29" r="3" fill="#745d3a"/><path d="M24 43q13 15 26 0" stroke="#745d3a" stroke-width="4" fill="none" stroke-linecap="round"/></g><g fill="#f4c75d"><path d="m32 30 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/><path d="m313 130 3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g><circle cx="146" cy="24" r="4" fill="#80bfcd"/><circle cx="290" cy="183" r="5" fill="#b7c5ea"/><path d="m318 56 8-7M28 151l9 5" stroke="#80bfcd" stroke-width="5" stroke-linecap="round"/></svg></div></div></section><div class="wrap surface-wrap"><h2 class="portal-section-title">מה נעשה היום?</h2><div class="portal-choices">
- <button class="portal-choice portal-games" data-enter="games"><div class="portal-art" aria-hidden="true">${uniqArt(CATEGORY_ART[0])}</div><span><b>משחקים</b><small>יוצרים, מתאימים ומשחקים ביחד</small></span><span class="portal-chevron" aria-hidden="true">${ic('back')}</span></button>
- <button class="portal-choice portal-communication" data-enter="aac"><div class="portal-art portal-chat" aria-hidden="true"><span>💬</span><span class="portal-small-card portal-smile">😊</span><span class="portal-small-card portal-wave">👋</span></div><span><b>לוח תקשורת</b><small>בוחרים תמונה או מילה כדי להגיד מה מרגישים ומה צריכים</small></span><span class="portal-chevron" aria-hidden="true">${ic('back')}</span></button></div>${renderShortcuts()}</div>`;
+ ${[['games','#e4f5ff','#1cb0f6',(()=>{try{return sectionArt('new')}catch(e){return '<span style="font-size:80px">🎲</span>'}})(),'משחקים','יוצרים משחק ומשחקים בכיתה'],['aac','#ebf8e1','#58cc02','','לוח תקשורת','מילים ותמונות כדי לומר מה צריכים'],['community','#f4ebff','#a560e8','','קהילת המורים','משחקים ורעיונות ממורות אחרות']].map(([k,bg,c,art,t,d],n)=>`<button class="pcard" data-enter="${k}" style="--pc-bg:${bg};--pc:${c};animation-delay:${n*.08}s"><span class="pcard-art" aria-hidden="true">${k==='aac'?`<span class="pcard-chat"><span>💬</span><span class="pc-s1">😊</span><span class="pc-s2">👋</span><span class="pc-s3">🍎</span></span>`:k==='community'?`<span class="pcard-chat"><span>👩‍🏫</span><span class="pc-s1">💡</span><span class="pc-s2">⭐</span><span class="pc-s3">🎲</span></span>`:art}</span><span class="pcard-t"><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>${renderShortcuts()}</div>`;
 }
 portal.addEventListener('click',e=>{
  const page=e.target.closest('[data-shortcut-page]');if(page){const direction=page.dataset.shortcutPage;shortcutPage+=+direction;portal.querySelector('.shortcut-section').outerHTML=renderShortcuts();const next=portal.querySelector('[data-shortcut-page="'+direction+'"]');(next&&!next.disabled?next:portal.querySelector('[data-shortcut]'))?.focus({preventScroll:true});return}
@@ -3274,6 +3273,7 @@ portal.addEventListener('click',e=>{
  const target=e.target.closest('[data-enter]')?.dataset.enter;
  if(target==='games')navigateSite('games',{tab:'home'})
  if(target==='aac')navigateSite('boards')
+ if(target==='community')navigateSite('community')
 });
 function categoryBanner(category,index){
  const tones=[['#e4f4ff','#168bc4'],['#e8f5df','#479b24'],['#fff2d7','#b67b00'],['#f1e9ff','#8754c6'],['#ffe8ee','#c6577b'],['#e2f5f1','#258b78']];
@@ -6325,6 +6325,22 @@ html body .pvtitle{font-size:20px!important;font-weight:800;letter-spacing:.2px}
 .hp.hp-fwd .page-banner,.hp.hp-back .page-banner{animation:wzpop .5s backwards}
 .sharepick{grid-template-columns:repeat(2,1fr)}@media(min-width:1100px){.sharepick{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.hp.hp-fwd,.hp.hp-back,.wz-in,.wz-ty,.sp-t,.sp-panel,#editor .its>[data-rid]{animation:none!important}}
+
+html body .portal-choices{display:flex!important;flex-wrap:wrap;justify-content:center;gap:22px!important;grid-template-columns:none!important}
+.pcard{width:min(300px,100%);display:flex;flex-direction:column;border:2px solid #e3edf3;border-bottom-width:6px;border-radius:28px;background:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;text-align:center;transition:transform .2s,box-shadow .2s,border-color .2s;animation:wzpop .5s backwards}
+.pcard:hover,.pcard:focus-visible{transform:translateY(-6px) rotate(-.5deg);border-color:var(--pc);box-shadow:0 16px 34px color-mix(in srgb,var(--pc) 22%,transparent)}
+.pcard-art{display:grid;place-items:center;height:190px;background:radial-gradient(circle at 50% 40%,#fff 0,var(--pc-bg) 70%);position:relative;overflow:hidden}
+.pcard-art>svg{width:92%;height:auto;transition:transform .35s}
+.pcard:hover .pcard-art>svg{transform:scale(1.07) rotate(-2deg)}
+.pcard-chat{position:relative;width:170px;height:150px}
+.pcard-chat>span{position:absolute;display:grid;place-items:center;background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.06),0 10px 20px rgba(0,0,0,.08);transition:transform .35s}
+.pcard-chat>span:first-child{inset:22px 30px 22px 30px;font-size:64px;border-radius:30px}
+.pc-s1,.pc-s2,.pc-s3{width:52px;height:52px;font-size:30px}
+.pc-s1{top:0;left:0;transform:rotate(-10deg)}.pc-s2{top:6px;right:-4px;transform:rotate(9deg)}.pc-s3{bottom:-2px;left:56px;transform:rotate(4deg)}
+.pcard:hover .pc-s1{transform:rotate(-18deg) translate(-6px,-6px)}.pcard:hover .pc-s2{transform:rotate(16deg) translate(6px,-6px)}.pcard:hover .pc-s3{transform:translateY(6px) scale(1.1)}
+.pcard-t{padding:16px 16px 20px;display:flex;flex-direction:column;gap:4px}
+.pcard-t b{font-size:24px;color:#22313b}.pcard-t small{color:#6b7b87;font-size:15px}
+@media(max-width:700px){.pcard{width:calc(50% - 8px)}.pcard-art{height:130px}.pcard-chat{transform:scale(.72)}.pcard-t b{font-size:18px}.pcard-t small{font-size:13px}html body .portal-choices{gap:14px!important}}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
