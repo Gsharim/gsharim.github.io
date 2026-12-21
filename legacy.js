@@ -2383,7 +2383,7 @@ var _a, _b, _c, _d, _e, _f;
       }
     })(), "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "\u05D9\u05D5\u05E6\u05E8\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7 \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05DB\u05D9\u05EA\u05D4"], ["aac", "#ebf8e1", "#58cc02", "", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05D5\u05DE\u05E8 \u05DE\u05D4 \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD"], ["community", "#f4ebff", "#a560e8", "", "\u05E7\u05D4\u05D9\u05DC\u05EA \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05E8\u05E2\u05D9\u05D5\u05E0\u05D5\u05EA \u05DE\u05DE\u05D5\u05E8\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05EA"]].map(([k, bg, c, art, t, d], n) => `<button class="pcard${k === "community" ? " comm-only" : ""}" data-enter="${k}" style="--pc-bg:${bg};--pc:${c};animation-delay:${n * 0.08}s"><span class="pcard-art" aria-hidden="true">${k === "aac" ? `<span class="pcard-chat"><span>\u{1F4AC}</span><span class="pc-s1">\u{1F60A}</span><span class="pc-s2">\u{1F44B}</span><span class="pc-s3">\u{1F34E}</span></span>` : k === "community" ? `<span class="pcard-chat"><span>\u{1F469}\u200D\u{1F3EB}</span><span class="pc-s1">\u{1F4A1}</span><span class="pc-s2">\u2B50</span><span class="pc-s3">\u{1F3B2}</span></span>` : art}</span><span class="pcard-t"><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>${renderShortcuts2()}</div>`;
   }, categoryBanner2 = function(category, index) {
-    const tones = [["#e4f4ff", "#168bc4"], ["#e8f5df", "#479b24"], ["#fff2d7", "#b67b00"], ["#f1e9ff", "#8754c6"], ["#ffe8ee", "#c6577b"], ["#e2f5f1", "#258b78"]];
+    const tones = AAC_TONES;
     const [bg, ink] = tones[index % tones.length], own = safeSrc(category.img) || category.emoji && category.emoji !== "\u{1F4AC}", items = category.items.filter((item) => (item.img || item.emoji) && !(own && (item.img ? item.img === category.img : item.emoji === category.emoji))).slice(0, own ? 3 : 4);
     const cells = own ? [category, ...items.slice(0, 3)] : items;
     return `<span class="category-banner-art ${cells.length > 1 ? "has-mosaic" : ""}" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true">${cells.length > 1 ? `<span class="category-mosaic n${cells.length}">${cells.map((item, k) => `<i class="${own && k === 0 ? "is-main" : ""}">${boardVisual2(item)}</i>`).join("")}</span>` : `<span class="category-main-icon">${boardVisual2(cells[0] || category)}</span>`}</span><span class="category-banner-label"><b>${boardLabel2(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic("back")}</span></span>`;
@@ -2399,7 +2399,7 @@ var _a, _b, _c, _d, _e, _f;
     }
     return result;
   }, aacCategoryTile2 = function(category, index) {
-    return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" aria-label="${esc(category.text)}">${categoryBanner2(category, index)}</button>${aacEditing ? `<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA ${esc(category.text)}">${ic("edit")}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}</div>`;
+    return `<div class="aac-tile-wrap"><button class="aac-tile" data-aac-category="${esc(category.id)}" style="--pc:${AAC_TONES[index % 6][1]};--pc-bg:${AAC_TONES[index % 6][0]}" aria-label="${esc(category.text)}">${categoryBanner2(category, index)}</button>${aacEditing ? `<button class="aac-category-edit" data-aac-category-edit="${esc(category.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA ${esc(category.text)}">${ic("edit")}</button><button class="aac-drag" data-aac-drag="${esc(category.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(category.text)}"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}</div>`;
   }, cancelBoardTypingQueue2 = function() {
     aacTypingEpoch++;
     aacTypingQueue = [];
@@ -3095,7 +3095,7 @@ var _a, _b, _c, _d, _e, _f;
       const cs = E.cols;
       const ok = cs.filter((c) => (c.title || "").trim()).length >= 2;
       body = `<h2 class="wz-h">\u05DE\u05D4 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA?</h2><p class="wz-p">\u05E7\u05D5\u05D3\u05DD \u05DE\u05D2\u05D3\u05D9\u05E8\u05D9\u05DD \u05DC\u05D0\u05D9\u05DC\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05DE\u05DE\u05D9\u05D9\u05E0\u05D9\u05DD, \u05DC\u05DE\u05E9\u05DC "\u05D1\u05E8\u05D9\u05D0" \u05D5"\u05E4\u05D7\u05D5\u05EA \u05D1\u05E8\u05D9\u05D0". \u05D0\u05EA \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05E0\u05D5\u05E1\u05D9\u05E3 \u05D1\u05E9\u05DC\u05D1 \u05D4\u05D1\u05D0. \u05D0\u05E4\u05E9\u05E8 2 \u05E2\u05D3 6 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA.</p>
-  <div class="wz-cols">${cs.map((c, i) => `<div class="wz-col-row" style="--cc:${c.color}"><button class="wz-cdot" data-wzcc="${i}" aria-label="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2" title="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2"></button><input class="inp wz-cemo" data-wzce="${i}" maxlength="4" value="${esc(c.emoji || "")}" placeholder="\u{1F642}" aria-label="\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}"><input class="inp" data-wzct="${i}" maxlength="30" value="${esc(c.title)}" placeholder="\u05E9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4" aria-label="\u05E9\u05DD \u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}">${cs.length > 2 ? `<button class="btn w sm" data-wzcx="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA \u05E7\u05D1\u05D5\u05E6\u05D4">\u2715</button>` : ""}</div>`).join("")}</div>
+  <div class="wz-cols">${cs.map((c, i) => `<div class="wz-col-row" style="--cc:${c.color}"><button class="wz-cdot" data-wzcc="${i}" aria-label="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2" title="\u05D4\u05D7\u05DC\u05E4\u05EA \u05E6\u05D1\u05E2"></button><button class="wz-cface" data-wzcf="${i}" aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4, \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF">${c.img ? `<img src="${esc(c.img)}" alt="">` : `<span>${esc(c.emoji || "\u{1F642}")}</span>`}<i aria-hidden="true">\u270E</i></button><input class="inp" data-wzct="${i}" maxlength="30" value="${esc(c.title)}" placeholder="\u05E9\u05DD \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4" aria-label="\u05E9\u05DD \u05E7\u05D1\u05D5\u05E6\u05D4 ${i + 1}">${cs.length > 2 ? `<button class="btn w sm" data-wzcx="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA \u05E7\u05D1\u05D5\u05E6\u05D4">\u2715</button>` : ""}</div>`).join("")}</div>
   ${cs.length < 6 ? `<button class="btn w sm" data-wzca>\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4</button>` : ""}`;
       foot = `<button class="btn g wz-next" data-wz="next" ${ok ? "" : "disabled"}>\u05D4\u05D1\u05D0</button>${ok ? "" : '<span class="wz-why">\u05E6\u05E8\u05D9\u05DA \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05E2\u05DD \u05E9\u05DD</span>'}`;
     } else if (k === "assign") {
@@ -3104,7 +3104,7 @@ var _a, _b, _c, _d, _e, _f;
       body = `<h2 class="wz-h">\u05DC\u05D0\u05D9\u05D6\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D4 \u05DB\u05DC \u05E4\u05E8\u05D9\u05D8 \u05E9\u05D9\u05D9\u05DA?</h2><p class="wz-p">\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4 \u05DC\u05D9\u05D3 \u05DB\u05DC \u05E4\u05E8\u05D9\u05D8. \u05D6\u05D5 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05D4\u05D9\u05DC\u05D3 \u05E6\u05E8\u05D9\u05DA \u05DC\u05DE\u05E6\u05D5\u05D0.</p>
   <div class="wz-assign">${its.map((it) => {
         const i = E.items.indexOf(it);
-        return `<div class="wz-arow"><span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span><div class="wz-chips">${cs.map((c) => `<button class="wz-chip ${it.col === c.id ? "on" : ""}" style="--cc:${c.color}" data-wzas="${i}" data-c="${c.id}">${esc((c.emoji ? c.emoji + " " : "") + c.title)}</button>`).join("")}</div></div>`;
+        return `<div class="wz-arow"><span class="wz-it">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<em>${esc(it.emoji || it.e || "")}</em>`}<small>${esc(it.text || "")}</small></span><div class="wz-chips">${cs.map((c) => `<button class="wz-chip ${it.col === c.id ? "on" : ""}" style="--cc:${c.color}" data-wzas="${i}" data-c="${c.id}">${c.img ? `<img class="wz-cim" src="${esc(c.img)}" alt="">` : esc(c.emoji || "")} ${esc(c.title)}</button>`).join("")}</div></div>`;
       }).join("")}</div>`;
       foot = `<button class="btn g wz-next" data-wz="next" ${miss3 ? "disabled" : ""}>\u05D4\u05D1\u05D0</button>${miss3 ? `<span class="wz-why">\u05E0\u05E9\u05D0\u05E8\u05D5 ${miss3} \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D1\u05DC\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4</span>` : ""}`;
     } else if (k === "look") {
@@ -3164,9 +3164,17 @@ var _a, _b, _c, _d, _e, _f;
     const w = $("#wiz");
     wzDemoHide2();
     {
-      const x = e.target.closest("[data-wzcc],[data-wzcx],[data-wzca],[data-wzas]");
+      const x = e.target.closest("[data-wzcc],[data-wzcx],[data-wzca],[data-wzas],[data-wzcf]");
       if (x) {
         const d = x.dataset;
+        if (d.wzcf !== void 0) {
+          const c = E.cols[+d.wzcf];
+          mediaModal2("items.0", { game: { type: "flash", items: [c], folder: "\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA" }, onChange: () => {
+            if (c.img) c.emoji = "";
+            change2();
+          } });
+          return;
+        }
         if (d.wzcc !== void 0) {
           const i = +d.wzcc;
           E.cols[i].color = P[(P.indexOf(E.cols[i].color) + 1) % P.length];
@@ -7711,6 +7719,7 @@ var _a, _b, _c, _d, _e, _f;
     if (target === "aac") navigateSite2("boards");
     if (target === "community") navigateSite2("community");
   });
+  const AAC_TONES = [["#e4f4ff", "#168bc4"], ["#e8f5df", "#479b24"], ["#fff2d7", "#b67b00"], ["#f1e9ff", "#8754c6"], ["#ffe8ee", "#c6577b"], ["#e2f5f1", "#258b78"]];
   let aacTypingQueue = [], aacTypingReading = false, aacTypingEpoch = 0;
   function enqueueBoardWords(text) {
     return __async(this, null, function* () {
@@ -8719,11 +8728,10 @@ var _a, _b, _c, _d, _e, _f;
   const WZ_LBL = { groups: "\u05D4\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA", assign: "\u05DC\u05D0\u05D9\u05D6\u05D5 \u05E7\u05D1\u05D5\u05E6\u05D4?", game: "\u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", type: "\u05E1\u05D5\u05D2 \u05D4\u05DE\u05E9\u05D7\u05E7", content: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD", look: "\u05E8\u05E7\u05E2 \u05D5\u05E6\u05D1\u05E2\u05D9\u05DD", opts: "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA", name: "\u05E9\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7" };
   const WZ_GC = ["#1899d6", "#a560e8", "#e08600", "#46a302", "#e5454c", "#12a37f"];
   document.addEventListener("input", (e) => {
-    const x = e.target.closest && e.target.closest("#wiz [data-wzct],#wiz [data-wzce]");
+    const x = e.target.closest && e.target.closest("#wiz [data-wzct]");
     if (!x || !E) return;
     const d = x.dataset;
-    if (d.wzct !== void 0) E.cols[+d.wzct].title = x.value;
-    else E.cols[+d.wzce].emoji = x.value;
+    E.cols[+d.wzct].title = x.value;
     change2();
   });
   document.addEventListener("keydown", (e) => {
