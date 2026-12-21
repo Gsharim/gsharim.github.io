@@ -3008,9 +3008,12 @@ function saveBoard(fn,options={}){
  if(options.prefetch!==false)for(const text of new Set(categories.flatMap(c=>[c.text,...c.items.map(i=>i.text)])))if(!previous.has(text))prepareBoardTranslations(text);
  writeBoard({...aacBoard(),version:1,defaultsVersion:3,categories});renderBoard();
 }
+const emojiOK=(()=>{const cache=new Map();let cx=null,tofu='',base=0;const draw=e=>{cx.clearRect(0,0,64,32);cx.fillText(e,2,24);return cx.canvas.toDataURL()};return e=>{if(!e)return false;if(cache.has(e))return cache.get(e);let ok=true;try{if(!cx){const c=document.createElement('canvas');c.width=64;c.height=32;cx=c.getContext('2d');cx.font='24px sans-serif';cx.textBaseline='alphabetic';tofu=draw('\u{10FFFE}');base=cx.measureText('\u{1F600}').width}
+if(!/^[\x00-\x7f]*$/.test(e)){const w=cx.measureText(e).width;if(w>base*1.45||draw(e)===tofu)ok=false}}catch(x){}cache.set(e,ok);return ok}})();
 function boardVisual(o){
+ o=o.emoji&&!emojiOK(o.emoji)?{...o,emoji:''}:o;
  if(o.plain&&!safeSrc(o.img))return '';
- return safeSrc(o.img)?(/^https:\/\/static\.arasaac\.org\//.test(o.img)?`<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji||'')}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`:`<img src="${esc(o.img)}" alt="">`):`<span aria-hidden="true">${esc(o.emoji||'💬')}</span>`;
+ return safeSrc(o.img)?(/^https:\/\/static\.arasaac\.org\//.test(o.img)?`<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji||'')}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`:`<img src="${esc(o.img)}" alt="">`):o.emoji?`<span aria-hidden="true">${esc(o.emoji)}</span>`:`<span aria-hidden="true">💬</span>`;
 }
 /* ---------- home shortcuts ---------- */
 let shortcutEditing=false;
@@ -3343,7 +3346,7 @@ async function parseTouchChat(file){
   for(const page of kept){
    const list=boxes.get(page.id)||[];if(!list.length)continue;
    const unitX=Math.min(...list.map(b=>(b.w||10000)/Math.max(1,b.cols||1))),unitY=Math.min(...list.map(b=>(b.h||10000)/Math.max(1,b.rws||1)));
-   const cols=Math.max(1,Math.min(20,Math.round(10000/unitX))),rws=Math.max(1,Math.min(30,Math.round(10000/unitY))),layout=new Array(cols*rws).fill(null),items=[];let n=0;
+   const cols=Math.max(1,Math.min(20,Math.round(10000/unitX))),rws=Math.max(1,Math.min(30,Math.round(10000/unitY))),layout=new Array(cols*rws).fill(null),items=[];let n=0,cols_=0;
    for(const box of list){const bc=Math.max(1,box.cols||1),cw=(box.w||10000)/bc,ch=(box.h||10000)/Math.max(1,box.rws||1);
     for(const c of (cells.get(box.box)||[]).sort((a,b)=>a.loc-b.loc)){
      if(c.visible===0)continue;const gx=Math.round(((box.x||0)+(c.loc%bc)*cw)/unitX),gy=Math.round(((box.y||0)+Math.floor(c.loc/bc)*ch)/unitY),at=gy*cols+(cols-1-gx),drop=()=>{if(gx<cols&&gy<rws&&layout[at]===null)layout[at]='skip'};const acts=actions.get(c.res)||[],t=target(c.res),label=String(c.label||'').replace(/\s*\/\/\s*/g,' ').trim(),message=String(c.message||'').replace(/\s*\/\/\s*/g,' ').trim();
@@ -3353,15 +3356,16 @@ async function parseTouchChat(file){
      const text=(label||message).slice(0,100),img=images.get(c.sym)||'';if(!text&&!img&&!t)continue;
      const item={id:catId.get(page.id)+'-'+(n++),text:text||(t?tcName(t.name):'תמונה'),speech:message&&message!==text?message.slice(0,300):'',emoji:'',img};
      if(t){if(catId.has(t.id))item.targetCategory=catId.get(t.id);}
-     if(img)photos++;else{const e=emojiFor(text||message,map);if(e){item.emoji=e;matched++}else item.plain=true}
+     if(img)photos++;else{const e0=emojiFor(text||message,map),e=emojiOK(e0)?e0:'';if(e){item.emoji=e;matched++}else item.plain=true}
      words++;items.push(item);
      if(gx<cols&&gy<rws&&layout[at]===null)layout[at]=item.id;
     }}
    for(let r=0;r<rws;r++){const row=layout.slice(r*cols,(r+1)*cols);if(!row.includes('skip'))continue;const kept=row.filter(x=>x!=='skip');while(kept.length<cols)kept.push(null);layout.splice(r*cols,cols,...kept)}
    for(let r=Math.ceil(layout.length/cols)-1;r>=0;r--)if(layout.slice(r*cols,(r+1)*cols).every(x=>x===null))layout.splice(r*cols,cols);
-   let end=layout.length;while(end>0&&layout.slice(Math.max(0,end-cols),end).every(x=>x===null))end-=cols;
+   {const f=layout.filter(x=>x&&x!=='skip');if(f.length&&f.length<layout.length*.6){const nc=Math.min(cols,Math.max(3,Math.ceil(Math.sqrt(f.length*1.6))));layout.length=0;layout.push(...f);while(layout.length%nc)layout.push(null);cols_=nc}}
+   let end=layout.length;while(end>0&&layout.slice(Math.max(0,end-(cols_||cols)),end).every(x=>x===null))end-=(cols_||cols);
    const name=page.id===start.id?(vars.Name||'TouchChat'):(tcName(page.name)||'דף');
-   categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:emojiFor(name,map)||'💬',img:'',items,layout:layout.slice(0,Math.max(cols,end)),columns:cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
+   categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:(emojiOK(emojiFor(name,map))&&emojiFor(name,map))||'💬',img:'',items,layout:layout.slice(0,Math.max(cols_||cols,end)),columns:cols_||cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
   }
   if(!words||!categories.some(c=>c.items.length))throw Error('לא נמצאו מילים לייבוא בקובץ הזה.');
   for(let i=categories.length-1;i>0;i--)if(!categories[i].items.length)categories.splice(i,1);
@@ -3538,7 +3542,7 @@ function faces(g){
 }
 /* ---------- mini game previews for cards ---------- */
 const MVE=['🍎','🐶','⭐','🚗','🌸','🎈','🐱','🍌'];
-function mv(o,cls='mvc'){const s=o&&safeSrc(o.img);return `<span class="${cls}">${s?`<img src="${esc(s)}" alt="" loading="lazy">`:o&&o.emoji?`<span class="mve">${esc(o.emoji)}</span>`:`<span class="mvt">${esc(String(o&&o.text||'').slice(0,10))}</span>`}</span>`}
+function mv(o,cls='mvc'){const s=o&&safeSrc(o.img);return `<span class="${cls}">${s?`<img src="${esc(s)}" alt="" loading="lazy">`:o&&o.emoji&&emojiOK(o.emoji)?`<span class="mve">${esc(o.emoji)}</span>`:`<span class="mvt">${esc(String(o&&o.text||'').slice(0,10))}</span>`}</span>`}
 function miniViz(g){
  const its=(g.items||[]).filter(hasFace),vis=(g.items||[]).filter(hasVis),pick=(a,n)=>{const r=[];for(let i=0;i<n;i++)r.push(a.length?a[i%a.length]:{emoji:MVE[i%MVE.length]});return r};
  const V=pick(vis.length?vis:its,8),T2=pick(its,6),t=g.type;
