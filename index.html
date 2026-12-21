@@ -254,7 +254,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
   <div class="tact"><button class="acct loc" id="acct"><span class="av">?</span><span>שמירה בדפדפן</span></button><button class="btn w sm" id="b-media" hidden>האחסון שלי</button><button class="btn w ic setb" id="b-set" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </div></header>
 
-<main id="home"><div class="game-navigation"><div class="wrap"><nav class="mainnav" id="htabs" role="tablist" aria-label="בתוך אזור המשחקים">
+<main id="home" hidden><div class="game-navigation"><div class="wrap"><nav class="mainnav" id="htabs" role="tablist" aria-label="בתוך אזור המשחקים">
    <button role="tab" data-ht="home"><span class="nvl">סקירה</span></button>
    <button role="tab" data-ht="mine"><span class="nvl">המשחקים שלי</span><i class="cnt" id="cnt-mine"></i></button>
    <button role="tab" data-ht="tpl"><span class="nvl">תבניות</span></button>
@@ -2920,11 +2920,12 @@ const portal=document.createElement('main');portal.id='portal';portal.hidden=tru
 const aac=document.createElement('main');aac.id='aac';aac.hidden=true;document.body.append(aac);
 const communityPage=document.createElement('main');communityPage.id='community';communityPage.hidden=true;const legacyCommunity=$('#home .hp[data-hp="comm"]');if(legacyCommunity){legacyCommunity.classList.add('show');communityPage.append(legacyCommunity)}document.body.append(communityPage);
 const SITE_PAGES=[['home','בית','home','#site-home'],['games','משחקים','gamepad','#games'],['boards','לוחות תקשורת','chat','#boards'],['community','קהילה','people','#community'],['admin','ניהול','flag','#admin']];
-function siteFilledIcon(icon){const shapes={home:'<path d="M3 10 12 2l9 8v10a2 2 0 0 1-2 2h-5v-8h-4v8H5a2 2 0 0 1-2-2Z"/>',gamepad:'<path d="M7 5h10c3 0 5 3 5 8s-1 7-3 7c-1.5 0-3-3-4-3H9c-1 0-2.5 3-4 3-2 0-3-2-3-7s2-8 5-8Z"/><path d="M6 11h6m-3-3v6" fill="none" stroke="white" stroke-width="2"/><circle cx="16" cy="10" r="1.2" fill="white"/><circle cx="19" cy="13" r="1.2" fill="white"/>',chat:'<path d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M7 8h10M7 13h7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>',people:'<circle cx="9" cy="7" r="4"/><circle cx="18" cy="9" r="3"/><path d="M1 21v-3a8 8 0 0 1 16 0v3Zm16-7a6 6 0 0 1 6 6v1h-4v-3a10 10 0 0 0-2-4Z"/>',flag:'<path d="M5 2h2v20H5Zm3 1h13l-3 5 3 5H8Z"/>'};return `<svg class="site-icon-filled" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${shapes[icon]||shapes.home}</svg>`}
+function siteIcon(icon,filled){const F=filled?' fill="currentColor"':'',D=filled?' stroke="#fff"':'',DF=filled?'#fff':'currentColor';const shapes={home:`<path${F} d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"/>`,gamepad:`<path${F} d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"/><path${D} d="M8 9.5v4M6 11.5h4"/><circle cx="15.5" cy="10.3" r="1.1" fill="${DF}" stroke="none"/><circle cx="17.7" cy="12.7" r="1.1" fill="${DF}" stroke="none"/>`,chat:`<path${F} d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path${D} d="M8 9h8M8 13h5"/>`,people:`<circle${F} cx="9" cy="8" r="3.5"/><path${F} d="M3 20v-.5a6 6 0 0 1 12 0v.5Z"/><circle${F} cx="17" cy="9" r="2.5"/><path${F} d="M17 14a4.5 4.5 0 0 1 4.5 4.5V20H17.5v-.5c0-2-.6-3.8-1.8-5.2A4.4 4.4 0 0 1 17 14Z"/>`,flag:`<path d="M5 3v18"/><path${F} d="M5 4h12l-2.5 4.5L17 13H5Z"/>`};return `<svg${filled?' class="site-icon-filled"':''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[icon]||shapes.home}</svg>`}
+function siteFilledIcon(icon){return siteIcon(icon,true)}
 function moveSelection(container,selector){if(!container||!container.offsetWidth)return;const active=container.querySelector(selector);if(!active)return;let marker=container.querySelector(':scope>.selection-marker');if(!marker){marker=document.createElement('span');marker.className='selection-marker';marker.setAttribute('aria-hidden','true');container.append(marker)}const box=container.getBoundingClientRect(),item=active.getBoundingClientRect();marker.style.width=item.width+'px';marker.style.height=item.height+'px';marker.style.transform=`translate(${item.left-box.left+container.scrollLeft}px,${item.top-box.top}px)`;requestAnimationFrame(()=>container.classList.add('selection-ready'))}
 function refreshSelections(){moveSelection($('#site-nav'),'a.on');moveSelection($('.community-types'),'button.on')}
 window.addEventListener('resize',()=>requestAnimationFrame(refreshSelections));document.fonts?.ready.then(()=>requestAnimationFrame(refreshSelections));
-function renderSiteNav(){const nav=$('#site-nav');nav.innerHTML=SITE_PAGES.map(([key,label,icon,href])=>`<a href="${href}" aria-label="${label}" title="${label}" data-site="${key}" ${key==='admin'&&!isAdmin()?'hidden':''}><span class="site-nav-icon" aria-hidden="true">${ic(icon)}${siteFilledIcon(icon)}</span><span class="site-nav-label">${label}</span>${key==='admin'?'<i class="nbadge" id="admbadge" hidden></i>':''}</a>`).join('');updateSiteNav()}
+function renderSiteNav(){const nav=$('#site-nav');nav.innerHTML=SITE_PAGES.map(([key,label,icon,href])=>`<a href="${href}" aria-label="${label}" title="${label}" data-site="${key}" ${key==='admin'&&!isAdmin()?'hidden':''}><span class="site-nav-icon" aria-hidden="true">${siteIcon(icon,false)}${siteIcon(icon,true)}</span><span class="site-nav-label">${label}</span>${key==='admin'?'<i class="nbadge" id="admbadge" hidden></i>':''}</a>`).join('');updateSiteNav()}
 function updateSiteNav(){const gameNav=$('.game-navigation');if(gameNav)gameNav.hidden=view!=='home'||HTAB==='admin';const active=view==='portal'?'home':view==='aac'?'boards':view==='community'?'community':view==='home'&&HTAB==='admin'?'admin':'games';document.querySelectorAll('#site-nav [data-site]').forEach(link=>{const on=link.dataset.site===active;link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});document.querySelectorAll('#htabs [data-ht="prog"]').forEach(button=>button.hidden=!logs.size);requestAnimationFrame(refreshSelections)}
 let siteNavigating=false;
 function navigateSite(section,options={}){
@@ -3383,7 +3384,7 @@ function setTab(t,scroll){if(t==='comm'&&!siteNavigating)return navigateSite('co
  if(scroll)window.scrollTo({top:0,behavior:'auto'})}
 $('#htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b)navigateSite('games',{tab:b.dataset.ht})});
 $('#b-new').onclick=()=>newGameModal();
-$('#home-link')?.addEventListener('click',e=>{e.preventDefault();if(!KIOSK)openPortal()});
+$('#home-link')?.addEventListener('click',e=>{e.preventDefault();if(!KIOSK)navigateSite('home')});
 const count=g=>['math','more','pattern','odd','vanish'].includes(g.type)?(+g.rounds||6):g.type==='clock'?g.items.length:g.items.filter(hasFace).length;
 function faces(g){
  const fs=[];for(const o of g.items){if(safeSrc(o.img))fs.push(`<span class="fx"><img src="${esc(safeSrc(o.img))}" alt=""></span>`);else if(o.emoji)fs.push(`<span class="fx">${esc(o.emoji)}</span>`);else if(o.text)fs.push(`<span class="fx t">${esc(o.text.slice(0,14))}</span>`);if(fs.length>=3)break}
@@ -5500,6 +5501,7 @@ async function start(hot){
  const emb=document.getElementById('emb');
  if(emb){try{const d=JSON.parse(emb.textContent);KIOSK=norm(d);document.body.classList.add('kiosk');if(d._pv){document.body.classList.add('pv');MUTE=true;window.addEventListener('message',pvMsg)}play(KIOSK,'kiosk');return}catch(e){}}
  renderAcct();startAccount();
+ if(!location.hash&&hot?.v!=='editor'){try{renderPortal()}catch(e){}show('portal')}
  await L.open();
  for(const g of await L.all('g'))if(g&&g.id&&g.type&&(!g._sp||!lastPath||g._sp===lastPath))games.set(g.id,g);
  for(const l of await L.all('log'))if(l&&l.id)logs.set(l.id,l);
@@ -5510,6 +5512,7 @@ async function start(hot){
  if(hot?.v!=='editor'&&!location.hash&&view==='home'){renderPortal();show('portal')}
  if(hot&&hot.v==='editor'&&hot.id&&games.get(hot.id))edit(games.get(hot.id));
  route();
+ if(!document.body.dataset.surface&&!KIOSK&&!S.g){renderPortal();show('portal')}
  renderAcct();refreshGate();
 
 }
