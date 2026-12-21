@@ -3714,7 +3714,7 @@ new ResizeObserver(moveNavIndicator).observe($('#htabs'));
 document.fonts?.ready.then(moveNavIndicator);renderSiteNav();
 function setTab(t,scroll){if(t==='comm'&&!siteNavigating)return navigateSite('community');if(t==='new'){newGameModal();return}if(t==='admin'){if(!isAdmin())t='home';else setTimeout(renderAdmin,0)}HTAB=t;document.body.dataset.htab=t;if(t==='comm')setTimeout(()=>commOpen(),0);if(t==='files')setTimeout(renderFiles,0);try{localStorage.setItem('mk_htab',t)}catch(e){}
  document.querySelectorAll('#htabs [data-ht]').forEach(b=>{const on=b.dataset.ht===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- document.querySelectorAll('.hp[data-hp]').forEach(p=>p.classList.toggle('show',p.dataset.hp===t));
+ {const ord=['home','mine','tpl','prog','files','comm','admin'],prev=document.body.dataset.htabPrev||t,dir=ord.indexOf(t)>=ord.indexOf(prev)?'hp-fwd':'hp-back';document.body.dataset.htabPrev=t;document.querySelectorAll('.hp[data-hp]').forEach(p=>{const on=p.dataset.hp===t;const was=p.classList.contains('show');p.classList.toggle('show',on);if(on&&!was&&prev!==t){p.classList.remove('hp-fwd','hp-back');void p.offsetWidth;p.classList.add(dir);setTimeout(()=>p.classList.remove(dir),600)}})}
  requestAnimationFrame(moveNavIndicator);refreshCardText();if(view==='home')placeSurfaceReturn();updateSiteNav();
  if(scroll)window.scrollTo({top:0,behavior:'auto'})}
 $('#htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b)navigateSite('games',{tab:b.dataset.ht})});
@@ -4367,6 +4367,7 @@ function editorHeading(page){
  return `<header class="maker-heading" style="--c:${T[E.type].c};--accent:var(--c)"><div class="maker-art" aria-hidden="true">${ART[E.type]}</div><h2 tabindex="-1">${heading}</h2>
  ${page==='content'?`<button class="maker-tune" data-tab="hub">${ic('palette')}עיצוב והגדרות<span aria-hidden="true" class="tune-arrow">${ic('back')}</span></button>`:page==='share'?'':`<button class="maker-return" data-tab="${parent}">${ic('back')}${parent==='hub'?'לכל ההגדרות':'חזרה לתוכן'}</button>`}</header>`;
 }
+let SHARE_OPEN=false,SHARE_SUB='';
 const TAB={
  hub(){return Object.entries(editorAreas).map(([k,[title,sub]])=>`<button class="area-link" data-tab="${k}"><span><b>${title}</b><small>${sub}</small></span><span aria-hidden="true" class="area-chevron">${ic('back')}</span></button>`).join('')},
  content(){
@@ -4434,14 +4435,16 @@ const TAB={
   const g=E,folders=[...new Set([...games.values()].map(x=>x.folder).filter(Boolean))],pr=problem(g);
   return `<p class="coach"><b>${pr?'לפני ההפעלה' :'המשחק מוכן להפעלה'}</b> ${pr?`${esc(pr)} <button class="btn w sm" data-tab="content">חזרה לתוכן</button>`:''}</p>
   <button class="btn g" data-a="play" ${pr?'disabled':''}>${ic('play')}הפעלה בכיתה</button>
-  ${sec('delivery','שליחה לתלמיד',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`,'קישור, קוד לסריקה או עותק להורדה')}
-  <div class="share-print"><button class="area-link" data-a="print" ${pr?'disabled':''}><span><b>שמירה והדפסה לכיתה</b><small>דף עבודה, כרטיסים לגזירה או קובץ Word לעריכה</small></span><span aria-hidden="true" class="area-chevron">${ic('back')}</span></button></div>
-  <details class="maker-extra"><summary>שימוש חוזר ושיתוף עם מורות</summary><div class="bigacts"><button class="bact" data-a="shortcut"><b>קיצור דרך לגשר</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button><button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button><button class="bact" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></details>
-  <details class="maker-extra"><summary>סידור בתיקייה</summary><div class="fld folder-field"><div class="h4r"><label for="game-folder">תיקייה ${g.kind==='template'?'לתבנית':'למשחק'} <small>(לא חובה)</small></label><button class="hb" data-help="folder" aria-label="למה לבחור תיקייה?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
+  <button class="sharebig ${SHARE_OPEN?'on':''}" data-a="shareopen"><span class="sharebig-i">${ic('link')}</span><span><b>שיתוף</b><small>שליחה לתלמידים, הדפסה, או שיתוף עם מורות</small></span></button>
+  ${SHARE_OPEN?`<div class="sharepick">${[['send','📲','שליחה לתלמידים','קישור, קוד לסריקה או קובץ'],['print','🖨️','שמירה והדפסה','דף עבודה, כרטיסים או Word'],['reuse','👩‍🏫','שיתוף עם מורות','קהילה, קיצור דרך, משחק אחר'],['folder','📁','סידור בתיקייה',g.folder?'בתיקייה: '+esc(g.folder):'לא בתיקייה']].map(([k,e,b,sm])=>`<button class="sp-t ${SHARE_SUB===k?'on':''}" data-ssub="${k}"><em>${e}</em><b>${b}</b><small>${sm}</small></button>`).join('')}</div>`:''}
+  <div class="sp-panel" ${SHARE_OPEN&&SHARE_SUB==='send'?'':'hidden'}>${sec('delivery','שליחה לתלמיד',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`,'קישור, קוד לסריקה או עותק להורדה')}</div>
+  <div class="sp-panel" ${SHARE_OPEN&&SHARE_SUB==='print'?'':'hidden'}><div class="share-print"><button class="area-link" data-a="print" ${pr?'disabled':''}><span><b>שמירה והדפסה לכיתה</b><small>דף עבודה, כרטיסים לגזירה או קובץ Word לעריכה</small></span><span aria-hidden="true" class="area-chevron">${ic('back')}</span></button></div></div>
+  <div class="sp-panel" ${SHARE_OPEN&&SHARE_SUB==='reuse'?'':'hidden'}><div class="bigacts"><button class="bact" data-a="shortcut"><b>קיצור דרך לגשר</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button><button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button><button class="bact" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></div>
+  <div class="sp-panel" ${SHARE_OPEN&&SHARE_SUB==='folder'?'':'hidden'}><div class="fld folder-field"><div class="h4r"><label for="game-folder">תיקייה ${g.kind==='template'?'לתבנית':'למשחק'} <small>(לא חובה)</small></label><button class="hb" data-help="folder" aria-label="למה לבחור תיקייה?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
   <div class="tipw" id="folder-explanation" hidden><div><div class="tip">${g.kind==='template'?'התיקייה מרכזת תבניות לפי נושא.':'בלשונית ״המשחקים שלי״ אפשר לבחור תיקייה ולראות יחד את כל המשחקים ששייכים אליה.'} אפשר לבחור שם קיים או להקליד שם חדש. גם אם משאירים את השדה ריק, ${g.kind==='template'?'התבנית נשמרת':'המשחק נשמר'}.</div></div></div>
-  ${inp('folder',g.folder,'למשל, רגשות','id="game-folder" list="fl-list"')}<datalist id="fl-list">${folders.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div></details>
+  ${folders.length?`<div class="fold-chips">${folders.map(f=>`<button class="fold-chip ${g.folder===f?'on':''}" data-fold="${esc(f)}">📁 ${esc(f)}</button>`).join('')}${g.folder?'<button class="fold-chip none" data-fold="">בלי תיקייה</button>':''}</div>`:''}${inp('folder',g.folder,'או שם של תיקייה חדשה, למשל רגשות','id="game-folder" list="fl-list"')}<datalist id="fl-list">${folders.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div></div>
 
-  <div class="secs">${sec('more','עוד פעולות',`<p class="hint">כל שינוי נשמר מעצמו. אפשר לבטל שינוי עם החץ למעלה.</p><div class="row">${g.kind==='template'?'':'<button class="btn w sm" data-a="astpl">שמירה כתבנית</button>'}<button class="btn w sm" data-a="dup">${ic('copy')}שכפול</button><button class="btn w sm" data-a="exp">ייצוא לגיבוי</button><button class="btn w sm" data-a="delg" style="color:var(--r)">${ic('del')}מחיקה</button></div>`,'תבנית, שכפול, גיבוי, מחיקה')}</div>
+  <div class="secs">${sec('more','עוד פעולות',`<p class="hint">כל שינוי נשמר מעצמו. אפשר לבטל שינוי עם החץ למעלה.</p><div class="row hscroll">${g.kind==='template'?'':'<button class="btn w sm" data-a="astpl">שמירה כתבנית</button>'}<button class="btn w sm" data-a="dup">${ic('copy')}שכפול</button><button class="btn w sm" data-a="exp">ייצוא לגיבוי</button><button class="btn w sm" data-a="delg" style="color:var(--r)">${ic('del')}מחיקה</button></div>`,'תבנית, שכפול, גיבוי, מחיקה')}</div>
   ${stepNav()}`;
  }
 };
@@ -4459,10 +4462,10 @@ function renderEd(){queueMicrotask(()=>{try{wizSync()}catch(e){}});
   <span class="stat" id="stat"></span>
   <button class="btn w ic" id="b-undo" data-a="undo" aria-label="ביטול פעולה">${ic('undo')}</button>
   <button class="btn w ic" id="b-redo" data-a="redo" aria-label="שחזור פעולה">${ic('redo')}</button>
-  ${edTab==='share'?'':`<button class="btn g" data-a="play">${ic('play')}שחק</button>`}
+  <button class="btn g" data-a="play">${ic('play')}שחק</button>
  </div></div>`;
  const page=edTab==='pv'?previewFrom:edTab;
- $('#edl').innerHTML=`${editorNav(page)}<button class="pvfab" data-tab="${edTab==='pv'?previewFrom:'pv'}">${edTab==='pv'?`${ic('edit')}חזרה לעריכה`:`${ic('eye')}תצוגה מקדימה`}</button><section class="box ${lastTab!==edTab?'enter':''}">${editorHeading(page)}${TAB[page]()}</section>`;lastTab=edTab;
+ $('#edl').innerHTML=`${editorNav(page)}<button class="pvfab" data-tab="${edTab==='pv'?previewFrom:'pv'}">${edTab==='pv'?`${ic('edit')}חזרה לעריכה`:`${ic('eye')}תצוגה מקדימה`}</button><section class="box ${lastTab!==edTab?'enter':''}">${editorHeading(page)}${page==='content'?`<button class="edplay" data-a="play" ${problem(E)?'disabled':''}><span class="edplay-i">${ic('play')}</span><span><b>שחק עכשיו</b><small>${problem(E)?esc(problem(E)):'המשחק מוכן. לחצו כדי לשחק על כל המסך'}</small></span></button>`:''}${TAB[page]()}</section>`;lastTab=edTab;
  $('#editor').classList.toggle('show-pv',edTab==='pv');
  if(focusKey){
   const selector='[data-'+focusKey+'="'+CSS.escape(previous.dataset[focusKey])+'"]' + ['v','p','k'].filter(k=>previous.dataset[k]!==undefined).map(k=>'[data-'+k+'="'+CSS.escape(previous.dataset[k])+'"]').join('');
@@ -5114,6 +5117,8 @@ ed.addEventListener('click',e=>{
  const pd=e.target.closest('[data-pvd]');if(pd)return setPv('dev',pd.dataset.pvd);
  if(e.target.closest('[data-pvs]'))return setPv('sound',!pvSound);
  if(e.target.closest('[data-pvr]'))return pvSend(true);
+ const ss=e.target.closest('[data-ssub]');if(ss){SHARE_SUB=SHARE_SUB===ss.dataset.ssub?'':ss.dataset.ssub;renderEd();if(SHARE_SUB==='send')setTimeout(drawQR,0);setTimeout(()=>document.querySelector('.sp-panel:not([hidden])')?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);return}
+ const fc=e.target.closest('[data-fold]');if(fc){E.folder=fc.dataset.fold;return change()}
  const bm=e.target.closest('[data-bgm]');if(bm){edBgMode=bm.dataset.bgm;if(edBgMode==='solid'&&(E.bgArt||E.bgImg)){E.bgArt='';E.bgImg='';return change()}return renderEd()}
  const c=e.target.closest('[data-set]');if(c){let v=c.dataset.v;if(/^\d+(\.\d+)?$/.test(v))v=+v;const k=c.dataset.set;E[k]=v;if(k==='pattern'&&v){E.bgArt='';E.bgImg='';edBgMode='solid'}if(k==='theme'){E.cBg=E.cCard=E.cInk=E.cGood=''}if(k==='bgArt'){E.bgImg='';E.cBg=''}if(k==='memPair'&&c.closest('.pair-summary')){change();ed.querySelector('.pair-summary summary')?.focus({preventScroll:true});return}return change()}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=b.dataset.p;
@@ -5130,6 +5135,7 @@ ed.addEventListener('click',e=>{
  if(a==='print'){persist(E);return printModal(clone(E))}
  if(a==='comm'){persist(E);return commPublish(games.get(E.id)||clone(E))}
  if(a==='bulklib')return bulkLib();
+ if(a==='shareopen'){SHARE_OPEN=!SHARE_OPEN;if(!SHARE_OPEN)SHARE_SUB='';return renderEd()}
  if(a==='stuwheel'){const st=META.students||[];if(!st.length){closeM();setTabK='stu';return settingsModal()}flip(()=>{E.items=[];addItems(st.map(n=>{const i=stuInfo(n);return{text:n,img:i.img||'',emoji:i.img?'':(i.emoji||'')}}));if(!E.title||/גלגל/.test(E.title))E.title='גלגל התורות של הכיתה';change()});return toast('הגלגל מולא ב־'+st.length+' תלמידים')}
  if(a==='add'&&!b.dataset.raw&&!['quiz','spell','tf','money'].includes(E.type)){const TI=TINFO[E.type]||['פריט','פריטים'];modal(`<div class="addpick"><h3>הוספת ${TI[0]}</h3><p class="hint">מאיפה להביא את ה${TI[0]} החדש?</p><div class="ewys"><button class="ew" data-ap="lib">${ic('dots')}<b>בחירה מהספרייה</b><small>אימוג׳י מוכנים, עם השם בעברית. אפשר לבחור כמה</small></button><button class="ew" data-ap="up">${ic('image')}<b>העלאת תמונה</b><small>מהמחשב או מהטלפון</small></button></div><button class="addpick-txt" data-ap="txt">או להוסיף שורה עם מילה בלבד</button></div>`,e=>{const p=e.target.closest('[data-ap]');if(!p)return;const k=p.dataset.ap;closeM();setTimeout(()=>{if(k==='lib')bulkLib();else if(k==='up'){pickTarget=null;$('#fimg').multiple=true;$('#fimg').click()}else{const r=document.createElement('button');r.dataset.a='add';r.dataset.raw='1';r.hidden=true;ed.append(r);r.click();r.remove()}},k==='up'?0:60)});return}
  if(a==='add'){if(E.type==='memory'&&E.memPair==='custom'){flip(()=>{addItems([{}]);change()});ed.querySelector('[data-f="items.'+(E.items.length-1)+'.text"]')?.focus();return}flip(()=>{addItems([{}]);change()});setTimeout(()=>{const ins=ed.querySelectorAll('.its .inp');ins.length&&ins[ins.length-1].focus()},30);return}
@@ -6284,6 +6290,41 @@ html.wzopen{overflow:hidden}
 .addpick .ewys{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 .addpick-txt{display:block;margin:14px auto 0;background:none;border:0;color:#1673a8;font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px}
 @media(max-width:700px){.wz-steps{flex-wrap:nowrap;gap:4px}.wz-steps li{padding:4px}.wz-steps li.on{padding:4px 10px 4px 4px}.wz-steps li i{width:24px;height:24px}}
+
+html body .pvtitle{font-size:20px!important;font-weight:800;letter-spacing:.2px}
+.edplay{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 18px;border-radius:20px;border:0;border-bottom:5px solid #46a302;background:#58cc02;color:#fff;cursor:pointer;text-align:start;font:inherit;transition:transform .15s,filter .15s;animation:edpin .5s cubic-bezier(.2,.9,.3,1.3)}
+.edplay:hover{transform:translateY(-2px);filter:brightness(1.05)}.edplay:active{transform:translateY(2px);border-bottom-width:2px}
+.edplay[disabled]{background:#e9eef2;color:#6b7b87;border-bottom-color:#d5dee5;cursor:not-allowed;animation:none}
+.edplay-i{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;flex:none}.edplay-i svg{width:26px;height:26px}
+.edplay[disabled] .edplay-i{background:#fff}
+.edplay b{display:block;font-size:20px}.edplay small{display:block;font-size:14px;opacity:.92}
+@keyframes edpin{from{opacity:0;transform:scale(.94)}}
+.sharebig{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 0;padding:16px 18px;border-radius:20px;border:2px solid #cfe9f8;border-bottom-width:5px;background:#e9f7ff;color:#1673a8;cursor:pointer;text-align:start;font:inherit;transition:.15s}
+.sharebig:hover{transform:translateY(-2px)}.sharebig.on{border-color:#1cb0f6}
+.sharebig-i{width:48px;height:48px;border-radius:16px;background:#1cb0f6;color:#fff;display:grid;place-items:center;flex:none}.sharebig-i svg{width:26px;height:26px}
+.sharebig b{display:block;font-size:20px}.sharebig small{color:#4b6b80}
+.sharepick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sp-t{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:18px;border:2px solid #e3edf3;border-bottom-width:4px;background:#fff;cursor:pointer;font:inherit;animation:wzpop .35s backwards;transition:.15s}
+.sp-t:nth-child(2){animation-delay:.05s}.sp-t:nth-child(3){animation-delay:.1s}.sp-t:nth-child(4){animation-delay:.15s}
+.sp-t:hover{transform:translateY(-3px)}.sp-t.on{border-color:#1cb0f6;background:#f2faff}
+.sp-t em{font-style:normal;font-size:30px}.sp-t b{font-size:15px}.sp-t small{color:#6b7b87;font-size:12.5px;text-align:center}
+.sp-panel{margin-top:12px;padding:14px;border-radius:18px;background:#f8fbfd;border:2px solid #e3edf3;animation:wzin .35s}
+.sp-panel .sec{margin:0}
+.fold-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.fold-chip{padding:8px 14px;border-radius:99px;border:2px solid #e3edf3;background:#fff;font:inherit;font-weight:700;cursor:pointer;transition:.15s}
+.fold-chip:hover{transform:translateY(-2px)}.fold-chip.on{border-color:#ffb020;background:#fff6e0}.fold-chip.none{color:#7a8a96}
+.row.hscroll{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);padding-inline:24px}
+.row.hscroll::-webkit-scrollbar{display:none}.row.hscroll>*{flex:none}
+#editor .its>[data-rid]{animation:wzpop .3s backwards}
+#editor .its>[data-rid]:nth-child(2){animation-delay:.03s}#editor .its>[data-rid]:nth-child(3){animation-delay:.06s}#editor .its>[data-rid]:nth-child(4){animation-delay:.09s}#editor .its>[data-rid]:nth-child(n+5){animation-delay:.12s}
+#editor .addrow{transition:transform .15s}#editor .addrow:hover{transform:translateY(-2px)}
+
+.hp.hp-fwd{animation:hpfwd .45s cubic-bezier(.2,.85,.3,1)}.hp.hp-back{animation:hpback .45s cubic-bezier(.2,.85,.3,1)}
+@keyframes hpfwd{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes hpback{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+.hp.hp-fwd .page-banner,.hp.hp-back .page-banner{animation:wzpop .5s backwards}
+.sharepick{grid-template-columns:repeat(2,1fr)}@media(min-width:1100px){.sharepick{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){.hp.hp-fwd,.hp.hp-back,.wz-in,.wz-ty,.sp-t,.sp-panel,#editor .its>[data-rid]{animation:none!important}}
 </style>
 <script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
 function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
