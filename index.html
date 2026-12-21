@@ -386,7 +386,7 @@ tr:last-child td{border-bottom:0}
    <div id="topics" hidden></div><div id="tfold" hidden></div>
   </aside>
   <div class="tmain"><div class="tbar2"><h2 id="ttl">כל התבניות</h2><span id="tcount"></span></div><div id="tpanel"></div><div class="grid g4" id="tpls"></div>
-  <p class="note">לחיצה על תבנית פותחת עותק שלכם לעריכה. כפתור ▶ מפעיל את המשחק בלי לשנות כלום.</p></div>
+  <p class="note">לחיצה על תבנית מפעילה אותה. בסיום תוכלו לבחור אם לשמור אותה במשחקים שלי ולערוך.</p></div>
 </div></section>
 <section class="sec hp" data-hp="comm"><div class="wrap">
   <div class="cbar community-toolbar"><input class="search" id="cq" type="search" placeholder="חיפוש בקהילה" aria-label="חיפוש בקהילה"><details class="community-filter"><summary title="סינון לפי נושא" aria-label="סינון לפי נושא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></summary><div class="community-filter-panel"><label for="cfsel">נושא</label><select class="inp" id="cfsel" aria-label="נושא"></select></div></details><button class="community-add" data-community-share title="שיתוף משחק, לוח או קובץ בקהילה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>שיתוף</span></button><button class="community-refresh" id="crf" title="רענון" aria-label="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button></div><div class="community-heading-actions"><div class="community-types" role="group" aria-label="סוג השיתוף"><button data-community-kind="" class="on" aria-pressed="true">הכול</button><button data-community-kind="game" aria-pressed="false">משחקים</button><button data-community-kind="board" aria-pressed="false">לוחות</button><button data-community-kind="file" aria-pressed="false">קבצים</button></div></div><div id="cfold" hidden></div>
@@ -2072,7 +2072,7 @@ const BUILT=[
  {id:'b-spell',type:'spell',title:'בונים מילה',instr:'הסתכלו על התמונה ובנו את המילה',ghost:true,items:[mkI('🐶','כלב'),mkI('🏠','בית'),mkI('☀️','שמש'),mkI('🐟','דג')]},
  {id:'b-count',type:'count',title:'בואו נספור',instr:'לחצו על כל אחד כדי לספור, ואז בחרו מספר',items:[mkI('🍎','כמה תפוחים?',{n:3}),mkI('⭐','כמה כוכבים?',{n:5}),mkI('🎈','כמה בלונים?',{n:2}),mkI('🐟','כמה דגים?',{n:4})]},
  {id:'b-flash',type:'flash',title:'כרטיסיות רגשות',instr:'לחצו על הכרטיס כדי לראות את הרגש',items:[mkI('😀','שמח'),mkI('😢','עצוב',{b:{text:'כשמשהו לא נעים קורה'}}),mkI('😡','כועס'),mkI('😨','מפחד'),mkI('😴','עייף')]},
- {id:'b-wheel',type:'wheel',title:'מה עושים בהפסקה?',instr:'לחצו על סובבו',sticker:'',items:[mkI('🧩','פאזל'),mkI('🎨','ציור'),mkI('📚','ספר'),mkI('🧱','קוביות'),mkI('🎵','שיר'),mkI('⚽','כדור')]},
+ {id:'b-wheel',type:'wheel',title:'מה עושים בהפסקה?',instr:'לחצו על הכפתור כדי לסובב את הגלגל',sticker:'',items:[mkI('🧩','פאזל'),mkI('🎨','ציור'),mkI('📚','ספר'),mkI('🧱','קוביות'),mkI('🎵','שיר'),mkI('⚽','כדור')]},
  {id:'b-move',type:'wheel',title:'הפסקת תנועה',instr:'סובבו ועשו את התנועה',items:[mkI('🦘','קופצים 5 פעמים'),mkI('👏','מוחאים כפיים'),mkI('🙆','מותחים ידיים למעלה'),mkI('🐢','הולכים לאט כמו צב'),mkI('🌀','מסתובבים פעם אחת'),mkI('🤫','נושמים עמוק 3 פעמים')]},
  {id:'b-money',type:'money',title:'קניות במכולת',instr:'לחצו על המטבעות ושלמו בדיוק',coins:[1,2,5,10],items:[mkI('🍎','תפוח',{price:2}),mkI('🍌','בננה',{price:3}),mkI('🍫','שוקולד',{price:5}),mkI('🥛','חלב',{price:6}),mkI('🧃','מיץ',{price:7}),mkI('🍞','לחם',{price:8})]},
  {id:'b-math',type:'math',title:'חיבור עד 10',op:'+',max:10,rounds:6,mathEmoji:'🍎',instr:'כמה יש ביחד?'},
@@ -2112,8 +2112,8 @@ const BUILT=[
  {id:'b-vanish',type:'vanish',title:'מה נעלם?',vshow:4,vsec:5,rounds:5,items:[mkI('🍎','תפוח'),mkI('⚽','כדור'),mkI('🐶','כלב'),mkI('🚗','מכונית'),mkI('🎈','בלון'),mkI('⭐','כוכב'),mkI('🧸','דובי')]},
  {id:'b-balloon',type:'balloon',title:'פוצצו את החיות',instr:'פוצצו רק את הבלונים עם החיות',items:[mkI('🐶','כלב',{ok:1}),mkI('🐱','חתול',{ok:1}),mkI('🐰','ארנב',{ok:1}),mkI('🐸','צפרדע',{ok:1}),mkI('🍎','תפוח'),mkI('🚗','מכונית'),mkI('⚽','כדור')]},
  {id:'b-balloon2',type:'balloon',title:'בלונים של צבע אדום',instr:'פוצצו רק דברים אדומים',items:[mkI('🍎','תפוח',{ok:1}),mkI('🍓','תות',{ok:1}),mkI('🚒','כבאית',{ok:1}),mkI('❤️','לב',{ok:1}),mkI('🍌','בננה'),mkI('🐸','צפרדע'),mkI('💙','לב כחול')]},
- {id:'b-more',type:'more',title:'איפה יש יותר?',cmode:'more',max:10,rounds:6},
- {id:'b-less',type:'more',title:'איפה יש פחות?',cmode:'less',max:5,rounds:6},
+ {id:'b-more',type:'more',title:'איפה יש יותר?',instr:'לחצו על הקבוצה שיש בה יותר',cmode:'more',max:10,rounds:6},
+ {id:'b-less',type:'more',title:'איפה יש פחות?',instr:'לחצו על הקבוצה שיש בה פחות',cmode:'less',max:5,rounds:6},
  {id:'b-seasons',type:'sort',title:'חורף או קיץ?',instr:'גררו כל דבר לעונה שלו',cols:[{id:'s1',title:'חורף',emoji:'⛄',color:'#1cb0f6'},{id:'s2',title:'קיץ',emoji:'☀️',color:'#ff9600'}],items:[mkI('☂️','מטרייה',{col:'s1'}),mkI('🧣','צעיף',{col:'s1'}),mkI('🌧️','גשם',{col:'s1'}),mkI('🧤','כפפות',{col:'s1'}),mkI('🏖️','חוף ים',{col:'s2'}),mkI('🍉','אבטיח',{col:'s2'}),mkI('🍦','גלידה',{col:'s2'}),mkI('👡','כפכפים',{col:'s2'})]},
  {id:'b-dayparts',type:'order',title:'בוקר, צהריים, ערב',instr:'סדרו לפי סדר היום',items:[mkI('🌅','בוקר'),mkI('☀️','צהריים'),mkI('🌇','ערב'),mkI('🌙','לילה')]},
  {id:'b-calm',type:'order',title:'מה עושים כשכועסים?',instr:'סדרו את השלבים',focus:'אפשר להירגע, ואפשר לבקש עזרה',items:[mkI('✋','עוצרים'),mkI('😮‍💨','נושמים עמוק 3 פעמים'),mkI('🔢','סופרים עד 5'),mkI('🗣️','אומרים מה מרגישים'),mkI('🙋','מבקשים עזרה')]},
@@ -2132,7 +2132,7 @@ const BUILT=[
  {id:'b-meal',type:'meal',title:'בונים ארוחה מאוזנת',instr:'לחצו על מאכל ואז על החלק שלו בצלחת',focus:'ארוחה מאוזנת: ירקות ופירות, חלבון ופחמימות',rounds:4,mealPer:2,cols:[{id:'m1',title:'ירקות ופירות',emoji:'🥗',color:'#58cc02'},{id:'m2',title:'חלבון',emoji:'🍗',color:'#ff6f3c'},{id:'m3',title:'פחמימות',emoji:'🍞',color:'#e0a800'}],items:[mkI('🥦','ברוקולי',{col:'m1'}),mkI('🥕','גזר',{col:'m1'}),mkI('🍎','תפוח',{col:'m1'}),mkI('🍌','בננה',{col:'m1'}),mkI('🍅','עגבנייה',{col:'m1'}),mkI('🥒','מלפפון',{col:'m1'}),mkI('🍇','ענבים',{col:'m1'}),mkI('🥬','חסה',{col:'m1'}),mkI('🍗','עוף',{col:'m2'}),mkI('🥚','ביצה',{col:'m2'}),mkI('🐟','דג',{col:'m2'}),mkI('🧀','גבינה',{col:'m2'}),mkI('🥩','בשר',{col:'m2'}),mkI('🥜','בוטנים',{col:'m2'}),mkI('🍞','לחם',{col:'m3'}),mkI('🍚','אורז',{col:'m3'}),mkI('🥔','תפוח אדמה',{col:'m3'}),mkI('🍝','פסטה',{col:'m3'}),mkI('🌽','תירס',{col:'m3'}),mkI('🥖','באגט',{col:'m3'})]},
  {id:'b-meal2',type:'meal',title:'ארבע קבוצות מזון',instr:'הניחו כל מאכל בקבוצה שלו',rounds:4,mealPer:1,cols:[{id:'g1',title:'ירקות',emoji:'🥦',color:'#58cc02'},{id:'g2',title:'פירות',emoji:'🍎',color:'#ff4b4b'},{id:'g3',title:'חלב וגבינה',emoji:'🥛',color:'#1cb0f6'},{id:'g4',title:'לחם ודגנים',emoji:'🍞',color:'#e0a800'}],items:[mkI('🥕','גזר',{col:'g1'}),mkI('🥒','מלפפון',{col:'g1'}),mkI('🍅','עגבנייה',{col:'g1'}),mkI('🥦','ברוקולי',{col:'g1'}),mkI('🍎','תפוח',{col:'g2'}),mkI('🍌','בננה',{col:'g2'}),mkI('🍇','ענבים',{col:'g2'}),mkI('🍓','תות',{col:'g2'}),mkI('🥛','חלב',{col:'g3'}),mkI('🧀','גבינה',{col:'g3'}),mkI('🍦','גלידה',{col:'g3'}),mkI('🍞','לחם',{col:'g4'}),mkI('🍚','אורז',{col:'g4'}),mkI('🍝','פסטה',{col:'g4'}),mkI('🥐','קרואסון',{col:'g4'})]},
  {id:'b-ndrink',type:'sort',title:'מה שותים הרבה ומה מעט?',instr:'גררו כל משקה לקבוצה שלו',focus:'מים הם המשקה הכי טוב לגוף',cols:[{id:'d1',title:'שותים הרבה',emoji:'💧',color:'#1cb0f6'},{id:'d2',title:'שותים מעט',emoji:'🥤',color:'#ff9600'}],items:[mkI('💧','מים',{col:'d1'}),mkI('🥛','חלב',{col:'d1'}),mkI('🍵','תה בלי סוכר',{col:'d1'}),mkI('🚰','מים מהברז',{col:'d1'}),mkI('🥤','משקה מתוק',{col:'d2'}),mkI('🧃','מיץ ממותק',{col:'d2'}),mkI('🍹','משקה קל',{col:'d2'}),mkI('🍧','ברד',{col:'d2'})]},
- {id:'b-nmatch',type:'match',title:'מה זה נותן לגוף?',instr:'גררו את מה שהמאכל עוזר לו',items:[mkI('🥛','',{b:{text:'עצמות חזקות'}}),mkI('🍌','',{b:{text:'אנרגיה'}}),mkI('🥕','',{b:{text:'ראייה טובה'}}),mkI('🍊','',{b:{text:'הגנה מהצטננות'}}),mkI('💧','',{b:{text:'מרווה צמא'}}),mkI('🥦','',{b:{text:'גוף בריא'}})]},
+ {id:'b-nmatch',type:'match',title:'מה זה נותן לגוף?',instr:'גררו לכל מאכל את מה שהוא נותן לגוף',items:[mkI('🥛','',{b:{text:'עצמות חזקות'}}),mkI('🍌','',{b:{text:'אנרגיה'}}),mkI('🥕','',{b:{text:'ראייה טובה'}}),mkI('🍊','',{b:{text:'הגנה מהצטננות'}}),mkI('💧','',{b:{text:'מרווה צמא'}}),mkI('🥦','',{b:{text:'גוף בריא'}})]},
  {id:'b-nquiz',type:'quiz',title:'מה עדיף לבחור?',instr:'בחרו את המאכל הבריא יותר',focus:'בוחרים בריא, ומדי פעם מותר גם ממתק',items:[mkI('🤔','מה בריא יותר?',{opts:['תפוח','סוכרייה'],ans:0}),mkI('🤔','מה בריא יותר?',{opts:['צ׳יפס','גזר'],ans:1}),mkI('🥵','מה שותים כשצמאים?',{opts:['משקה מתוק','מים','עוגה'],ans:1}),mkI('🌅','מה טוב לארוחת בוקר?',{opts:['שוקולד','דייסה','סוכרייה'],ans:1}),mkI('🏫','מה לוקחים לבית הספר?',{opts:['ענבים','סופגנייה'],ans:0}),mkI('🍿','איזה נשנוש בריא?',{opts:['מלפפון','גלידה','ממתק'],ans:0})]},
  {id:'b-ntf',type:'tf',title:'נכון או לא נכון? אוכל ובריאות',instr:'האם זה נכון?',items:[mkI('💧','צריך לשתות מים כל יום',{ans:1}),mkI('🍬','אפשר לאכול רק ממתקים',{ans:0}),mkI('🥦','ירקות עוזרים לגוף לגדול',{ans:1}),mkI('🥤','משקה מתוק הוא הכי טוב לצמא',{ans:0}),mkI('🦷','מצחצחים שיניים אחרי האוכל',{ans:1}),mkI('🍳','ארוחת בוקר היא לא חשובה',{ans:0}),mkI('🍎','פירות הם נשנוש בריא',{ans:1})]},
  {id:'b-nodd',type:'odd',title:'מה לא בריא?',instr:'מצאו את המאכל שלא בריא',rounds:6,items:[mkI('🥕','גזר',{ok:1}),mkI('🥦','ברוקולי',{ok:1}),mkI('🍎','תפוח',{ok:1}),mkI('🍌','בננה',{ok:1}),mkI('🥒','מלפפון',{ok:1}),mkI('🍅','עגבנייה',{ok:1}),mkI('🍟','צ׳יפס'),mkI('🍔','המבורגר'),mkI('🍭','סוכרייה'),mkI('🍩','סופגנייה'),mkI('🍫','שוקולד')]},
@@ -2339,7 +2339,7 @@ let cardResize;
 window.addEventListener('resize',()=>{clearTimeout(cardResize);cardResize=setTimeout(()=>document.querySelectorAll('.gc2:hover,.gc2:focus-within').forEach(measureCardText),100)});
 function commCard(g){if(communityKind(g)!=='game')return communityResourceCard(g);const t=T[g.type],mine=AUTH&&g.uid===AUTH.uid,a=g.author||{};
  const pic=/^https:\/\/(lh\d\.googleusercontent\.com|firebasestorage\.googleapis\.com)\//.test(a.photo||'')?`<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((a.name||'?').trim()[0]||'?')}</span>`;
- return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="לקחת עותק ולערוך" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov"><div class="gm">${cardScroll(t.n+' · '+count(g)+' פריטים')}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${mine?`<button class="btn w sm ic" data-cdel="${g.id}" aria-label="הסרה מהקהילה" title="הסרה מהקהילה" style="color:var(--r)">${ic('del')}</button>`:''}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק')}</h3><div class="cauth">${pic}<b>${esc(a.name||'מורה')}</b>${mine?'<i>שלך</i>':''}</div></div></article>`}
+ return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="הפעלת המשחק" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov"><div class="gm">${cardScroll(t.n+' · '+count(g)+' פריטים')}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${mine?`<button class="btn w sm ic" data-cdel="${g.id}" aria-label="הסרה מהקהילה" title="הסרה מהקהילה" style="color:var(--r)">${ic('del')}</button>`:''}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק')}</h3><div class="cauth">${pic}<b>${esc(a.name||'מורה')}</b>${mine?'<i>שלך</i>':''}</div></div></article>`}
 function commRender(){
  const q=($('#cq').value||'').trim(),all=[...COMM.values()].sort((a,b)=>(b.cdate||0)-(a.cdate||0));
  const cats=[...new Set(all.map(g=>g.ccat).filter(Boolean))];
@@ -2444,7 +2444,7 @@ window.dashHook=async el=>{if(!el||!window.FBX)return;if(!COMM.size&&Date.now()-
 $('#crf')&&($('#crf').onclick=()=>commOpen(true));
 document.addEventListener('click',e=>{
  const cc=e.target.closest('[data-ccat]');if(cc){commCat=cc.dataset.ccat;return commRender()}
- const cu=e.target.closest('[data-cuse]');if(cu&&!e.target.closest('button[data-play],button[data-cdel]')){const g=COMM.get(cu.dataset.cuse);if(!g)return;const c=copyOf(g,'game');delete c.uid;delete c.author;delete c.ccat;delete c.cdesc;delete c.cdate;delete c.cupd;persist(c);toast('נוסף למשחקים שלך');return edit(games.get(c.id),true)}
+ const cu=e.target.closest('[data-cuse]');if(cu&&!e.target.closest('button[data-play],button[data-cdel]')){const g=COMM.get(cu.dataset.cuse);if(!g)return;if(!canCreate())return play(g,'home');SAVEASK=g;return play(g,'home')}
  const cd=e.target.closest('[data-cdel]');if(cd)return commRemove(cd.dataset.cdel);
 });
 /* ---------- small ui ---------- */
@@ -3097,7 +3097,7 @@ function navigateSite(section,options={}){
 }
 $('#site-nav').addEventListener('click',e=>{const link=e.target.closest('[data-site]');if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();navigateSite(link.dataset.site)}});
 document.querySelector('.game-navigation').addEventListener('click',e=>{if(e.target.closest('[data-game-create]'))newGameModal()});
-const siteFeedback=document.createElement('button');siteFeedback.className='site-feedback';siteFeedback.setAttribute('aria-label','משוב, תקלה או רעיון');siteFeedback.title='משוב, תקלה או רעיון';siteFeedback.innerHTML=ic('chat');siteFeedback.onclick=()=>{setTabK='fb';stuEdit=null;settingsModal()};document.body.append(siteFeedback);
+const siteFeedback=document.createElement('button');siteFeedback.className='site-feedback';siteFeedback.setAttribute('aria-label','משוב, תקלה או רעיון');siteFeedback.title='משוב, תקלה או רעיון';siteFeedback.innerHTML=ic('chat');siteFeedback.onclick=()=>{setTabK='fb';stuEdit=null;settingsModal()};document.body.append(siteFeedback);{const tip=document.createElement('div');tip.className='fb-tip';tip.setAttribute('aria-hidden','true');document.body.append(tip);const MSG=['משהו לא עובד? ספרו לנו!','יש לכם רעיון לשיפור?','חסר משהו? נשמח לשמוע!'];let mi=0;const flash=()=>{if(document.hidden||document.querySelector('.modal,#play:not([hidden])'))return;tip.textContent=MSG[mi++%MSG.length];tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000)};setTimeout(()=>{flash();setInterval(flash,45000)},9000);siteFeedback.addEventListener('click',()=>tip.classList.remove('on'))}
 const surfaceBack=document.createElement('button');surfaceBack.id='surface-back';surfaceBack.className='surface-return';surfaceBack.innerHTML=ic('back')+'<span>חזרה לגשר</span>';surfaceBack.setAttribute('aria-label','חזרה למסך הכניסה של גשר');surfaceBack.hidden=true;surfaceBack.onclick=()=>navigateSite('home');const surfaceReturnRow=document.createElement('div');surfaceReturnRow.className='surface-return-row';surfaceReturnRow.hidden=true;surfaceReturnRow.append(surfaceBack);
 function upgradeBoardDefaults(){
  const board=aacBoard();if(!board||board.defaultsVersion>=3)return;
@@ -3337,7 +3337,7 @@ function renderBoard(){
  </div>`;
  if(category)cancelBoardTypingQueue();bindBoardComposer();
  for(const image of aac.querySelectorAll('.aac-tile img')){const fallback=()=>{const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='💬';image.replaceWith(icon)};image.onerror=fallback;if(image.complete&&!image.naturalWidth)fallback()}
- refreshBoardLanguage();if(view==='aac')placeSurfaceReturn();fitBoard();
+ refreshBoardLanguage();if(view==='aac')placeSurfaceReturn();fitBoard();requestAnimationFrame(fitBoard);
 }
 function aacForm(categoryId,itemId,draft){
  const categories=boardData(),category=categories.find(c=>c.id===categoryId),isCategory=!categoryId;
@@ -3567,6 +3567,7 @@ aac.addEventListener('lostpointercapture',()=>endBoardDrag(true));aac.addEventLi
 aac.addEventListener('keydown',e=>{const handle=e.target.closest('[data-aac-drag]');if(!handle)return;const grid=handle.closest('.aac-grid'),columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length,index=[...grid.children].indexOf(handle.closest('.aac-tile-wrap')),delta=({ArrowLeft:1,ArrowRight:-1,ArrowUp:-columns,ArrowDown:columns})[e.key];if(delta!==undefined){e.preventDefault();reorderBoardItem(handle.dataset.aacDrag,index+delta)}});
 function fitBoard(){
  const grid=[...aac.querySelectorAll('.aac-grid')].find(grid=>grid.children.length);if(!grid)return;
+ if(!grid.clientWidth){requestAnimationFrame(()=>{if(view==='aac'&&grid.clientWidth)fitBoard()});return}
  const category=boardData().find(c=>c.id===aacCategory);const count=grid.children.length,min=Math.max(64,(innerWidth<=700?92:124)*aacScale);let columns=Math.max(1,Math.floor((grid.clientWidth+14)/(min+14))),size=min;
  if(category?.columns&&!aacPresenting)columns=Math.min(columns,category.columns);
  aac.classList.toggle('aac-presenting',aacPresenting);
@@ -3582,6 +3583,7 @@ aac.addEventListener('change',e=>{if(e.target.matches('[data-aac-type-auto]')){a
 aac.addEventListener('input',e=>{if(e.target.matches('[data-aac-scale]')){aacScale=Math.max(.7,Math.min(1.6,+e.target.value/100));fitBoard()}});
 document.addEventListener('fullscreenchange',()=>{if(aacPresenting&&document.fullscreenElement!==aac){exitBoardFullscreen();renderBoard()}});
 window.addEventListener('resize',()=>{if(view==='aac')fitBoard()});
+try{let lw=0;new ResizeObserver(()=>{const w=aac.clientWidth;if(w&&w!==lw){lw=w;if(view==='aac')fitBoard()}}).observe(aac)}catch(e){}
 aac.addEventListener('click',e=>{
  if(e.target.closest('[data-aac-drag]')||Date.now()<aacSuppressClick)return;
  if(e.target.closest('[data-aac-type-speak]'))return readTypedBoardText();
@@ -3707,7 +3709,7 @@ function miniViz(g){
 function card(g){
  const t=T[g.type],tpl=g.kind==='template'||g.builtin,n=count(g);
  const meta=`<div class="gm">${cardScroll(t.n+' · '+n+' '+(g.type==='wheel'?'אפשרויות':'פריטים'))}</div>`;
- if(g.shared||tpl)return `<article class="gc2" tabindex="0" data-use="${g.id}" title="פתיחה לעריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${g.builtin||g.shared?'':`<button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button>`}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
+ if(g.shared||tpl)return `<article class="gc2" tabindex="0" data-use="${g.id}" title="הפעלת המשחק" style="--c:${t.c}"><div class="gv">${miniViz(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button>${g.builtin||g.shared?'':`<button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button>`}</div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
  return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="עריכה" style="--c:${t.c}"><div class="gv">${miniViz(g)}<button class="fav ${g.fav?'on':''}" data-fav="${g.id}" aria-label="${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}" title="מועדף">${g.fav?'★':'☆'}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="הפעלת המשחק" title="הפעלת המשחק">${ic('play')}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="עוד פעולות">${ic('more')}</button></div></div></div><div class="gb"><h3>${cardScroll(g.title||'משחק ללא שם')}</h3></div></article>`;
 }
 function hrow(inner,goto,label,count){return `<div class="hs ${goto==='mine'?'hs-plain':''}"><div class="hs-track">${inner}</div>${goto==='mine'?'':`<button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">←</span></button>`}</div>`}
@@ -3896,7 +3898,7 @@ $('#home').addEventListener('click',e=>{
  {const gt=e.target.closest('[data-goto]');if(gt){setTab(gt.dataset.goto,'top');return}
   const tg=e.target.closest('[data-tgo]');if(tg){curTopic=tg.dataset.tgo;tplType='';renderHome();setTab('tpl','top');return}
   if(e.target.closest('[data-dset]')){setTabK='stu';stuEdit=null;return settingsModal()}}
- {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return edit(getG(ca.dataset.edit));const src=getG(ca.dataset.use);if(!canCreate())return play(src,'home');const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}}
+ {const ca=e.target.closest('article[data-use],article[data-edit]');if(ca&&!e.target.closest('button')){if(ca.dataset.edit)return edit(getG(ca.dataset.edit));const src=getG(ca.dataset.use);if(!canCreate())return play(src,'home');SAVEASK=src;return play(src,'home')}}
  const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;return k==='quick'?quickCreate():setTab(k,'force')}
  if(e.target.closest('#b-quick'))return;
  const f=e.target.closest('[data-fold]');if(f){curFolder=f.dataset.fold;return renderHome()}
@@ -3905,7 +3907,7 @@ $('#home').addEventListener('click',e=>{
  if(e.target.closest('[data-newgame]'))return newGameModal();
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.new)return newGame(b.dataset.new,b.dataset.tf);
- if(b.dataset.play)return play(getG(b.dataset.play),'home');
+ if(b.dataset.play){SAVEASK=null;return play(getG(b.dataset.play),'home')}
  if(b.dataset.edit)return edit(getG(b.dataset.edit));
  if(b.dataset.use){if(!canCreate())return needAccess();const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
  if(b.dataset.more)return moreMenu(getG(b.dataset.more));
@@ -5282,7 +5284,10 @@ function begin(lv,who,team){
  prog();
  if(g.speak)setTimeout(()=>say(g.instr),200);
 }
+let SAVEASK=null;
+function askSave(src){if(!src||!canCreate())return;askName('לשמור במשחקים שלי? בחרו שם',src.title||'',v=>{const c=copyOf(src,'game');['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);c.title=v;persist(c);closeM();toast('נשמר במשחקים שלי');try{renderHome()}catch(e){}})}
 function exitPlay(){
+ const ask=SAVEASK;SAVEASK=null;if(ask)setTimeout(()=>askSave(ask),350);
  gameLanguageRequest++;
  musicResume=false;stopMusic();
  hush();clearInterval(S.timer);clearWait();if(S.ro){S.ro.disconnect();S.ro=null}
@@ -5610,12 +5615,13 @@ const ENG={
   const loadI=src=>new Promise((res,rej)=>{const i=new Image();if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src});
   const sq=async it=>{const W=cols*240,H=rows*240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
    const src=safeSrc(it.img);
-   if(src){try{const im=await loadI(src);const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);return cv.toDataURL('image/jpeg',.9)}catch(e){}}
+   if(src){let im=null;try{im=await loadI(src)}catch(e){try{im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}catch(e2){}}
+    if(im){try{x.fillStyle='#fff';x.fillRect(0,0,W,H);const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);return cv.toDataURL('image/jpeg',.9)}catch(e){return src}}}
    x.fillStyle=it.color||'#dff3ff';x.fillRect(0,0,W,H);x.font=`${Math.min(W,H)*.72}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(it.emoji||'⭐',W/2,H/2+H*.05);return cv.toDataURL('image/jpeg',.9)};
   const bp=k=>`${cols>1?(k%cols)/(cols-1)*100:0}% ${rows>1?Math.floor(k/cols)/(rows-1)*100:0}%`;
   const show=async()=>{
    const it=ims[pi],url=await sq(it);if(!S.g||S.g!==g)return;
-   const bg=k=>`background-image:url(${url});background-size:${cols*100}% ${rows*100}%;background-position:${bp(k)}`;
+   const bg=k=>`background-image:url('${url}');background-size:${cols*100}% ${rows*100}%;background-position:${bp(k)}`;
    let ord=[...Array(n).keys()];if(n>1){let t=0;do{shuffle(ord);t++}while(t<20&&ord.every((v,i)=>v===i))}
    let got=0;
    st.innerHTML=`<div class="qz pzq" style="--pz:min(${Math.floor(88/cols)}vw,${Math.floor((innerWidth<700?34:46)*(+g.imgScale||1)/rows)}vh,${Math.round(170*(+g.imgScale||1))}px)"><div class="pzb" dir="ltr" style="grid-template-columns:repeat(${cols},var(--pz))">${[...Array(n).keys()].map(k=>`<div class="pzs dt" tabindex="0" data-s="${k}">${g.ghost?`<i class="pgh" style="${bg(k)}"></i>`:''}</div>`).join('')}</div>${trayHtml(ord.map(k=>`<div class="dr pzp" tabindex="0" role="button" aria-label="חלק" data-k="${k}" style="${bg(k)}"></div>`).join(''),false)}</div>`;
@@ -5757,7 +5763,7 @@ const ENG={
    if(g.speak&&ri>0)say(g.plateQ||'הוציאו מהצלחת את מה שלא בריא');
    const s={busy:false};
    $('#plw').onclick=e=>{const b=e.target.closest('.pf');if(!b||b.classList.contains('out')||s.busy)return;
-    if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');bubble('זה מאכל בריא, הוא נשאר בצלחת');return}
+    if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');{const f=its.find(x=>x.id===b.dataset.k);bubble('זה מאכל בריא, הוא נשאר בצלחת');if(f&&f.text)say(f.text+' הוא מאכל בריא, הוא נשאר בצלחת')}return}
     sfx('flip');b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump')}
     const f=its.find(x=>x.id===b.dataset.k);if(f&&f.text)say(f.text);setTimeout(()=>b.remove(),700);left--;upd();
     if(left<=0){s.busy=true;setTimeout(()=>{const w=$('#plw');w&&w.classList.add('done');good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},450)}};
@@ -5778,7 +5784,7 @@ const ENG={
     const fb=e.target.closest('.mlf');
     if(fb){st.querySelectorAll('.mlf.sel').forEach(x=>x.classList.remove('sel'));sel=fb===sel?null:fb;if(sel){sel.classList.add('sel');sfx('tap');sayFood(sel)}return}
     const w=e.target.closest('.mlw');if(!w||!sel)return;
-    if(sel.dataset.c!==w.dataset.c){S.mist++;sfx('no');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');bubble('לא כאן. נסו חלק אחר בצלחת');return}
+    if(sel.dataset.c!==w.dataset.c){S.mist++;sfx('no');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');{const f=g.items.find(x=>x.id===sel.dataset.k),c=use.find(x=>x.id===f.col);bubble('לא כאן. נסו חלק אחר בצלחת');if(f&&f.text&&c&&c.title)say(f.text+' שייך ל'+c.title)}return}
     const k=cnt[w.dataset.c]=(cnt[w.dataset.c]||0)+1,d=w.querySelector('.mld'),el=document.createElement('span');el.className='mli';
     el.style.cssText=`left:${18+((k-1)%3)*30+Math.random()*8}%;top:${26+Math.floor((k-1)/3)*30+Math.random()*8}%;--r:${Math.round(Math.random()*30-15)}deg`;el.innerHTML=sel.innerHTML;d.append(el);
     sel.remove();sel=null;left--;sfx('ok');
@@ -6054,6 +6060,20 @@ html body #home :is(.page-banner:not(.hban),.hero3):before{animation:pwDrift 9s 
 html body #home :is(.page-banner:not(.hban),.hero3) :is(.banner-art,.h3art,.aac-banner-svg) svg{animation:pwBob 5s ease-in-out infinite}}
 html body #home .hero3{--banner:#cfeaff;--bg:#f2f7fb;position:relative;overflow:hidden;border-bottom:0!important}html body #home .hero3 h1{color:#10293a}
 
+
+/* feedback button v2 */
+html body .site-feedback{width:64px;height:64px;border:0;color:#fff;background:linear-gradient(135deg,#1cb0f6,#3d6cf0);box-shadow:0 5px 0 #2a52b8,0 10px 22px #3d6cf055;font-weight:900;font-size:34px;line-height:1;transition:transform .15s}
+html body .site-feedback svg{display:none}
+html body .site-feedback:before{content:"?";font-family:inherit}
+html body .site-feedback:hover{color:#fff;transform:scale(1.08)}html body .site-feedback:active{transform:translateY(3px);box-shadow:0 2px 0 #2a52b8}
+@media(max-width:1000px){html body .site-feedback{width:58px;height:58px;font-size:30px}}
+html body .fb-tip{position:fixed;right:16px;bottom:calc(92px + var(--site-nav-height,0px));z-index:91;max-width:min(260px,72vw);background:#fff;border:2px solid #cfe3f3;border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:800;color:#2b4a60;box-shadow:0 8px 22px #26455633;font-size:15px;line-height:1.35;opacity:0;transform:translateY(10px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s}
+html body .fb-tip.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+@keyframes fbwob{0%,60%,100%{transform:rotate(0) scale(1)}66%{transform:rotate(-14deg) scale(1.14)}72%{transform:rotate(12deg) scale(1.14)}78%{transform:rotate(-8deg) scale(1.08)}84%{transform:rotate(5deg)}90%{transform:rotate(0)}}
+@keyframes fbring{0%{box-shadow:0 5px 0 #2a52b8,0 0 0 0 #3d6cf066}70%,100%{box-shadow:0 5px 0 #2a52b8,0 0 0 18px #3d6cf000}}
+html body .site-feedback{animation:fbwob 7s ease-in-out infinite,fbring 3.5s ease-out infinite}}
+html body.playing .site-feedback,html body.playing .fb-tip{display:none}
 </style>
 </body>
 </html>

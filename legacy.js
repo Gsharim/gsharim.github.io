@@ -294,7 +294,7 @@ var _a, _b, _c, _d, _e, _f;
     if (communityKind2(g) !== "game") return communityResourceCard2(g);
     const t = T[g.type], mine = AUTH && g.uid === AUTH.uid, a = g.author || {};
     const pic = /^https:\/\/(lh\d\.googleusercontent\.com|firebasestorage\.googleapis\.com)\//.test(a.photo || "") ? `<img src="${esc(a.photo)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((a.name || "?").trim()[0] || "?")}</span>`;
-    return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="\u05DC\u05E7\u05D7\u05EA \u05E2\u05D5\u05EA\u05E7 \u05D5\u05DC\u05E2\u05E8\u05D5\u05DA" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov"><div class="gm">${cardScroll2(t.n + " \xB7 " + count(g) + " \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD")}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${mine ? `<button class="btn w sm ic" data-cdel="${g.id}" aria-label="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" title="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" style="color:var(--r)">${ic("del")}</button>` : ""}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7")}</h3><div class="cauth">${pic}<b>${esc(a.name || "\u05DE\u05D5\u05E8\u05D4")}</b>${mine ? "<i>\u05E9\u05DC\u05DA</i>" : ""}</div></div></article>`;
+    return `<article class="gc2" tabindex="0" data-cuse="${g.id}" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov"><div class="gm">${cardScroll2(t.n + " \xB7 " + count(g) + " \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD")}</div><div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${mine ? `<button class="btn w sm ic" data-cdel="${g.id}" aria-label="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" title="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" style="color:var(--r)">${ic("del")}</button>` : ""}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7")}</h3><div class="cauth">${pic}<b>${esc(a.name || "\u05DE\u05D5\u05E8\u05D4")}</b>${mine ? "<i>\u05E9\u05DC\u05DA</i>" : ""}</div></div></article>`;
   }, commRender2 = function() {
     const q = ($("#cq").value || "").trim(), all = [...COMM.values()].sort((a, b) => (b.cdate || 0) - (a.cdate || 0));
     const cats = [...new Set(all.map((g) => g.ccat).filter(Boolean))];
@@ -2206,6 +2206,7 @@ var _a, _b, _c, _d, _e, _f;
     refreshBoardLanguage();
     if (view === "aac") placeSurfaceReturn2();
     fitBoard2();
+    requestAnimationFrame(fitBoard2);
   }, aacForm2 = function(categoryId, itemId, draft) {
     const categories = boardData2(), category = categories.find((c) => c.id === categoryId), isCategory = !categoryId;
     const excludedParents = isCategory && itemId ? aacDescendants2(itemId) : /* @__PURE__ */ new Set();
@@ -2462,6 +2463,12 @@ var _a, _b, _c, _d, _e, _f;
   }, fitBoard2 = function() {
     const grid = [...aac.querySelectorAll(".aac-grid")].find((grid2) => grid2.children.length);
     if (!grid) return;
+    if (!grid.clientWidth) {
+      requestAnimationFrame(() => {
+        if (view === "aac" && grid.clientWidth) fitBoard2();
+      });
+      return;
+    }
     const category = boardData2().find((c) => c.id === aacCategory);
     const count2 = grid.children.length, min = Math.max(64, (innerWidth <= 700 ? 92 : 124) * aacScale);
     let columns = Math.max(1, Math.floor((grid.clientWidth + 14) / (min + 14))), size = min;
@@ -2695,7 +2702,7 @@ var _a, _b, _c, _d, _e, _f;
   }, card2 = function(g) {
     const t = T[g.type], tpl = g.kind === "template" || g.builtin, n = count(g);
     const meta = `<div class="gm">${cardScroll2(t.n + " \xB7 " + n + " " + (g.type === "wheel" ? "\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA" : "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"))}</div>`;
-    if (g.shared || tpl) return `<article class="gc2" tabindex="0" data-use="${g.id}" title="\u05E4\u05EA\u05D9\u05D7\u05D4 \u05DC\u05E2\u05E8\u05D9\u05DB\u05D4" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${g.builtin || g.shared ? "" : `<button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button>`}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
+    if (g.shared || tpl) return `<article class="gc2" tabindex="0" data-use="${g.id}" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${g.builtin || g.shared ? "" : `<button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button>`}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
     return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="\u05E2\u05E8\u05D9\u05DB\u05D4" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<button class="fav ${g.fav ? "on" : ""}" data-fav="${g.id}" aria-label="${g.fav ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"}" title="\u05DE\u05D5\u05E2\u05D3\u05E3">${g.fav ? "\u2605" : "\u2606"}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button></div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
   }, hrow2 = function(inner, goto, label, count2) {
     return `<div class="hs ${goto === "mine" ? "hs-plain" : ""}"><div class="hs-track">${inner}</div>${goto === "mine" ? "" : `<button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">\u2190</span></button>`}</div>`;
@@ -4646,7 +4653,24 @@ var _a, _b, _c, _d, _e, _f;
     startMusic2();
     prog2();
     if (g.speak) setTimeout(() => say2(g.instr), 200);
+  }, askSave2 = function(src) {
+    if (!src || !canCreate2()) return;
+    askName2("\u05DC\u05E9\u05DE\u05D5\u05E8 \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9? \u05D1\u05D7\u05E8\u05D5 \u05E9\u05DD", src.title || "", (v) => {
+      const c = copyOf2(src, "game");
+      ["uid", "author", "ccat", "cdesc", "cdate", "cupd"].forEach((k) => delete c[k]);
+      c.title = v;
+      persist2(c);
+      closeM2();
+      toast2("\u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9");
+      try {
+        renderHome2();
+      } catch (e) {
+      }
+    });
   }, exitPlay2 = function() {
+    const ask3 = SAVEASK;
+    SAVEASK = null;
+    if (ask3) setTimeout(() => askSave2(ask3), 350);
     gameLanguageRequest++;
     musicResume = false;
     stopMusic2();
@@ -4966,7 +4990,7 @@ var _a, _b, _c, _d, _e, _f;
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, loadVoices = loadVoices2, pickVoice = pickVoice2, webSay = webSay2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, play = play2, refreshGameLabels = refreshGameLabels2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, boardData = boardData2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, renderBoard = renderBoard2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModal = newGameModal2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, bulkLib = bulkLib2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, board = board2, wrongPick = wrongPick2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, loadVoices = loadVoices2, pickVoice = pickVoice2, webSay = webSay2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, play = play2, refreshGameLabels = refreshGameLabels2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, boardData = boardData2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, renderBoard = renderBoard2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModal = newGameModal2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, bulkLib = bulkLib2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, board = board2, wrongPick = wrongPick2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -5082,7 +5106,7 @@ var _a, _b, _c, _d, _e, _f;
     { id: "b-spell", type: "spell", title: "\u05D1\u05D5\u05E0\u05D9\u05DD \u05DE\u05D9\u05DC\u05D4", instr: "\u05D4\u05E1\u05EA\u05DB\u05DC\u05D5 \u05E2\u05DC \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05D1\u05E0\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D9\u05DC\u05D4", ghost: true, items: [mkI("\u{1F436}", "\u05DB\u05DC\u05D1"), mkI("\u{1F3E0}", "\u05D1\u05D9\u05EA"), mkI("\u2600\uFE0F", "\u05E9\u05DE\u05E9"), mkI("\u{1F41F}", "\u05D3\u05D2")] },
     { id: "b-count", type: "count", title: "\u05D1\u05D5\u05D0\u05D5 \u05E0\u05E1\u05E4\u05D5\u05E8", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05DB\u05DC \u05D0\u05D7\u05D3 \u05DB\u05D3\u05D9 \u05DC\u05E1\u05E4\u05D5\u05E8, \u05D5\u05D0\u05D6 \u05D1\u05D7\u05E8\u05D5 \u05DE\u05E1\u05E4\u05E8", items: [mkI("\u{1F34E}", "\u05DB\u05DE\u05D4 \u05EA\u05E4\u05D5\u05D7\u05D9\u05DD?", { n: 3 }), mkI("\u2B50", "\u05DB\u05DE\u05D4 \u05DB\u05D5\u05DB\u05D1\u05D9\u05DD?", { n: 5 }), mkI("\u{1F388}", "\u05DB\u05DE\u05D4 \u05D1\u05DC\u05D5\u05E0\u05D9\u05DD?", { n: 2 }), mkI("\u{1F41F}", "\u05DB\u05DE\u05D4 \u05D3\u05D2\u05D9\u05DD?", { n: 4 })] },
     { id: "b-flash", type: "flash", title: "\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05D5\u05EA \u05E8\u05D2\u05E9\u05D5\u05EA", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05E8\u05D2\u05E9", items: [mkI("\u{1F600}", "\u05E9\u05DE\u05D7"), mkI("\u{1F622}", "\u05E2\u05E6\u05D5\u05D1", { b: { text: "\u05DB\u05E9\u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E0\u05E2\u05D9\u05DD \u05E7\u05D5\u05E8\u05D4" } }), mkI("\u{1F621}", "\u05DB\u05D5\u05E2\u05E1"), mkI("\u{1F628}", "\u05DE\u05E4\u05D7\u05D3"), mkI("\u{1F634}", "\u05E2\u05D9\u05D9\u05E3")] },
-    { id: "b-wheel", type: "wheel", title: "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD \u05D1\u05D4\u05E4\u05E1\u05E7\u05D4?", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05E1\u05D5\u05D1\u05D1\u05D5", sticker: "", items: [mkI("\u{1F9E9}", "\u05E4\u05D0\u05D6\u05DC"), mkI("\u{1F3A8}", "\u05E6\u05D9\u05D5\u05E8"), mkI("\u{1F4DA}", "\u05E1\u05E4\u05E8"), mkI("\u{1F9F1}", "\u05E7\u05D5\u05D1\u05D9\u05D5\u05EA"), mkI("\u{1F3B5}", "\u05E9\u05D9\u05E8"), mkI("\u26BD", "\u05DB\u05D3\u05D5\u05E8")] },
+    { id: "b-wheel", type: "wheel", title: "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD \u05D1\u05D4\u05E4\u05E1\u05E7\u05D4?", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DB\u05E4\u05EA\u05D5\u05E8 \u05DB\u05D3\u05D9 \u05DC\u05E1\u05D5\u05D1\u05D1 \u05D0\u05EA \u05D4\u05D2\u05DC\u05D2\u05DC", sticker: "", items: [mkI("\u{1F9E9}", "\u05E4\u05D0\u05D6\u05DC"), mkI("\u{1F3A8}", "\u05E6\u05D9\u05D5\u05E8"), mkI("\u{1F4DA}", "\u05E1\u05E4\u05E8"), mkI("\u{1F9F1}", "\u05E7\u05D5\u05D1\u05D9\u05D5\u05EA"), mkI("\u{1F3B5}", "\u05E9\u05D9\u05E8"), mkI("\u26BD", "\u05DB\u05D3\u05D5\u05E8")] },
     { id: "b-move", type: "wheel", title: "\u05D4\u05E4\u05E1\u05E7\u05EA \u05EA\u05E0\u05D5\u05E2\u05D4", instr: "\u05E1\u05D5\u05D1\u05D1\u05D5 \u05D5\u05E2\u05E9\u05D5 \u05D0\u05EA \u05D4\u05EA\u05E0\u05D5\u05E2\u05D4", items: [mkI("\u{1F998}", "\u05E7\u05D5\u05E4\u05E6\u05D9\u05DD 5 \u05E4\u05E2\u05DE\u05D9\u05DD"), mkI("\u{1F44F}", "\u05DE\u05D5\u05D7\u05D0\u05D9\u05DD \u05DB\u05E4\u05D9\u05D9\u05DD"), mkI("\u{1F646}", "\u05DE\u05D5\u05EA\u05D7\u05D9\u05DD \u05D9\u05D3\u05D9\u05D9\u05DD \u05DC\u05DE\u05E2\u05DC\u05D4"), mkI("\u{1F422}", "\u05D4\u05D5\u05DC\u05DB\u05D9\u05DD \u05DC\u05D0\u05D8 \u05DB\u05DE\u05D5 \u05E6\u05D1"), mkI("\u{1F300}", "\u05DE\u05E1\u05EA\u05D5\u05D1\u05D1\u05D9\u05DD \u05E4\u05E2\u05DD \u05D0\u05D7\u05EA"), mkI("\u{1F92B}", "\u05E0\u05D5\u05E9\u05DE\u05D9\u05DD \u05E2\u05DE\u05D5\u05E7 3 \u05E4\u05E2\u05DE\u05D9\u05DD")] },
     { id: "b-money", type: "money", title: "\u05E7\u05E0\u05D9\u05D5\u05EA \u05D1\u05DE\u05DB\u05D5\u05DC\u05EA", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DE\u05D8\u05D1\u05E2\u05D5\u05EA \u05D5\u05E9\u05DC\u05DE\u05D5 \u05D1\u05D3\u05D9\u05D5\u05E7", coins: [1, 2, 5, 10], items: [mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { price: 2 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { price: 3 }), mkI("\u{1F36B}", "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3", { price: 5 }), mkI("\u{1F95B}", "\u05D7\u05DC\u05D1", { price: 6 }), mkI("\u{1F9C3}", "\u05DE\u05D9\u05E5", { price: 7 }), mkI("\u{1F35E}", "\u05DC\u05D7\u05DD", { price: 8 })] },
     { id: "b-math", type: "math", title: "\u05D7\u05D9\u05D1\u05D5\u05E8 \u05E2\u05D3 10", op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", instr: "\u05DB\u05DE\u05D4 \u05D9\u05E9 \u05D1\u05D9\u05D7\u05D3?" },
@@ -5122,8 +5146,8 @@ var _a, _b, _c, _d, _e, _f;
     { id: "b-vanish", type: "vanish", title: "\u05DE\u05D4 \u05E0\u05E2\u05DC\u05DD?", vshow: 4, vsec: 5, rounds: 5, items: [mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7"), mkI("\u26BD", "\u05DB\u05D3\u05D5\u05E8"), mkI("\u{1F436}", "\u05DB\u05DC\u05D1"), mkI("\u{1F697}", "\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA"), mkI("\u{1F388}", "\u05D1\u05DC\u05D5\u05DF"), mkI("\u2B50", "\u05DB\u05D5\u05DB\u05D1"), mkI("\u{1F9F8}", "\u05D3\u05D5\u05D1\u05D9")] },
     { id: "b-balloon", type: "balloon", title: "\u05E4\u05D5\u05E6\u05E6\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D5\u05EA", instr: "\u05E4\u05D5\u05E6\u05E6\u05D5 \u05E8\u05E7 \u05D0\u05EA \u05D4\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05E2\u05DD \u05D4\u05D7\u05D9\u05D5\u05EA", items: [mkI("\u{1F436}", "\u05DB\u05DC\u05D1", { ok: 1 }), mkI("\u{1F431}", "\u05D7\u05EA\u05D5\u05DC", { ok: 1 }), mkI("\u{1F430}", "\u05D0\u05E8\u05E0\u05D1", { ok: 1 }), mkI("\u{1F438}", "\u05E6\u05E4\u05E8\u05D3\u05E2", { ok: 1 }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7"), mkI("\u{1F697}", "\u05DE\u05DB\u05D5\u05E0\u05D9\u05EA"), mkI("\u26BD", "\u05DB\u05D3\u05D5\u05E8")] },
     { id: "b-balloon2", type: "balloon", title: "\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05E9\u05DC \u05E6\u05D1\u05E2 \u05D0\u05D3\u05D5\u05DD", instr: "\u05E4\u05D5\u05E6\u05E6\u05D5 \u05E8\u05E7 \u05D3\u05D1\u05E8\u05D9\u05DD \u05D0\u05D3\u05D5\u05DE\u05D9\u05DD", items: [mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { ok: 1 }), mkI("\u{1F353}", "\u05EA\u05D5\u05EA", { ok: 1 }), mkI("\u{1F692}", "\u05DB\u05D1\u05D0\u05D9\u05EA", { ok: 1 }), mkI("\u2764\uFE0F", "\u05DC\u05D1", { ok: 1 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4"), mkI("\u{1F438}", "\u05E6\u05E4\u05E8\u05D3\u05E2"), mkI("\u{1F499}", "\u05DC\u05D1 \u05DB\u05D7\u05D5\u05DC")] },
-    { id: "b-more", type: "more", title: "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8?", cmode: "more", max: 10, rounds: 6 },
-    { id: "b-less", type: "more", title: "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05E4\u05D7\u05D5\u05EA?", cmode: "less", max: 5, rounds: 6 },
+    { id: "b-more", type: "more", title: "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05D9\u05D5\u05EA\u05E8?", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05D9\u05E9 \u05D1\u05D4 \u05D9\u05D5\u05EA\u05E8", cmode: "more", max: 10, rounds: 6 },
+    { id: "b-less", type: "more", title: "\u05D0\u05D9\u05E4\u05D4 \u05D9\u05E9 \u05E4\u05D7\u05D5\u05EA?", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05D9\u05E9 \u05D1\u05D4 \u05E4\u05D7\u05D5\u05EA", cmode: "less", max: 5, rounds: 6 },
     { id: "b-seasons", type: "sort", title: "\u05D7\u05D5\u05E8\u05E3 \u05D0\u05D5 \u05E7\u05D9\u05E5?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05DB\u05DC \u05D3\u05D1\u05E8 \u05DC\u05E2\u05D5\u05E0\u05D4 \u05E9\u05DC\u05D5", cols: [{ id: "s1", title: "\u05D7\u05D5\u05E8\u05E3", emoji: "\u26C4", color: "#1cb0f6" }, { id: "s2", title: "\u05E7\u05D9\u05E5", emoji: "\u2600\uFE0F", color: "#ff9600" }], items: [mkI("\u2602\uFE0F", "\u05DE\u05D8\u05E8\u05D9\u05D9\u05D4", { col: "s1" }), mkI("\u{1F9E3}", "\u05E6\u05E2\u05D9\u05E3", { col: "s1" }), mkI("\u{1F327}\uFE0F", "\u05D2\u05E9\u05DD", { col: "s1" }), mkI("\u{1F9E4}", "\u05DB\u05E4\u05E4\u05D5\u05EA", { col: "s1" }), mkI("\u{1F3D6}\uFE0F", "\u05D7\u05D5\u05E3 \u05D9\u05DD", { col: "s2" }), mkI("\u{1F349}", "\u05D0\u05D1\u05D8\u05D9\u05D7", { col: "s2" }), mkI("\u{1F366}", "\u05D2\u05DC\u05D9\u05D3\u05D4", { col: "s2" }), mkI("\u{1F461}", "\u05DB\u05E4\u05DB\u05E4\u05D9\u05DD", { col: "s2" })] },
     { id: "b-dayparts", type: "order", title: "\u05D1\u05D5\u05E7\u05E8, \u05E6\u05D4\u05E8\u05D9\u05D9\u05DD, \u05E2\u05E8\u05D1", instr: "\u05E1\u05D3\u05E8\u05D5 \u05DC\u05E4\u05D9 \u05E1\u05D3\u05E8 \u05D4\u05D9\u05D5\u05DD", items: [mkI("\u{1F305}", "\u05D1\u05D5\u05E7\u05E8"), mkI("\u2600\uFE0F", "\u05E6\u05D4\u05E8\u05D9\u05D9\u05DD"), mkI("\u{1F307}", "\u05E2\u05E8\u05D1"), mkI("\u{1F319}", "\u05DC\u05D9\u05DC\u05D4")] },
     { id: "b-calm", type: "order", title: "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD \u05DB\u05E9\u05DB\u05D5\u05E2\u05E1\u05D9\u05DD?", instr: "\u05E1\u05D3\u05E8\u05D5 \u05D0\u05EA \u05D4\u05E9\u05DC\u05D1\u05D9\u05DD", focus: "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D9\u05E8\u05D2\u05E2, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E2\u05D6\u05E8\u05D4", items: [mkI("\u270B", "\u05E2\u05D5\u05E6\u05E8\u05D9\u05DD"), mkI("\u{1F62E}\u200D\u{1F4A8}", "\u05E0\u05D5\u05E9\u05DE\u05D9\u05DD \u05E2\u05DE\u05D5\u05E7 3 \u05E4\u05E2\u05DE\u05D9\u05DD"), mkI("\u{1F522}", "\u05E1\u05D5\u05E4\u05E8\u05D9\u05DD \u05E2\u05D3 5"), mkI("\u{1F5E3}\uFE0F", "\u05D0\u05D5\u05DE\u05E8\u05D9\u05DD \u05DE\u05D4 \u05DE\u05E8\u05D2\u05D9\u05E9\u05D9\u05DD"), mkI("\u{1F64B}", "\u05DE\u05D1\u05E7\u05E9\u05D9\u05DD \u05E2\u05D6\u05E8\u05D4")] },
@@ -5142,7 +5166,7 @@ var _a, _b, _c, _d, _e, _f;
     { id: "b-meal", type: "meal", title: "\u05D1\u05D5\u05E0\u05D9\u05DD \u05D0\u05E8\u05D5\u05D7\u05D4 \u05DE\u05D0\u05D5\u05D6\u05E0\u05EA", instr: "\u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05DE\u05D0\u05DB\u05DC \u05D5\u05D0\u05D6 \u05E2\u05DC \u05D4\u05D7\u05DC\u05E7 \u05E9\u05DC\u05D5 \u05D1\u05E6\u05DC\u05D7\u05EA", focus: "\u05D0\u05E8\u05D5\u05D7\u05D4 \u05DE\u05D0\u05D5\u05D6\u05E0\u05EA: \u05D9\u05E8\u05E7\u05D5\u05EA \u05D5\u05E4\u05D9\u05E8\u05D5\u05EA, \u05D7\u05DC\u05D1\u05D5\u05DF \u05D5\u05E4\u05D7\u05DE\u05D9\u05DE\u05D5\u05EA", rounds: 4, mealPer: 2, cols: [{ id: "m1", title: "\u05D9\u05E8\u05E7\u05D5\u05EA \u05D5\u05E4\u05D9\u05E8\u05D5\u05EA", emoji: "\u{1F957}", color: "#58cc02" }, { id: "m2", title: "\u05D7\u05DC\u05D1\u05D5\u05DF", emoji: "\u{1F357}", color: "#ff6f3c" }, { id: "m3", title: "\u05E4\u05D7\u05DE\u05D9\u05DE\u05D5\u05EA", emoji: "\u{1F35E}", color: "#e0a800" }], items: [mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { col: "m1" }), mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { col: "m1" }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { col: "m1" }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { col: "m1" }), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4", { col: "m1" }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { col: "m1" }), mkI("\u{1F347}", "\u05E2\u05E0\u05D1\u05D9\u05DD", { col: "m1" }), mkI("\u{1F96C}", "\u05D7\u05E1\u05D4", { col: "m1" }), mkI("\u{1F357}", "\u05E2\u05D5\u05E3", { col: "m2" }), mkI("\u{1F95A}", "\u05D1\u05D9\u05E6\u05D4", { col: "m2" }), mkI("\u{1F41F}", "\u05D3\u05D2", { col: "m2" }), mkI("\u{1F9C0}", "\u05D2\u05D1\u05D9\u05E0\u05D4", { col: "m2" }), mkI("\u{1F969}", "\u05D1\u05E9\u05E8", { col: "m2" }), mkI("\u{1F95C}", "\u05D1\u05D5\u05D8\u05E0\u05D9\u05DD", { col: "m2" }), mkI("\u{1F35E}", "\u05DC\u05D7\u05DD", { col: "m3" }), mkI("\u{1F35A}", "\u05D0\u05D5\u05E8\u05D6", { col: "m3" }), mkI("\u{1F954}", "\u05EA\u05E4\u05D5\u05D7 \u05D0\u05D3\u05DE\u05D4", { col: "m3" }), mkI("\u{1F35D}", "\u05E4\u05E1\u05D8\u05D4", { col: "m3" }), mkI("\u{1F33D}", "\u05EA\u05D9\u05E8\u05E1", { col: "m3" }), mkI("\u{1F956}", "\u05D1\u05D0\u05D2\u05D8", { col: "m3" })] },
     { id: "b-meal2", type: "meal", title: "\u05D0\u05E8\u05D1\u05E2 \u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05DE\u05D6\u05D5\u05DF", instr: "\u05D4\u05E0\u05D9\u05D7\u05D5 \u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05D1\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05D5", rounds: 4, mealPer: 1, cols: [{ id: "g1", title: "\u05D9\u05E8\u05E7\u05D5\u05EA", emoji: "\u{1F966}", color: "#58cc02" }, { id: "g2", title: "\u05E4\u05D9\u05E8\u05D5\u05EA", emoji: "\u{1F34E}", color: "#ff4b4b" }, { id: "g3", title: "\u05D7\u05DC\u05D1 \u05D5\u05D2\u05D1\u05D9\u05E0\u05D4", emoji: "\u{1F95B}", color: "#1cb0f6" }, { id: "g4", title: "\u05DC\u05D7\u05DD \u05D5\u05D3\u05D2\u05E0\u05D9\u05DD", emoji: "\u{1F35E}", color: "#e0a800" }], items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { col: "g1" }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { col: "g1" }), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4", { col: "g1" }), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { col: "g1" }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { col: "g2" }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { col: "g2" }), mkI("\u{1F347}", "\u05E2\u05E0\u05D1\u05D9\u05DD", { col: "g2" }), mkI("\u{1F353}", "\u05EA\u05D5\u05EA", { col: "g2" }), mkI("\u{1F95B}", "\u05D7\u05DC\u05D1", { col: "g3" }), mkI("\u{1F9C0}", "\u05D2\u05D1\u05D9\u05E0\u05D4", { col: "g3" }), mkI("\u{1F366}", "\u05D2\u05DC\u05D9\u05D3\u05D4", { col: "g3" }), mkI("\u{1F35E}", "\u05DC\u05D7\u05DD", { col: "g4" }), mkI("\u{1F35A}", "\u05D0\u05D5\u05E8\u05D6", { col: "g4" }), mkI("\u{1F35D}", "\u05E4\u05E1\u05D8\u05D4", { col: "g4" }), mkI("\u{1F950}", "\u05E7\u05E8\u05D5\u05D0\u05E1\u05D5\u05DF", { col: "g4" })] },
     { id: "b-ndrink", type: "sort", title: "\u05DE\u05D4 \u05E9\u05D5\u05EA\u05D9\u05DD \u05D4\u05E8\u05D1\u05D4 \u05D5\u05DE\u05D4 \u05DE\u05E2\u05D8?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05DB\u05DC \u05DE\u05E9\u05E7\u05D4 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05D5", focus: "\u05DE\u05D9\u05DD \u05D4\u05DD \u05D4\u05DE\u05E9\u05E7\u05D4 \u05D4\u05DB\u05D9 \u05D8\u05D5\u05D1 \u05DC\u05D2\u05D5\u05E3", cols: [{ id: "d1", title: "\u05E9\u05D5\u05EA\u05D9\u05DD \u05D4\u05E8\u05D1\u05D4", emoji: "\u{1F4A7}", color: "#1cb0f6" }, { id: "d2", title: "\u05E9\u05D5\u05EA\u05D9\u05DD \u05DE\u05E2\u05D8", emoji: "\u{1F964}", color: "#ff9600" }], items: [mkI("\u{1F4A7}", "\u05DE\u05D9\u05DD", { col: "d1" }), mkI("\u{1F95B}", "\u05D7\u05DC\u05D1", { col: "d1" }), mkI("\u{1F375}", "\u05EA\u05D4 \u05D1\u05DC\u05D9 \u05E1\u05D5\u05DB\u05E8", { col: "d1" }), mkI("\u{1F6B0}", "\u05DE\u05D9\u05DD \u05DE\u05D4\u05D1\u05E8\u05D6", { col: "d1" }), mkI("\u{1F964}", "\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7", { col: "d2" }), mkI("\u{1F9C3}", "\u05DE\u05D9\u05E5 \u05DE\u05DE\u05D5\u05EA\u05E7", { col: "d2" }), mkI("\u{1F379}", "\u05DE\u05E9\u05E7\u05D4 \u05E7\u05DC", { col: "d2" }), mkI("\u{1F367}", "\u05D1\u05E8\u05D3", { col: "d2" })] },
-    { id: "b-nmatch", type: "match", title: "\u05DE\u05D4 \u05D6\u05D4 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05DE\u05D0\u05DB\u05DC \u05E2\u05D5\u05D6\u05E8 \u05DC\u05D5", items: [mkI("\u{1F95B}", "", { b: { text: "\u05E2\u05E6\u05DE\u05D5\u05EA \u05D7\u05D6\u05E7\u05D5\u05EA" } }), mkI("\u{1F34C}", "", { b: { text: "\u05D0\u05E0\u05E8\u05D2\u05D9\u05D4" } }), mkI("\u{1F955}", "", { b: { text: "\u05E8\u05D0\u05D9\u05D9\u05D4 \u05D8\u05D5\u05D1\u05D4" } }), mkI("\u{1F34A}", "", { b: { text: "\u05D4\u05D2\u05E0\u05D4 \u05DE\u05D4\u05E6\u05D8\u05E0\u05E0\u05D5\u05EA" } }), mkI("\u{1F4A7}", "", { b: { text: "\u05DE\u05E8\u05D5\u05D5\u05D4 \u05E6\u05DE\u05D0" } }), mkI("\u{1F966}", "", { b: { text: "\u05D2\u05D5\u05E3 \u05D1\u05E8\u05D9\u05D0" } })] },
+    { id: "b-nmatch", type: "match", title: "\u05DE\u05D4 \u05D6\u05D4 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3?", instr: "\u05D2\u05E8\u05E8\u05D5 \u05DC\u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05D5\u05D0 \u05E0\u05D5\u05EA\u05DF \u05DC\u05D2\u05D5\u05E3", items: [mkI("\u{1F95B}", "", { b: { text: "\u05E2\u05E6\u05DE\u05D5\u05EA \u05D7\u05D6\u05E7\u05D5\u05EA" } }), mkI("\u{1F34C}", "", { b: { text: "\u05D0\u05E0\u05E8\u05D2\u05D9\u05D4" } }), mkI("\u{1F955}", "", { b: { text: "\u05E8\u05D0\u05D9\u05D9\u05D4 \u05D8\u05D5\u05D1\u05D4" } }), mkI("\u{1F34A}", "", { b: { text: "\u05D4\u05D2\u05E0\u05D4 \u05DE\u05D4\u05E6\u05D8\u05E0\u05E0\u05D5\u05EA" } }), mkI("\u{1F4A7}", "", { b: { text: "\u05DE\u05E8\u05D5\u05D5\u05D4 \u05E6\u05DE\u05D0" } }), mkI("\u{1F966}", "", { b: { text: "\u05D2\u05D5\u05E3 \u05D1\u05E8\u05D9\u05D0" } })] },
     { id: "b-nquiz", type: "quiz", title: "\u05DE\u05D4 \u05E2\u05D3\u05D9\u05E3 \u05DC\u05D1\u05D7\u05D5\u05E8?", instr: "\u05D1\u05D7\u05E8\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D0\u05DB\u05DC \u05D4\u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8", focus: "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D1\u05E8\u05D9\u05D0, \u05D5\u05DE\u05D3\u05D9 \u05E4\u05E2\u05DD \u05DE\u05D5\u05EA\u05E8 \u05D2\u05DD \u05DE\u05DE\u05EA\u05E7", items: [mkI("\u{1F914}", "\u05DE\u05D4 \u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8?", { opts: ["\u05EA\u05E4\u05D5\u05D7", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"], ans: 0 }), mkI("\u{1F914}", "\u05DE\u05D4 \u05D1\u05E8\u05D9\u05D0 \u05D9\u05D5\u05EA\u05E8?", { opts: ["\u05E6\u05F3\u05D9\u05E4\u05E1", "\u05D2\u05D6\u05E8"], ans: 1 }), mkI("\u{1F975}", "\u05DE\u05D4 \u05E9\u05D5\u05EA\u05D9\u05DD \u05DB\u05E9\u05E6\u05DE\u05D0\u05D9\u05DD?", { opts: ["\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7", "\u05DE\u05D9\u05DD", "\u05E2\u05D5\u05D2\u05D4"], ans: 1 }), mkI("\u{1F305}", "\u05DE\u05D4 \u05D8\u05D5\u05D1 \u05DC\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8?", { opts: ["\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3", "\u05D3\u05D9\u05D9\u05E1\u05D4", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"], ans: 1 }), mkI("\u{1F3EB}", "\u05DE\u05D4 \u05DC\u05D5\u05E7\u05D7\u05D9\u05DD \u05DC\u05D1\u05D9\u05EA \u05D4\u05E1\u05E4\u05E8?", { opts: ["\u05E2\u05E0\u05D1\u05D9\u05DD", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4"], ans: 0 }), mkI("\u{1F37F}", "\u05D0\u05D9\u05D6\u05D4 \u05E0\u05E9\u05E0\u05D5\u05E9 \u05D1\u05E8\u05D9\u05D0?", { opts: ["\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", "\u05D2\u05DC\u05D9\u05D3\u05D4", "\u05DE\u05DE\u05EA\u05E7"], ans: 0 })] },
     { id: "b-ntf", type: "tf", title: "\u05E0\u05DB\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF? \u05D0\u05D5\u05DB\u05DC \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA", instr: "\u05D4\u05D0\u05DD \u05D6\u05D4 \u05E0\u05DB\u05D5\u05DF?", items: [mkI("\u{1F4A7}", "\u05E6\u05E8\u05D9\u05DA \u05DC\u05E9\u05EA\u05D5\u05EA \u05DE\u05D9\u05DD \u05DB\u05DC \u05D9\u05D5\u05DD", { ans: 1 }), mkI("\u{1F36C}", "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D0\u05DB\u05D5\u05DC \u05E8\u05E7 \u05DE\u05DE\u05EA\u05E7\u05D9\u05DD", { ans: 0 }), mkI("\u{1F966}", "\u05D9\u05E8\u05E7\u05D5\u05EA \u05E2\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05D2\u05D5\u05E3 \u05DC\u05D2\u05D3\u05D5\u05DC", { ans: 1 }), mkI("\u{1F964}", "\u05DE\u05E9\u05E7\u05D4 \u05DE\u05EA\u05D5\u05E7 \u05D4\u05D5\u05D0 \u05D4\u05DB\u05D9 \u05D8\u05D5\u05D1 \u05DC\u05E6\u05DE\u05D0", { ans: 0 }), mkI("\u{1F9B7}", "\u05DE\u05E6\u05D7\u05E6\u05D7\u05D9\u05DD \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D0\u05D5\u05DB\u05DC", { ans: 1 }), mkI("\u{1F373}", "\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8 \u05D4\u05D9\u05D0 \u05DC\u05D0 \u05D7\u05E9\u05D5\u05D1\u05D4", { ans: 0 }), mkI("\u{1F34E}", "\u05E4\u05D9\u05E8\u05D5\u05EA \u05D4\u05DD \u05E0\u05E9\u05E0\u05D5\u05E9 \u05D1\u05E8\u05D9\u05D0", { ans: 1 })] },
     { id: "b-nodd", type: "odd", title: "\u05DE\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0?", instr: "\u05DE\u05E6\u05D0\u05D5 \u05D0\u05EA \u05D4\u05DE\u05D0\u05DB\u05DC \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0", rounds: 6, items: [mkI("\u{1F955}", "\u05D2\u05D6\u05E8", { ok: 1 }), mkI("\u{1F966}", "\u05D1\u05E8\u05D5\u05E7\u05D5\u05DC\u05D9", { ok: 1 }), mkI("\u{1F34E}", "\u05EA\u05E4\u05D5\u05D7", { ok: 1 }), mkI("\u{1F34C}", "\u05D1\u05E0\u05E0\u05D4", { ok: 1 }), mkI("\u{1F952}", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF", { ok: 1 }), mkI("\u{1F345}", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D9\u05D4", { ok: 1 }), mkI("\u{1F35F}", "\u05E6\u05F3\u05D9\u05E4\u05E1"), mkI("\u{1F354}", "\u05D4\u05DE\u05D1\u05D5\u05E8\u05D2\u05E8"), mkI("\u{1F36D}", "\u05E1\u05D5\u05DB\u05E8\u05D9\u05D9\u05D4"), mkI("\u{1F369}", "\u05E1\u05D5\u05E4\u05D2\u05E0\u05D9\u05D9\u05D4"), mkI("\u{1F36B}", "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3")] },
@@ -5670,16 +5694,9 @@ var _a, _b, _c, _d, _e, _f;
     if (cu && !e.target.closest("button[data-play],button[data-cdel]")) {
       const g = COMM.get(cu.dataset.cuse);
       if (!g) return;
-      const c = copyOf2(g, "game");
-      delete c.uid;
-      delete c.author;
-      delete c.ccat;
-      delete c.cdesc;
-      delete c.cdate;
-      delete c.cupd;
-      persist2(c);
-      toast2("\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05DA");
-      return edit2(games.get(c.id), true);
+      if (!canCreate2()) return play2(g, "home");
+      SAVEASK = g;
+      return play2(g, "home");
     }
     const cd = e.target.closest("[data-cdel]");
     if (cd) return commRemove2(cd.dataset.cdel);
@@ -6431,6 +6448,25 @@ var _a, _b, _c, _d, _e, _f;
     settingsModal2();
   };
   document.body.append(siteFeedback);
+  {
+    const tip = document.createElement("div");
+    tip.className = "fb-tip";
+    tip.setAttribute("aria-hidden", "true");
+    document.body.append(tip);
+    const MSG = ["\u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3? \u05E1\u05E4\u05E8\u05D5 \u05DC\u05E0\u05D5!", "\u05D9\u05E9 \u05DC\u05DB\u05DD \u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E9\u05D9\u05E4\u05D5\u05E8?", "\u05D7\u05E1\u05E8 \u05DE\u05E9\u05D4\u05D5? \u05E0\u05E9\u05DE\u05D7 \u05DC\u05E9\u05DE\u05D5\u05E2!"];
+    let mi = 0;
+    const flash = () => {
+      if (document.hidden || document.querySelector(".modal,#play:not([hidden])")) return;
+      tip.textContent = MSG[mi++ % MSG.length];
+      tip.classList.add("on");
+      setTimeout(() => tip.classList.remove("on"), 5e3);
+    };
+    setTimeout(() => {
+      flash();
+      setInterval(flash, 45e3);
+    }, 9e3);
+    siteFeedback.addEventListener("click", () => tip.classList.remove("on"));
+  }
   const surfaceBack = document.createElement("button");
   surfaceBack.id = "surface-back";
   surfaceBack.className = "surface-return";
@@ -7197,6 +7233,17 @@ var _a, _b, _c, _d, _e, _f;
   window.addEventListener("resize", () => {
     if (view === "aac") fitBoard2();
   });
+  try {
+    let lw = 0;
+    new ResizeObserver(() => {
+      const w = aac.clientWidth;
+      if (w && w !== lw) {
+        lw = w;
+        if (view === "aac") fitBoard2();
+      }
+    }).observe(aac);
+  } catch (e) {
+  }
   aac.addEventListener("click", (e) => {
     var _a2, _b2, _c2, _d2;
     if (e.target.closest("[data-aac-drag]") || Date.now() < aacSuppressClick) return;
@@ -7671,9 +7718,8 @@ var _a, _b, _c, _d, _e, _f;
         if (ca.dataset.edit) return edit2(getG(ca.dataset.edit));
         const src = getG(ca.dataset.use);
         if (!canCreate2()) return play2(src, "home");
-        const c = copyOf2(src, "game");
-        persist2(c);
-        return edit2(games.get(c.id), true);
+        SAVEASK = src;
+        return play2(src, "home");
       }
     }
     const ob = e.target.closest("[data-onb]");
@@ -7704,7 +7750,10 @@ var _a, _b, _c, _d, _e, _f;
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.new) return newGame2(b.dataset.new, b.dataset.tf);
-    if (b.dataset.play) return play2(getG(b.dataset.play), "home");
+    if (b.dataset.play) {
+      SAVEASK = null;
+      return play2(getG(b.dataset.play), "home");
+    }
     if (b.dataset.edit) return edit2(getG(b.dataset.edit));
     if (b.dataset.use) {
       if (!canCreate2()) return needAccess2();
@@ -9282,6 +9331,7 @@ ${printCSS}</style>
   };
   let waitObs = null, waitTimer = 0;
   const PICK_T = ["sort", "match", "find", "balloon", "quiz", "tf", "count", "listen"];
+  let SAVEASK = null;
   let holdT;
   $("#play").addEventListener("pointerdown", (e) => {
     const x = e.target.closest("#p-x");
@@ -10106,12 +10156,30 @@ ${printCSS}</style>
         const x = cv.getContext("2d");
         const src = safeSrc(it.img);
         if (src) {
+          let im = null;
           try {
-            const im = yield loadI(src);
-            const k = Math.max(W / im.naturalWidth, H2 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-            x.drawImage(im, (W - w) / 2, (H2 - h) / 2, w, h);
-            return cv.toDataURL("image/jpeg", 0.9);
+            im = yield loadI(src);
           } catch (e) {
+            try {
+              im = yield new Promise((res, rej) => {
+                const i = new Image();
+                i.onload = () => res(i);
+                i.onerror = rej;
+                i.src = src;
+              });
+            } catch (e2) {
+            }
+          }
+          if (im) {
+            try {
+              x.fillStyle = "#fff";
+              x.fillRect(0, 0, W, H2);
+              const k = Math.max(W / im.naturalWidth, H2 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+              x.drawImage(im, (W - w) / 2, (H2 - h) / 2, w, h);
+              return cv.toDataURL("image/jpeg", 0.9);
+            } catch (e) {
+              return src;
+            }
           }
         }
         x.fillStyle = it.color || "#dff3ff";
@@ -10126,7 +10194,7 @@ ${printCSS}</style>
       const show3 = () => __async(null, null, function* () {
         const it = ims[pi], url = yield sq(it);
         if (!S.g || S.g !== g) return;
-        const bg = (k) => `background-image:url(${url});background-size:${cols * 100}% ${rows * 100}%;background-position:${bp(k)}`;
+        const bg = (k) => `background-image:url('${url}');background-size:${cols * 100}% ${rows * 100}%;background-position:${bp(k)}`;
         let ord = [...Array(n).keys()];
         if (n > 1) {
           let t = 0;
@@ -10539,7 +10607,11 @@ ${printCSS}</style>
             b.classList.remove("shake");
             void b.offsetWidth;
             b.classList.add("shake");
-            bubble2("\u05D6\u05D4 \u05DE\u05D0\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0, \u05D4\u05D5\u05D0 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
+            {
+              const f2 = its.find((x) => x.id === b.dataset.k);
+              bubble2("\u05D6\u05D4 \u05DE\u05D0\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0, \u05D4\u05D5\u05D0 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
+              if (f2 && f2.text) say2(f2.text + " \u05D4\u05D5\u05D0 \u05DE\u05D0\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0, \u05D4\u05D5\u05D0 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
+            }
             return;
           }
           sfx2("flip");
@@ -10615,7 +10687,11 @@ ${printCSS}</style>
             w.classList.remove("shake");
             void w.offsetWidth;
             w.classList.add("shake");
-            bubble2("\u05DC\u05D0 \u05DB\u05D0\u05DF. \u05E0\u05E1\u05D5 \u05D7\u05DC\u05E7 \u05D0\u05D7\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
+            {
+              const f = g.items.find((x) => x.id === sel.dataset.k), c = use.find((x) => x.id === f.col);
+              bubble2("\u05DC\u05D0 \u05DB\u05D0\u05DF. \u05E0\u05E1\u05D5 \u05D7\u05DC\u05E7 \u05D0\u05D7\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
+              if (f && f.text && c && c.title) say2(f.text + " \u05E9\u05D9\u05D9\u05DA \u05DC" + c.title);
+            }
             return;
           }
           const k = cnt[w.dataset.c] = (cnt[w.dataset.c] || 0) + 1, d = w.querySelector(".mld"), el = document.createElement("span");
