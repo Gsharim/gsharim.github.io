@@ -1965,13 +1965,13 @@ html body .tplw .tbar2,html body .tplw #tpanel{display:none}
 .dm-slotb{width:38px;height:38px;border:2px dashed #b9c6d0;border-radius:10px;box-sizing:border-box;background:rgba(255,255,255,.6)}
 .dm-sp{z-index:2}
 .sp0{animation:sp0 5s infinite}
-@keyframes sp0{0%,12%{top:86%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}15%{transform:translate(-50%,-50%) scale(1.2) rotate(0)}21%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
+@keyframes sp0{0%,12%{left:var(--x0);top:80%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}15%{left:var(--x0);transform:translate(-50%,-50%) scale(1.2) rotate(0)}21%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
 .sp1{animation:sp1 5s infinite}
-@keyframes sp1{0%,26%{top:86%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}29%{transform:translate(-50%,-50%) scale(1.2) rotate(0)}35%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
+@keyframes sp1{0%,26%{left:var(--x0);top:80%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}29%{left:var(--x0);transform:translate(-50%,-50%) scale(1.2) rotate(0)}35%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
 .sp2{animation:sp2 5s infinite}
-@keyframes sp2{0%,40%{top:86%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}43%{transform:translate(-50%,-50%) scale(1.2) rotate(0)}49%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
+@keyframes sp2{0%,40%{left:var(--x0);top:80%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}43%{left:var(--x0);transform:translate(-50%,-50%) scale(1.2) rotate(0)}49%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
 .sp3{animation:sp3 5s infinite}
-@keyframes sp3{0%,54%{top:86%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}57%{transform:translate(-50%,-50%) scale(1.2) rotate(0)}63%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
+@keyframes sp3{0%,54%{left:var(--x0);top:80%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}57%{left:var(--x0);transform:translate(-50%,-50%) scale(1.2) rotate(0)}63%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
 .dm-spand{font-size:26px;animation:spand 5s infinite}@keyframes spand{0%{opacity:0}8%{opacity:1;transform:translate(-50%,-50%)}90%{opacity:1}100%{opacity:0}}
 
 .dm-z{z-index:3}.dm-h2{font-size:26px;z-index:6;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
@@ -2143,6 +2143,7 @@ html:not(.signed) .comm-only{display:none!important}
 .qwx{display:grid;place-items:center}.qwx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 #qwsheet .qws-g{padding:8px;margin:-4px -8px 0}.qwx{top:2px;inset-inline-start:2px}
 #qwsheet .qws-g{max-height:min(300px,42vh);overflow-y:auto;padding:16px 8px;margin:-8px -8px 0;-webkit-mask-image:linear-gradient(transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);scrollbar-width:none;overscroll-behavior:contain}#qwsheet .qws-g::-webkit-scrollbar{display:none}
+.dm:has(>b.dm-tile),.dm:has(>b.dm-btn),.dm:has(>b.dm-coin),.dm:has(>b.dm-bdg),.dm:has(>b.dm-q),.dm:has(>b.dm-num),.dm:has(>b.dm-bin),.dm:has(>b.dm-eq){display:grid;line-height:0}.dm>b{line-height:1.25}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -3998,7 +3999,7 @@ const DEMOS={
   vanish:()=>[DMC('🍎',22,44,'dm-big'),DMC('🍌',50,44,'dm-big dm-vgone'),DMC('🍇',78,44,'dm-big'),DM('❓',50,44,'dm-big dm-vq'),DM('✨',50,44,'dm-vspark'),DM('👀 מה נעלם?',50,86,'dm-lbl')].join(''),
  find:()=>[['🍎',22,30],['🚗',50,30],['🍎',78,30],['🐶',22,70],['🍎',50,70],['⭐',78,70]].map(([c,x,y],i)=>DMC(c,x,y,c==='🍎'?'dm-hit':'','--d:'+(i*.35)+'s')).join('')+DM('👆',50,95,'dm-hand'),
  match:()=>[DMC('🐶<i class="dm-slot"></i>',30,40,'dm-tall'),DMC('🐱<i class="dm-slot"></i>',70,40,'dm-tall'),DM('<b class="dm-word">כלב</b>',50,90,'dm-drag','--tx:-56px;--ty:-36px')].join(''),
- spell:()=>DM('🐱',50,20,'dm-big')+[71,57,43,29].map(x=>DM('',x,52,'dm-slotb')).join('')+[['ו',22,2],['ח',40,0],['ל',58,3],['ת',76,1]].map(([c,x,k])=>`<span class="dm dm-sp sp${k}" style="left:${x}%;top:86%;--x1:${[71,57,43,29][k]}%"><b class="dm-tile">${c}</b></span>`).join('')+DM('👆',50,96,'dm-spand'),
+ spell:()=>DM('🐱',50,20,'dm-big')+[71,57,43,29].map(x=>DM('',x,52,'dm-slotb')).join('')+[['ו',15,2],['ח',38,0],['ל',62,3],['ת',85,1]].map(([c,x,k])=>`<span class="dm dm-sp sp${k}" style="left:${x}%;top:80%;--x0:${x}%;--x1:${[71,57,43,29][k]}%"><b class="dm-tile">${c}</b></span>`).join('')+DM('👆',50,92,'dm-spand'),
  listen:()=>[DM('🔊',50,18,'dm-big dm-pulse'),DMC('🐮',22,66),DMC('🐶',50,66,'dm-hit','--d:1.2s'),DMC('🐱',78,66),DM('👆',50,98,'dm-hand')].join(''),
  flash:()=>`<span class="dm dm-card dm-wide dm-flip2" style="left:50%;top:50%"><i class="f1">🍎</i><i class="f2">תפוח</i></span>`,
  quiz:()=>[DM('<b class="dm-q">איזה פרי צהוב?</b>',50,16),DMC('🍎',22,64),DMC('🍌',50,64,'dm-hit','--d:1.2s'),DMC('🍇',78,64),DM('👆',50,96,'dm-hand')].join(''),
