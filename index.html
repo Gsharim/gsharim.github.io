@@ -253,7 +253,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 <header class="top"><div class="wrap">
   <a class="logo" href="#" id="home-link"><img class="lgmark" src="logo.svg" alt="" width="40" height="40">גשר<small class="brsub">רונה רמון</small></a>
   <nav id="site-nav" class="site-nav" aria-label="ניווט ראשי"></nav>
-  <div class="tact"><button class="acct loc" id="acct"><span class="av">?</span><span>שמירה בדפדפן</span></button><button class="btn w sm" id="b-media" hidden>האחסון שלי</button><button class="btn w ic setb" id="b-set" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="tact"><button class="acct loc" id="acct"><span class="av">?</span><span>שמירה בדפדפן</span></button><button class="btn w sm" id="b-media" hidden>האחסון שלי</button><button class="btn w ic a11yb" id="b-a11y" data-a11y aria-label="נגישות" title="נגישות"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0l-3.5 5.5M12 15l3.5 5.5"/></svg></button><button class="btn w ic setb" id="b-set" aria-label="הגדרות" title="הגדרות"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </div></header>
 
 <main id="home" hidden><div class="game-navigation"><div class="wrap"><nav class="mainnav" id="htabs" role="tablist" aria-label="בתוך אזור המשחקים">
@@ -2022,6 +2022,26 @@ html body #modal .filter-options button{border-radius:12px;padding:11px 14px;fon
 .wz-eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;opacity:0;transition:opacity .2s}.wz-eq u{width:3px;background:#1cb0f6;border-radius:2px;height:4px}
 .wz-spk.playing .wz-eq{opacity:1}.wz-spk.playing .wz-eq u{animation:eqb .5s ease-in-out infinite alternate}.wz-eq u:nth-child(2){animation-delay:.12s!important}.wz-eq u:nth-child(3){animation-delay:.24s!important}.wz-eq u:nth-child(4){animation-delay:.06s!important}
 @keyframes eqb{to{height:14px}}
+
+html.a11y-contrast{--line:#111;--mut:#222}html.a11y-contrast body{color:#000;background:#fff}
+html.a11y-contrast .btn,html.a11y-contrast button,html.a11y-contrast .inp,html.a11y-contrast .gc2,html.a11y-contrast .pcard,html.a11y-contrast .aac-tile,html.a11y-contrast .chip{border-color:#111!important}
+html.a11y-contrast p,html.a11y-contrast small,html.a11y-contrast .hint{color:#111!important}
+html.a11y-font body,html.a11y-font button,html.a11y-font input{font-family:Arial,"Segoe UI",sans-serif!important;letter-spacing:.02em;line-height:1.6}
+html.a11y-nomotion *,html.a11y-nomotion *::before,html.a11y-nomotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y-links a{text-decoration:underline!important}html.a11y-links :focus-visible{outline:4px solid #1cb0f6!important;outline-offset:3px!important}
+html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M5 3l26 14-11 3-5 11z' fill='%23000' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") 5 3,auto!important}
+html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-az="150"] body{zoom:1.5}
+.a11y-h{margin:18px 0 8px;font-size:16px}
+.a11y-qw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.a11y-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:#eef6fb;border:2px solid #dbe8f1;font-weight:700}
+.a11y-chip button{border:0;background:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;color:#c33;font-size:12px}
+.a11y-add{display:flex;gap:8px;align-items:center}.a11y-add .inp{flex:1;min-width:0}
+.qwbar{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;margin:6px 0;align-items:center;position:sticky;top:0;z-index:5;background:linear-gradient(#f2f7fb 70%,transparent)}
+.qwb{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px 18px;border-radius:18px;border:2px solid #dbe8f1;border-bottom-width:5px;background:#fff;font:800 18px Rubik,Arial;cursor:pointer}.qwb span{font-size:26px}
+.qwb:active{transform:translateY(2px);border-bottom-width:3px}.qwb:hover{border-color:#1cb0f6}
+.qwcfg{flex:none;border:0;background:none;font:700 14px Rubik,Arial;color:#537b92;cursor:pointer;padding:8px}
+.qwbar.off{position:static;background:none;padding:0}
+#b-a11y{margin-inline-end:6px}
+#modal .wz-opts{max-width:none;width:100%}#modal .wz-opts .wz-opt{width:100%}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -3046,6 +3066,35 @@ function avatar(n,cls='sav'){const i=stuInfo(n),src=safeSrc(i.img),c=i.color||AV
  return src?`<span class="${cls}" style="--ac:${c}"><img src="${esc(src)}" alt=""></span>`:`<span class="${cls}" style="--ac:${c}">${i.emoji?`<span class="ae">${esc(i.emoji)}</span>`:esc((String(n).trim()[0]||'?'))}</span>`}
 function setStuInfo(n,o){META.sinfo={...(META.sinfo||{}),[n]:{...stuInfo(n),...o}};metaPut()}
 let lastSettingsSection='',setTabK='defaults',stuEdit=null,setBgMode='',fbType='bug';
+
+/* ===== accessibility ===== */
+const A11Y_DEF={size:100,contrast:false,font:false,motion:false,links:false,cursor:false,qw:true,qwSound:true,endRead:true};
+const QW_DEF=[['🙋','אני רוצה'],['➕','עוד'],['✋','די'],['🆘','עזרה'],['✅','כן'],['❌','לא']];
+let A11Y={...A11Y_DEF},QW=QW_DEF.map(([e,t])=>({e,t}));
+try{A11Y={...A11Y_DEF,...JSON.parse(localStorage.getItem('mk_a11y')||'{}')};const q=JSON.parse(localStorage.getItem('mk_qw')||'null');if(Array.isArray(q))QW=q.filter(x=>x&&x.t)}catch(e){}
+function a11ySave(){try{localStorage.setItem('mk_a11y',JSON.stringify(A11Y));localStorage.setItem('mk_qw',JSON.stringify(QW))}catch(e){}}
+function a11yApply(){const h=document.documentElement;h.classList.toggle('a11y-contrast',!!A11Y.contrast);h.classList.toggle('a11y-font',!!A11Y.font);h.classList.toggle('a11y-nomotion',!!A11Y.motion);h.classList.toggle('a11y-links',!!A11Y.links);h.classList.toggle('a11y-cursor',!!A11Y.cursor);h.dataset.az=A11Y.size}
+a11yApply();
+function a11yModal(){
+ const T_=(k,l,sub)=>`<button class="wz-opt ${A11Y[k]?'on':''}" data-azt="${k}" aria-pressed="${!!A11Y[k]}"><span class="wz-sw"><i></i></span><span><b>${l}</b><small>${sub}</small></span></button>`;
+ modal(`<h3>נגישות</h3><p class="slead">ההגדרות נשמרות במכשיר הזה ופועלות בכל האתר.</p>
+ <h4 class="a11y-h">גודל הטקסט</h4><div class="wz-chips">${[[100,'רגיל'],[115,'גדול'],[130,'גדול מאוד'],[150,'ענק']].map(([v,l])=>`<button class="wz-chip ${+A11Y.size===v?'on':''}" data-azs="${v}">${l}</button>`).join('')}</div>
+ <h4 class="a11y-h">תצוגה</h4><div class="wz-opts">${T_('contrast','ניגודיות גבוהה','טקסט שחור, מסגרות עבות ורקע לבן')}${T_('font','גופן קריא','גופן פשוט עם ריווח גדול יותר')}${T_('motion','בלי אנימציות','מבטל תנועה והבהובים')}${T_('links','קו תחתון לקישורים ומסגרת פוקוס בולטת','קל יותר לראות על מה אפשר ללחוץ')}${T_('cursor','סמן עכבר גדול','')}</div>
+ <h4 class="a11y-h">הקראה</h4><div class="wz-opts">${T_('endRead','להקריא את המשפט בסיום משחק הרכבת משפט','אחרי שמצליחים, המשחק מקריא את המשפט המלא')}</div>
+ <h4 class="a11y-h">מילים קבועות בלוחות התקשורת</h4><p class="hint" style="margin:0 0 8px">שורה שנשארת תמיד באותו מקום בראש הלוח, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>
+ <div class="wz-opts">${T_('qw','להציג את השורה בלוחות','')}${T_('qwSound','עם צליל (הקראה בקול)','כבוי: המילה מופיעה על המסך בלי קול')}</div>
+ <div class="a11y-qw">${QW.map((q,i)=>`<span class="a11y-chip"><span>${esc(q.e||'')}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="הסרת ${esc(q.t)}">✕</button></span>`).join('')||'<small class="hint">אין מילים. אפשר להוסיף למטה.</small>'}</div>
+ <div class="a11y-add"><input class="inp" id="az-e" maxlength="4" placeholder="🙂" aria-label="אימוג׳י" style="width:70px;text-align:center"><input class="inp" id="az-t" maxlength="30" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button class="btn g sm" data-azadd>הוספה</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>איפוס המילים הקבועות</button></div>`,e=>{
+  const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];a11ySave();a11yApply();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
+  const sz=e.target.closest('[data-azs]');if(sz){A11Y.size=+sz.dataset.azs;a11ySave();a11yApply();a11yModal();return}
+  const d=e.target.closest('[data-azdel]');if(d){QW.splice(+d.dataset.azdel,1);a11ySave();a11yModal();if(view==='aac')renderBoard();return}
+  if(e.target.closest('[data-azadd]')){const tx=($('#az-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:($('#az-e').value||'').trim(),t:tx});a11ySave();a11yModal();if(view==='aac')renderBoard();return}
+  if(e.target.closest('[data-azreset]')){QW=QW_DEF.map(([e,t])=>({e,t}));a11ySave();a11yModal();if(view==='aac')renderBoard();return}
+ })}
+function qwBar(){if(!A11Y.qw||!QW.length)return `<div class="qwbar off"><button class="qwcfg" data-a11y>${'⚙️'} מילים קבועות</button></div>`;return `<div class="qwbar" role="group" aria-label="מילים קבועות">${QW.map((q,i)=>`<button class="qwb" data-qw="${i}"><span aria-hidden="true">${esc(q.e||'')}</span><b>${esc(q.t)}</b></button>`).join('')}<button class="qwcfg" data-a11y aria-label="התאמת המילים הקבועות" title="התאמת המילים הקבועות">⚙️</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-a11y]'))a11yModal()});
+
 $('#b-set').onclick=settingsModal;
 $('#b-media').onclick=()=>mediaManager();
 
@@ -3454,6 +3503,7 @@ function renderBoard(){
  <div class="aac-heading aac-current-heading ${category?'':'aac-root-heading'}"><div><h1 tabindex="-1">${category?boardLabel(category.text):esc(boardTitle)}</h1>${category?`<p>${aacEditing?'בחרו כרטיס כדי לערוך אותו.':'לחיצה על כרטיס משמיעה את המילים.'}</p>`:''}</div></div>
  ${category?`<div class="aac-category-tools"><button class="settings-back" data-aac-back>${ic('back')}${category.parentId?'חזרה ל'+esc(categories.find(c=>c.id===category.parentId)?.text||'קטגוריה'):'כל הקטגוריות'}</button><button class="btn w sm" data-aac-pin>${ic('plus')}קיצור דרך לגשר</button></div>`:''}
  ${aacEditing?'<div class="aac-teacher-actions"><button class="flink aac-import-action" data-aac-import>ייבוא לוח קיים</button><button class="flink" data-aac-community-share>שיתוף בקהילה</button></div>':''}${!category?boardComposerHTML():''}
+ ${qwBar()}
  <div class="aac-spoken" role="status" aria-live="polite" lang="${LANGS[aacBoard()?.language||'he'].v}" dir="${(aacBoard()?.language||'he')==='he'?'rtl':'ltr'}">${esc(aacLast)}</div>
  ${category&&categories.some(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id))?`<div class="aac-grid aac-categories aac-child-categories">${categories.filter(c=>c.parentId===category.id&&!category.items.some(item=>item.targetCategory===c.id)).map(aacCategoryTile).join('')}</div>`:''}<div class="aac-grid ${category?'aac-phrases':'aac-categories'}">${(category?boardDisplayItems(category):categories.filter(c=>!c.parentId)).map((item,index)=>item.blank?'<div class="aac-empty-cell" aria-hidden="true"></div>':`<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing&&category?'עריכת ':'')+item.text)}" ${category?`data-phrase="${esc(item.id)}"`:`data-aac-category="${esc(item.id)}"`}>${category?boardVisual(item)+`<b>${boardLabel(item.text)}</b>`:categoryBanner(item,index)}</button>${aacEditing?`<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="סידור ${esc(item.text)}. השתמשו בחצים במקלדת או גררו." title="גרירה לשינוי הסדר"><svg viewBox="0 0 16 24" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')}</svg></button>`:''}${aacEditing&&!category?`<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="עריכת הקטגוריה ${esc(item.text)}">${ic('edit')}</button>`:''}</div>`).join('')}</div>
  ${aacEditing?`<button class="btn g aac-add" data-aac-add>${ic('plus')}${category?'הוספת כפתור':'הוספת קטגוריה'}</button>${category?`<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic('plus')}תת־קטגוריה</button>`:''}`:''}
@@ -3741,6 +3791,7 @@ aac.addEventListener('click',e=>{
  const categoryEdit=e.target.closest('[data-aac-category-edit]');if(categoryEdit)return aacForm('',categoryEdit.dataset.aacCategoryEdit);
  const cat=e.target.closest('[data-aac-category]');
  if(cat){aacCategory=cat.dataset.aacCategory;aacLast='';renderBoard();aac.querySelector('h1').focus();return}
+ const qw=e.target.closest('[data-qw]');if(qw){const q=QW[+qw.dataset.qw];if(q){aacLast=q.t;aac.querySelector('.aac-spoken').textContent=q.t;if(A11Y.qwSound)speakBoard(q.t);else{hush()}}return}
  const phrase=e.target.closest('[data-phrase]');
  if(phrase){
   if(aacEditing)return aacForm(aacCategory,phrase.dataset.phrase);
@@ -5630,6 +5681,7 @@ function win(extra=''){
  musicResume=false;stopMusic();
  if(S.won)return;S.won=true;S.done=S.total;prog();
  const g=S.g;sfx('win');
+ if(A11Y.endRead&&g.type==='order'&&g.items.length>=3){const tx=g.items.filter(i=>i.text&&!i.img&&!i.emoji&&!i.e).map(i=>i.text).join(' ');if(tx&&g.items.every(i=>i.text))setTimeout(()=>say(tx,true),500)}
  const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3;
  const secs=Math.round((Date.now()-S.t0)/1000);
  if(SCORED(g.type)||g.type==='flash')addLog({id:uid(),gid:S.base.id,title:g.title||T[g.type].n,type:g.type,student:S.student||'',level:g.levels?S.level:'',mist:S.mist,secs,stars:SCORED(g.type)?n:0,date:Date.now()});
