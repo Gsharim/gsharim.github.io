@@ -2042,6 +2042,15 @@ html[data-az="115"] body{zoom:1.15}html[data-az="130"] body{zoom:1.3}html[data-a
 .qwbar.off{position:static;background:none;padding:0}
 #b-a11y{margin-inline-end:6px}
 #modal .wz-opts{max-width:none;width:100%}#modal .wz-opts .wz-opt{width:100%}
+
+#caption{position:fixed;inset-inline:0;top:78px;margin-inline:auto;width:max-content;max-width:min(92vw,720px);z-index:9000;background:#111;color:#fff;font:700 clamp(18px,2.4vw,26px) Rubik,Arial;line-height:1.4;padding:10px 20px;border-radius:16px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
+#caption.on{opacity:1;transform:none}
+#scanbar{position:fixed;inset-inline:0;bottom:0;z-index:9500;display:flex;gap:10px;padding:10px 14px;background:#fff;border-top:3px solid #ff9600;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.scan-go{flex:1;min-height:64px;border:0;border-radius:18px;background:#ff9600;color:#fff;font:800 24px Rubik,Arial;cursor:pointer;box-shadow:0 5px 0 #c97100}
+.scan-off{min-height:64px;padding:0 20px;border:2px solid #dbe8f1;border-radius:18px;background:#fff;font:700 16px Rubik,Arial;cursor:pointer}
+.scan-cur{outline:6px solid #ff9600!important;outline-offset:3px!important;box-shadow:0 0 0 12px rgba(255,150,0,.28)!important;position:relative;z-index:50}
+html.a11y-big button,html.a11y-big .btn,html.a11y-big .chip,html.a11y-big .inp{min-height:56px}
+html.a11y-big .btn.ic{min-width:56px}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -2769,7 +2778,7 @@ function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.crea
 function say(t,force,raw){
  t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
  if(!force&&S.g&&!S.g.speak)return;
- t=t.slice(0,600);
+ t=t.slice(0,600);try{captionShow(t)}catch(e){}
  if(CLOUD&&navigator.onLine!==false)return cloudSay(t,raw);
  if(!raw&&SLANG!=='he'){
   const sequence=++CSEQ,language=SLANG;translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
@@ -3068,32 +3077,53 @@ function setStuInfo(n,o){META.sinfo={...(META.sinfo||{}),[n]:{...stuInfo(n),...o
 let lastSettingsSection='',setTabK='defaults',stuEdit=null,setBgMode='',fbType='bug';
 
 /* ===== accessibility ===== */
-const A11Y_DEF={size:100,contrast:false,font:false,motion:false,links:false,cursor:false,qw:true,qwSound:true,endRead:true};
+const A11Y_DEF={captions:false,bigTargets:false,scan:false,scanMs:2500,scanSpeak:true,size:100,contrast:false,font:false,motion:false,links:false,cursor:false,qw:true,qwSound:true,endRead:true};
 const QW_DEF=[['🙋','אני רוצה'],['➕','עוד'],['✋','די'],['🆘','עזרה'],['✅','כן'],['❌','לא']];
 let A11Y={...A11Y_DEF},QW=QW_DEF.map(([e,t])=>({e,t}));
 try{A11Y={...A11Y_DEF,...JSON.parse(localStorage.getItem('mk_a11y')||'{}')};const q=JSON.parse(localStorage.getItem('mk_qw')||'null');if(Array.isArray(q))QW=q.filter(x=>x&&x.t)}catch(e){}
 function a11ySave(){try{localStorage.setItem('mk_a11y',JSON.stringify(A11Y));localStorage.setItem('mk_qw',JSON.stringify(QW))}catch(e){}}
-function a11yApply(){const h=document.documentElement;h.classList.toggle('a11y-contrast',!!A11Y.contrast);h.classList.toggle('a11y-font',!!A11Y.font);h.classList.toggle('a11y-nomotion',!!A11Y.motion);h.classList.toggle('a11y-links',!!A11Y.links);h.classList.toggle('a11y-cursor',!!A11Y.cursor);h.dataset.az=A11Y.size}
+function a11yApply(){const h=document.documentElement;h.classList.toggle('a11y-big',!!A11Y.bigTargets);h.classList.toggle('a11y-contrast',!!A11Y.contrast);h.classList.toggle('a11y-font',!!A11Y.font);h.classList.toggle('a11y-nomotion',!!A11Y.motion);h.classList.toggle('a11y-links',!!A11Y.links);h.classList.toggle('a11y-cursor',!!A11Y.cursor);h.dataset.az=A11Y.size}
 a11yApply();
 function a11yModal(){
  const T_=(k,l,sub)=>`<button class="wz-opt ${A11Y[k]?'on':''}" data-azt="${k}" aria-pressed="${!!A11Y[k]}"><span class="wz-sw"><i></i></span><span><b>${l}</b><small>${sub}</small></span></button>`;
  modal(`<h3>נגישות</h3><p class="slead">ההגדרות נשמרות במכשיר הזה ופועלות בכל האתר.</p>
  <h4 class="a11y-h">גודל הטקסט</h4><div class="wz-chips">${[[100,'רגיל'],[115,'גדול'],[130,'גדול מאוד'],[150,'ענק']].map(([v,l])=>`<button class="wz-chip ${+A11Y.size===v?'on':''}" data-azs="${v}">${l}</button>`).join('')}</div>
  <h4 class="a11y-h">תצוגה</h4><div class="wz-opts">${T_('contrast','ניגודיות גבוהה','טקסט שחור, מסגרות עבות ורקע לבן')}${T_('font','גופן קריא','גופן פשוט עם ריווח גדול יותר')}${T_('motion','בלי אנימציות','מבטל תנועה והבהובים')}${T_('links','קו תחתון לקישורים ומסגרת פוקוס בולטת','קל יותר לראות על מה אפשר ללחוץ')}${T_('cursor','סמן עכבר גדול','')}</div>
- <h4 class="a11y-h">הקראה</h4><div class="wz-opts">${T_('endRead','להקריא את המשפט בסיום משחק הרכבת משפט','אחרי שמצליחים, המשחק מקריא את המשפט המלא')}</div>
+ <h4 class="a11y-h">הקראה</h4><div class="wz-opts">${T_('endRead','להקריא את המשפט בסיום משחק הרכבת משפט','אחרי שמצליחים, המשחק מקריא את המשפט המלא')}${T_('captions','כתוביות לכל מה שמוקרא','כל מילה או משפט שמושמעים מופיעים גם בכתב על המסך')}</div>
+ <h4 class="a11y-h">שליטה</h4><div class="wz-opts">${T_('bigTargets','כפתורים גדולים יותר','אזורי לחיצה גדולים, נוח למי שקשה לו לדייק')}${T_('scan','סריקה בכפתור אחד','ההדגשה עוברת לבד בין הכפתורים. לוחצים על רווח, Enter או על כפתור הבחירה הגדול כדי לבחור')}${T_('scanSpeak','להקריא כל אפשרות בסריקה','כשההדגשה מגיעה לכפתור, קוראים את שמו בקול')}</div><div class="wz-chips">${[[1500,'סריקה מהירה'],[2500,'בינונית'],[4000,'איטית']].map(([v,l])=>`<button class="wz-chip ${+A11Y.scanMs===v?'on':''}" data-azms="${v}">${l}</button>`).join('')}</div>
  <h4 class="a11y-h">מילים קבועות בלוחות התקשורת</h4><p class="hint" style="margin:0 0 8px">שורה שנשארת תמיד באותו מקום בראש הלוח, כדי שהילד יידע איפה למצוא "אני רוצה" או "עזרה".</p>
  <div class="wz-opts">${T_('qw','להציג את השורה בלוחות','')}${T_('qwSound','עם צליל (הקראה בקול)','כבוי: המילה מופיעה על המסך בלי קול')}</div>
  <div class="a11y-qw">${QW.map((q,i)=>`<span class="a11y-chip"><span>${esc(q.e||'')}</span>${esc(q.t)}<button data-azdel="${i}" aria-label="הסרת ${esc(q.t)}">✕</button></span>`).join('')||'<small class="hint">אין מילים. אפשר להוסיף למטה.</small>'}</div>
  <div class="a11y-add"><input class="inp" id="az-e" maxlength="4" placeholder="🙂" aria-label="אימוג׳י" style="width:70px;text-align:center"><input class="inp" id="az-t" maxlength="30" placeholder="מילה או משפט קצר" aria-label="מילה להוספה"><button class="btn g sm" data-azadd>הוספה</button></div>
- <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>איפוס המילים הקבועות</button></div>`,e=>{
-  const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];a11ySave();a11yApply();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
+ <div class="row" style="margin-top:12px"><button class="btn w sm" data-azreset>איפוס המילים הקבועות</button><button class="btn w sm" data-azall>איפוס כל הגדרות הנגישות</button><button class="btn w sm" data-azstmt>הצהרת נגישות</button></div>`,e=>{
+  const t=e.target.closest('[data-azt]');if(t){A11Y[t.dataset.azt]=!A11Y[t.dataset.azt];a11ySave();a11yApply();scanApply();a11yModal();if(typeof view!=='undefined'&&view==='aac')renderBoard();return}
+  const sm=e.target.closest('[data-azms]');if(sm){A11Y.scanMs=+sm.dataset.azms;a11ySave();scanApply();a11yModal();return}
   const sz=e.target.closest('[data-azs]');if(sz){A11Y.size=+sz.dataset.azs;a11ySave();a11yApply();a11yModal();return}
   const d=e.target.closest('[data-azdel]');if(d){QW.splice(+d.dataset.azdel,1);a11ySave();a11yModal();if(view==='aac')renderBoard();return}
   if(e.target.closest('[data-azadd]')){const tx=($('#az-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');QW.push({e:($('#az-e').value||'').trim(),t:tx});a11ySave();a11yModal();if(view==='aac')renderBoard();return}
+  if(e.target.closest('[data-azall]')){A11Y={...A11Y_DEF};a11ySave();a11yApply();scanApply();a11yModal();return}
+  if(e.target.closest('[data-azstmt]')){modal(`<h3>הצהרת נגישות</h3><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר. האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר, וכולל: שינוי גודל טקסט, ניגודיות גבוהה, גופן קריא, ביטול אנימציות, סמן גדול, כתוביות למה שמוקרא, סריקה בכפתור אחד, ניווט מלא במקלדת, הקראה בקול ותמיכה בקוראי מסך.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, פנו אלינו דרך אזור העזרה באתר ונתקן.</p><div class="row"><button class="btn w" data-azback>חזרה</button></div>`,e2=>{if(e2.target.closest('[data-azback]'))a11yModal()});return}
   if(e.target.closest('[data-azreset]')){QW=QW_DEF.map(([e,t])=>({e,t}));a11ySave();a11yModal();if(view==='aac')renderBoard();return}
  })}
 function qwBar(){if(!A11Y.qw||!QW.length)return `<div class="qwbar off"><button class="qwcfg" data-a11y>${'⚙️'} מילים קבועות</button></div>`;return `<div class="qwbar" role="group" aria-label="מילים קבועות">${QW.map((q,i)=>`<button class="qwb" data-qw="${i}"><span aria-hidden="true">${esc(q.e||'')}</span><b>${esc(q.t)}</b></button>`).join('')}<button class="qwcfg" data-a11y aria-label="התאמת המילים הקבועות" title="התאמת המילים הקבועות">⚙️</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a11y]'))a11yModal()});
+
+/* captions + one-button scanning */
+let CAPT=0;
+function captionShow(t){if(!A11Y.captions||!t)return;let c=$('#caption');if(!c){c=document.createElement('div');c.id='caption';c.setAttribute('role','status');c.setAttribute('aria-live','off');document.body.append(c)}c.textContent=t;c.classList.add('on');clearTimeout(CAPT);CAPT=setTimeout(()=>c.classList.remove('on'),Math.max(2800,t.length*90))}
+let SCANT=0,SCANI=-1,SCANEL=null;
+function scanRoot(){const m=$('#modal');if(m&&!m.hidden)return m;const pl=$('#play');if(pl&&!pl.hidden)return pl;const w=$('#wiz');if(w&&!w.hidden)return w;if(typeof view!=='undefined'&&view==='aac'&&!aac.hidden)return aac;return document.body}
+function scanItems(){const r=scanRoot();return [...r.querySelectorAll('button:not([disabled]),a[href],[data-phrase],[tabindex="0"],.dr,.slot')].filter(el=>el.offsetParent!==null&&el.getClientRects().length&&!el.closest('#scanbar')&&!el.closest('[hidden]')&&!el.closest('.qwbar.off')&&!el.classList.contains('pb')&&!el.classList.contains('off')&&el.getAttribute('aria-disabled')!=='true'&&el.getBoundingClientRect().width>8)}
+function scanLabel(el){return (el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)}
+function scanMark(el){SCANEL?.classList.remove('scan-cur');SCANEL=el;if(el){el.classList.add('scan-cur');el.scrollIntoView({block:'nearest',inline:'nearest'});if(A11Y.scanSpeak){const t=scanLabel(el);if(t)try{webSay(t,'he')}catch(e){}}}}
+function scanTick(){let it=scanItems();const st=$('#stage');if(st&&!$('#play').hidden&&scanRoot()===$('#play')){it=[...it.filter(e=>st.contains(e)),...it.filter(e=>!st.contains(e))]}if(!it.length)return scanMark(null);SCANI=(SCANI+1)%it.length;scanMark(it[SCANI])}
+function scanSelect(){if(!SCANEL||!document.contains(SCANEL)){scanTick();return}const el=SCANEL;scanMark(null);SCANI=-1;el.click();clearInterval(SCANT);SCANT=setInterval(scanTick,A11Y.scanMs||2500);setTimeout(scanTick,350)}
+function scanApply(){clearInterval(SCANT);SCANT=0;SCANI=-1;scanMark(null);let b=$('#scanbar');if(!A11Y.scan){b&&b.remove();return}
+ if(!b){b=document.createElement('div');b.id='scanbar';b.innerHTML='<button class="scan-go" data-scango>בחירה</button><button class="scan-off" data-scanoff aria-label="עצירת הסריקה">עצירה</button>';document.body.append(b)}
+ SCANT=setInterval(scanTick,A11Y.scanMs||2500)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-scango]')){e.stopPropagation();scanSelect();return}if(e.target.closest('[data-scanoff]')){A11Y.scan=false;a11ySave();scanApply()}},true);
+document.addEventListener('keydown',e=>{if(!A11Y.scan)return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();scanSelect()}},true);
+scanApply();
 
 $('#b-set').onclick=settingsModal;
 $('#b-media').onclick=()=>mediaManager();
@@ -3230,7 +3260,7 @@ async function speakBoard(text,typing=false){
  try{
   const translated=await translateContent(text,language);
   if(sequence!==aacSpeechSequence||view!=='aac')return;
-  const output=aac.querySelector('.aac-spoken');output.textContent=translated;output.lang=LANGS[language].v;output.dir=language==='he'?'rtl':'ltr';aacLast=translated;
+  const output=aac.querySelector('.aac-spoken');output.textContent=translated;try{captionShow(translated)}catch(e){}output.lang=LANGS[language].v;output.dir=language==='he'?'rtl':'ltr';aacLast=translated;
   if(aacBoard()?.muted){speechFail('ההקראה בלוח הזה מושתקת. אפשר להפעיל אותה בכפתור הרמקול');return}
   if(CLOUD&&navigator.onLine!==false){
    try{
