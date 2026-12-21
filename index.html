@@ -1877,6 +1877,28 @@ body{-webkit-user-select:text;user-select:text}button,.btn,.site-nav,.gc2,.ty,.a
 <style>
 :is(.setting-details,.media-filter,.filter-pick,.filter-group)>summary:after{content:'';border:0!important;width:18px;height:18px;flex:none;margin:0 4px;background:#537b92;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:none;transition:transform .2s}:is(.setting-details,.media-filter,.filter-pick,.filter-group)[open]>summary:after{transform:rotate(180deg)}.filter-pick .filter-group>summary:after{transform:rotate(90deg)}.filter-pick .filter-group[open]>summary:after{transform:none}@media(prefers-reduced-motion:reduce){:is(.setting-details,.media-filter,.filter-pick,.filter-group)>summary:after{transition:none}}
 </style>
+<script id="guard">
+/* old-browser helpers + visible fallback instead of a blank page */
+(function(){
+if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+if(!String.prototype.replaceAll)String.prototype.replaceAll=function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(b)};
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return this[i]},writable:true,configurable:true});
+if(!Array.prototype.flat)Object.defineProperty(Array.prototype,'flat',{value:function(d){d=d===undefined?1:d;return d<1?this.slice():this.reduce(function(a,x){return a.concat(Array.isArray(x)&&d>0?x.flat(d-1):x)},[])},writable:true,configurable:true});
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};for(var e of it)o[e[0]]=e[1];return o};
+if(typeof AbortSignal!=='undefined'&&!AbortSignal.timeout)AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal};
+var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'')+(e.lineno?' @'+e.lineno:''))});
+window.addEventListener('unhandledrejection',function(e){errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});
+function show(){if(window.__appReady||document.getElementById('boot-fail'))return;
+var d=document.createElement('div');d.id='boot-fail';d.setAttribute('role','alert');
+d.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#f2f7fb;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif;direction:rtl;text-align:center';
+var m=(navigator.userAgent.match(/(?:CPU (?:iPhone )?OS|Version\/)\s?([\d_.]+)/)||[])[1]||'';
+d.innerHTML='<div style="max-width:440px;background:#fff;border:2px solid #cfe3f0;border-radius:24px;padding:28px;box-shadow:0 4px 0 #cfe3f0"><div style="font-size:44px">\ud83d\ude15</div><h1 style="font-size:24px;margin:8px 0;color:#1f3b4d">האתר לא הצליח להיפתח</h1><p style="font-size:17px;line-height:1.6;color:#3d6073;margin:0 0 14px">ייתכן שהדפדפן במכשיר ישן מדי. נסו לעדכן את iPadOS / Safari (הגדרות \u2190 כללי \u2190 עדכון תוכנה), או לפתוח את האתר בדפדפן אחר.</p><button id="boot-retry" style="font:inherit;font-size:18px;font-weight:700;color:#fff;background:#58cc02;border:0;border-bottom:4px solid #46a302;border-radius:14px;padding:10px 26px;min-height:48px">לנסות שוב</button><p dir="ltr" style="font-size:12px;color:#8aa0ad;margin:16px 0 0;word-break:break-word">'+(m?'v'+m+' \u00b7 ':'')+(errs[0]||'no error reported').replace(/[<>&]/g,'')+'</p></div>';
+document.body.appendChild(d);document.getElementById('boot-retry').onclick=function(){location.reload()}}
+window.__bootCheck=show;
+window.addEventListener('load',function(){setTimeout(show,2500)});
+setTimeout(show,9000);
+})();
+</script>
 <script id="app">
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -5672,6 +5694,7 @@ async function start(hot){
 try{window.claude?.hot?.snapshot?.(()=>({v:view,id:E?E.id:null}))}catch(e){}
 const H=window.claude&&window.claude.hot;
 if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
+window.__appReady=1;
 }
 </script>
 <script type="module" id="fbmod">
