@@ -2096,6 +2096,31 @@ html[data-az="130"] #play .pt,html[data-az="150"] #play .pt{min-width:0;font-siz
 .qwc{position:relative}.qwc .qwb{width:100%}.qwx{position:absolute;top:-6px;inset-inline-start:-6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#ff4b4b;color:#fff;font-size:12px;cursor:pointer;padding:0;line-height:1}
 .qws-add{display:flex;gap:6px;margin-top:10px}.qws-add input{min-width:0;height:44px;border:2px solid #dbe8f1;border-radius:12px;padding:0 10px;font:600 16px Rubik,Arial}.qws-add #qw-e{width:56px;text-align:center}.qws-add #qw-t{flex:1}
 #modal .game-action-list .btn svg{flex:none;vertical-align:middle}#modal .game-action-list .btn{align-items:center}
+
+/* a11y minimal */
+#modal .sheet:has(.az){max-width:520px;width:100%}
+.az-head{background:#fff;padding:20px 0 12px;border-bottom:1px solid #e8eef2}
+.az-head h3{font-size:22px}.az-head p{font-size:13px}
+.az-x{width:40px;height:40px;border:0;background:#f1f5f8;font-size:15px}
+.az .a11y-h{margin:26px 0 4px;font-size:13px;font-weight:700;color:#6b7f8c;letter-spacing:.02em}
+.az .a11y-h i{display:none}
+.az .wz-opts{display:block!important;padding:0;margin:0;width:auto;max-width:none;grid-template-columns:none!important}
+.az .wz-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;margin:0;padding:12px 2px;border:0;border-bottom:1px solid #eef2f5;border-radius:0;background:transparent;box-shadow:none;text-align:start;flex-direction:row-reverse;justify-content:space-between}
+.az .wz-opt:last-child{border-bottom:0}
+.az .wz-opt>span:last-child{flex:1;display:flex;flex-direction:column;gap:2px}
+.az .wz-opt b{font-size:16px;font-weight:600;color:#1f2d38}.az .wz-opt small{font-size:13px;color:#6b7f8c;line-height:1.4}
+.az .wz-opt.on{background:transparent;border-color:#eef2f5}
+.az .wz-sw{flex:none}
+.az .wz-opt.on .wz-sw{background:#1cb0f6}
+.az-seg{gap:6px;margin-top:10px}
+.az-seg button{min-height:60px;border:1.5px solid #dfe8ee;border-radius:14px;box-shadow:none;border-bottom-width:1.5px;font-weight:600;font-size:13px}
+.az-seg button.on{border-color:#1cb0f6;background:#eaf7ff}
+.az .hint{font-size:13px;color:#6b7f8c;margin:6px 0}
+.az .a11y-chip{background:#f4f8fb;border:0;font-weight:600;font-size:14px}
+.az .a11y-add{margin-top:10px}.az .a11y-add .inp{height:44px;border:1.5px solid #dfe8ee;border-radius:12px;box-shadow:none}
+.az .a11y-add .btn{height:44px;box-shadow:none;border:0;border-radius:12px;padding:0 18px}
+.az>.row{margin-top:24px;padding-top:14px;border-top:1px solid #e8eef2;justify-content:center}
+.az>.row .btn{background:transparent;border:0;box-shadow:none;color:#5f7686;font-size:13px;font-weight:600;text-decoration:underline;min-height:36px;padding:0 8px}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
