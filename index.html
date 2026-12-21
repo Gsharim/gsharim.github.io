@@ -209,6 +209,7 @@ body.guest [data-newgame],body.guest #b-new{opacity:.92}
 
 
 
+<style id="early">mark.pw-hl{background:none!important;color:inherit!important;padding:0 2px}mark.pw-hl.a{text-decoration:underline;text-decoration-color:#f5a800;text-decoration-thickness:5px;text-underline-offset:7px;text-decoration-skip-ink:none}</style>
 </head>
 <body>
 
@@ -2970,6 +2971,7 @@ function siteIcon(icon,filled){const F=filled?' fill="currentColor"':'',D=filled
 function siteFilledIcon(icon){return siteIcon(icon,true)}
 function moveSelection(container,selector){if(!container||!container.offsetWidth)return;const active=container.querySelector(selector);if(!active)return;let marker=container.querySelector(':scope>.selection-marker');if(!marker){marker=document.createElement('span');marker.className='selection-marker';marker.setAttribute('aria-hidden','true');container.append(marker)}const box=container.getBoundingClientRect(),item=active.getBoundingClientRect();marker.style.width=item.width+'px';marker.style.height=item.height+'px';marker.style.transform=`translate(${item.left-box.left+container.scrollLeft}px,${item.top-box.top}px)`;requestAnimationFrame(()=>container.classList.add('selection-ready'))}
 function refreshSelections(){moveSelection($('#site-nav'),'a.on');moveSelection($('.community-types'),'button.on')}
+{const snap=()=>{for(const el of [$('#site-nav'),$('.community-types')])el&&el.classList.remove('selection-ready');refreshSelections()};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(snap);const nv=$('#site-nav');if(nv&&window.ResizeObserver){let w=nv.offsetWidth;new ResizeObserver(()=>{if(nv.offsetWidth!==w){w=nv.offsetWidth;snap()}}).observe(nv)}}
 window.addEventListener('resize',()=>requestAnimationFrame(refreshSelections));document.fonts?.ready.then(()=>requestAnimationFrame(refreshSelections));
 function renderSiteNav(){const nav=$('#site-nav');nav.innerHTML=SITE_PAGES.map(([key,label,icon,href])=>`<a href="${href}" aria-label="${label}" title="${label}" data-site="${key}" ${key==='admin'&&!isAdmin()?'hidden':''}><span class="site-nav-icon" aria-hidden="true">${siteIcon(icon,false)}${siteIcon(icon,true)}</span><span class="site-nav-label">${label}</span>${key==='admin'?'<i class="nbadge" id="admbadge" hidden></i>':''}</a>`).join('');updateSiteNav()}
 function updateSiteNav(){const gameNav=$('.game-navigation');if(gameNav)gameNav.hidden=view!=='home'||HTAB==='admin';const active=view==='portal'?'home':view==='aac'?'boards':view==='community'?'community':view==='home'&&HTAB==='admin'?'admin':'games';document.querySelectorAll('#site-nav [data-site]').forEach(link=>{const on=link.dataset.site===active;link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});document.querySelectorAll('#htabs [data-ht="prog"]').forEach(button=>button.hidden=!logs.size);requestAnimationFrame(refreshSelections)}
@@ -5823,6 +5825,19 @@ html body #portal .portal-welcome-art{filter:saturate(1.9) contrast(1.08) drop-s
 html body #portal .portal-welcome{background:radial-gradient(ellipse 60% 90% at 78% 50%,#ffffffb0,transparent 75%),radial-gradient(circle at 94% 8%,#ffe46baa,transparent 26%),radial-gradient(circle at 4% 96%,#ffc2dd99,transparent 34%),linear-gradient(120deg,#a9ead2,#9bdcff 40%,#aedfff 70%,#cdbfff)!important}
 html body #portal .portal-welcome{background:radial-gradient(ellipse 60% 90% at 78% 50%,#ffffffb0,transparent 75%),radial-gradient(circle at 94% 8%,#fff0a0aa,transparent 26%),radial-gradient(circle at 4% 96%,#ffdcebaa,transparent 34%),linear-gradient(120deg,#c4f1de,#b4e5ff 40%,#bfe8ff 70%,#e0d8ff)!important}
 html body #portal .portal-welcome-art{filter:saturate(1.6) drop-shadow(0 6px 8px #5aa0c522)!important}
+/* games tabs: same banner look as home */
+html body #home :is(.page-banner:not(.hban),.hero3){position:relative;overflow:hidden;background:radial-gradient(circle at 90% 18%,#ffffffaa,transparent 34%),linear-gradient(120deg,color-mix(in srgb,var(--banner) 70%,#fff),color-mix(in srgb,var(--banner) 80%,#fff))!important;margin-bottom:16px!important}
+html body #home :is(.page-banner:not(.hban),.hero3):before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;background:radial-gradient(circle,color-mix(in srgb,var(--banner) 55%,#fff) 0 34px,#0000 35px) 6% 16%/70px 70px no-repeat,radial-gradient(circle,color-mix(in srgb,var(--banner) 45%,#fff) 0 19px,#0000 20px) 34% 80%/38px 38px no-repeat,radial-gradient(circle,color-mix(in srgb,var(--banner) 55%,#fff) 0 27px,#0000 28px) 50% 8%/54px 54px no-repeat,radial-gradient(circle,color-mix(in srgb,var(--banner) 40%,#fff) 0 13px,#0000 14px) 93% 72%/26px 26px no-repeat}
+html body #home :is(.page-banner:not(.hban),.hero3):after{content:""!important;display:block!important;position:absolute;inset-inline:0;bottom:-1px;height:26px;background:var(--bg,#f2f7fb);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22Q180 0 360 14T720 18T1080 8T1440 20V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22Q180 0 360 14T720 18T1080 8T1440 20V40Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none}
+html body #home :is(.page-banner:not(.hban),.hero3)>.wrap,html body #home .hero3>.h3row{position:relative;z-index:1;padding-bottom:calc(var(--page-banner-padding,28px) + 12px)!important}
+html body #home :is(.page-banner:not(.hban),.hero3) h1{font-weight:900!important;color:#1f3b4d}
+html body #home :is(.page-banner:not(.hban),.hero3) p{color:#3d6073!important}
+html body #home :is(.page-banner:not(.hban),.hero3) .banner-art,html body #home .hero3 .h3art,html body #home :is(.page-banner:not(.hban),.hero3) .aac-banner-svg{filter:drop-shadow(0 10px 14px #3a7a9a33)}
+@media(prefers-reduced-motion:no-preference){
+html body #home :is(.page-banner:not(.hban),.hero3):before{animation:pwDrift 9s ease-in-out infinite}
+html body #home :is(.page-banner:not(.hban),.hero3) :is(.banner-art,.h3art,.aac-banner-svg) svg{animation:pwBob 5s ease-in-out infinite}}
+html body #home .hero3{--banner:#cfeaff;--bg:#f2f7fb;position:relative;overflow:hidden;border-bottom:0!important}html body #home .hero3 h1{color:#10293a}
+
 </style>
 </body>
 </html>
