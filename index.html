@@ -1885,7 +1885,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const clone=o=>JSON.parse(JSON.stringify(o));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
-const safeSrc=s=>(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/)/.test(s))?s:'';
+const safeSrc=s=>(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/)/.test(s))?s:'';
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^https:\/\//.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
 const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
@@ -2075,7 +2075,42 @@ function persist(g){g.updated=Date.now();const c=cleanDoc(g);c._sp=null;games.se
 function remove(id){const g=games.get(id);games.delete(id);L.del('g',id);if(DB&&PRIV)Promise.resolve().then(()=>DB.doc(PRIV+'/'+id).delete()).catch(()=>{});if(DB&&AUTH&&g&&g.pub)Promise.resolve().then(()=>DB.doc('pub/'+id).delete()).catch(()=>{})}
 function unpublish(id){if(DB&&AUTH)Promise.resolve().then(()=>DB.doc('pub/'+id).delete()).catch(()=>{})}
 let usageT=0,usageLast=-1;function usageSync(){clearTimeout(usageT);usageT=setTimeout(()=>{if(!window.FBX||!AUTH||!DB||typeof META.bytes!=='number'||META.bytes===usageLast)return;const bytes=META.bytes;DB.doc('members/'+AUTH.uid).merge({bytes,usageAt:Date.now()}).then(()=>{usageLast=bytes}).catch(()=>{})},1500)}
-let metaT=0,metaPend=null;function metaFlush(){clearTimeout(metaT);metaT=0;const pend=metaPend;metaPend=null;if(pend&&DB===pend.db&&PRIV===pend.path)Promise.resolve().then(()=>pend.db.doc(pend.path+'/lists/meta/main').set(cleanDoc(META))).catch(()=>{})}
+let metaT=0,metaPend=null;function metaFlush(){clearTimeout(metaT);metaT=0;const pend=metaPend;metaPend=null;if(pend&&DB===pend.db&&PRIV===pend.path)Promise.resolve().then(()=>metaWrite(pend.db,pend.path,cleanDoc(META))).catch(()=>{})}
+/* A Firestore document holds 1 MB. Big imported boards are cut into parts (lists/boardparts) that the main document points to. */
+const META_LIMIT=700000,PART_BYTES=560000,bytesOf=t=>new TextEncoder().encode(t).length;let shardsKnown=false,shardWarned=false;
+function shardMeta(doc){
+ if(bytesOf(JSON.stringify(doc))<META_LIMIT)return {main:doc,parts:[]};
+ const main=clone(doc),parts=[],stamp=Date.now().toString(36);let bi=0;
+ for(const b of [main.communicationBoard,...Object.values(main.studentBoards||{})]){bi++;
+  if(!b||!Array.isArray(b.categories)||bytesOf(JSON.stringify(b.categories))<100000)continue;
+  const ids=[];let chunk=[],size=2;const flush=()=>{if(!chunk.length)return;const id=stamp+'_'+bi+'_'+ids.length;ids.push(id);parts.push({id,data:{board:bi,order:ids.length-1,data:JSON.stringify(chunk)}});chunk=[];size=2};
+  for(const c of b.categories){const t=bytesOf(JSON.stringify(c));if(chunk.length&&size+t>PART_BYTES)flush();chunk.push(c);size+=t+1}flush();
+  b.categories=[];b.shard={ids}}
+ return {main,parts}
+}
+async function unshardMeta(db,path,r){
+ for(const b of [r.communicationBoard,...Object.values(r.studentBoards||{})]){if(!b?.shard?.ids)continue;
+  const got=await Promise.all(b.shard.ids.map(id=>db.doc(path+'/lists/boardparts/'+id).get()));if(got.some(d=>!d.exists))throw Error('missing part');
+  b.categories=got.flatMap(d=>JSON.parse(d.data().data));delete b.shard;shardsKnown=true}
+ return r
+}
+function shrinkMeta(doc){ /* last resort when parts cannot be saved: keep the nearest pages that fit */
+ const d=clone(doc),boards=[d.communicationBoard,...Object.values(d.studentBoards||{})].filter(b=>b?.categories?.length);
+ while(bytesOf(JSON.stringify(d))>900000){const b=boards.sort((x,y)=>y.categories.length-x.categories.length)[0];if(!b||b.categories.length<2)break;const drop=Math.max(1,Math.floor(b.categories.length*.1)),gone=new Set(b.categories.splice(-drop).map(c=>c.id));for(const c of b.categories)for(const it of c.items||[])if(gone.has(it.targetCategory))delete it.targetCategory}
+ return d
+}
+async function metaWrite(db,path,doc){
+ const {main,parts}=shardMeta(doc);
+ try{
+  for(let i=0;i<parts.length;i+=3)await Promise.all(parts.slice(i,i+3).map(x=>db.doc(path+'/lists/boardparts/'+x.id).set(x.data)));
+  await db.doc(path+'/lists/meta/main').set(main);
+  if(parts.length||shardsKnown){shardsKnown=parts.length>0;const keep=new Set(parts.map(x=>x.id)),old=await db.collection(path+'/lists/boardparts').get();await Promise.all((old.docs||[]).filter(d=>!keep.has(d.id)).map(d=>d.ref.delete()))}
+ }catch(e){
+  if(!parts.length)throw e;
+  if(!shardWarned){shardWarned=true;toast('הלוח הגדול נשמר במכשיר הזה. הגרסה בענן מכילה רק את הדפים הראשונים.')}
+  await db.doc(path+'/lists/meta/main').set(shrinkMeta(doc))
+ }
+}
 function metaPut(){usageSync();META.updated=Date.now();L.put('meta',META);if(DB&&PRIV){if(metaPend&&(metaPend.db!==DB||metaPend.path!==PRIV))metaFlush();metaPend={db:DB,path:PRIV};clearTimeout(metaT);metaT=setTimeout(metaFlush,1200)}}
 addEventListener('pagehide',()=>{if(metaPend)metaFlush()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&metaPend)metaFlush()});
 function logPut(l){if(!DB||!PRIV)return;const P=PRIV;Promise.resolve().then(()=>DB.doc(P+'/lists/logs/'+l.id).set(cleanDoc(l))).then(()=>{l._sp=P;L.put('log',l)}).catch(()=>{})}
@@ -2093,7 +2128,7 @@ async function syncAll(db){
   for(const [id,r] of R){const c=games.get(id);if(!c||(r.updated||0)>=(c.updated||0)){r._sp=PRIV;games.set(id,r);L.put('g',r)}}
   for(const [id,c] of [...games]){if(!R.has(id)){if(c._sp===PRIV){if(!cached){games.delete(id);L.del('g',id)}}else dbPut(c)}else if((R.get(id).updated||0)<(c.updated||0))dbPut(c)}
  }catch(e){}
- try{const m=await race(db.doc(PRIV+'/lists/meta/main').get());if(m.exists){const r=clone(m.data());if((r.updated||0)>(META.updated||0)){META={...META,...r,id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){}
+ try{const m=await race(db.doc(PRIV+'/lists/meta/main').get());if(m.exists){const r=clone(m.data());if((r.updated||0)>(META.updated||0)){await unshardMeta(db,PRIV,r);META={...META,...r,id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){}
  await syncMedia(db);
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());const ids=new Set();(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){ids.add(r.id);if(!logs.has(r.id)){r._sp=PRIV;logs.set(r.id,r);L.put('log',r)}}});for(const l of logs.values())if(!ids.has(l.id)&&!l._sp)logPut(l)}catch(e){}
  setSync(navigator.onLine===false?'off':'ok');
@@ -2975,7 +3010,7 @@ function saveBoard(fn,options={}){
 }
 function boardVisual(o){
  if(o.plain&&!safeSrc(o.img))return '';
- return safeSrc(o.img)?`<img src="${esc(o.img)}" alt="">`:`<span aria-hidden="true">${esc(o.emoji||'💬')}</span>`;
+ return safeSrc(o.img)?(/^https:\/\/static\.arasaac\.org\//.test(o.img)?`<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji||'')}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`:`<img src="${esc(o.img)}" alt="">`):`<span aria-hidden="true">${esc(o.emoji||'💬')}</span>`;
 }
 /* ---------- home shortcuts ---------- */
 let shortcutEditing=false;
@@ -3277,7 +3312,7 @@ async function emojiWords(){if(EMOJI_WORDS)return EMOJI_WORDS;const own={};const
 function normWord(t){return String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[.,!?;:"'״׳()\[\]…]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
 function emojiFor(text,map){const t=normWord(text);if(!t)return '';if(map[t])return map[t];const tries=[t.replace(/^(ה|ו|ל|ב|מ|ש)(?=[\u05d0-\u05ea]{2})/,''),t.replace(/(ים|ות|ה)$/,''),t.replace(/(s|es|ing|ed)$/,'')];for(const x of tries)if(x&&map[x])return map[x];const words=t.split(' ');if(words.length>1&&words.length<=4){for(const w of words)if(w.length>1&&map[w])return map[w]}return ''}
 const tcSystemPage=p=>/^\._|KB-|QWERTY|ABC-KB|SMS_/i.test(String(p.name||''));const tcName=t=>String(t||'').replace(/\s*\/\/\s*/g,' ').replace(/^[._\s]+/,'').trim();
-const TC_SKIP_CODES=new Set([5,6,16,23,24,28,40,41,42,43,44,45,60,63,66,67,68,70,71,74,77,82]),TC_NAV_CODES=new Set([8,9,73]);
+const TC_SKIP_CODES=new Set([5,6,16,53,23,24,28,40,41,42,43,44,45,60,63,66,67,68,70,71,74,77,82]),TC_NAV_CODES=new Set([8,9,73]);
 async function parseTouchChat(file){
  const buffer=await file.arrayBuffer();if(buffer.byteLength<64)throw Error('הקובץ ריק או פגום.');const head=new Uint8Array(buffer,0,16);let files;
  if(String.fromCharCode(...head).startsWith('SQLite format 3'))files=new Map([[file.name.replace(/\.[^.]*$/,'')+'.c4v',new Uint8Array(buffer)]]);
@@ -3297,7 +3332,7 @@ async function parseTouchChat(file){
   /* walk pages from home, so the main page and what it opens come first */
   const start=pages.get(home)||[...pages.values()][0],order=[],seen=new Set([start.id]),queue=[start];
   while(queue.length){const page=queue.shift();order.push(page);for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[]){if(c.visible===0)continue;const t=target(c.res);if(t&&!seen.has(t.id)&&!tcSystemPage(t)){seen.add(t.id);queue.push(t)}}}
-  const existing=(()=>{try{return JSON.stringify(META.communicationBoard||{}).length+JSON.stringify(META.studentBoards||{}).length}catch(e){return 0}})(),BUDGET=Math.max(150000,620000-existing),MAX_PAGES=120,kept=[];let spent=0;for(const page of order){let est=300;for(const b of boxes.get(page.id)||[])for(const c of cells.get(b.box)||[])est+=130+String(c.label||c.message||'').length*2+String(c.message||'').length+(c.sym&&imagesName?200:230);if(kept.length>=MAX_PAGES||(kept.length&&spent+est>BUDGET))break;kept.push(page);spent+=est}
+  const kept=[];for(const page of order){if(kept.length>=1500)break;kept.push(page)}
   const prefix='tc-'+uid()+'-',catId=new Map(kept.map((p,i)=>[p.id,prefix+i]));
   let images=new Map();const usedSym=new Set();for(const page of kept)for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[])if(c.sym)usedSym.add(c.sym);
   if(imagesName&&usedSym.size){const links=new Map(tryRows("SELECT id,rid FROM symbol_links").filter(l=>usedSym.has(l.id)).map(l=>[l.id,String(l.rid).toLowerCase()]));const idb=new SQL.Database(files.get(imagesName));try{const st=idb.prepare("SELECT rid,data FROM symbols");const want=new Set(links.values()),blobs=new Map();while(st.step()){const r=st.getAsObject(),k=String(r.rid).toLowerCase();if(want.has(k)&&r.data?.length&&r.data.length<8*1024*1024)blobs.set(k,r.data)}st.free();for(const [id,rid] of links)if(blobs.has(rid)){const d=blobs.get(rid),mime=d[0]===0x89?'image/png':d[0]===0xff?'image/jpeg':d[0]===0x47?'image/gif':'';if(mime)images.set(id,'data:'+mime+';base64,'+boardBase64(d))}}finally{idb.close()}}
@@ -3309,6 +3344,7 @@ async function parseTouchChat(file){
    for(const box of list){const bc=Math.max(1,box.cols||1),cw=(box.w||10000)/bc,ch=(box.h||10000)/Math.max(1,box.rws||1);
     for(const c of (cells.get(box.box)||[]).sort((a,b)=>a.loc-b.loc)){
      if(c.visible===0)continue;const acts=actions.get(c.res)||[],t=target(c.res),label=String(c.label||'').replace(/\s*\/\/\s*/g,' ').trim(),message=String(c.message||'').replace(/\s*\/\/\s*/g,' ').trim();
+     if(t&&tcSystemPage(t)){skipped++;continue}
      if(!t&&!message&&acts.some(a=>TC_SKIP_CODES.has(a.code))){skipped++;continue}
      if(acts.some(a=>a.code===6)&&!message){skipped++;continue}
      const text=(label||message).slice(0,100),img=images.get(c.sym)||'';if(!text&&!img&&!t)continue;
@@ -3327,20 +3363,30 @@ async function parseTouchChat(file){
   const visited=new Set([categories[0].id]),q=[categories[0]];while(q.length){const cur=q.shift();for(const it of cur.items){const child=categories.find(c=>c.id===it.targetCategory);if(child&&!visited.has(child.id)){visited.add(child.id);child.parentId=cur.id;q.push(child)}}}
   for(let i=categories.length-1;i>0;i--)if(!visited.has(categories[i].id))categories.splice(i,1);
   for(const c of categories)for(const it of c.items)if(it.targetCategory&&!categories.some(x=>x.id===it.targetCategory))delete it.targetCategory;
+  for(const c of categories)for(const it of c.items){if(!it.speech)delete it.speech;if(!it.emoji)delete it.emoji;if(!it.img)delete it.img}
   return {categories,warnings:skipped,buttons:words,touchchat:{pages:order.length,kept:categories.length,matched,photos,plain:words-matched-photos}};
  }finally{db.close()}
 }
 
 /* ---------- matching pictures: ARASAAC (free pictograms, CC BY-NC-SA, Gobierno de Aragón / Sergio Palao) ---------- */
+const TC_ABBR={mon:'monday',tues:'tuesday',wed:'wednesday',thur:'thursday',thurs:'thursday',fri:'friday',sat:'saturday',sun:'sunday',jan:'january',feb:'february',mar:'march',apr:'april',jun:'june',jul:'july',aug:'august',sept:'september',sep:'september',oct:'october',nov:'november',dec:'december',strawber:'strawberry',frustrd:'frustrated',uncomf:'uncomfortable',condimnt:'condiment',breakfst:'breakfast',geograph:'geography'};
 async function arasaacPictures(categories,tick){
- const cache=new Map(),words=new Map();
- for(const category of categories)for(const item of category.items){if(item.img||item.targetCategory&&!item.text)continue;const lang=/[\u0590-\u05ff]/.test(item.text)?'he':'en',key=lang+'|'+normWord(item.text);if(normWord(item.text).length<1||/^[\W\d_]+$/.test(item.text))continue;if(!words.has(key))words.set(key,[]);words.get(key).push(item)}
- const keys=[...words.keys()];let at=0,done=0;
- const worker=async()=>{while(at<keys.length){const key=keys[at++],[lang,word]=[key.slice(0,2),key.slice(3)];let id=0;
-  try{const r=await fetch('https://api.arasaac.org/v1/pictograms/'+lang+'/bestsearch/'+encodeURIComponent(word),{signal:AbortSignal.timeout(10000)});if(r.ok){const list=await r.json();id=(list.find(x=>x.aac&&!x.violence)||list.find(x=>!x.violence)||{})._id||0}}catch(e){}
-  if(id){const url='https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png';for(const item of words.get(key)){item.remoteImage=url;item.plain=false}}
-  done++;tick?.(done,keys.length)}};
- await Promise.all(Array.from({length:6},worker));return [...words.values()].flat().filter(i=>i.remoteImage).length;
+ const words=new Map();
+ for(const category of categories)for(const item of category.items){if(item.img||item.targetCategory&&!item.text)continue;const n=TC_ABBR[normWord(item.text)]||normWord(item.text);if(n.length<1||/^[\W\d_]+$/.test(item.text))continue;const key=(/[\u0590-\u05ff]/.test(item.text)?'he':'en')+'|'+n;if(!words.has(key))words.set(key,[]);words.get(key).push(item)}
+ const url=id=>'https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png',index=new Map();
+ for(const lang of new Set([...words.keys()].map(k=>k.slice(0,2)))){const m=new Map();index.set(lang,m);
+  try{const r=await fetch('https://api.arasaac.org/v1/pictograms/all/'+lang,{signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error();
+   for(const p of await r.json()){if(p.violence||p.sex)continue;const base=p.aac?4:0;(p.keywords||[]).forEach((k,i)=>{for(const w of [k.keyword,k.plural]){const n=normWord(w);if(!n)continue;const score=base+(i===0?2:0)+(w===k.keyword?1:0),cur=m.get(n);if(!cur||score>cur.s||score===cur.s&&p._id<cur.id)m.set(n,{id:p._id,s:score})}})}
+  }catch(e){}}
+ const misses=[];let found=0;
+ for(const [key,items] of words){const hit=index.get(key.slice(0,2))?.get(key.slice(3));if(hit){for(const item of items){item.img=url(hit.id);item.plain=false}found+=items.length}else misses.push(key)}
+ tick?.(1,1);
+ /* what the word list lacks (phrases, spellings): ask the search once per word, most used first */
+ misses.sort((a,b)=>words.get(b).length-words.get(a).length);const todo=misses.slice(0,300);let at=0,done=0;
+ await Promise.all(Array.from({length:8},async()=>{while(at<todo.length){const key=todo[at++];let id=0;
+  try{const r=await fetch('https://api.arasaac.org/v1/pictograms/'+key.slice(0,2)+'/bestsearch/'+encodeURIComponent(key.slice(3)),{signal:AbortSignal.timeout(10000)});if(r.ok){const list=await r.json();id=(list.find(x=>x.aac&&!x.violence&&!x.sex)||list.find(x=>!x.violence&&!x.sex)||{})._id||0}}catch(e){}
+  if(id){for(const item of words.get(key)){item.img=url(id);item.plain=false}found+=words.get(key).length}done++;tick?.(done,todo.length)}}));
+ return found;
 }
 function boardDisplayItems(category){if(!category.layout)return category.items;const seen=new Set(),items=category.layout.map((id,index)=>{const item=category.items.find(i=>i.id===id);if(item)seen.add(item.id);return item||{blank:true,id:'blank-'+index}});return [...items,...category.items.filter(item=>!seen.has(item.id))]}
 function boardImportDialog(){
@@ -3350,18 +3396,18 @@ function boardImportDialog(){
   const button=e.target.closest('[data-board-import-save]');if(!button||!draft||button.disabled)return;const owner=$('#modal .sheet');if(aacScope!==scope)return toast('הלוח הפעיל השתנה. פתחו את הייבוא מחדש.');button.disabled=true;const status=$('#board-import-preview'),input=$('#board-import-file'),progress=$('#board-import-progress');input.disabled=true;progress.hidden=false;progress.max=draft.buttons;progress.value=0;let prepared=0;const tick=p=>{progress.value=prepared+(p||0);status.textContent=`מכין כרטיסים: ${prepared} מתוך ${draft.buttons}`};tick();
   try{
    const categories=clone(draft.categories),imageCache=new Map();let missing=0;
-   if(draft.touchchat){progress.removeAttribute('value');status.textContent='מחפש תמונות מתאימות לכל מילה…';await arasaacPictures(categories,(n,total)=>{status.textContent=`מחפש תמונות מתאימות: ${n} מתוך ${total} מילים`});progress.max=draft.buttons;progress.value=0;tick()}
+   if(draft.touchchat){progress.removeAttribute('value');status.textContent='מחפש תמונות מתאימות לכל מילה…';await arasaacPictures(categories,(n,total)=>{status.textContent=n>=total&&total===1?'מתאים תמונות לכל המילים…':`משלים תמונות למילים נוספות: ${n} מתוך ${total}`});progress.max=draft.buttons;progress.value=0;tick()}
    let aborted=false,cursor=0;const all=categories.flatMap(category=>category.items),work=async item=>{
     if(aborted||!owner.isConnected||aacScope!==scope){aborted=true;return}
-    const imageKey=item.remoteImage||item.img;try{if(imageKey){let task=imageCache.get(imageKey);if(!task){task=(async()=>{if(item.remoteImage){const response=await fetch(item.remoteImage,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const blob=await response.blob();if(!blob.type.startsWith('image/')||blob.size>10*1024*1024)throw Error();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)}const response=await fetch(item.img),blob=await response.blob();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)})();imageCache.set(imageKey,task)}item.img=await task}}catch(error){item.img='';if(!item.emoji)item.emoji='💬';missing++}if(!item.text)item.text=item.targetCategory?'פתיחת לוח':'תמונה';delete item.remoteImage;prepared++;tick();
+    if(/^https:\/\/static\.arasaac\.org\/pictograms\//.test(item.img||'')){prepared++;tick();return}const imageKey=item.remoteImage||item.img;try{if(imageKey){let task=imageCache.get(imageKey);if(!task){task=(async()=>{if(item.remoteImage){const response=await fetch(item.remoteImage,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const blob=await response.blob();if(!blob.type.startsWith('image/')||blob.size>10*1024*1024)throw Error();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)}const response=await fetch(item.img),blob=await response.blob();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)})();imageCache.set(imageKey,task)}item.img=await task}}catch(error){item.img='';if(!item.emoji)item.emoji='💬';missing++}if(!item.text)item.text=item.targetCategory?'פתיחת לוח':'תמונה';delete item.remoteImage;prepared++;tick();
       };
    await Promise.all(Array.from({length:Math.min(5,all.length)},async()=>{while(cursor<all.length&&!aborted)await work(all[cursor++])}));if(aborted)return;
    if(!owner.isConnected||aacScope!==scope)return;
-   saveBoard(list=>list.push(...categories),{prefetch:false});for(const category of categories)for(const item of category.items)if(item.img)addToLib(item.img,item.text,'לוחות מיובאים');closeM();toast(missing?`הלוחות נוספו. ${missing} תמונות לא נטענו; אפשר להחליף אותן בעריכה.`:'הלוחות נוספו בהצלחה');
+   saveBoard(list=>list.push(...categories),{prefetch:false});for(const category of categories)for(const item of category.items)if(item.img&&!/^https:\/\/static\.arasaac\.org\//.test(item.img))addToLib(item.img,item.text,'לוחות מיובאים');closeM();toast(missing?`הלוחות נוספו. ${missing} תמונות לא נטענו; אפשר להחליף אותן בעריכה.`:'הלוחות נוספו בהצלחה');
   }catch(error){if(owner.isConnected){status.textContent='הייבוא לא הושלם. הלוח הקיים לא השתנה.';input.disabled=false;button.disabled=false}}
  });
  const input=$('#board-import-file'),preview=$('#board-import-preview'),save=$('[data-board-import-save]');let sequence=0;
- input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כרטיסים</b></p><p class="hint">${result.categories.map(c=>esc(c.text)).slice(0,8).join(' · ')}</p>${result.touchchat?`<p class="hint">מ־TouchChat: ${result.touchchat.photos?result.touchchat.photos+' תמונות אישיות, ':''}${result.touchchat.matched} כרטיסים קיבלו סמל מתאים, ${result.touchchat.plain} יופיעו כמילה בלבד (סמלי SymbolStix לא נשמרים בקובץ, ולכן התמונות יותאמו לפי המילה בזמן ההוספה).${result.touchchat.pages>result.touchchat.kept?` יובאו ${result.touchchat.kept} הדפים הראשונים מתוך ${result.touchchat.pages}.`:''}${result.warnings?` כפתורי פעולה (כמו מחיקה או חזרה) לא הועברו, כי ללוח יש כפתורים משלו.`:''}</p>`:result.warnings?'<p class="hint">יש קישורים, תמונות חיצוניות או פעולות הדורשים התאמה. תמונות חיצוניות ייטענו בזמן ההוספה; פעולות מיוחדות והקלטות לא יועברו.</p>':''}`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
+ input.onchange=async()=>{$('#board-import-progress').hidden=true;const request=++sequence;draft=null;save.disabled=true;const file=input.files[0];if(!file){preview.textContent='';return}preview.textContent='בודק את הקובץ…';try{const result=await parseBoardImport(file);if(request!==sequence||!input.isConnected)return;draft=result;preview.innerHTML=`<p><b>${result.categories.length} לוחות · ${result.buttons} כפתורים</b></p>`;save.disabled=!result.buttons}catch(error){if(request===sequence&&input.isConnected)preview.textContent=error.message||'הקובץ אינו תקין.'}};
 }
 let aacDrag=null,aacSuppressClick=0;
 function updateBoardDragTarget(){if(!aacDrag)return;const hit=document.elementFromPoint(aacDrag.pointerX,aacDrag.pointerY)?.closest('.aac-tile-wrap');aac.querySelectorAll('.aac-drop-target').forEach(n=>n.classList.remove('aac-drop-target'));if(hit&&hit.closest('.aac-grid')){hit.classList.add('aac-drop-target');aacDrag.target=[...hit.parentElement.children].indexOf(hit)}}
