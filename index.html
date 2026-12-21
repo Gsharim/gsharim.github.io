@@ -2174,6 +2174,14 @@ body:has(#play:not([hidden])) #qwfab{bottom:calc(18px + var(--site-nav-height,0p
 .qwe{position:absolute;top:2px;inset-inline-end:2px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#1cb0f6;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}.qwe svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .qws-add #qw-e{display:none}
 html.mopen #qwsheet,html.mopen #qwfab{visibility:hidden}
+.wz-vis .shape-example{width:46px!important;height:46px!important}.wz-vis .shape-example.shz{background:#e9f6ff;border-color:#8cc4e4}
+.wz-swap{animation:wzswap .28s ease-out both}@keyframes wzswap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wz-chip,.wz-col,.wz-art,.wz-opt,.wz-size,.wz-sw,.wz-sw i,.wz-prevbox,.wz-prevcards span,.wz-seg2 button{transition:background-color .25s,border-color .25s,color .25s,box-shadow .25s,transform .2s,border-radius .25s}
+html.wzopen .site-feedback{z-index:8790;bottom:104px!important}html.wzopen .fb-tip{z-index:8791;bottom:calc(104px + 74px)!important}
+html.wzopen #qwfab{bottom:calc(104px + 64px + 16px + var(--qwlift,0px))}html.wzopen #qwsheet{bottom:calc(104px + 64px + 16px + 62px + var(--qwlift,0px))}
+html body[data-surface=editor]:not(.playing) .site-feedback{display:grid!important;z-index:8790}
+html.mopen body[data-surface=editor] .site-feedback{display:none!important}
+html body[data-surface=editor] .site-feedback{bottom:calc(18px + var(--site-nav-height,0px))}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -4097,6 +4105,22 @@ function wzMix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h
 function wzApplyColor(c){E.bgArt='';E.bgImg='';E.cBg=c;const white=c.toLowerCase()==='#ffffff';E.cCard=white?'':wzMix(c,'#ffffff',.72);E.cInk=white?'':wzMix(c,'#000000',.78)}
 function wizClose(){wzDemoHide();const w=$('#wiz');if(w)w.hidden=true;document.documentElement.classList.remove('wzopen');WZ=null}
 function wizSync(){if(WZ&&WZ.step>0&&!$('#wiz')?.hidden){const k=wizSteps()[WZ.step];if(k!=='type'&&k!=='name')wizRender(true)}}
+
+function morphHTML(root,html){const t=document.createElement('div');t.innerHTML=html;
+ const sync=(a,b)=>{
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){const n=b.cloneNode(true);a.replaceWith(n);if(n.nodeType===1)n.classList.add('wz-swap');return}
+  if(a.nodeType===3||a.nodeType===8){if(a.data!==b.data)a.data=b.data;return}
+  const A=a.attributes,B=b.attributes;
+  for(const at of [...A])if(!b.hasAttribute(at.name)&&!(at.name==='value'&&a===document.activeElement))a.removeAttribute(at.name);
+  for(const at of B){if(a.getAttribute(at.name)!==at.value){if(at.name==='value'&&a===document.activeElement)continue;if(at.name==='class'){const keep=[...a.classList].filter(c=>c==='wz-swap');a.setAttribute('class',at.value+(keep.length?' wz-swap':''))}else a.setAttribute(at.name,at.value)}}
+  if(a.tagName==='INPUT'&&a!==document.activeElement&&a.value!==b.getAttribute('value')&&b.hasAttribute('value'))a.value=b.getAttribute('value');
+  const ac=[...a.childNodes],bc=[...b.childNodes];
+  if(a.tagName==='SVG'||a.tagName==='svg'||a.tagName==='IMG'){if(a.outerHTML!==b.outerHTML)a.replaceWith(b.cloneNode(true));return}
+  const n=Math.min(ac.length,bc.length);for(let i=0;i<n;i++)sync(ac[i],bc[i]);
+  for(let i=n;i<ac.length;i++)ac[i].remove();
+  for(let i=n;i<bc.length;i++){const c=b.childNodes[i].cloneNode(true);a.append(c);if(c.nodeType===1)c.classList.add('wz-swap')}
+ };
+ sync(root.firstElementChild,t.firstElementChild)}
 function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizSteps(),k=steps[WZ.step];
  const bar=`<div class="wz-top"><button class="wz-x" data-wz="close" aria-label="סגירה">✕</button><div class="wz-prog"><div class="wz-pt"><b>שלב ${WZ.step+1} מתוך ${steps.length}</b><span>${WZ_LBL[k]}</span></div><div class="wz-pbar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${WZ.step+1}"><i style="width:${(WZ.step+1)/steps.length*100}%"></i></div><ol class="wz-steps">${steps.map((s,i)=>`<li class="${i<WZ.step?'done':i===WZ.step?'on':''}"><i>${i<WZ.step?'✓':i+1}</i><span>${WZ_LBL[s]}</span></li>`).join('')}</ol></div></div><div class="wz-note">💡 אל דאגה, כל מה שבוחרים כאן אפשר לשנות תמיד, גם אחרי שהמשחק מוכן.</div>`;
  let body='',foot='';
@@ -4114,9 +4138,9 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   const bgm=WZ.bgMode||(E.bgArt?'art':'color');body=`<h2 class="wz-h">איך המשחק ייראה?</h2><p class="wz-p">בוחרים טפט מצויר או צבע אחיד. אפשר לשנות את זה גם אחר כך בהגדרות.</p>
   <div class="wz-seg2" role="tablist"><button role="tab" class="${bgm==='art'?'on':''}" data-wzbg="art"><span aria-hidden="true">🖼️</span>טפט מצויר</button><button role="tab" class="${bgm==='color'?'on':''}" data-wzbg="color"><span aria-hidden="true">🎨</span>צבע רקע</button></div>
   ${bgm==='art'?`<div class="wz-arts">${Object.entries(BGART).filter(([a])=>a!=='space').map(([a,v])=>`<button class="wz-art ${E.bgArt===a?'on':''}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join('')}</div>
-  `:`<p class="wz-note">הכרטיסים מקבלים אוטומטית גוון בהיר מהצבע שבחרתם</p><div class="wz-ths">${['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div><h3 class="wz-sub">דוגמה ברקע</h3><div class="wz-chips">${PATS.map(([v,l])=>`<button class="wz-chip wz-vis ${(E.pattern||'')===v?'on':''}" data-wzpat="${v}"><span class="psw pswz ${v?'pat-'+v:''}"></span><b>${l}</b></button>`).join('')}</div>`}<h3 class="wz-sub">צורת הכרטיסים</h3><div class="wz-chips">${[['','עגולים',18],['sq','מרובעים',6],['pill','עגלגלים',26]].map(([v,l,rd])=>`<button class="wz-chip wz-vis ${(E.shape||'')===v?'on':''}" data-wzsh="${v}"><span class="shape-example shz" style="border-radius:${rd}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>`;
+  `:`<p class="wz-note">הכרטיסים מקבלים אוטומטית גוון בהיר מהצבע שבחרתם</p><div class="wz-ths">${['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div><h3 class="wz-sub">דוגמה ברקע</h3><div class="wz-chips">${PATS.map(([v,l])=>`<button class="wz-chip wz-vis ${(E.pattern||'')===v?'on':''}" data-wzpat="${v}"><span class="psw pswz ${v?'pat-'+v:''}"></span><b>${l}</b></button>`).join('')}</div>`}<h3 class="wz-sub">צורת הכרטיסים</h3><div class="wz-chips">${[['sq','מרובעים','6px'],['','מעוגלים','14px'],['pill','עגולים','50%']].map(([v,l,rd])=>`<button class="wz-chip wz-vis ${(E.shape||'')===v?'on':''}" data-wzsh="${v}"><span class="shape-example shz" style="border-radius:${rd}" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>`;
   const th=THEMES[E.theme]||THEMES.fun,art=E.bgArt&&BGART[E.bgArt],sample=(E.items.filter(hasFace).slice(0,4).length>=3?E.items.filter(hasFace).slice(0,4):[{e:'🍎'},{e:'🐶'},{e:'⭐'}]),csz=({1:52,2:68,3:86})[+E.size||2];
-  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox ${E.pattern?'pat-'+E.pattern:''}" style="--hink:${th.ink};background-color:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line};border-radius:${({sq:'8px',pill:'26px'})[E.shape]||'18px'}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
+  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox ${E.pattern?'pat-'+E.pattern:''}" style="--hink:${th.ink};background-color:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line};border-radius:${({sq:'6px',pill:'50%'})[E.shape]||'18px'}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='game'){
   const N=E.items.filter(hasFace).length;
@@ -4136,7 +4160,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
  }
  const back=WZ.step>0?`<button class="btn w wz-back" data-wz="back">הקודם</button>`:'';
  const sc=w.querySelector('.wz-body')?.scrollTop||0;
- w.innerHTML=`<div class="wz-card">${bar}<div class="wz-body ${soft?'':'wz-in'}" data-k="${k}">${body}</div>${k==='type'?'':`<div class="wz-foot">${back}<span class="wz-sp"></span>${foot}</div>`}</div>`;
+ {const html=`<div class="wz-card">${bar}<div class="wz-body ${soft?'':'wz-in'}" data-k="${k}">${body}</div>${k==='type'?'':`<div class="wz-foot">${back}<span class="wz-sp"></span>${foot}</div>`}</div>`;if(soft&&w.querySelector('.wz-body[data-k="'+k+'"]'))morphHTML(w,html);else w.innerHTML=html}
  const bd=w.querySelector('.wz-body');if(soft)bd.scrollTop=sc;const fade=()=>{bd.classList.toggle('fade-t',bd.scrollTop>4);bd.classList.toggle('fade-b',bd.scrollTop+bd.clientHeight<bd.scrollHeight-4)};bd.addEventListener('scroll',fade,{passive:true});setTimeout(fade,30);
  if(k==='name'&&!soft)setTimeout(()=>{const i=$('#wzname');i&&(i.focus(),i.select())},60);
 }
@@ -4869,7 +4893,7 @@ const TAB={
   ${g.colorMode==='one'||(g.type==='memory'&&g.colorMode!=='item')?`<h4>${g.type==='memory'?'צבע גב הקלפים':'הצבע המשותף'}</h4><div class="pal">${P.map(c=>`<button ${g.colorMode==='none'?'disabled':''} data-a="col" data-v="${c}" class="${g.color===c?'on':''}" style="background:${c}" aria-label="${editorColors[c]}" title="${editorColors[c]}" aria-pressed="${g.color===c}"></button>`).join('')}</div>${g.type==='memory'&&g.colorMode==='none'?'<p class="hint">ללא תוספת צבע, גב הקלפים אפור.</p>':''}`:''}
   ${g.colorMode==='item'?'<p class="hint">לצבע של פריט אחד, לחצו על נקודת הצבע לידו בתוכן המשחק.</p><button class="btn w sm" data-a="recolor">בחירת צבעים חדשים לכל הפריטים</button>':''}`,'השוו את שלוש האפשרויות לפני הבחירה')}
 
-  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',8],['','לפי הסגנון',+(THEMES[g.theme]||THEMES.fun).rad.replace('px','')],['pill','עגול מאוד',34]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shape-example" style="border-radius:${r}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>${H4('עומק הכרטיס','depth')}${`<div class="chips depth-options">${[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']].map(([v,label])=>`<button class="chip ${(g.depth||'')===v?'on':''}" data-set="depth" data-v="${v}" aria-pressed="${(g.depth||'')===v}"><span class="depth-example ${v==='flat'||(!v&&(THEMES[g.theme]||THEMES.fun).flat)?'flat':''}" aria-hidden="true">א</span><b>${label}</b></button>`).join('')}</div>`}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${esc(ff)},sans-serif"><span class="font-example" aria-hidden="true">שָׁלוֹם</span><b>${l}</b></button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
+  ${sec('shape','איך ייראה הכרטיס?',`<div class="chips">${[['sq','מרובע',6],['','לפי הסגנון',+(THEMES[g.theme]||THEMES.fun).rad.replace('px','')],['pill','עגול מאוד',50]].map(([v,l,r])=>`<button class="chip ${(g.shape||'')===v?'on':''}" aria-pressed="${(g.shape||'')===v}" data-set="shape" data-v="${v}"><span class="shape-example" style="border-radius:${r}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>${H4('עומק הכרטיס','depth')}${`<div class="chips depth-options">${[['','לפי הסגנון'],['3d','בולט'],['flat','שטוח']].map(([v,label])=>`<button class="chip ${(g.depth||'')===v?'on':''}" data-set="depth" data-v="${v}" aria-pressed="${(g.depth||'')===v}"><span class="depth-example ${v==='flat'||(!v&&(THEMES[g.theme]||THEMES.fun).flat)?'flat':''}" aria-hidden="true">א</span><b>${label}</b></button>`).join('')}</div>`}<h4>גופן</h4><div class="chips">${FONTS.map(([v,l,ff])=>`<button class="chip ${(g.font||'rubik')===v?'on':''}" aria-pressed="${(g.font||'rubik')===v}" data-set="font" data-v="${v}" style="font-family:${esc(ff)},sans-serif"><span class="font-example" aria-hidden="true">שָׁלוֹם</span><b>${l}</b></button>`).join('')}</div>${tog('showText','טקסט מתחת לתמונות','showText')}`,'פינות, בליטה, גופן')}
   ${sec('screen','מה התלמיד יראה במסך?',`${tog('showTitle','שם המשחק למעלה','screen')}${tog('showBar','פס התקדמות')}`,'פחות דברים = פחות הסחות')}
   </div>${stepNav()}`;
  },
@@ -5698,7 +5722,7 @@ function applyLook(pl,g){
  const ink=g.cInk||(dark(pc)?(dark(th.pc)?th.ink:'#ffffff'):(dark(th.ink)?th.ink:'#26323a'));
  const hink=dark(bg)?(!g.cBg&&th.hink?th.hink:'#ffffff'):(g.cInk&&dark(g.cInk)?g.cInk:(dark(th.ink)?th.ink:'#26323a'));
  const flat=g.depth==='flat'||(g.depth!=='3d'&&th.flat);
- const v={'--pbg':bg,'--pc':pc,'--pink':ink,'--hink':hink,'--pl':th.line,'--good':g.cGood||th.good,'--warn':th.warn,'--mix':th.mix,'--rad':{sq:'8px',pill:'34px'}[g.shape]||th.rad,'--psh':flat?'none':`0 5px 0 ${th.sh}`,'--fs':g.scale||[1,1,1.22,1.5][g.size]||1.22,'--is':Math.max(.6,Math.min(1.8,+g.imgScale||1))*(!document.body.classList.contains('pv')&&matchMedia('(max-width:700px),(max-height:500px)').matches?.62:1),'--back':g.colorMode==='none'?'#7a8a96':g.color,'--sil':dark(pc)?'brightness(0) invert(1)':'brightness(0)'};
+ const v={'--pbg':bg,'--pc':pc,'--pink':ink,'--hink':hink,'--pl':th.line,'--good':g.cGood||th.good,'--warn':th.warn,'--mix':th.mix,'--rad':{sq:'6px',pill:'60px'}[g.shape]||th.rad,'--psh':flat?'none':`0 5px 0 ${th.sh}`,'--fs':g.scale||[1,1,1.22,1.5][g.size]||1.22,'--is':Math.max(.6,Math.min(1.8,+g.imgScale||1))*(!document.body.classList.contains('pv')&&matchMedia('(max-width:700px),(max-height:500px)').matches?.62:1),'--back':g.colorMode==='none'?'#7a8a96':g.color,'--sil':dark(pc)?'brightness(0) invert(1)':'brightness(0)'};
  {const hx=c=>/^#([0-9a-f]{6}|[0-9a-f]{3})$/i.test(String(c||'').trim()),lum=c=>{let h=String(c).trim().slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>{const u=parseInt(h.slice(i,i+2),16)/255;return u<=.03928?u/12.92:((u+.055)/1.055)**2.4}).reduce((a,u,i)=>a+u*[.2126,.7152,.0722][i],0)},cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   if(hx(v['--back'])&&hx(bg)&&cr(v['--back'],bg)<1.6)v['--back']=`color-mix(in srgb,${v['--back']} 58%,${dark(bg)?'#ffffff':'#1b2730'})`;
   if(hx(pc)&&hx(bg)&&cr(pc,bg)<1.3)v['--pl']=`color-mix(in srgb,${th.line} 50%,${dark(bg)?'#ffffff':'#5d6d78'})`;}
@@ -5834,7 +5858,7 @@ function begin(lv,who,team){
 let SAVEASK=null;
 function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play')play(g,'home');else edit(g)})}
 function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3><p class="hint">מה תרצו לעשות?</p><div class="copick"><button class="btn g" data-cp="play"><span aria-hidden="true">▶</span> לשחק עכשיו</button><button class="btn w" data-cp="edit"><span aria-hidden="true">⚙️</span> להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
- const c=copyOf(src,'game');if(comm)['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);persist(c);toast('נוסף למשחקים שלך');setTimeout(()=>edit(games.get(c.id),true),260)})}
+ const c=copyOf(src,'game');if(comm)['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);persist(c);edit(games.get(c.id),true)})}
 function askSave(src){if(!src||!canCreate())return;askName('לשמור במשחקים שלי? בחרו שם',src.title||'',v=>{const c=copyOf(src,'game');['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);c.title=v;persist(c);closeM();toast('נשמר במשחקים שלי');try{renderHome()}catch(e){}})}
 function exitPlay(){
  const ask=SAVEASK;SAVEASK=null;if(ask)setTimeout(()=>askSave(ask),350);
@@ -6805,7 +6829,7 @@ html body .pvtitle{font-size:20px!important;font-weight:800;letter-spacing:.2px}
 .hp.hp-fwd{animation:hpfwd .45s cubic-bezier(.2,.85,.3,1)}.hp.hp-back{animation:hpback .45s cubic-bezier(.2,.85,.3,1)}
 @keyframes hpfwd{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
 @keyframes hpback{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
-.hp.hp-fwd .page-banner,.hp.hp-back .page-banner{animation:wzpop .5s backwards}
+
 .sharepick{grid-template-columns:repeat(2,1fr)}@media(min-width:1100px){.sharepick{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.hp.hp-fwd,.hp.hp-back,.wz-in,.wz-ty,.sp-t,.sp-panel,#editor .its>[data-rid]{animation:none!important}}
 
