@@ -378,7 +378,7 @@ tr:last-child td{border-bottom:0}
   <div class="grid" id="shared"></div>
   <p class="note">משחקים שבעל האתר שיתף. אפשר לשחק בהם, או ליצור עותק פרטי ולערוך אותו.</p>
 </div></section>
-<section class="sec hp" data-hp="tpl"><div class="wrap tplw"><div id="tcats" class="tcats" role="list" aria-label="קטגוריות תבניות"></div>
+<section class="sec hp" data-hp="tpl"><div class="wrap tplw"><div class="tcw"><button class="tca tca-r" data-tcs="260" aria-label="קטגוריות קודמות"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div id="tcats" class="tcats" role="list" aria-label="קטגוריות תבניות"></div><button class="tca tca-l" data-tcs="-260" aria-label="עוד קטגוריות"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <aside class="filt" aria-label="סינון תבניות"><div class="fh"><b>סינון</b><button class="flink" id="frs" hidden>ניקוי</button></div>
    <label class="fl"><span>חיפוש</span><input class="inp" id="tq" type="search" placeholder="שם של תבנית"></label>
    <div class="fl"><span>נושא</span><select class="inp" id="ftopic" aria-label="נושא"></select></div>
@@ -6146,6 +6146,18 @@ html body #stage .mts~.tray .dr,html body #stage .tray .dr:not(:has(.em,img)){mi
 html body #stage .tray .dr:not(:has(.em,img)) .tx{font-size:clamp(16px,1.2em,24px)}
 
 html body #stage .mt .em{font-size:calc(3em*var(--is))}
+
+html body .tcw{position:relative;grid-column:1/-1;min-width:0}
+html body .tca{position:absolute;top:50%;z-index:3;width:46px;height:46px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid #ffffffb0;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 6px 18px #2a4a6030,inset 0 1px 0 #fff;color:#24485e;transition:opacity .2s,transform .15s}
+html body .tca svg{transform:none!important;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+html body .tca:hover{transform:scale(1.08);background:rgba(255,255,255,.75)}
+html body .tca-r{right:-6px}html body .tca-l{left:-6px}
+html body .tcw.at-start .tca-r,html body .tcw.at-end .tca-l,html body .tcw.no-scroll .tca{opacity:0;pointer-events:none}
+@media(hover:none){html body .tca{display:none}}
 </style>
-</body>
+<script id="tcatjs">(function(){var w=document.querySelector('.tcw'),c=document.getElementById('tcats');if(!w||!c)return;
+function upd(){var m=c.scrollWidth-c.clientWidth,x=Math.abs(c.scrollLeft);w.classList.toggle('at-start',x<4);w.classList.toggle('at-end',x>m-4);w.classList.toggle('no-scroll',m<4)}
+c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(upd).observe(c,{childList:true});
+c.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollBy({left:-e.deltaY,behavior:'auto'})},{passive:false});
+w.addEventListener('click',function(e){var b=e.target.closest('[data-tcs]');if(b)c.scrollBy({left:+b.dataset.tcs,behavior:'smooth'})});setTimeout(upd,500)})();</script></body>
 </html>
