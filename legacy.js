@@ -100,6 +100,7 @@ var _a, _b, _c, _d, _e, _f;
       toast2("\u05D4\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E0\u05DB\u05E9\u05DC\u05D4. \u05E0\u05E9\u05DE\u05E8 \u05D1\u05D3\u05E4\u05D3\u05E4\u05DF \u05D4\u05D6\u05D4");
     }
   }, dbPut2 = function(g) {
+    if (DRAFTS.has(g.id)) return;
     if (!DB || !PRIV) return;
     const P2 = PRIV, doc = cleanDoc(g);
     if (JSON.stringify(doc).length > 95e4) {
@@ -2928,7 +2929,7 @@ var _a, _b, _c, _d, _e, _f;
     void p.offsetWidth;
     p.classList.add("in");
   }, demoTypeOf2 = function(el) {
-    const ty = el.closest(".ty[data-new]");
+    const ty = el.closest(".ty[data-new],.dty[data-new]");
     if (ty) return [ty, ty.dataset.new];
     const c = el.closest(".gc2[data-use],.gc2[data-edit],.gc2[data-cuse]");
     if (!c) return null;
@@ -3040,8 +3041,8 @@ var _a, _b, _c, _d, _e, _f;
   <div class="wz-seg2" role="tablist"><button role="tab" class="${bgm === "art" ? "on" : ""}" data-wzbg="art"><span aria-hidden="true">\u{1F5BC}\uFE0F</span>\u05D8\u05E4\u05D8 \u05DE\u05E6\u05D5\u05D9\u05E8</button><button role="tab" class="${bgm === "color" ? "on" : ""}" data-wzbg="color"><span aria-hidden="true">\u{1F3A8}</span>\u05E6\u05D1\u05E2 \u05E8\u05E7\u05E2</button></div>
   ${bgm === "art" ? `<div class="wz-arts">${Object.entries(BGART).filter(([a]) => a !== "space").map(([a, v]) => `<button class="wz-art ${E.bgArt === a ? "on" : ""}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join("")}</div>
   ` : `<p class="wz-note">\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DE\u05E7\u05D1\u05DC\u05D9\u05DD \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA \u05D2\u05D5\u05D5\u05DF \u05D1\u05D4\u05D9\u05E8 \u05DE\u05D4\u05E6\u05D1\u05E2 \u05E9\u05D1\u05D7\u05E8\u05EA\u05DD</p><div class="wz-ths">${["#ffffff", "#ffe9a6", "#ffc9d9", "#bfe3ff", "#c8efb0", "#dccbff", "#ffd1a8"].map((c) => `<button class="wz-col ${!E.bgArt && E.cBg === c ? "on" : ""}" data-wzcol="${c}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}<label class="wz-col wz-colpick ${!E.bgArt && E.cBg && !["#ffffff", "#ffe9a6", "#ffc9d9", "#bfe3ff", "#c8efb0", "#dccbff", "#ffd1a8"].includes(E.cBg) ? "on" : ""}" style="background:${E.cBg || "#fff"}" title="\u05E6\u05D1\u05E2 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4">\u{1F3A8}<input type="color" id="wzcolor" value="${E.cBg || "#e3f4ff"}"></label></div><h3 class="wz-sub">\u05D3\u05D5\u05D2\u05DE\u05D4 \u05D1\u05E8\u05E7\u05E2</h3><div class="wz-chips">${PATS.map(([v, l]) => `<button class="wz-chip wz-vis ${(E.pattern || "") === v ? "on" : ""}" data-wzpat="${v}"><span class="psw pswz ${v ? "pat-" + v : ""}"></span><b>${l}</b></button>`).join("")}</div>`}<h3 class="wz-sub">\u05E6\u05D5\u05E8\u05EA \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD</h3><div class="wz-chips">${[["", "\u05E2\u05D2\u05D5\u05DC\u05D9\u05DD", 18], ["sq", "\u05DE\u05E8\u05D5\u05D1\u05E2\u05D9\u05DD", 6], ["pill", "\u05E2\u05D2\u05DC\u05D2\u05DC\u05D9\u05DD", 26]].map(([v, l, rd]) => `<button class="wz-chip wz-vis ${(E.shape || "") === v ? "on" : ""}" data-wzsh="${v}"><span class="shape-example shz" style="border-radius:${rd}px" aria-hidden="true">\u05D0</span><b>${l}</b></button>`).join("")}</div>`;
-      const th = THEMES[E.theme] || THEMES.fun, art = E.bgArt && BGART[E.bgArt], sample = E.items.filter(hasFace).slice(0, 3).length ? E.items.filter(hasFace).slice(0, 3) : [{ e: "\u{1F34E}" }, { e: "\u{1F436}" }, { e: "\u2B50" }];
-      body = `<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox ${E.pattern ? "pat-" + E.pattern : ""}" style="--hink:${th.ink};background-color:${art ? art.bg : E.cBg || th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards">${sample.map((it) => `<span style="background:${E.cCard || th.pc};border-color:${th.line};border-radius:${{ sq: "8px", pill: "26px" }[E.shape] || "18px"}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
+      const th = THEMES[E.theme] || THEMES.fun, art = E.bgArt && BGART[E.bgArt], sample = E.items.filter(hasFace).slice(0, 4).length >= 3 ? E.items.filter(hasFace).slice(0, 4) : [{ e: "\u{1F34E}" }, { e: "\u{1F436}" }, { e: "\u2B50" }], csz = { 1: 52, 2: 68, 3: 86 }[+E.size || 2];
+      body = `<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>\u05DB\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D9\u05E8\u05D0\u05D4</small><div class="wz-prevbox ${E.pattern ? "pat-" + E.pattern : ""}" style="--hink:${th.ink};background-color:${art ? art.bg : E.cBg || th.bg};${art ? artStyle(E.bgArt) : ""}"><b style="color:${art ? "#26323a" : th.ink}">${esc(E.title || T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map((it) => `<span style="background:${E.cCard || th.pc};border-color:${th.line};border-radius:${{ sq: "8px", pill: "26px" }[E.shape] || "18px"}">${it.img ? `<img src="${esc(it.img)}" alt="">` : esc(it.e || it.emoji || "")}</span>`).join("")}</div></div></div></div>`;
       foot = `<button class="btn g wz-next" data-wz="next">\u05D4\u05D1\u05D0</button>`;
     } else if (k === "game") {
       const N = E.items.filter(hasFace).length;
@@ -3090,6 +3091,8 @@ var _a, _b, _c, _d, _e, _f;
       const type = t.dataset.wzt;
       newGame2(type);
       if (!E) return wizClose2();
+      DRAFTS.add(E.id);
+      draftSave();
       WZ.type = type;
       E.title = E.title || T[type].n;
       WZ.step = 1;
@@ -3181,6 +3184,26 @@ var _a, _b, _c, _d, _e, _f;
     if (!b) return;
     const v = b.dataset.wz;
     if (v === "close") {
+      if (E && DRAFTS.has(E.id)) {
+        const id = E.id;
+        modal2(`<h3>\u05DC\u05E9\u05DE\u05D5\u05E8 \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E9\u05D9\u05E6\u05E8\u05EA\u05DD?</h3><p class="hint">\u05D0\u05DD \u05DC\u05D0 \u05E0\u05E9\u05DE\u05D5\u05E8, \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D4\u05D6\u05D4 \u05D9\u05D9\u05DE\u05D7\u05E7.</p><div class="row"><button class="btn g" data-wdn>\u05DC\u05D0, \u05D1\u05DC\u05D9 \u05DC\u05E9\u05DE\u05D5\u05E8</button><button class="btn w" data-wdy>\u05DB\u05DF, \u05DC\u05E9\u05DE\u05D5\u05E8</button></div>`, (ev) => {
+          if (ev.target.closest("[data-wdn]")) {
+            DRAFTS.delete(id);
+            draftSave();
+            remove2(id);
+            E = null;
+            closeM2();
+            wizClose2();
+          } else if (ev.target.closest("[data-wdy]")) {
+            DRAFTS.delete(id);
+            draftSave();
+            persist2(games.get(id) || E);
+            closeM2();
+            wizClose2();
+          }
+        });
+        return;
+      }
       wizClose2();
       return;
     }
@@ -3206,6 +3229,10 @@ var _a, _b, _c, _d, _e, _f;
       return wizRender2();
     }
     if (v === "edit" || v === "done") {
+      if (E) {
+        DRAFTS.delete(E.id);
+        draftSave();
+      }
       const n = $("#wzname");
       if (n) {
         E.title = n.value.trim() || T[E.type].n;
@@ -6066,6 +6093,19 @@ var _a, _b, _c, _d, _e, _f;
     delete o._s;
     delete o.shared;
     return o;
+  };
+  const DRAFTS = new Set((() => {
+    try {
+      return JSON.parse(localStorage.getItem("mk_draft") || "[]");
+    } catch (e) {
+      return [];
+    }
+  })());
+  const draftSave = () => {
+    try {
+      localStorage.setItem("mk_draft", JSON.stringify([...DRAFTS]));
+    } catch (e) {
+    }
   };
   let usageT = 0, usageLast = -1;
   let metaT = 0, metaPend = null;
@@ -8966,6 +9006,8 @@ var _a, _b, _c, _d, _e, _f;
         newGameModal2();
         newGame2(ty);
         if (E) {
+          DRAFTS.add(E.id);
+          draftSave();
           WZ.type = ty;
           E.title = E.title || T[ty].n;
           WZ.step = 1;
@@ -12225,6 +12267,11 @@ ${printCSS}</style>
       }
       yield L.open();
       for (const g of yield L.all("g")) if (g && g.id && g.type && (!g._sp || !lastPath || g._sp === lastPath)) games.set(g.id, g);
+      for (const id of [...DRAFTS]) {
+        remove2(id);
+        DRAFTS.delete(id);
+      }
+      draftSave();
       for (const l of yield L.all("log")) if (l && l.id) logs.set(l.id, l);
       for (const m2 of yield L.all("media")) if (m2 && m2.id && (!m2._sp || !lastPath || m2._sp === lastPath)) MEDIA.set(m2.id, m2);
       const m = (yield L.all("meta")).find((x) => x.id === "main");

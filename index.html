@@ -2162,6 +2162,7 @@ html:not(.signed) .comm-only{display:none!important}
 .wz-spk-in{display:inline-grid;place-items:center;width:30px;height:30px;margin-inline-start:8px;vertical-align:middle;border-radius:50%;background:#eaf7ff;color:#1790c6;cursor:pointer}.wz-spk-in svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.wz-spk-in:hover{background:#d6efff}.wz-spk-in.playing{background:#1cb0f6;color:#fff}
 .wz-seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:4px 0 14px;background:#edf4f8;border-radius:18px}.wz-seg2 button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:14px;background:transparent;font:700 15px Rubik,Arial;color:#537b92;cursor:pointer;transition:background .2s,color .2s}.wz-seg2 button.on{background:#fff;color:#1790c6;box-shadow:0 2px 8px rgba(40,80,110,.14)}.wz-seg2 span{font-size:20px}.wz-note{margin:0 0 10px;color:#6b7f8c;font-size:13px}
 .qws-h button.off{background:#ffe9e9;color:#d33}
+.wz-prevcards{padding:12px;border-radius:22px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(60,80,110,.10);flex-wrap:wrap;justify-content:center}.wz-prevcards span{width:var(--csz,70px)!important;height:var(--csz,70px)!important;font-size:calc(var(--csz,70px)*.5)}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -2411,7 +2412,8 @@ let DB=null,ASSETS=null,TTS=null,DL=null,U=null,ME=null,PRIV=null,OWNER=false,wa
 let lastPath=null;try{lastPath=localStorage.getItem('mk_path')}catch(e){}
 const cleanDoc=g=>{const o=clone(g);delete o._sp;delete o._s;delete o.shared;return o};
 function cloudFail(){if(!warned){warned=true;toast('השמירה בחשבון נכשלה. נשמר בדפדפן הזה')}}
-function dbPut(g){
+const DRAFTS=new Set((()=>{try{return JSON.parse(localStorage.getItem('mk_draft')||'[]')}catch(e){return[]}})());const draftSave=()=>{try{localStorage.setItem('mk_draft',JSON.stringify([...DRAFTS]))}catch(e){}};
+function dbPut(g){if(DRAFTS.has(g.id))return;
  if(!DB||!PRIV)return;const P=PRIV,doc=cleanDoc(g);
  if(JSON.stringify(doc).length>950000){if(!bigWarn){bigWarn=true;toast('המשחק גדול מדי לשמירה בענן. מחקו כמה תמונות')}return}
  if(AUTH&&navigator.onLine!==false){setSync('busy');clearTimeout(window.__st);window.__st=setTimeout(()=>setSync(navigator.onLine===false?'off':'ok'),900)}
@@ -4066,7 +4068,7 @@ function wzDemoShow(btn,typeKey){let p=$('#wzpop');if(!p){p=document.createEleme
  const r=btn.getBoundingClientRect(),W=320,H=vid?420:310;let x=r.left+r.width/2-W/2;x=Math.max(10,Math.min(innerWidth-W-10,x));let y=r.top-H-10;if(y<10)y=r.bottom+10;if(y+H>innerHeight-10)y=Math.max(10,innerHeight-H-10);
  p.style.left=x+'px';p.style.top=y+'px';p.hidden=false;p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
 let HVT=0;
-function demoTypeOf(el){const ty=el.closest('.ty[data-new]');if(ty)return [ty,ty.dataset.new];const c=el.closest('.gc2[data-use],.gc2[data-edit],.gc2[data-cuse]');if(!c)return null;const id=c.dataset.use||c.dataset.edit||c.dataset.cuse;const g=games.get(id)||BUILT.find(x=>x.id===id)||(typeof COMM!=='undefined'&&COMM.get(id));return g?[c,g.type]:null}
+function demoTypeOf(el){const ty=el.closest('.ty[data-new],.dty[data-new]');if(ty)return [ty,ty.dataset.new];const c=el.closest('.gc2[data-use],.gc2[data-edit],.gc2[data-cuse]');if(!c)return null;const id=c.dataset.use||c.dataset.edit||c.dataset.cuse;const g=games.get(id)||BUILT.find(x=>x.id===id)||(typeof COMM!=='undefined'&&COMM.get(id));return g?[c,g.type]:null}
 if(matchMedia('(hover:hover)').matches){document.addEventListener('mouseover',e=>{if(e.target.closest('#wiz,#modal,#play'))return;const r=demoTypeOf(e.target);clearTimeout(HVT);if(!r){if($('#wzpop')&&!$('#wizHover'))wzDemoHide();return}HVT=setTimeout(()=>wzDemoShow(r[0],r[1]),380)});document.addEventListener('mouseout',e=>{if(e.relatedTarget&&e.relatedTarget.closest&&demoTypeOf(e.relatedTarget)?.[0]===demoTypeOf(e.target)?.[0])return;clearTimeout(HVT);if(!e.target.closest('#wiz'))wzDemoHide()});window.addEventListener('scroll',()=>{clearTimeout(HVT);wzDemoHide()},true)}
 function wzDemoHide(){const p=$('#wzpop');if(p){p.hidden=true;p.dataset.k=''}}
 const WZC={pick:['כמה פריטים בכל משחק?',[[0,'כולם'],[4,'4'],[6,'6'],[8,'8'],[10,'10']]],preview:['לחשוף את הקלפים בהתחלה?',[[0,'בלי'],[3,'3 שניות'],[5,'5 שניות'],[10,'10 שניות']]],vshow:['כמה תמונות בכל פעם',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],vsec:['כמה זמן מסתכלים',[[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']]],rounds:['כמה סיבובים',[[4,'4'],[6,'6'],[8,'8'],[12,'12']]],extraLetters:['אותיות נוספות לבלבול',[[0,'בלי'],[2,'2'],[4,'4']]],countOpts:['כמה תשובות לבחירה',[[2,'2'],[3,'3'],[4,'4'],[5,'5']]],wait:['להמתין לפני שמותר לענות',[[0,'בלי'],[3,'3 שניות'],[5,'5 שניות'],[8,'8 שניות']]],max:['מספרים עד',[[5,'5'],[10,'10'],[20,'20']]],oddN:['כמה תמונות בכל סיבוב',[[3,'3'],[4,'4'],[5,'5'],[6,'6']]],pmiss:['איפה יופיע החלק החסר?',[['last','תמיד בסוף'],['any','בכל מקום']]],board:['גודל הלוח',[[20,'20 משבצות'],[30,'30'],[40,'40']]],ladders:['סולמות ונחשים',[['both','גם וגם'],['ladders','רק סולמות'],['none','בלי']]],dice:['קובייה',[[3,'1 עד 3'],[6,'1 עד 6']]],players:['כמה שחקנים',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]],bspeed:['מהירות הבלונים',[['slow','לאט'],['mid','בינוני'],['fast','מהר']]],pieces:['כמה חלקים',[[4,'4'],[6,'6'],[9,'9'],[12,'12']]],plateN:['כמה מאכלים בכל צלחת',[[4,'4'],[5,'5'],[6,'6'],[8,'8']]],plateBad:['כמה מהם לא בריאים',[[1,'1'],[2,'2'],[3,'3']]],mealPer:['כמה מאכלים מכל חלק',[[1,'1'],[2,'2'],[3,'3']]]};
@@ -4101,8 +4103,8 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
   <div class="wz-seg2" role="tablist"><button role="tab" class="${bgm==='art'?'on':''}" data-wzbg="art"><span aria-hidden="true">🖼️</span>טפט מצויר</button><button role="tab" class="${bgm==='color'?'on':''}" data-wzbg="color"><span aria-hidden="true">🎨</span>צבע רקע</button></div>
   ${bgm==='art'?`<div class="wz-arts">${Object.entries(BGART).filter(([a])=>a!=='space').map(([a,v])=>`<button class="wz-art ${E.bgArt===a?'on':''}" data-wza="${a}"><span style="${artStyle(a)}"></span><b>${v.n}</b></button>`).join('')}</div>
   `:`<p class="wz-note">הכרטיסים מקבלים אוטומטית גוון בהיר מהצבע שבחרתם</p><div class="wz-ths">${['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].map(c=>`<button class="wz-col ${!E.bgArt&&E.cBg===c?'on':''}" data-wzcol="${c}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}<label class="wz-col wz-colpick ${!E.bgArt&&E.cBg&&!['#ffffff','#ffe9a6','#ffc9d9','#bfe3ff','#c8efb0','#dccbff','#ffd1a8'].includes(E.cBg)?'on':''}" style="background:${E.cBg||'#fff'}" title="צבע לבחירה">🎨<input type="color" id="wzcolor" value="${E.cBg||'#e3f4ff'}"></label></div><h3 class="wz-sub">דוגמה ברקע</h3><div class="wz-chips">${PATS.map(([v,l])=>`<button class="wz-chip wz-vis ${(E.pattern||'')===v?'on':''}" data-wzpat="${v}"><span class="psw pswz ${v?'pat-'+v:''}"></span><b>${l}</b></button>`).join('')}</div>`}<h3 class="wz-sub">צורת הכרטיסים</h3><div class="wz-chips">${[['','עגולים',18],['sq','מרובעים',6],['pill','עגלגלים',26]].map(([v,l,rd])=>`<button class="wz-chip wz-vis ${(E.shape||'')===v?'on':''}" data-wzsh="${v}"><span class="shape-example shz" style="border-radius:${rd}px" aria-hidden="true">א</span><b>${l}</b></button>`).join('')}</div>`;
-  const th=THEMES[E.theme]||THEMES.fun,art=E.bgArt&&BGART[E.bgArt],sample=(E.items.filter(hasFace).slice(0,3).length?E.items.filter(hasFace).slice(0,3):[{e:'🍎'},{e:'🐶'},{e:'⭐'}]);
-  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox ${E.pattern?'pat-'+E.pattern:''}" style="--hink:${th.ink};background-color:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line};border-radius:${({sq:'8px',pill:'26px'})[E.shape]||'18px'}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
+  const th=THEMES[E.theme]||THEMES.fun,art=E.bgArt&&BGART[E.bgArt],sample=(E.items.filter(hasFace).slice(0,4).length>=3?E.items.filter(hasFace).slice(0,4):[{e:'🍎'},{e:'🐶'},{e:'⭐'}]),csz=({1:52,2:68,3:86})[+E.size||2];
+  body=`<div class="wz-lookrow"><div class="wz-lookpick">${body}</div><div class="wz-prev"><small>כך המשחק ייראה</small><div class="wz-prevbox ${E.pattern?'pat-'+E.pattern:''}" style="--hink:${th.ink};background-color:${art?art.bg:(E.cBg||th.bg)};${art?artStyle(E.bgArt):''}"><b style="color:${art?'#26323a':th.ink}">${esc(E.title||T[E.type].n)}</b><div class="wz-prevcards" style="--csz:${csz}px">${sample.map(it=>`<span style="background:${E.cCard||th.pc};border-color:${th.line};border-radius:${({sq:'8px',pill:'26px'})[E.shape]||'18px'}">${it.img?`<img src="${esc(it.img)}" alt="">`:esc(it.e||it.emoji||'')}</span>`).join('')}</div></div></div></div>`;
   foot=`<button class="btn g wz-next" data-wz="next">הבא</button>`;
  }else if(k==='game'){
   const N=E.items.filter(hasFace).length;
@@ -4127,7 +4129,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
  if(k==='name'&&!soft)setTimeout(()=>{const i=$('#wzname');i&&(i.focus(),i.select())},60);
 }
 function wizClick(e){const w=$('#wiz');wzDemoHide();
- const t=e.target.closest('[data-wzt]');if(t){const type=t.dataset.wzt;newGame(type);if(!E)return wizClose();WZ.type=type;E.title=E.title||T[type].n;WZ.step=1;return wizRender()}
+ const t=e.target.closest('[data-wzt]');if(t){const type=t.dataset.wzt;newGame(type);if(!E)return wizClose();DRAFTS.add(E.id);draftSave();WZ.type=type;E.title=E.title||T[type].n;WZ.step=1;return wizRender()}
  const a=e.target.closest('[data-wza]');if(a){E.bgArt=a.dataset.wza;E.bgImg='';E.cBg='';E.pattern='';const L=TLOOK&&Object.values(TLOOK).find(x=>x[0]===E.bgArt);if(L)E.theme=L[1];change();return}
  const ck=e.target.closest('[data-wzk]');if(ck){let v=ck.dataset.v;if(/^\d+$/.test(v))v=+v;E[ck.dataset.wzk]=v;change();return}
  const bgb=e.target.closest('[data-wzbg]');if(bgb){const m=bgb.dataset.wzbg;WZ.bgMode=m;if(m==='art'){if(!E.bgArt){const f=Object.keys(BGART).find(a=>a!=='space');E.bgArt=f;E.bgImg='';E.pattern='';const L=TLOOK&&Object.values(TLOOK).find(x=>x[0]===f);if(L)E.theme=L[1]}}else{wzApplyColor(E.cBg||'#ffffff')}change();return}
@@ -4138,13 +4140,13 @@ function wizClick(e){const w=$('#wiz');wzDemoHide();
  const sz=e.target.closest('[data-wzs]');if(sz){E.size=+sz.dataset.wzs;E.scale=0;change();return}
  const th=e.target.closest('[data-wzth]');if(th){E.bgArt='';E.bgImg='';E.theme=th.dataset.wzth;E.cBg=E.cCard=E.cInk=E.cGood='';change();return}
  const b=e.target.closest('[data-wz]');if(!b)return;const v=b.dataset.wz;
- if(v==='close'){wizClose();return}
+ if(v==='close'){if(E&&DRAFTS.has(E.id)){const id=E.id;modal(`<h3>לשמור את המשחק שיצרתם?</h3><p class="hint">אם לא נשמור, המשחק הזה יימחק.</p><div class="row"><button class="btn g" data-wdn>לא, בלי לשמור</button><button class="btn w" data-wdy>כן, לשמור</button></div>`,ev=>{if(ev.target.closest('[data-wdn]')){DRAFTS.delete(id);draftSave();remove(id);E=null;closeM();wizClose()}else if(ev.target.closest('[data-wdy]')){DRAFTS.delete(id);draftSave();persist(games.get(id)||E);closeM();wizClose()}});return}wizClose();return}
  if(v==='more'){WZ.step=wizSteps().indexOf('content');return wizRender()}
  if(v==='lib')return bulkLib();
  if(v==='up'){pickTarget=null;$('#fimg').multiple=true;return $('#fimg').click()}
  if(v==='back'){WZ.step--;if(WZ.step===0){WZ.type=null}return wizRender()}
  if(v==='next'){WZ.step++;return wizRender()}
- if(v==='edit'||v==='done'){const n=$('#wzname');if(n){E.title=n.value.trim()||T[E.type].n}change();persist(E);wizClose();
+ if(v==='edit'||v==='done'){if(E){DRAFTS.delete(E.id);draftSave()}const n=$('#wzname');if(n){E.title=n.value.trim()||T[E.type].n}change();persist(E);wizClose();
   if(v==='done'){const pr=problem(E);if(pr){toast(pr+'. נשלים את זה כאן, ואז אפשר לשחק.');return}return play(clone(E),'editor')}
   toast('המשחק נשמר. כאן אפשר לשנות כל הגדרה.')}
 }
@@ -4425,7 +4427,7 @@ $('#home').addEventListener('click',e=>{
  const tpc=e.target.closest('[data-topic]');if(tpc){curTopic=curTopic===tpc.dataset.topic?'':tpc.dataset.topic;renderHome();const tp=$('#topics');tp&&tp.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.closest('[data-newgame]'))return newGameModal();
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.new){if(!b.dataset.tf&&T[b.dataset.new]&&typeof canCreate==='function'&&canCreate()){const ty=b.dataset.new;newGameModal();newGame(ty);if(E){WZ.type=ty;E.title=E.title||T[ty].n;WZ.step=1;wizRender();return}return}return newGame(b.dataset.new,b.dataset.tf)}
+ if(b.dataset.new){if(!b.dataset.tf&&T[b.dataset.new]&&typeof canCreate==='function'&&canCreate()){const ty=b.dataset.new;newGameModal();newGame(ty);if(E){DRAFTS.add(E.id);draftSave();WZ.type=ty;E.title=E.title||T[ty].n;WZ.step=1;wizRender();return}return}return newGame(b.dataset.new,b.dataset.tf)}
  if(b.dataset.play){SAVEASK=null;return play(getG(b.dataset.play),'home')}
  if(b.dataset.edit)return edit(getG(b.dataset.edit));
  if(b.dataset.use){if(!canCreate())return needAccess();const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}
@@ -6417,6 +6419,7 @@ async function start(hot){
  if(!location.hash&&hot?.v!=='editor'){try{renderPortal()}catch(e){}show('portal')}
  await L.open();
  for(const g of await L.all('g'))if(g&&g.id&&g.type&&(!g._sp||!lastPath||g._sp===lastPath))games.set(g.id,g);
+ for(const id of [...DRAFTS]){remove(id);DRAFTS.delete(id)}draftSave();
  for(const l of await L.all('log'))if(l&&l.id)logs.set(l.id,l);
  for(const m of await L.all('media'))if(m&&m.id&&(!m._sp||!lastPath||m._sp===lastPath))MEDIA.set(m.id,m);
  const m=(await L.all('meta')).find(x=>x.id==='main');if(m)META={...META,...m};localCacheReady=true;if(pendingAccountSync){const {F,u}=pendingAccountSync;pendingAccountSync=null;if(AUTH?.uid===u.uid)syncAll(F.db)}
