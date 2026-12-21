@@ -3330,8 +3330,11 @@ async function parseTouchChat(file){
   const actions=new Map();for(const a of tryRows("SELECT a.resource_id AS res,a.code AS code,ad.value AS value FROM actions a LEFT JOIN action_data ad ON ad.action_id=a.id ORDER BY a.resource_id,a.rank")){if(!actions.has(a.res))actions.set(a.res,[]);actions.get(a.res).push(a)}
   const target=res=>{for(const a of actions.get(res)||[])if(TC_NAV_CODES.has(a.code)&&a.value){const p=byRid.get(String(a.value).toLowerCase());if(p)return p}return null};
   /* walk pages from home, so the main page and what it opens come first */
-  const start=pages.get(home)||[...pages.values()][0],order=[],seen=new Set([start.id]),queue=[start];
-  while(queue.length){const page=queue.shift();order.push(page);for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[]){if(c.visible===0)continue;const t=target(c.res);if(t&&!seen.has(t.id)&&!tcSystemPage(t)){seen.add(t.id);queue.push(t)}}}
+  const walk=from=>{const out=[],seen=new Set([from.id]),queue=[from];while(queue.length){const page=queue.shift();out.push(page);for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[]){if(c.visible===0)continue;const t=target(c.res);if(t&&!seen.has(t.id)&&!tcSystemPage(t)){seen.add(t.id);queue.push(t)}}}return out},
+   shown=page=>{let n=0;for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[])if(c.visible!==0&&(c.label||c.message||c.sym||target(c.res)))n++;return n};
+  let start=pages.get(home)||[...pages.values()][0],order=walk(start);
+  /* a start page that only holds a link or two (or loops back) is not the real home: look for the page that opens the most */
+  if(shown(start)<=2&&order.length<5){const into=new Map();for(const [pid,list] of boxes)for(const box of list)for(const c of cells.get(box.box)||[]){if(c.visible===0)continue;const t=target(c.res);if(t&&t.id!==pid)into.set(t.id,(into.get(t.id)||0)+1)}let best=null;for(const page of pages.values()){if(page.id===start.id||tcSystemPage(page)||shown(page)<6)continue;const score=(into.get(page.id)||0)*1000+shown(page);if(!best||score>best.score)best={page,score}}if(best){const w=walk(best.page);if(w.length>order.length){start=best.page;order=w}}}
   const kept=[];for(const page of order){if(kept.length>=1500)break;kept.push(page)}
   const prefix='tc-'+uid()+'-',catId=new Map(kept.map((p,i)=>[p.id,prefix+i]));
   let images=new Map();const usedSym=new Set();for(const page of kept)for(const box of boxes.get(page.id)||[])for(const c of cells.get(box.box)||[])if(c.sym)usedSym.add(c.sym);
@@ -3360,7 +3363,11 @@ async function parseTouchChat(file){
    const name=page.id===start.id?(vars.Name||'TouchChat'):(tcName(page.name)||'דף');
    categories.push({id:catId.get(page.id),text:name.slice(0,100),emoji:emojiFor(name,map)||'💬',img:'',items,layout:layout.slice(0,Math.max(cols,end)),columns:cols,source:{format:'touchchat-ce',boardId:String(page.rid).slice(0,200),file:file.name.slice(0,100),license:''}});
   }
-  if(!words)throw Error('לא נמצאו מילים לייבוא בקובץ הזה.');
+  if(!words||!categories.some(c=>c.items.length))throw Error('לא נמצאו מילים לייבוא בקובץ הזה.');
+  for(let i=categories.length-1;i>0;i--)if(!categories[i].items.length)categories.splice(i,1);
+  for(const c of categories)for(const it of c.items)if(it.targetCategory&&!categories.some(x=>x.id===it.targetCategory))delete it.targetCategory;
+  if(!categories[0].items.length&&categories.length>1){const best=categories.slice(1).sort((a,b)=>b.items.length-a.items.length)[0];categories.splice(0,1);categories.splice(categories.indexOf(best),1);categories.unshift(best)}
+  for(let guard=0;guard<6&&categories.length>1;guard++){const root=categories[0],links=root.items.filter(i=>i.targetCategory&&categories.some(c=>c.id===i.targetCategory&&c.id!==root.id));if(root.items.length>3||links.length!==1)break;const child=categories.find(c=>c.id===links[0].targetCategory);categories.splice(0,1);categories.splice(categories.indexOf(child),1);categories.unshift(child);child.text=root.text;child.emoji=root.emoji;if(child.source)child.source.wrapper=root.text}
   const visited=new Set([categories[0].id]),q=[categories[0]];while(q.length){const cur=q.shift();for(const it of cur.items){const child=categories.find(c=>c.id===it.targetCategory);if(child&&!visited.has(child.id)){visited.add(child.id);child.parentId=cur.id;q.push(child)}}}
   for(let i=categories.length-1;i>0;i--)if(!visited.has(categories[i].id))categories.splice(i,1);
   for(const c of categories)for(const it of c.items)if(it.targetCategory&&!categories.some(x=>x.id===it.targetCategory))delete it.targetCategory;
@@ -3404,7 +3411,8 @@ function boardImportDialog(){
       };
    await Promise.all(Array.from({length:Math.min(5,all.length)},async()=>{while(cursor<all.length&&!aborted)await work(all[cursor++])}));if(aborted)return;
    if(!owner.isConnected||aacScope!==scope)return;
-   saveBoard(list=>list.push(...categories),{prefetch:false});for(const category of categories)for(const item of category.items)if(item.img&&!/^https:\/\/static\.arasaac\.org\//.test(item.img))addToLib(item.img,item.text,'לוחות מיובאים');closeM();toast(missing?`הלוחות נוספו. ${missing} תמונות לא נטענו; אפשר להחליף אותן בעריכה.`:'הלוחות נוספו בהצלחה');
+   const expected=categories.reduce((n,c)=>n+c.items.length,0),ids=new Set(categories.map(c=>c.id));saveBoard(list=>list.push(...categories),{prefetch:false});
+   {const saved=boardData().filter(c=>ids.has(c.id)),got=saved.reduce((n,c)=>n+c.items.length,0);if(saved.length!==categories.length||got!==expected||!saved[0]?.items.length){status.textContent='הלוח לא נשמר במלואו ('+got+' מתוך '+expected+' כרטיסים). נסו שוב או שלחו לי את הקובץ.';input.disabled=false;button.disabled=false;return}}for(const category of categories)for(const item of category.items)if(item.img&&!/^https:\/\/static\.arasaac\.org\//.test(item.img))addToLib(item.img,item.text,'לוחות מיובאים');closeM();toast(missing?`הלוחות נוספו. ${missing} תמונות לא נטענו; אפשר להחליף אותן בעריכה.`:'הלוחות נוספו בהצלחה');
   }catch(error){if(owner.isConnected){status.textContent='הייבוא לא הושלם. הלוח הקיים לא השתנה.';input.disabled=false;button.disabled=false}}
  });
  const input=$('#board-import-file'),preview=$('#board-import-preview'),save=$('[data-board-import-save]');let sequence=0;
