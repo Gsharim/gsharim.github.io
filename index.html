@@ -4400,7 +4400,7 @@ $('#home').addEventListener('click',e=>{
  const tpc=e.target.closest('[data-topic]');if(tpc){curTopic=curTopic===tpc.dataset.topic?'':tpc.dataset.topic;renderHome();const tp=$('#topics');tp&&tp.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.closest('[data-newgame]'))return newGameModal();
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.new)return newGame(b.dataset.new,b.dataset.tf);
+ if(b.dataset.new){if(!b.dataset.tf&&T[b.dataset.new]&&typeof canCreate==='function'&&canCreate()){const ty=b.dataset.new;newGameModal();newGame(ty);if(E){WZ.type=ty;E.title=E.title||T[ty].n;WZ.step=1;wizRender();return}return}return newGame(b.dataset.new,b.dataset.tf)}
  if(b.dataset.play){SAVEASK=null;return play(getG(b.dataset.play),'home')}
  if(b.dataset.edit)return edit(getG(b.dataset.edit));
  if(b.dataset.use){if(!canCreate())return needAccess();const src=getG(b.dataset.use);const c=copyOf(src,'game');persist(c);return edit(games.get(c.id),true)}

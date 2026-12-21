@@ -8872,7 +8872,22 @@ var _a, _b, _c, _d, _e, _f;
     if (e.target.closest("[data-newgame]")) return newGameModal2();
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.new) return newGame2(b.dataset.new, b.dataset.tf);
+    if (b.dataset.new) {
+      if (!b.dataset.tf && T[b.dataset.new] && typeof canCreate2 === "function" && canCreate2()) {
+        const ty = b.dataset.new;
+        newGameModal2();
+        newGame2(ty);
+        if (E) {
+          WZ.type = ty;
+          E.title = E.title || T[ty].n;
+          WZ.step = 1;
+          wizRender2();
+          return;
+        }
+        return;
+      }
+      return newGame2(b.dataset.new, b.dataset.tf);
+    }
     if (b.dataset.play) {
       SAVEASK = null;
       return play2(getG(b.dataset.play), "home");
