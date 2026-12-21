@@ -1973,6 +1973,26 @@ html body .tplw .tbar2,html body .tplw #tpanel{display:none}
 .sp3{animation:sp3 5s infinite}
 @keyframes sp3{0%,54%{top:86%;transform:translate(-50%,-50%) scale(1) rotate(var(--r,-8deg))}57%{transform:translate(-50%,-50%) scale(1.2) rotate(0)}63%{left:var(--x1);top:52%;transform:translate(-50%,-50%) scale(1)}92%{left:var(--x1);top:52%;opacity:1}97%,100%{opacity:0}}
 .dm-spand{font-size:26px;animation:spand 5s infinite}@keyframes spand{0%{opacity:0}8%{opacity:1;transform:translate(-50%,-50%)}90%{opacity:1}100%{opacity:0}}
+
+.dm-z{z-index:3}.dm-h2{font-size:26px;z-index:6;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.dm-slotw{width:68px;height:30px;border:2px dashed #b9c6d0;border-radius:10px;background:rgba(255,255,255,.55);box-sizing:border-box}.dm-slotw.sq{width:54px;height:54px;border-radius:14px}
+.dm-pill{border-radius:999px!important;padding:8px 16px!important;font-size:15px!important}
+.dm-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:#ffd24a;font:800 18px Rubik,Arial;color:#5a4300}
+.dm-tray{width:210px;height:46px;border:2px dashed #b9c6d0;border-radius:14px;background:rgba(255,255,255,.55);box-sizing:border-box}
+.dm-tot{display:inline-block;padding:4px 12px;border-radius:999px;background:#eaffd8;border:2px solid #58cc02;font:800 14px Rubik,Arial;color:#3d8a12;white-space:nowrap}
+.dm-bdg{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font:800 13px Rubik,Arial}
+.dm-nl{font:800 14px Rubik,Arial;color:#4b5b67}
+.dm-ghost{border-style:dashed;background:rgba(255,255,255,.6);font-size:28px}
+.dm-vspark2{font-size:38px}
+.dm-okm.sm{font-size:14px;white-space:nowrap}
+.dm-bl{display:grid;place-items:center;width:40px;height:50px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#fff9 0 12%,transparent 14%),var(--b);color:#fff;font:800 20px Rubik,Arial;box-shadow:inset -4px -6px 0 rgba(0,0,0,.1)}
+.dm-pzp{width:64px;height:64px;border-radius:4px;background-size:128px 128px;background-repeat:no-repeat;background-image:radial-gradient(ellipse 14% 7% at 28% 24%,#fff 0 99%,transparent 100%),radial-gradient(circle at 74% 24%,#ffd24a 0 12%,transparent 13%),radial-gradient(ellipse 70% 42% at 22% 104%,#43a047 0 99%,transparent 100%),radial-gradient(ellipse 80% 34% at 88% 104%,#7ed957 0 99%,transparent 100%),linear-gradient(#8fd3ff,#d6f1ff);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.dm-pzframe{width:132px;height:132px;border-radius:8px;box-shadow:0 0 0 4px rgba(88,204,2,.45)}
+.dm-bad{color:#e5484d;font-size:26px;font-weight:900}
+.dm-plate.sm{width:132px;height:100px}
+html body .dm-hit{border-radius:16px}
+.dm:has(>b.dm-tile),.dm:has(>b.dm-btn),.dm:has(>b.dm-coin){border-radius:12px}.dm:has(>b.dm-pill){border-radius:999px}.dm:has(>b.dm-coin){border-radius:50%}
+.dm-plate3{background:conic-gradient(#cdeeb0 0 120deg,#ffe3a0 0 240deg,#ffc9c9 0)!important}
 </style>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -3722,6 +3742,36 @@ function newGameModalOld(){if(!canCreate())return needAccess();createGroup=null;
  renderCreate($('#ntypes'))}
 const DM=(c,x,y,cls='',st='')=>`<span class="dm ${cls}" style="left:${x}%;top:${y}%;${st}">${c}</span>`;
 const DMC=(c,x,y,cls='',st='')=>DM(c,x,y,'dm-card '+cls,st);
+const DK=new Set(),TFM='translate(-50%,-50%)';
+function dmK(frames){const css=frames.map(([p,c])=>p+'%{'+c+'}').join('');let h=0;for(const ch of css)h=(h*31+ch.charCodeAt(0))>>>0;const n='dk'+h.toString(36);if(!DK.has(n)){DK.add(n);let st=document.getElementById('dmk');if(!st){st=document.createElement('style');st.id='dmk';document.head.append(st)}st.textContent+='@keyframes '+n+'{'+css+'}'}return n}
+const DX=(html,x,y,cls='',...kfs)=>`<span class="dm ${cls}" style="left:${x}%;top:${y}%;${kfs.length?'animation:'+kfs.map(k=>dmK(k)+' 5s '+(/\blin\b/.test(cls)?'linear':'ease-in-out')+' infinite').join(',')+';':''}">${html}</span>`;
+const dmPos=(x,y,s=1,o=1,r=0)=>`opacity:${o};left:${x}%;top:${y}%;transform:${TFM} scale(${s}) rotate(${r}deg)`;
+const dmWin=(a,b,c,d)=>{const h=`opacity:0;transform:${TFM} scale(.4)`,v=`opacity:1;transform:${TFM} scale(1)`;return [[0,h],[a,h],[b,v],[c,v],[d,h],[100,h]]};
+const dmIn=(a,b)=>dmWin(a,b,93,97);
+const dmMove=(x0,y0,x1,y1,a,b)=>[[0,dmPos(x0,y0,1,0)],[3,dmPos(x0,y0)],[a,dmPos(x0,y0)],[a+3,dmPos(x0,y0,1.18)],[b,dmPos(x1,y1,1.18)],[b+4,dmPos(x1,y1)],[93,dmPos(x1,y1)],[97,dmPos(x1,y1,1,0)],[100,dmPos(x0,y0,1,0)]];
+const dmRing=(t,w)=>{const n='box-shadow:0 0 0 0 rgba(88,204,2,0)'+(w?'':';border-color:#e3edf3;background-color:#fff'),y='box-shadow:0 0 0 5px rgba(88,204,2,.4)'+(w?'':';border-color:#58cc02;background-color:#eaffd8');return [[0,n],[t,n],[t+4,y],[93,y],[97,n],[100,n]]};
+const dmDim=t=>[[0,'opacity:1'],[t,'opacity:1'],[t+4,'opacity:.4'],[93,'opacity:.4'],[97,'opacity:1'],[100,'opacity:1']];
+const dmTap=(x,y,t)=>{const p=(dy,s,o)=>`opacity:${o};left:${x}%;top:${y+dy}%;transform:${TFM} scale(${s})`;return [[0,p(14,1,0)],[Math.max(1,t-9),p(14,1,0)],[t-4,p(9,1,1)],[t,p(7,.85,1)],[t+4,p(9,1,1)],[t+10,p(9,1,0)],[100,p(14,1,0)]]};
+const dmHand=(x0,y0,x1,y1,a,b)=>{const p=(x,y,s,o)=>`opacity:${o};left:${x}%;top:${y+9}%;transform:${TFM} scale(${s})`;return [[0,p(x0,y0,1,0)],[a-4,p(x0,y0,1,0)],[a,p(x0,y0,1,1)],[a+3,p(x0,y0,.85,1)],[b,p(x1,y1,.85,1)],[b+4,p(x1,y1,1,1)],[b+8,p(x1,y1,1,0)],[100,p(x0,y0,1,0)]]};
+const DH=(x,y,t)=>DX('👆',x,y,'dm-h2',dmTap(x,y,t));
+const DD=(x0,y0,x1,y1,a,b)=>DX('👆',x0,y0,'dm-h2',dmHand(x0,y0,x1,y1,a,b));
+const DDEMOS={
+ match:()=>DX('🐶',28,28,'dm-card',dmRing(40))+DX('🐱',72,28,'dm-card',dmRing(76))+DX('',28,60,'dm-slotw')+DX('',72,60,'dm-slotw')+DX('<b class="dm-word">כלב</b>',66,88,'dm-z',dmMove(66,88,28,60,12,34))+DX('<b class="dm-word">חתול</b>',34,88,'dm-z',dmMove(34,88,72,60,48,70))+DD(66,88,28,60,12,34)+DD(34,88,72,60,48,70),
+ tf:()=>DX('<b class="dm-q">🐟 דגים יודעים לשחות</b>',50,24)+DX('<b class="dm-btn dm-pill g">נכון ✓</b>',30,66,'',dmRing(40,1),dmPop(40))+DX('<b class="dm-btn dm-pill r">לא נכון ✗</b>',70,66,'',dmDim(44))+DH(30,66,34),
+ money:()=>DX('🧃',28,16,'dm-big')+DX('<b class="dm-tag">5 ₪</b>',70,16)+DX('',50,52,'dm-tray')+[['2',24,38,12],['1',46,50,34],['2',68,62,56]].map(([v,x,tx,a])=>DX(`<b class="dm-coin">${v}</b>`,x,88,'dm-z',dmMove(x,88,tx,52,a,a+18))+DD(x,88,tx,52,a,a+18)).join('')+DX('<b class="dm-coin">10</b>',88,88,'',dmDim(50))+DX('<b class="dm-tot">סה״כ 5 ₪ ✓</b>',50,34,'',dmIn(78,84)),
+ math:()=>DX('🍎🍎',22,18,'dm-mid')+DX('➕',44,18,'dm-mid')+DX('🍎🍎🍎',68,18,'dm-mid')+DX('<b class="dm-eq">2 + 3 =</b>',36,50)+DX('',66,50,'dm-slotw sq')+[4,5,6].map((n,i)=>{const x=34+i*16;return n===5?DX(`<b class="dm-tile">5</b>`,x,86,'dm-z',dmMove(x,86,66,50,30,52),dmRing(58,1))+DD(x,86,66,50,30,52):DX(`<b class="dm-tile">${n}</b>`,x,86,'',dmDim(60))}).join(''),
+ count:()=>[28,50,72].map((x,i)=>DX('🍎',x,30,'dm-big',dmIn(8+i*14,14+i*14))+DX(`<b class="dm-bdg">${i+1}</b>`,x,10,'',dmIn(11+i*14,17+i*14))).join('')+[2,3,4].map((n,i)=>{const x=34+i*16;return n===3?DX(`<b class="dm-tile">3</b>`,x,78,'',dmRing(60,1),dmPop(60)):DX(`<b class="dm-tile">${n}</b>`,x,78,'',dmDim(62))}).join('')+DH(50,78,56),
+ more:()=>DX('🍎🍎',28,42,'dm-card dm-wide2',dmDim(44))+DX('🍎🍎<br>🍎🍎',72,42,'dm-card dm-wide2',dmRing(44))+DX('איפה יותר?',50,84,'dm-lbl')+DH(72,42,38)+DX('✓ יותר',72,70,'dm-okm sm',dmIn(48,54)),
+ vanish:()=>{const v=`opacity:1;transform:${TFM} scale(1)`,g=`opacity:0;transform:${TFM} scale(.1) rotate(180deg)`,r0='box-shadow:0 0 0 0 rgba(88,204,2,0)',r1='box-shadow:0 0 0 5px rgba(88,204,2,.3)';return DX('🍎',20,42,'dm-card dm-big')+DX('🍇',80,42,'dm-card dm-big')+DX('🍌',50,42,'dm-card dm-big',[[0,v+';'+r0],[26,v+';'+r0],[36,g+';'+r0],[64,g+';'+r0],[74,v.replace('scale(1)','scale(1.15)')+';'+r0],[80,v+';'+r1],[93,v+';'+r1],[97,v+';'+r0],[100,v+';'+r0]])+DX('❓',50,42,'dm-card dm-ghost',dmWin(34,40,60,66))+DX('✨',50,42,'dm-vspark2',dmWin(24,30,36,42))+DX('👀 מה נעלם?',50,84,'dm-lbl')},
+ odd:()=>[['🍎',14],['🍌',38],['🚗',62],['🍇',86]].map(([c,x])=>c==='🚗'?DX(c,x,42,'dm-card',dmRing(40),dmPop(40)):DX(c,x,42,'dm-card',dmDim(44))).join('')+DX('מה לא שייך?',50,84,'dm-lbl')+DH(62,42,34),
+ order:()=>[1,2,3].map((n,i)=>DX(`<b class="dm-nl">${n}</b>`,72-i*22,12)+DX('',72-i*22,38,'dm-slotw sq')).join('')+[['🥚',72,72,12],['🍳',50,28,36],['😋',28,50,60]].map(([c,x0,tx,a],i)=>{const sx=[72,28,50][i],ty=38,tt=[72,50,28][i];return DX(c,sx,84,'dm-big dm-z',dmMove(sx,84,tt,ty,a,a+18))+DD(sx,84,tt,ty,a,a+18)}).join(''),
+ sort:()=>DX('<b class="dm-bin">ירקות</b>',27,74)+DX('<b class="dm-bin">פירות</b>',73,74)+[['🍌',20,64,10],['🥕',44,18,30],['🍎',62,82,50],['🥦',82,36,70]].map(([c,x,tx,a])=>DX(c,x,14,'dm-big dm-z',dmMove(x,14,tx,62,a,a+16))+DD(x,14,tx,62,a,a+16)).join(''),
+ puzzle:()=>{const P=[[-32,-32,0,0,18,28,-14],[32,-32,-64,0,78,22,10],[-32,32,0,-64,24,76,8],[32,32,-64,-64,74,74,-12]];return DX('',50,50,'dm-pzframe',dmWin(60,64,93,97))+P.map(([fx,fy,bx,by,sx,sy,rot],i)=>{const a=14+i*12,L=(x,y,o,s,r)=>`opacity:${o};left:${x};top:${y};transform:${TFM} scale(${s}) rotate(${r}deg)`;const s0=L(sx+'%',sy+'%',1,1,rot),f=L(`calc(50% + ${fx}px)`,`calc(50% + ${fy}px)`,1,1,0);return DX('',sx,sy,'dm-pzp',[[0,L(sx+'%',sy+'%',0,1,rot)],[3,s0],[a,s0],[a+3,L(sx+'%',sy+'%',1,1.12,rot)],[a+16,f],[93,f],[97,f.replace('opacity:1','opacity:0')],[100,L(sx+'%',sy+'%',0,1,rot)]]).replace('class="dm dm-pzp"','class="dm dm-pzp" ').replace('style="','style="background-position:'+bx+'px '+by+'px;')}).join('')+DX('✨',50,50,'dm-big',dmWin(64,70,82,90))},
+ balloon:()=>{const bl=(x,y0,y1,l,c,pop)=>{if(!pop)return DX(`<b class="dm-bl" style="--b:${c}">${l}</b>`,x,y0,'dm-z lin',[[0,dmPos(x,y0)],[100,dmPos(x,y1)]]);const t=pop,yt=y0+(y1-y0)*t/100;return DX(`<b class="dm-bl" style="--b:${c}">${l}</b>`,x,y0,'dm-z lin',[[0,dmPos(x,y0)],[t,dmPos(x,yt)],[t+4,dmPos(x,yt,1.35,1)],[t+8,dmPos(x,yt,1.7,0)],[100,dmPos(x,yt,1.7,0)]])+DX('✨',x,yt,'dm-big',dmWin(t,t+3,t+7,t+13))+DH(x,yt+4,t)};return DX('פוצצו את האות א',50,8,'dm-lbl')+bl(22,108,-30,'א','#ff6b81',44)+bl(46,70,-60,'ב','#4da3ff')+bl(68,112,-26,'א','#ffb020',68)+bl(86,92,-50,'ג','#7ed957')},
+ plate:()=>DX('',50,58,'dm-plate sm')+[['🥦',20,40,52,10],['🍗',60,60,52,32],['🍞',80,50,68,66]].map(([c,x,tx,ty,a])=>DX(c,x,14,'dm-big dm-z',dmMove(x,14,tx,ty,a,a+16))+DD(x,14,tx,ty,a,a+16)).join('')+(()=>{const p=(x,y,s,o)=>`opacity:${o};left:${x}%;top:${y}%;transform:${TFM} scale(${s})`;return DX('🍟',40,14,'dm-big dm-z',[[0,p(40,14,1,1)],[46,p(40,14,1,1)],[52,p(44,38,1.18,1)],[58,p(44,40,1.1,1)],[62,p(42,34,1.1,1)],[72,p(40,14,1,1)],[100,p(40,14,1,1)]])+DD(40,14,44,38,44,56)+DX('✗',42,36,'dm-bad',dmWin(56,60,68,72))})()+DX('<b class="dm-tot">צלחת בריאה ✓</b>',50,92,'',dmIn(80,86)),
+ meal:()=>DX('',50,58,'dm-plate dm-plate3 sm')+[['🍗',24,38,52,10],['🥗',50,62,50,34],['🍝',76,50,70,58]].map(([c,x,tx,ty,a])=>DX(c,x,14,'dm-big dm-z',dmMove(x,14,tx,ty,a,a+16))+DD(x,14,tx,ty,a,a+16)).join('')
+};
+function dmPop(t){return [[0,`transform:${TFM} scale(1)`],[t,`transform:${TFM} scale(1)`],[t+3,`transform:${TFM} scale(1.12)`],[t+8,`transform:${TFM} scale(1)`],[100,`transform:${TFM} scale(1)`]]}
 const DEMOS={
   memory:()=>[['🍎',30,28,'a'],['🐶',70,28,'d'],['🐶',30,72,'d2'],['🍎',70,72,'b']].map(([c,x,y,k])=>`<span class="dm dm-mc mc-${k}" style="left:${x}%;top:${y}%"><i class="dmb"></i><i class="dmf">${c}</i></span>`).join('')+DM('👆',70,96,'dm-mtap')+DM('✨',50,50,'dm-mspark'),
   shadow:()=>[DMC('<i class="dm-sil">🐶</i>',72,34),DMC('<i class="dm-sil">🍌</i>',28,34),DMC('🐶',72,34,'dm-sdone'),DM('🐶',50,84,'dm-sdrag dm-big'),DM('👆',55,92,'dm-shand'),DM('✓',86,14,'dm-sdone dm-okm')].join(''),
@@ -3750,6 +3800,7 @@ const DEMOS={
  meal:()=>`<span class="dm dm-plate dm-plate3" style="left:50%;top:56%"></span>`+[['🥗','-34px,-14px'],['🍝','30px,-14px'],['🍎','0px,26px']].map(([c,t],i)=>DM(c,50,8,'dm-drag dm-big','--tx:'+t.split(',')[0]+';--ty:calc(70px + '+t.split(',')[1]+');--d:'+(i*.5)+'s')).join('')
 };
 const HOWTO={memory:'הופכים שני קלפים. אם הם זהים, הם נשארים פתוחים.',shadow:'גוררים כל תמונה אל הצל השחור שמתאים לה.',vanish:'מסתכלים על התמונות. אחת נעלמת, וצריך לזכור איזו.',find:'לוחצים על כל הפריטים שצריך למצוא.',match:'גוררים מילה אל התמונה שמתאימה לה.',spell:'מסדרים אותיות למילה שמתאימה לתמונה.',listen:'שומעים מילה ולוחצים על התמונה הנכונה.',flash:'כרטיס עם תמונה. הופכים ורואים את המילה.',quiz:'שאלה עם כמה תשובות. בוחרים את הנכונה.',tf:'קוראים משפט ובוחרים נכון או לא נכון.',count:'סופרים את הפריטים ובוחרים את המספר.',math:'פותרים תרגיל חיבור או חיסור, עם ציור שעוזר.',more:'משווים שתי קבוצות ובוחרים איפה יותר או פחות.',money:'משלמים על מוצר עם מטבעות, בדיוק לפי המחיר.',clock:'מסתכלים על השעון ובוחרים מה השעה.',sort:'גוררים כל פריט לקבוצה שלו.',order:'מסדרים שלבים לפי הסדר הנכון.',odd:'מוצאים את הפריט שלא שייך לשאר.',pattern:'ממשיכים את הדוגמה החוזרת.',wheel:'מסובבים גלגל מזל ורואים על מה הוא עוצר.',snakes:'זורקים קובייה ומתקדמים על הלוח.',balloon:'מפוצצים רק את הבלונים הנכונים.',puzzle:'מרכיבים תמונה מחלקים.',plate:'בונים צלחת בריאה מהמאכלים הנכונים.',meal:'שמים כל מאכל בחלק הנכון של הצלחת.'};
+Object.assign(DEMOS,DDEMOS);
 const DEMO_VID=new Set(''.split(' '));const DEMO_VID_OLD=new Set('balloon clock count find flash match math meal memory money more odd order pattern plate puzzle quiz shadow sort spell tf vanish wheel'.split(' '));
 function wzDemoShow(btn,typeKey){let p=$('#wzpop');if(!p){p=document.createElement('div');p.id='wzpop';p.setAttribute('aria-hidden','true');document.body.append(p)}
  const k=typeKey||btn.dataset.wzt;if(!T[k])return;if(p.dataset.k===k&&!p.hidden)return;p.dataset.k=k;
