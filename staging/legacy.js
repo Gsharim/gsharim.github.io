@@ -3857,20 +3857,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const meta = `<div class="gm">${cardScroll2(t.n + " \xB7 " + n + " " + (g.type === "wheel" ? "\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA" : "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD"))}</div>`;
     if (g.shared || tpl) return `<article class="gc2" tabindex="0" data-use="${g.id}" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button>${g.builtin || g.shared ? "" : `<button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button>`}</div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
     return `<article class="gc2" tabindex="0" data-edit="${g.id}" title="\u05E2\u05E8\u05D9\u05DB\u05D4" style="--c:${t.c}"><div class="gv">${miniViz2(g)}<button class="fav ${g.fav ? "on" : ""}" data-fav="${g.id}" aria-label="${g.fav ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"}" title="\u05DE\u05D5\u05E2\u05D3\u05E3">${g.fav ? "\u2605" : "\u2606"}</button><div class="gov">${meta}<div class="acts"><button class="card-play" data-play="${g.id}" aria-label="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7" title="\u05D4\u05E4\u05E2\u05DC\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7">${ic("play")}</button><button class="btn w sm ic" data-more="${g.id}" aria-label="\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button></div></div></div><div class="gb"><h3>${cardScroll2(g.title || "\u05DE\u05E9\u05D7\u05E7 \u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3></div></article>`;
-  }, hrow2 = function(title, inner, goto, label) {
-    return `<section class="ds"><div class="ds-head"><h2 class="dh2">${title}</h2><button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">\u2190</span></button></div><div class="hs">${inner}</div></section>`;
-  }, fitRow2 = function(row) {
-    let n = 4;
-    if (rowFit) {
-      if (!row.offsetWidth) return;
-      const c = getComputedStyle(row).gridTemplateColumns.split(" ").length;
-      n = c > 3 ? c : c > 1 ? c * 2 : 3;
+  }, hrow2 = function(inner, goto, label) {
+    return `<div class="hs"><div class="hs-track">${inner}</div><button class="hs-all" data-goto="${goto}"><b>${label}</b><span aria-hidden="true">\u2190</span></button></div>`;
+  }, fitRow2 = function(t) {
+    if (!t.offsetWidth) return;
+    const edge = t.getBoundingClientRect().left, k = [...t.children];
+    k.forEach((c) => c.classList.toggle("off", c.getBoundingClientRect().right <= edge + 8));
+    const b = t.nextElementSibling;
+    if (b.dataset.goto === "mine") {
+      const fits = !k.length || k[k.length - 1].getBoundingClientRect().left >= edge - 2;
+      b.hidden = fits;
+      t.parentElement.classList.toggle("hs-plain", fits);
     }
-    [...row.children].forEach((el, i) => el.classList.toggle("off", i >= n));
   }, fitRows2 = function(root) {
-    root.querySelectorAll(".hs").forEach((row) => {
-      fitRow2(row);
-      if (rowFit) rowFit.observe(row);
+    root.querySelectorAll(".hs-track").forEach((t) => {
+      fitRow2(t);
+      if (rowFit) rowFit.observe(t);
     });
   }, renderHome2 = function() {
     if (KIOSK) return;
@@ -4151,10 +4153,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const studs = META.students || [];
     const tile = (k) => `<button class="dty" aria-label="\u05D9\u05E6\u05D9\u05E8\u05EA \u05DE\u05E9\u05D7\u05E7: ${T[k].n}" data-new="${k}" style="--c:${T[k].c}"><span class="art">${ART[k]}</span><b>${T[k].n}</b><small>${T[k].d}</small></button>`;
     d.innerHTML = `
- ${mineAll.length ? hrow2("\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9", mineAll.slice(0, 8).map(card2).join(""), "mine", "\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD") : `<section class="ds"><h2 class="dh2">\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</h2><div class="dh-link"><button class="btn w sm" data-goto="mine">\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</button></div>
-  <div class="dempty"><span class="dei">\u{1F3B2}</span><div><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DC\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</b><span>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E1\u05D5\u05D2, \u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05DE\u05D9\u05DC\u05D9\u05DD, \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD.</span></div><button class="btn g" data-goto="new">\uFF0B \u05DE\u05E9\u05D7\u05E7 \u05E8\u05D0\u05E9\u05D5\u05DF</button></div></section>`}
- ${hrow2("\u05DE\u05D4 \u05D1\u05D5\u05E0\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?", POP.map(tile).join(""), "new", "\u05DB\u05DC \u05D4\u05E1\u05D5\u05D2\u05D9\u05DD")}
- ${hrow2("\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA", FEAT.map(card2).join(""), "tpl", "\u05DC\u05DB\u05DC \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA")}
+ <section class="ds"><h2 class="dh2">\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</h2>${mineAll.length ? "" : '<div class="dh-link"><button class="btn w sm" data-goto="mine">\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05E9\u05DC\u05D9</button></div>'}
+  ${mineAll.length ? hrow2(mineAll.slice(0, 8).map(card2).join(""), "mine", "\u05DC\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD") : `<div class="dempty"><span class="dei">\u{1F3B2}</span><div><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DC\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</b><span>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E1\u05D5\u05D2, \u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05DE\u05D9\u05DC\u05D9\u05DD, \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD.</span></div><button class="btn g" data-goto="new">\uFF0B \u05DE\u05E9\u05D7\u05E7 \u05E8\u05D0\u05E9\u05D5\u05DF</button></div>`}
+ </section>
+ <section class="ds"><h2 class="dh2">\u05DE\u05D4 \u05D1\u05D5\u05E0\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD?</h2>${hrow2(POP.map(tile).join(""), "new", "\u05DB\u05DC \u05D4\u05E1\u05D5\u05D2\u05D9\u05DD")}</section>
+ <section class="ds"><h2 class="dh2">\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D5\u05EA</h2>${hrow2(FEAT.map(card2).join(""), "tpl", "\u05DC\u05DB\u05DC \u05D4\u05EA\u05D1\u05E0\u05D9\u05D5\u05EA")}</section>
  ${studs.length ? `<section class="ds dclass"><h2 class="dh2">\u05D4\u05DB\u05D9\u05EA\u05D4 \u05E9\u05DC\u05D9</h2>
   <div class="dstu">${studs.slice(0, 14).map((n) => `<span class="ds1">${avatar2(n, "sav lg")}<b>${esc(n)}</b></span>`).join("")}${studs.length > 14 ? `<span class="ds1 more">+${studs.length - 14}</span>` : ""}<span style="flex:1"></span><div class="dsb"><button class="btn w" data-dset>\u05E0\u05D9\u05D4\u05D5\u05DC</button></div></div>
  </section>` : ""}
@@ -7480,7 +7483,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     const l = [...COMM.values()].sort((a, b) => (b.cdate || 0) - (a.cdate || 0)).slice(0, 8);
     if (!l.length) return el.innerHTML = "";
-    el.innerHTML = `${hrow2("\u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4", l.map(commCard2).join(""), "comm", "\u05DC\u05DB\u05DC \u05D4\u05E7\u05D4\u05D9\u05DC\u05D4")}`;
+    el.innerHTML = `<section class="ds"><h2 class="dh2">\u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4</h2>${hrow2(l.map(commCard2).join(""), "comm", "\u05DC\u05DB\u05DC \u05D4\u05E7\u05D4\u05D9\u05DC\u05D4")}</section>`;
     fitRows2(el);
   });
   $("#crf") && ($("#crf").onclick = () => commOpen(true));
