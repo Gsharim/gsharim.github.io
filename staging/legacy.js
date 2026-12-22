@@ -9392,6 +9392,32 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, true);
   scanApply2();
+  {
+    const b = document.createElement("button"), tip = document.createElement("div"), MSG = ["\u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3? \u05E1\u05E4\u05E8\u05D5 \u05DC\u05E0\u05D5!", "\u05D9\u05E9 \u05DC\u05DB\u05DD \u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E9\u05D9\u05E4\u05D5\u05E8?", "\u05D7\u05E1\u05E8 \u05DE\u05E9\u05D4\u05D5? \u05E0\u05E9\u05DE\u05D7 \u05DC\u05E9\u05DE\u05D5\u05E2!"];
+    let mi = 0;
+    b.className = "site-feedback";
+    b.title = "\u05DE\u05E9\u05D5\u05D1, \u05EA\u05E7\u05DC\u05D4 \u05D0\u05D5 \u05E8\u05E2\u05D9\u05D5\u05DF";
+    b.setAttribute("aria-label", b.title);
+    tip.className = "fb-tip";
+    tip.setAttribute("aria-hidden", "true");
+    document.body.append(b, tip);
+    b.onclick = () => {
+      tip.classList.remove("on");
+      setTabK = "fb";
+      stuEdit = null;
+      settingsModal2();
+    };
+    const flash = () => {
+      if (document.hidden || !b.offsetWidth || document.querySelector(".modal,#play:not([hidden])")) return;
+      tip.textContent = MSG[mi++ % MSG.length];
+      tip.classList.add("on");
+      setTimeout(() => tip.classList.remove("on"), 5e3);
+    };
+    setTimeout(() => {
+      flash();
+      setInterval(flash, 45e3);
+    }, 9e3);
+  }
   const HPILL = () => `<div class="hpill" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>\u05DE\u05D9\u05DC\u05D9\u05DD</b></button><button data-a11y aria-label="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA" title="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA">${$("#b-a11y").innerHTML}</button></div>`;
   let QWBTN = null;
   window.addEventListener("resize", () => {
