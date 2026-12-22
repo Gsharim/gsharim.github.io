@@ -5421,8 +5421,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
   }, good2 = function(el, quiet) {
-    sfx2("ok");
-    burst2(el || S.lastEl, 9, null, "\u2726");
+    if (!S.world) {
+      sfx2("ok");
+      burst2(el || S.lastEl, 9, null, "\u2726");
+    }
     if (S.team) {
       const c = S.team[S.turn];
       if (!quiet) S.pts[c] = (S.pts[c] || 0) + 1;
@@ -5437,7 +5439,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!quiet && Math.random() < 0.55) bubble2(praise(), true);
   }, miss2 = function(el, hintEl) {
     S.mist++;
-    sfx2("no");
+    if (!S.world) sfx2("no");
     if (S.team) setTimeout(nextTurn2, 600);
     if (el) {
       el.classList.remove("shake");
@@ -5549,6 +5551,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     startScreen2();
   }, startScreen2 = function() {
     const g = S.base, st = $("#stage"), studs = [];
+    S.world = "";
+    st.classList.remove("wfull");
+    document.body.classList.remove("wplay");
     $("#pinw").hidden = true;
     S.drop = null;
     const first = g.items.find(hasVis) || g.items.find(hasFace);
@@ -5705,6 +5710,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     $("#pst").textContent = [who, g.levels && SCORED(g.type) ? LV[lv] : ""].filter(Boolean).join(" \xB7 ");
     const st = $("#stage");
     st.onclick = null;
+    S.world = "";
+    S.gr = null;
+    st.classList.remove("wfull");
+    document.body.classList.remove("wplay");
     teamBar2(true);
     ENG[g.type](g, st);
     setupWait2(g, st);
@@ -5766,6 +5775,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     hush2();
     clearInterval(S.timer);
     clearWait2();
+    document.body.classList.remove("wplay");
     if (S.ro) {
       S.ro.disconnect();
       S.ro = null;
@@ -5858,7 +5868,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       requestAnimationFrame(() => requestAnimationFrame(fit));
       addEventListener("resize", fit);
     }
+    const home = (el) => (cfg.home ? cfg.home(el) : tray).append(el), rect = (el) => {
+      const q = S.gr || el.getBoundingClientRect();
+      S.gr = null;
+      return q;
+    };
     const place = (el, t, quiet) => {
+      const r0 = cfg.placed && rect(el);
       cfg.body(t).append(el);
       el.classList.add("good", "done");
       el.removeAttribute("tabindex");
@@ -5867,23 +5883,30 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       else {
         S.done++;
         prog2();
-        if (S.done >= S.total) setTimeout(() => win2(), 500);
+        if (S.done >= S.total) setTimeout(() => {
+          if (S.g === g) win2();
+        }, cfg.outro ? cfg.outro() : 500);
       }
+      if (cfg.placed) cfg.placed(el, t, r0, true);
     };
     S.drop = (el, t) => {
       if (t === tray) {
         if (!check) return;
-        tray.append(el);
+        const r0 = cfg.placed && rect(el);
+        home(el);
         el.classList.remove("bad");
         upd();
+        if (cfg.back) cfg.back(el, r0);
         return;
       }
       const box = cfg.body(t), occ = cfg.one ? box.querySelector(".dr") : null;
       if (check) {
+        const r0 = cfg.placed && rect(el);
         if (occ && occ !== el) el.parentElement.append(occ);
         box.append(el);
         el.classList.remove("bad");
         upd();
+        if (cfg.placed) cfg.placed(el, t, r0, false);
         return;
       }
       if (occ && occ !== el) {
@@ -5894,6 +5917,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (cfg.ok(el, t)) return place(el, t);
       const h = cfg.hint(el);
       miss2(el, h);
+      if (cfg.missed) cfg.missed(el, t, rect(el));
       if (cfg.why && +el.dataset.m >= 2) {
         const w = cfg.why(el);
         if (w) {
@@ -5919,17 +5943,24 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           S.mist++;
           el.classList.add("bad");
           setTimeout(() => {
+            const r0 = cfg.back && el.getBoundingClientRect();
             el.classList.remove("bad");
-            tray.append(el);
+            home(el);
             upd();
+            if (cfg.back) cfg.back(el, r0);
           }, 1200);
         }
       });
       S.done = st.querySelectorAll(".dt:not([data-tray]) .dr.done").length;
       prog2();
       if (all && S.done >= S.total) {
-        sfx2("ok");
-        win2();
+        if (cfg.outro) setTimeout(() => {
+          if (S.g === g) win2();
+        }, cfg.outro());
+        else {
+          sfx2("ok");
+          win2();
+        }
       } else {
         sfx2("no");
         bubble2("\u05D7\u05DC\u05E7 \u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DE\u05D8\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1");
@@ -5952,6 +5983,305 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       }, 850);
     }
+  }, wtone2 = function(f0, f1, t, len, vol, type) {
+    const o = AC.createOscillator(), n = AC.createGain(), s = AC.currentTime + t;
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, s);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, s + len * 0.8);
+    n.gain.setValueAtTime(1e-4, s);
+    n.gain.exponentialRampToValueAtTime(vol, s + 8e-3);
+    n.gain.exponentialRampToValueAtTime(1e-4, s + len);
+    o.connect(n).connect(AC.destination);
+    o.start(s);
+    o.stop(s + len + 0.03);
+  }, wrustle2 = function(t, len, vol, freq) {
+    const n = Math.floor(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = b;
+    f.type = "bandpass";
+    f.frequency.value = freq;
+    f.Q.value = 0.8;
+    g.gain.value = vol;
+    s.connect(f);
+    f.connect(g);
+    g.connect(AC.destination);
+    s.start(AC.currentTime + t);
+  }, wfx2 = function(k, n = 0) {
+    const g = S.g;
+    if (MUTE || g && g.sound === false) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      const v = g && g.theme === "calm" ? 0.45 : 1, f = WSCALE[n % WSCALE.length];
+      if (k === "pick") {
+        wtone2(420, 620, 0, 0.09, 0.1 * v);
+        wrustle2(0, 0.05, 0.12 * v, 2600);
+      } else if (k === "land") {
+        wtone2(190, 80, 0, 0.16, 0.3 * v);
+        wrustle2(0, 0.16, 0.32 * v, 1500);
+      } else if (k === "note") {
+        wtone2(f, f, 0.05, 0.42, 0.2 * v);
+        wtone2(f * 4, f * 4, 0.05, 0.1, 0.035 * v);
+      } else if (k === "boing") {
+        wtone2(330, 190, 0, 0.2, 0.13 * v);
+        wtone2(230, 300, 0.16, 0.18, 0.08 * v);
+      } else if (k === "full") {
+        [0, 2, 4].forEach((s, i) => wtone2(WSCALE[s] * 1, WSCALE[s], 0.18 + i * 0.09, 0.4, 0.13 * v));
+      } else if (k === "hop") wtone2(300 + n * 60, 480 + n * 60, 0, 0.12, 0.1 * v);
+    } catch (e) {
+    }
+  }, warc2 = function(el, from, to, o, done) {
+    if (RM() || !el.animate || !from || !from.width) {
+      done && done();
+      return;
+    }
+    const c = el.cloneNode(true);
+    c.className = el.className.replace(/\b(sel|shake|popin|lift|good|done|bad|wait)\b/g, "") + " ghost wghost wfly";
+    Object.assign(c.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", visibility: "", transform: "", margin: 0 });
+    $("#play").append(c);
+    const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2, k = to.width / from.width, up = o.up || 60, spin = o.spin || 0, fr = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      fr.push({ transform: `translate(${dx * t}px,${dy * t - up * 4 * t * (1 - t)}px) rotate(${spin * t}deg) scale(${1 + (k - 1) * t})` });
+    }
+    const a = c.animate(fr, { duration: o.ms || 420, easing: o.ease || "cubic-bezier(.35,.1,.6,1)", fill: "forwards" });
+    let once = false;
+    const end = () => {
+      if (once) return;
+      once = true;
+      c.remove();
+      done && done();
+    };
+    a.onfinish = end;
+    a.oncancel = end;
+    setTimeout(end, (o.ms || 420) + 250);
+  }, sortWorld2 = function(g, st) {
+    const its = g.items.filter(hasFace), byId = Object.fromEntries(its.map((i) => [i.id, i])), ids = new Set(g.cols.map((c) => c.id)), calm = g.theme === "calm", check = g.feedback === "check";
+    S.total = its.length;
+    S.world = "sort";
+    st.classList.add("wfull");
+    document.body.classList.add("wplay");
+    const label = (it) => it.text && hasVis(it) && (!S.g || S.g.showText !== false);
+    const itemH = (it) => `<div class="dr wi ${hasVis(it) ? safeSrc(it.img) ? "wph" : "wem" : "wwd"}" tabindex="0" role="button" aria-label="${esc(it.text || "")}" ${it.color ? `style="--c:${esc(it.color)}"` : ""} data-k="${it.id}"><span class="wv">${hasVis(it) ? face(it, false) : `<b>${esc(it.text)}</b>`}</span>${label(it) ? `<span class="wl2">${esc(it.text)}</span>` : ""}</div>`;
+    const words = its.every((i) => !hasVis(i)), order = g.shuffle ? shuffle(its.slice()) : its;
+    st.innerHTML = `<div class="srt${words ? " wds" : ""}${calm ? " calm" : ""}"><div class="shf dt" data-tray tabindex="0" aria-label="\u05DE\u05D3\u05E3"></div><div class="bks">${g.cols.map((c) => `<div class="bk dt" tabindex="0" role="button" aria-label="${esc(c.title || "")}" data-c="${c.id}" style="--c:${esc(c.color || "#c98d4b")}"><div class="bkin"><i class="bkb"></i><div class="cbd"></div><i class="bkf"></i><i class="bkr"></i><div class="bks2"><div class="sgn">${face({ img: c.img, emoji: c.emoji, text: c.title })}</div></div></div></div>`).join("")}</div>${check ? '<div class="chkw"><button class="btn g chkbtn" hidden>\u05D1\u05D3\u05D9\u05E7\u05D4</button></div>' : ""}</div>`;
+    const root = st.firstElementChild, shf = root.querySelector(".shf"), bks = root.querySelector(".bks"), slots = {};
+    order.forEach((it) => {
+      const s = document.createElement("div");
+      s.className = "wsl";
+      s.innerHTML = itemH(it);
+      slots[it.id] = s;
+    });
+    const pile = (b) => {
+      const box = b.querySelector(".cbd"), els = [...box.querySelectorAll(".dr")], n = els.length;
+      if (!n) return;
+      const W = box.clientWidth, H2 = box.clientHeight, base = parseFloat(root.style.getPropertyValue("--s")) || 90;
+      const wide = els.some((e) => e.classList.contains("wwd")) ? 1.55 : 1;
+      let sz = Math.min(base * (base < 80 ? 1 : 0.86), H2 * 0.92, W * 0.42 / (wide > 1 ? 1.2 : 1)), per, rows;
+      for (; ; ) {
+        per = Math.max(1, Math.floor((W - sz * wide) / (sz * wide * 0.74)) + 1);
+        rows = Math.ceil(n / per);
+        if (sz < 30 || H2 >= sz * 0.72 + (rows - 1) * sz * 0.5) break;
+        sz *= 0.92;
+      }
+      b.style.setProperty("--b", sz.toFixed(1) + "px");
+      els.forEach((e, i) => {
+        const r = Math.floor(i / per), m = Math.min(per, n - r * per), k = i - r * per, step = m > 1 ? Math.min(sz * wide * 0.86, (W - sz * wide) / (m - 1)) : 0;
+        e.style.left = (W / 2 - (m - 1) * step / 2 + k * step + (r % 2 ? step * 0.22 : 0) * (m < per ? 0 : 1) - sz * wide / 2).toFixed(1) + "px";
+        e.style.bottom = (sz * (e.classList.contains("wwd") ? 0.12 : -0.1) + r * sz * 0.46).toFixed(1) + "px";
+        e.style.zIndex = 20 - r;
+        e.style.setProperty("--r", i * 47 % 17 - 8 + "deg");
+      });
+    };
+    const fit = () => {
+      if (!root.isConnected) return;
+      const W = st.clientWidth, H2 = st.clientHeight, k = g.cols.length, n = order.length;
+      if (W < 50 || H2 < 50) return;
+      const small = W < 640, bc = small ? k <= 3 ? k : 2 : k <= 5 ? k : Math.ceil(k / 2), br = Math.ceil(k / bc), gap = small ? 10 : Math.min(44, W * 0.03), pad = small ? 10 : 28;
+      const bw = Math.min(W > 1500 ? 500 : 430, (W - pad * 2 - gap * (bc - 1)) / bc), foot = small ? 64 : (W - bw * bc - gap * (bc - 1)) / 2 < 84 ? H2 < 330 ? 12 : 62 : 16, scale = +S.g.imgScale || 1;
+      let bh = Math.min(bw * (small ? 1.25 : 0.98), H2 * (br > 1 ? 0.29 : 0.54), W > 1500 ? 470 : 390);
+      bh = Math.max(bh, Math.min(br > 1 ? 112 : 150, H2 * 0.5));
+      const Hs = H2 - bh * br - (br - 1) * 24 - foot - (small ? 22 : 28) - (check ? 64 : 0), plank = small ? 37 : 42, wf = words ? 1.5 : 1, hf = words ? 0.62 : 1, usW = Math.min(W - pad * 2, 1180);
+      let best = 0, cols = 1;
+      for (let c = 1; c <= n; c++) {
+        const rw = Math.ceil(n / c), s = Math.min(usW / c * 0.86 / wf, (Hs / rw - plank) / hf, (small ? 112 : Math.max(words ? 165 : 138, Math.min(190, H2 * 0.2))) * scale);
+        if (s > best + 0.5) {
+          best = s;
+          cols = c;
+        }
+      }
+      const minS = H2 < 330 ? 46 : small ? 52 : 60;
+      if (best < minS) {
+        best = minS;
+        cols = Math.max(1, Math.floor(usW * 0.86 / wf / minS));
+      }
+      root.style.setProperty("--s", best.toFixed(1) + "px");
+      $("#play").style.setProperty("--s", best.toFixed(1) + "px");
+      root.style.setProperty("--bw", bw.toFixed(1) + "px");
+      root.style.setProperty("--bh", bh.toFixed(1) + "px");
+      root.style.setProperty("--gap", gap + "px");
+      root.style.setProperty("--foot", foot + "px");
+      bks.style.gridTemplateColumns = `repeat(${bc},var(--bw))`;
+      const rows = [];
+      order.forEach((it, i) => {
+        const q = Math.floor(i / cols);
+        if (!rows[q]) {
+          rows[q] = document.createElement("div");
+          rows[q].className = "shr";
+        }
+        rows[q].append(slots[it.id]);
+      });
+      shf.textContent = "";
+      shf.append(...rows);
+      shf.style.maxWidth = Math.min(usW, Math.max(cols * best * 1.75 * (words ? 1.3 : 1), usW * 0.6)) + "px";
+      bks.querySelectorAll(".bk").forEach((b, i) => {
+        b.classList.toggle("up", Math.floor(i / bc) < br - 1);
+        pile(b);
+      });
+      if (bks.firstElementChild) $("#play").style.setProperty("--bubt", Math.round((shf.getBoundingClientRect().bottom + bks.getBoundingClientRect().top + bh * 0.36) / 2) + "px");
+    };
+    fit();
+    if (window.ResizeObserver) {
+      let w0 = st.clientWidth, h0 = st.clientHeight;
+      const ro = new ResizeObserver(() => {
+        if (st.clientWidth === w0 && st.clientHeight === h0) return;
+        w0 = st.clientWidth;
+        h0 = st.clientHeight;
+        fit();
+      });
+      ro.observe(st);
+      S.ro = ro;
+    }
+    const react = (b, cls, ms) => {
+      b.classList.remove("land", "nope", "hop", "openb");
+      void b.offsetWidth;
+      b.classList.add(cls);
+      setTimeout(() => b.classList.remove(cls), ms);
+    };
+    const mouth = (b, el) => {
+      const r = b.querySelector(".cbd").getBoundingClientRect(), s = parseFloat(root.style.getPropertyValue("--s")) * 0.86;
+      return { left: r.left + r.width / 2 - s / 2, top: r.top - s * 0.35, width: s, height: s };
+    };
+    let streak = 0;
+    const goHome = (el, r0) => {
+      const s = slots[el.dataset.k];
+      if (el.parentElement !== s) return;
+      el.style.visibility = "hidden";
+      const to = el.getBoundingClientRect();
+      warc2(el, r0, to, { up: Math.min(70, Math.abs(to.top - r0.top) * 0.25 + 18), ms: 380 }, () => {
+        el.style.visibility = "";
+        if (!RM() && el.animate && !calm) el.animate([{ transform: "scale(1.08,.9)" }, { transform: "scale(.96,1.05)" }, { transform: "none" }], { duration: 220 });
+      });
+    };
+    S.goHome = goHome;
+    board2(root, {
+      home: (el) => slots[el.dataset.k],
+      body: (t) => t.querySelector(".cbd"),
+      ok: (el, t) => {
+        const it = byId[el.dataset.k];
+        return !it.col || !ids.has(it.col) || it.col === t.dataset.c;
+      },
+      hint: (el) => {
+        const c = byId[el.dataset.k].col;
+        return c ? root.querySelector(`.bk[data-c="${c}"]`) : null;
+      },
+      why: (el) => {
+        const it = byId[el.dataset.k], c = it && g.cols.find((c2) => c2.id === it.col);
+        return it && it.text && c && c.title ? `${it.text}: ${c.title}` : "";
+      },
+      placed: (el, b, r0, sure) => {
+        stopDemo(true);
+        pile(b);
+        el.style.visibility = "hidden";
+        warc2(el, r0, mouth(b, el), { up: Math.max(24, Math.min(90, (b.getBoundingClientRect().top - r0.top) * 0.3)), ms: sure || r0.top < b.getBoundingClientRect().top ? 360 : 260, spin: 0 }, () => {
+          if (!el.isConnected) return;
+          el.style.visibility = "";
+          if (!RM() && el.animate && !calm) {
+            const h = el.offsetHeight;
+            el.animate([{ transform: `translateY(${-h * 0.55}px) rotate(0deg)` }, { transform: "translateY(12%) rotate(var(--r)) scale(1.08,.9)", offset: 0.55 }, { transform: "translateY(-7%) rotate(var(--r)) scale(.97,1.04)", offset: 0.78 }, { transform: "rotate(var(--r))" }], { duration: 380, easing: "ease-in" });
+          }
+          react(b, "land", 620);
+          wfx2("land");
+          if (!sure) return;
+          wfx2("note", streak++);
+          const col = getComputedStyle(b).getPropertyValue("--c").trim() || "#ffd23f";
+          burst2(b.querySelector(".bkb"), 10, [col, "#fff3c4", "#e9c079", col], "");
+          const cid = b.dataset.c, left = its.some((i) => i.col === cid && !slotDone(i.id));
+          if (!left && !b.classList.contains("full")) {
+            b.classList.add("full");
+            wfx2("full");
+          }
+        });
+      },
+      missed: (el, b, r0) => {
+        streak = 0;
+        const back = () => goHome(el, mouth(b, el));
+        el.classList.remove("shake");
+        if (RM() || !el.animate) return react(b, "nope", 500);
+        el.style.visibility = "hidden";
+        warc2(el, r0, mouth(b, el), { up: 20, ms: 200 }, () => {
+          react(b, "nope", 560);
+          wfx2("boing");
+          back();
+        });
+      },
+      back: (el, r0) => {
+        bks.querySelectorAll(".bk").forEach(pile);
+        ["left", "bottom", "z-index", "--r"].forEach((p) => el.style.removeProperty(p));
+        goHome(el, r0);
+      },
+      outro: () => {
+        bks.querySelectorAll(".bk").forEach((b, i) => setTimeout(() => {
+          if (S.g !== g) return;
+          react(b, "hop", 700);
+          wfx2("hop", i);
+          const c = getComputedStyle(b).getPropertyValue("--c").trim();
+          burst2(b.querySelector(".bkb"), 14, [c, "#fff3c4", "#ffd23f"], "\u2605");
+        }, 620 + i * 170));
+        return RM() ? 500 : 1250 + g.cols.length * 170;
+      }
+    });
+    const slotDone = (id) => {
+      const e = root.querySelector(`.dr[data-k="${id}"]`);
+      return e && e.classList.contains("done");
+    };
+    let demoT = 0, hand = null, touched = false;
+    function stopDemo(all) {
+      clearTimeout(demoT);
+      if (hand) {
+        hand.remove();
+        hand = null;
+      }
+      if (all) touched = true;
+    }
+    const demo = () => {
+      if (touched || S.g !== g || S.won || !root.isConnected || RM() || !root.animate) return;
+      const el = shf.querySelector(".dr");
+      if (!el || !bks.firstElementChild) return;
+      const a = el.getBoundingClientRect(), z = bks.getBoundingClientRect(), b0 = bks.firstElementChild.getBoundingClientRect(), tx = z.left + z.width / 2 - (a.left + a.width / 2), ty = b0.top + b0.height * 0.12 - (a.top + a.height / 2);
+      hand = document.createElement("div");
+      hand.className = "whand";
+      hand.setAttribute("aria-hidden", "true");
+      hand.innerHTML = `<span class="wgi">${el.outerHTML.replace(/tabindex="0"|role="button"/g, "")}</span><svg viewBox="0 0 48 56"><path d="M17 5a5 5 0 0 1 10 0v18l11 3a7 7 0 0 1 5 8l-2 11a9 9 0 0 1-9 8H22a9 9 0 0 1-7-4L5 34a5 5 0 0 1 8-6l4 4z" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+      Object.assign(hand.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+      $("#play").append(hand);
+      const h = hand, an = h.animate([{ opacity: 0, transform: "translate(0,26px)" }, { opacity: 1, transform: "none", offset: 0.16 }, { opacity: 1, transform: "scale(1.08)", offset: 0.28 }, { opacity: 1, transform: `translate(${tx}px,${ty}px) scale(1.08)`, offset: 0.72 }, { opacity: 1, transform: `translate(${tx}px,${ty}px) scale(1.08)`, offset: 0.86 }, { opacity: 0, transform: `translate(${tx}px,${ty + 20}px) scale(1)` }], { duration: 2600, easing: "ease-in-out" });
+      setTimeout(() => {
+        if (hand === h) bks.classList.add("call");
+        setTimeout(() => bks.classList.remove("call"), 900);
+      }, 1500);
+      an.onfinish = () => {
+        h.remove();
+        if (hand === h) {
+          hand = null;
+          demoT = setTimeout(demo, 9e3);
+        }
+      };
+    };
+    root.addEventListener("pointerdown", () => stopDemo(true), true);
+    root.addEventListener("keydown", () => stopDemo(true), true);
+    demoT = setTimeout(demo, 1500);
   }, route2 = function() {
     if (KIOSK) return;
     const hash = location.hash;
@@ -6108,7 +6438,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, boardData = boardData2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, renderBoard = renderBoard2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, bulkLib = bulkLib2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, board = board2, wrongPick = wrongPick2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, cardScroll = cardScroll2, measureCardText = measureCardText2, fitMiniature = fitMiniature2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, qwBar = qwBar2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, boardData = boardData2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, renderBoard = renderBoard2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, bulkLib = bulkLib2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, win = win2, unsel = unsel2, selEl = selEl2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -11102,7 +11432,7 @@ ${printCSS}</style>
     if (!it || it.classList.contains("done")) return;
     e.preventDefault();
     const sx = e.clientX, sy = e.clientY, r = it.getBoundingClientRect();
-    let gh = null, over = null, lx = sx, ly = sy, raf = 0;
+    let gh = null, over = null, lx = sx, ly = sy, raf = 0, px = sx, tilt = 0;
     const st = $("#stage"), hit = () => {
       var _a2;
       const t = (_a2 = document.elementFromPoint(lx, ly)) == null ? void 0 : _a2.closest(".dt");
@@ -11139,9 +11469,17 @@ ${printCSS}</style>
         $("#play").append(gh);
         it.classList.add("lift");
         unsel2();
+        if (S.world) {
+          gh.classList.add("wghost");
+          wfx2("pick");
+        }
       }
       if (gh) {
-        gh.style.transform = `translate(${dx}px,${dy}px) rotate(-2deg) scale(1.05)`;
+        if (S.world) {
+          tilt = tilt * 0.8 + Math.max(-16, Math.min(16, (ev.clientX - px) * 1.6)) * 0.2;
+          px = ev.clientX;
+          gh.style.transform = `translate(${dx}px,${dy}px) rotate(${tilt.toFixed(1)}deg) scale(1.14)`;
+        } else gh.style.transform = `translate(${dx}px,${dy}px) rotate(-2deg) scale(1.05)`;
         const t = (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
         if (t !== over) {
           over && over.classList.remove("over");
@@ -11159,10 +11497,14 @@ ${printCSS}</style>
       raf = 0;
       over && over.classList.remove("over");
       if (gh) {
+        const gr = S.world ? gh.getBoundingClientRect() : null;
         gh.remove();
         it.classList.remove("lift");
         const t = ev.type === "pointercancel" ? null : (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
+        S.gr = gr;
         if (t && S.drop) S.drop(it, t);
+        if (S.gr && S.goHome && it.isConnected) S.goHome(it, S.gr);
+        S.gr = null;
       } else selEl2(it);
     };
     window.addEventListener("pointermove", mv3);
@@ -11233,6 +11575,7 @@ ${printCSS}</style>
       w();
     }, ok ? 1100 : 700);
   };
+  const WSCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   const ENG = {
     memory(g, st) {
       const its = g.items.filter(hasFace);
@@ -11306,6 +11649,7 @@ ${printCSS}</style>
       };
     },
     sort(g, st) {
+      if (!["hc", "min"].includes(g.theme)) return sortWorld2(g, st);
       const its = g.items.filter(hasFace);
       S.total = its.length;
       const ids = new Set(g.cols.map((c) => c.id));
