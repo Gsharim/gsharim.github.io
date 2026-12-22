@@ -15026,6 +15026,11 @@ ${printCSS}</style>
   const drawPen = (k) => `<svg viewBox="0 0 44 102" aria-hidden="true">${DRAW_PENS.find((p) => p[0] === k)[3]}</svg>`;
   const DRAW_SIZES = [[0.5, "\u05D3\u05E7", 9], [1, "\u05E8\u05D2\u05D9\u05DC", 16], [2, "\u05E2\u05D1\u05D4", 26]];
   const DRAW_IC = { save: "M5 3h11l4 4v14H4V4zM8 3v6h7V3M8 21v-7h8v7", ok: "M4 12.5l5.5 5.5L20 6.5", out: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", pics: "M7 3h14v13H7zM17 20H3V8M7 13l4-4 3 3 2-2 5 5" };
+  const DRAW_ART = {
+    undo: '<svg viewBox="0 0 44 48" aria-hidden="true"><path class="h" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/><path class="a" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/></svg>',
+    redo: '<svg viewBox="0 0 44 48" aria-hidden="true"><g transform="matrix(-1 0 0 1 44 0)"><path class="h" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/><path class="a" d="M17 12 7 21.5 17 31M8 21.5H28a9.5 9.5 0 0 1 0 19H19"/></g></svg>',
+    clear: '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M8 17h28l-3 25a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4Z" fill="#ff7b7b"/><path d="M30 17h6l-3 25a4 4 0 0 1-4 4h-3Z" fill="#e85d62"/><path d="M17 24l1 14M22 24v14M27 24l-1 14" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><g class="lid"><path d="M17 9V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#c9474d" stroke-width="3"/><rect x="4.5" y="9" width="35" height="7" rx="3.5" fill="#c9474d"/></g></svg>'
+  };
   const dwIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DRAW_IC[k] || IC[k]}"/></svg>`;
   DEMOS.draw = () => {
     const P2 = "M14 92H186M52 92V56H108V92M44 60 80 30 116 60M74 92V72H88V92M150 30a11 11 0 1 0 .1 0", L2 = 600;
@@ -15136,11 +15141,12 @@ ${printCSS}</style>
     $("#play").classList.add("play-draw");
     st.classList.add("wfull", "dws");
     const few = g.dtools === "few", pens = DRAW_PENS.filter((p) => !few || ["pencil", "marker", "rub"].includes(p[0])), cols = DRAW_COLS.filter((c) => !few || DRAW_FEW.includes(c[0]));
-    const btn = (a, l, i, c = "") => `<button class="dw-b ${c}" data-dw="${a}" aria-label="${l}" title="${l}">${dwIc(i)}</button>`;
+    const art = (a, l) => `<button class="dw-p ${a}" data-dw="${a}" aria-label="${l}" title="${l}">${DRAW_ART[a]}</button>`;
     st.innerHTML = `<div class="dw in">
-  <div class="dw-acts e">${btn("undo", "\u05D1\u05D9\u05D8\u05D5\u05DC", "undo")}${few ? "" : btn("redo", "\u05D4\u05D7\u05D6\u05E8\u05D4", "redo")}${btn("clear", "\u05D3\u05E3 \u05D7\u05D3\u05E9", "del")}</div>
+  <div class="dw-acts e">${art("undo", "\u05D0\u05D7\u05D5\u05E8\u05D4")}${few ? "" : art("redo", "\u05E7\u05D3\u05D9\u05DE\u05D4")}${art("clear", "\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8")}</div>
   <div class="dw-main"><div class="dw-paper"><canvas class="dw-bg"></canvas><canvas class="dw-ink" role="img" aria-label="\u05D4\u05D3\u05E3 \u05DC\u05E6\u05D9\u05D5\u05E8"></canvas><canvas class="dw-live"></canvas><i></i><i></i><span class="dw-ring"></span></div></div>
-  <div class="dw-acts k">${btn("save", "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8", "save", "save")}${btn("pics", "\u05D4\u05E6\u05D9\u05D5\u05E8\u05D9\u05DD \u05E9\u05E9\u05DE\u05E8\u05E0\u05D5", "pics")}${btn("out", "\u05D4\u05D5\u05E8\u05D3\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05DB\u05EA\u05DE\u05D5\u05E0\u05D4", "out")}</div>
+  <div class="dw-acts k"><button class="dw-b save" data-dw="menu" aria-haspopup="true" aria-expanded="false" aria-label="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4" title="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4">${dwIc("save")}</button>
+   <div class="dw-menu" role="group" aria-label="\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D5\u05E8\u05D3\u05D4" hidden>${[["save", "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8"], ["out", "\u05D4\u05D5\u05E8\u05D3\u05D4 \u05DB\u05EA\u05DE\u05D5\u05E0\u05D4"], ["pics", "\u05D4\u05E6\u05D9\u05D5\u05E8\u05D9\u05DD \u05E9\u05E9\u05DE\u05E8\u05E0\u05D5"]].map(([k, l]) => `<button data-dw="${k}">${dwIc(k)}<b>${l}</b></button>`).join("")}</div></div>
   <div class="dw-tray"><div class="dw-pens" role="group" aria-label="\u05DB\u05DC\u05D9 \u05E6\u05D9\u05D5\u05E8">${pens.map(([k, n]) => `<button class="dw-pen" data-pen="${k}" aria-label="${n}" title="${n}">${drawPen(k)}</button>`).join("")}</div>
    ${few ? '<span style="width:22px"></span>' : `<div class="dw-sizes" role="group" aria-label="\u05E2\u05D5\u05D1\u05D9">${DRAW_SIZES.map(([v, n, d], i) => `<button class="dw-size" data-size="${i}" aria-label="${n}" title="${n}"><i style="width:${d}px;height:${d}px"></i></button>`).join("")}</div>`}
    <div class="dw-cols ${few ? "few" : ""}" role="group" aria-label="\u05E6\u05D1\u05E2\u05D9\u05DD">${cols.map(([c, n]) => `<button class="dw-col ${c === "rainbow" ? "rb" : ""}" data-col="${c}" style="--k:${c === "rainbow" ? "#e5383b" : c}" aria-label="${n}" title="${n}"><i></i></button>`).join("")}</div></div></div>`;
@@ -15329,15 +15335,24 @@ ${printCSS}</style>
         e = document.createElement("em");
         b.append(e);
       }
-      const was = e.textContent;
       e.textContent = n || "";
-      if (was && n > +was || !was && n && COUNT.on) {
-        e.classList.remove("pop");
-        void e.offsetWidth;
-        e.classList.add("pop");
-      }
-      COUNT.on = true;
     };
+    const menuB = $b("menu"), menuEl = box.querySelector(".dw-menu");
+    let menuT = 0;
+    const menu = (on) => {
+      if (on === !menuEl.hidden && !menuEl.classList.contains("bye")) return;
+      clearTimeout(menuT);
+      menuB.setAttribute("aria-expanded", on);
+      menuEl.classList.toggle("bye", !on);
+      if (on) menuEl.hidden = false;
+      else menuT = setTimeout(() => {
+        menuEl.hidden = true;
+        menuEl.classList.remove("bye");
+      }, RM() ? 0 : 150);
+    };
+    ["pointerdown", "touchstart", "mousedown"].forEach((n) => box.addEventListener(n, (e) => {
+      if (!e.target.closest(".dw-acts.k")) menu(false);
+    }));
     const state = () => {
       if (!alive()) return;
       const empty = dwEmpty(DW), set = (a, off) => {
@@ -15350,12 +15365,11 @@ ${printCSS}</style>
       set("out", empty);
       const sv = $b("save"), done = DW.saved && !empty;
       sv.disabled = empty || done;
-      sv.classList.toggle("done", done);
+      menuB.classList.toggle("save", !empty && !done);
       const l = done ? "\u05D4\u05E6\u05D9\u05D5\u05E8 \u05E9\u05DE\u05D5\u05E8" : "\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8";
-      if (sv.title !== l) {
-        sv.title = l;
-        sv.setAttribute("aria-label", l);
-        sv.innerHTML = dwIc(done ? "ok" : "save");
+      if (sv.classList.contains("done") !== done) {
+        sv.classList.toggle("done", done);
+        sv.innerHTML = dwIc(done ? "ok" : "save") + "<b>" + l + "</b>";
       }
     };
     const tools2 = () => {
@@ -15415,7 +15429,7 @@ ${printCSS}</style>
           return false;
         }
         sfx2("ok");
-        const a = paper.getBoundingClientRect(), b = $b("pics").getBoundingClientRect();
+        const a = paper.getBoundingClientRect(), b = menuB.getBoundingClientRect();
         if (!RM() && paper.animate) {
           const f = new Image();
           f.className = "dw-fly";
@@ -15523,7 +15537,7 @@ ${printCSS}</style>
           if (e.target === w || e.target.closest("[data-gx]")) return close();
           const d = list.find((x) => x.id === (e.target.closest("[data-id]") || { dataset: {} }).dataset.id);
           if (!d) return;
-          if (e.target.closest("[data-gdel]")) return ask2("\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4?", "\u05DE\u05D7\u05D9\u05E7\u05D4", () => __async(null, null, function* () {
+          if (e.target.closest("[data-gdel]")) return ask2("\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4?", "\u05DB\u05DF, \u05DC\u05DE\u05D7\u05D5\u05E7", () => __async(null, null, function* () {
             yield drawDB.del(d.id);
             list.splice(list.indexOf(d), 1);
             if (DW.id === d.id) {
@@ -15613,13 +15627,23 @@ ${printCSS}</style>
       } else if (d.dw === "redo") {
         sfx2("tap");
         redo3();
-      } else if (d.dw === "clear") ask2(DW.saved ? "\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05D3\u05E3 \u05D7\u05D3\u05E9? \u05D4\u05E6\u05D9\u05D5\u05E8 \u05D4\u05D6\u05D4 \u05E9\u05DE\u05D5\u05E8." : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05DB\u05DC \u05D4\u05E6\u05D9\u05D5\u05E8?", DW.saved ? "\u05D3\u05E3 \u05D7\u05D3\u05E9" : "\u05DE\u05D7\u05D9\u05E7\u05D4", () => swap(clear), !DW.saved);
-      else if (d.dw === "save") save();
-      else if (d.dw === "pics") gallery();
-      else if (d.dw === "out") out(DW, ink, picture);
+      } else if (d.dw === "clear") ask2(DW.saved ? "\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05E0\u05E7\u05D5\u05EA \u05D0\u05EA \u05D4\u05D3\u05E3? \u05D4\u05E6\u05D9\u05D5\u05E8 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD \u05D9\u05D9\u05E9\u05D0\u05E8." : "\u05D1\u05D8\u05D5\u05D7\u05D9\u05DD \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E6\u05D9\u05D5\u05E8?", DW.saved ? "\u05DB\u05DF, \u05DC\u05E0\u05E7\u05D5\u05EA" : "\u05DB\u05DF, \u05DC\u05DE\u05D7\u05D5\u05E7", () => swap(clear), !DW.saved);
+      else if (d.dw === "menu") {
+        sfx2("tap");
+        menu(menuB.getAttribute("aria-expanded") !== "true");
+      } else {
+        menu(false);
+        if (d.dw === "save") save();
+        else if (d.dw === "pics") gallery();
+        else if (d.dw === "out") out(DW, ink, picture);
+      }
     });
     const keys = (e) => {
       if (!alive()) return document.removeEventListener("keydown", keys);
+      if (e.key === "Escape" && !menuEl.hidden) {
+        menu(false);
+        menuB.focus();
+      }
       if (!(e.ctrlKey || e.metaKey) || !$("#modal").hidden || $("#play .dwg")) return;
       const k = e.code;
       if (k === "KeyZ") {
