@@ -4,7 +4,7 @@
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
   'use strict';
-  var V = '2026-12-24';
+  var V = '2026-12-24-2';
   var TEST = /^\/staging(\/|$)/.test(location.pathname), P = !window.STAGING && TEST ? 'stg:' : '';
   var me = document.currentScript && document.currentScript.src || '', ROOT = me ? me.replace(/legal\.js.*$/, '') : '/';
   var MAIL = { service_id: 'service_6okjoih', template_id: 'template_barzqac', user_id: 'KNbe0MnyJapu7akXI' };
@@ -71,9 +71,9 @@
   function gate(name, yes, no) {
     var d = dialog('<h2>לפני שממשיכים</h2><p>ארבעה דברים שחשוב לדעת. מאשרים אותם פעם אחת.</p><ul>' +
       '<li>' + ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') + 'החשבון הוא למבוגרים שעובדים עם ילדים, מגיל 18.</li>' +
-      '<li>' + ico('<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>') + 'לתלמיד נותנים כינוי. שם מלא ותמונה נשמרים רק עם אישור כתוב מההורים.</li>' +
+      '<li>' + ico('<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>') + 'פרטי תלמידים וקבצים אישיים נשמרים רק במחשב שלכם, ולא מגיעים אלינו. השמירה עליהם באחריותכם.</li>' +
       '<li>' + ico('<path d="M12 16V5M8 9l4-4 4 4M5 19h14"/>') + 'מעלים ומשתפים רק מה שמותר לנו להשתמש בו.</li>' +
-      '<li>' + ico('<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-1 8.500Z"/>') + 'המידע נשמר בשרתים של Google, שיכולים להיות מחוץ לישראל.</li></ul>' +
+      '<li>' + ico('<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-1 8.500Z"/>') + 'המשחקים, הלוח הכללי והמצגות נשמרים בחשבון, בשרתים של Google, גם מחוץ לישראל. לא כותבים בהם פרטים של תלמידים.</li></ul>' +
       '<div class="gl-links">' + link('privacy', 'מדיניות הפרטיות') + link('terms', 'תנאי השימוש') + '</div>' +
       sw('קראתי, הבנתי ואני מסכים או מסכימה') +
       '<div class="gl-row"><button type="button" class="gl-b go" data-yes disabled>להמשיך</button><button type="button" class="gl-b" data-no>התנתקות</button></div>', { lock: true });

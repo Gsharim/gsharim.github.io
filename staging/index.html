@@ -365,7 +365,7 @@ tr:last-child td{border-bottom:0}
 .stars-s{color:#e0a800;letter-spacing:2px}
 </style>
 <div class="hpanels">
-<section class="sec" id="loginsec" hidden style="padding-bottom:0"><div class="wrap"><div class="loginbar"><div><b>המשחקים נשמרים רק במחשב הזה</b><span>התחברו עם Google, והמשחקים, התלמידים וההתקדמות יישמרו בענן ויחכו לכם בכל מחשב.</span></div><button class="gbtn" style="width:auto;padding-inline:20px" data-login><svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>המשך עם Google</span></button></div></div></section>
+<section class="sec" id="loginsec" hidden style="padding-bottom:0"><div class="wrap"><div class="loginbar"><div><b>המשחקים נשמרים רק במחשב הזה</b><span>התחברו עם Google, והמשחקים, הלוח הכללי והמצגות יחכו לכם בכל מחשב. פרטי תלמידים נשארים רק במחשב שלכם.</span></div><button class="gbtn" style="width:auto;padding-inline:20px" data-login><svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>המשך עם Google</span></button></div></div></section>
 <section class="sec hp" data-hp="mine"><div class="wrap">
   <div class="sech"><h2>המשחקים שלי</h2><input class="search" id="q" type="search" placeholder="חיפוש משחק" aria-label="חיפוש משחק"></div>
   <div class="fold" id="fold"></div>
@@ -2752,6 +2752,7 @@ html body #play #stage .shd .ms .dr.done .fc:has(.tx) :is(.em,img){display:none}
 <script src="site-menu.js"></script>
 <script src="a11y.js"></script>
 <script src="legal.js"></script>
+<script src="private.js"></script>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
 (function(){
@@ -2800,7 +2801,7 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 const safeSrc=s=>(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?s:'';
-const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^https:\/\//.test(u))return{vid:u}}return null};
+const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
 const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 const vbadge=s=>videoOf(s)?`<span class="vplay" data-vsrc="${esc(s)}" role="button" tabindex="0" aria-label="הפעלת הסרטון">▶</span>`:'';
@@ -3118,16 +3119,22 @@ function cloudFail(){if(!warned){warned=true;toast('השמירה בחשבון נ
 const DRAFTS=new Set((()=>{try{return JSON.parse(localStorage.getItem('mk_draft')||'[]')}catch(e){return[]}})());const draftSave=()=>{try{localStorage.setItem('mk_draft',JSON.stringify([...DRAFTS]))}catch(e){}};
 function dbPut(g){if(DRAFTS.has(g.id))return;
  if(!DB||!PRIV)return;const P=PRIV,doc=cleanDoc(g);
- if(JSON.stringify(doc).length>950000){if(!bigWarn){bigWarn=true;toast('המשחק גדול מדי לשמירה בענן. מחקו כמה תמונות')}return}
+ if(JSON.stringify(Private.game(doc)).length>950000){if(!bigWarn){bigWarn=true;toast('המשחק גדול מדי לשמירה בחשבון. הוא נשמר רק במחשב הזה')}return}
  if(AUTH&&navigator.onLine!==false){setSync('busy');clearTimeout(window.__st);window.__st=setTimeout(()=>setSync(navigator.onLine===false?'off':'ok'),900)}
  Promise.resolve().then(()=>DB.doc(P+'/'+g.id).set(doc)).then(()=>{const c=games.get(g.id);if(c&&c.updated===g.updated){c._sp=P;L.put('g',c)}}).catch(cloudFail);
- if(AUTH&&g.pub&&g.kind!=='template')Promise.resolve().then(()=>DB.doc('pub/'+g.id).set({...doc,uid:AUTH.uid})).catch(()=>{});
+ if(AUTH&&g.pub&&g.kind!=='template')pubPut(doc);
 }
-function persist(g){g.updated=Date.now();const c=cleanDoc(g);c._sp=null;games.set(c.id,c);L.put('g',c);dbPut(c)}
-function remove(id){const g=games.get(id);games.delete(id);L.del('g',id);if(DB&&PRIV)Promise.resolve().then(()=>DB.doc(PRIV+'/'+id).delete()).catch(()=>{});if(DB&&AUTH&&g&&g.pub)Promise.resolve().then(()=>DB.doc('pub/'+id).delete()).catch(()=>{})}
-function unpublish(id){if(DB&&AUTH)Promise.resolve().then(()=>DB.doc('pub/'+id).delete()).catch(()=>{})}
+/* the copy behind the students' link: without pupils' names, and with the teacher's own pictures only if they chose to attach them */
+const pubQ={};
+function pubPut(g){const F=window.FBX,u=AUTH.uid,by='pub:'+g.id;return pubQ[g.id]=(pubQ[g.id]||Promise.resolve()).then(()=>g.pubPics?0:Private.unshare(F,by)).then(()=>Private.share(F,u,Private.game(g,true),by,!!g.pubPics)).then(d=>games.get(g.id)?.pub&&AUTH?.uid===u?F.db.doc('pub/'+g.id).set({...d,uid:u}):0).catch(()=>{})}
+const myPics=g=>Private.ids(g).length||JSON.stringify(g).includes('data:image/'),onlyPics=g=>{let n=0;for(const i of g.items||[])for(const o of [i,i.b,...(i.opts||[])])if(o&&o.img&&!isSym(o.img)&&!o.text&&!o.emoji)n++;return n};
+function persist(g){g.updated=Date.now();if(g.type==='wheel')for(const i of g.items||[])if(i.text&&(META.students||[]).includes(i.text))i.stu=1;const c=cleanDoc(g);c._sp=null;games.set(c.id,c);L.put('g',c);dbPut(c)}
+function remove(id){const g=games.get(id);games.delete(id);L.del('g',id);if(DB&&PRIV)Promise.resolve().then(()=>DB.doc(PRIV+'/'+id).delete()).catch(()=>{});if(DB&&AUTH&&g&&g.pub)Promise.resolve().then(()=>unpublish(id)).catch(()=>{})}
+function unpublish(id){if(DB&&AUTH){const F=window.FBX;Promise.resolve().then(()=>F.db.doc('pub/'+id).delete()).then(()=>Private.unshare(F,'pub:'+id)).catch(()=>{})}}
 let usageT=0,usageLast=-1;function usageSync(){clearTimeout(usageT);usageT=setTimeout(()=>{if(!window.FBX||!AUTH||!DB||typeof META.bytes!=='number'||META.bytes===usageLast)return;const bytes=META.bytes;DB.doc('members/'+AUTH.uid).merge({bytes,usageAt:Date.now()}).then(()=>{usageLast=bytes}).catch(()=>{})},1500)}
-let metaT=0,metaPend=null;function metaFlush(){clearTimeout(metaT);metaT=0;const pend=metaPend;metaPend=null;if(pend&&DB===pend.db&&PRIV===pend.path)Promise.resolve().then(()=>metaWrite(pend.db,pend.path,cleanDoc(META))).catch(()=>{})}
+let metaT=0,metaPend=null;/* HOLD: what an earlier version kept in the account is still there, and is not written over before it is safe on this computer */
+let HOLD=false;
+function metaFlush(){clearTimeout(metaT);metaT=0;if(HOLD)return;const pend=metaPend;metaPend=null;if(pend&&DB===pend.db&&PRIV===pend.path)Promise.resolve().then(()=>metaWrite(pend.db,pend.path,Private.meta(cleanDoc(META)))).catch(()=>{})}
 /* A Firestore document holds 1 MB. Big imported boards are cut into parts (lists/boardparts) that the main document points to. */
 const META_LIMIT=700000,PART_BYTES=560000,bytesOf=t=>new TextEncoder().encode(t).length;let shardsKnown=false,shardWarned=false;
 function shardMeta(doc){
@@ -3159,30 +3166,32 @@ async function metaWrite(db,path,doc){
   if(parts.length||shardsKnown){shardsKnown=parts.length>0;const keep=new Set(parts.map(x=>x.id)),old=await db.collection(path+'/lists/boardparts').get();await Promise.all((old.docs||[]).filter(d=>!keep.has(d.id)).map(d=>db.doc(path+'/lists/boardparts/'+d.id).delete()))}
  }catch(e){
   if(!parts.length)throw e;
-  if(!shardWarned){shardWarned=true;toast('הלוח הגדול נשמר במכשיר הזה. הגרסה בענן מכילה רק את הדפים הראשונים.')}
+  if(!shardWarned){shardWarned=true;toast('הלוח הגדול נשמר במחשב הזה. העותק בחשבון מכיל רק את הדפים הראשונים.')}
   await db.doc(path+'/lists/meta/main').set(shrinkMeta(doc))
  }
 }
 function metaPut(){usageSync();META.updated=Date.now();L.put('meta',META);if(DB&&PRIV){if(metaPend&&(metaPend.db!==DB||metaPend.path!==PRIV))metaFlush();metaPend={db:DB,path:PRIV};clearTimeout(metaT);metaT=setTimeout(metaFlush,1200)}}
 addEventListener('pagehide',()=>{if(metaPend)metaFlush()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&metaPend)metaFlush()});
-function logPut(l){if(!DB||!PRIV)return;const P=PRIV;Promise.resolve().then(()=>DB.doc(P+'/lists/logs/'+l.id).set(cleanDoc(l))).then(()=>{l._sp=P;L.put('log',l)}).catch(()=>{})}
-function addLog(l){logs.set(l.id,l);L.put('log',l);logPut(l)}
+/* a pupil's progress stays on this computer */
+function addLog(l){logs.set(l.id,l);L.put('log',l)}
 async function syncAll(db){
  DB=db;setSync(navigator.onLine===false?'off':'busy');
  if(!PRIV){if(view==='home')renderHome();return}
  try{localStorage.setItem('mk_path',PRIV)}catch(e){}
  for(const [id,g] of [...games])if(g._sp&&g._sp!==PRIV)games.delete(id);
  if(lastPath!==PRIV){for(const g of await L.all('g'))if(g&&g.id&&(!g._sp||g._sp===PRIV)&&!games.has(g.id))games.set(g.id,g)}
- lastPath=PRIV;
+ lastPath=PRIV;HOLD=true;await personalOpen(AUTH.uid);const left={};
  try{
   const snap=await race(db.collection(PRIV).get());const cached=snap.metadata&&snap.metadata.fromCache;const R=new Map();
-  (snap.docs||[]).forEach(d=>{const g=clone(d.data());if(g&&g.id&&g.type)R.set(g.id,g)});
+  (snap.docs||[]).forEach(d=>{const g=Private.show(clone(d.data()));if(g&&g.id&&g.type)R.set(g.id,g)});
   for(const [id,r] of R){const c=games.get(id);if(!c||(r.updated||0)>=(c.updated||0)){r._sp=PRIV;games.set(id,r);L.put('g',r)}}
   for(const [id,c] of [...games]){if(!R.has(id)){if(c._sp===PRIV){if(!cached){games.delete(id);L.del('g',id)}}else dbPut(c)}else if((R.get(id).updated||0)<(c.updated||0))dbPut(c)}
  }catch(e){}
- try{const m=await race(db.doc(PRIV+'/lists/meta/main').get());if(m.exists){const r=clone(m.data());if((r.updated||0)>(META.updated||0)){await unshardMeta(db,PRIV,r);META={...META,...r,id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){}
- await syncMedia(db);
- try{const s=await race(db.collection(PRIV+'/lists/logs').get());const ids=new Set();(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){ids.add(r.id);if(!logs.has(r.id)){r._sp=PRIV;logs.set(r.id,r);L.put('log',r)}}});for(const l of logs.values())if(!ids.has(l.id)&&!l._sp)logPut(l)}catch(e){}
+ try{const m=await race(db.doc(PRIV+'/lists/meta/main').get());if(m.exists){const r=clone(m.data());if(Private.keys.some(k=>r[k]&&Object.keys(r[k]).length)||(r.shortcuts||[]).some(x=>!Private.general(x))){left.people=1;await unshardMeta(db,PRIV,r);personalMerge({...personalOf(r)},(r.updated||0)>(META.updated||0))}
+  if((r.updated||0)>(META.updated||0)){await unshardMeta(db,PRIV,r);META={...META,...Private.meta(r),shortcuts:[...(r.shortcuts||[]).filter(Private.general),...(META.shortcuts||[]).filter(x=>!Private.general(x))],id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){left.failed=1}
+ try{left.media=await syncMedia(db)}catch(e){left.failed=1}
+ try{const s=await race(db.collection(PRIV+'/lists/logs').get());(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){left.logs=(left.logs||0)+1;if(!logs.has(r.id)){logs.set(r.id,r);L.put('log',r)}}})}catch(e){left.failed=1}
+ await moveHome(db,left);
  setSync(navigator.onLine===false?'off':'ok');
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
@@ -3205,23 +3214,87 @@ async function login(fromModal){
  }finally{clearTimeout(timer);if(attempt===loginAttempt){loginAuthResolve=null;LOGGING=false;if(b?.isConnected){b.disabled=false;b.classList.remove('wait');b.querySelector('span').textContent='המשך עם Google'}renderAcct()}}
 }
 
-async function clearLocal(){
+/* ---------- what belongs to this computer: pupils, their progress and the storage. It never goes to the account ---------- */
+const personalOf=m=>({...Object.fromEntries(Private.keys.filter(k=>m[k]).map(k=>[k,m[k]])),shortcuts:(m.shortcuts||[]).filter(x=>!Private.general(x))});
+const personalAll=()=>({...personalOf(cleanDoc(META)),logs:[...logs.values()].map(cleanDoc),media:[...MEDIA.values()].map(cleanDoc)});
+/* the decks live in the database of the presentations. For a computer that is not theirs, the names in them turn back into "ילד 1" */
+const deckRows=()=>new Promise(ok=>{try{const q=indexedDB.open(window.STAGING?'gesher-slides-stg':'gesher-slides',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>ok(null);q.onsuccess=()=>{const db=q.result,r=db.transaction('kv').objectStore('kv').get(DECKK);r.onsuccess=()=>ok({db,js:r.result});r.onerror=()=>ok({db})}}catch(e){ok(null)}});
+const DECKK=(window.STAGING?'stg:':'')+'gesher-proto-v1:lib';
+async function decksForget(uid,drop){const own=d=>d&&(!d._own||d._own===uid),r=await deckRows(),one=js=>{try{const l=JSON.parse(js);return JSON.stringify(drop?l.filter(d=>!own(d)):l.map(d=>own(d)?Private.deck(d):d))}catch(e){return js}};if(!r)return;
+ if(r.js)await new Promise(ok=>{const t=r.db.transaction('kv','readwrite');t.objectStore('kv').put(one(r.js),DECKK);t.oncomplete=t.onerror=t.onabort=ok});r.db.close();try{const l=localStorage.getItem(DECKK);if(l)localStorage.setItem(DECKK,one(l))}catch(e){}}
+const deckPeople=()=>{try{return JSON.parse(localStorage.getItem(DECKK)||'[]').some(d=>d&&(!d._own||d._own===AUTH?.uid)&&JSON.stringify(Private.deck(d,true))!==JSON.stringify(d))}catch(e){return false}};
+const hasPersonal=()=>!!(deckPeople()||(META.students||[]).length||studentGroups().length||logs.size||MEDIA.size);
+/* win: where both have the same pupil, the coming details are the newer ones */
+function personalMerge(d,win=false){const both=(a,b)=>{const r={...(a||{})};for(const k in b||{})r[k]=!Object.hasOwn(r,k)?b[k]:Array.isArray(b[k])||typeof b[k]!=='object'||!b[k]?(win?b[k]:r[k]):win?{...r[k],...b[k]}:{...b[k],...r[k]};return r},byId=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));for(const x of b||[])if(win||!m.has(x.id))m.set(x.id,x);return [...m.values()]};
+ META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;
+ for(const l of d.logs||[])if(!logs.has(l.id)){logs.set(l.id,l);L.put('log',l)}for(const m of d.media||[])if(win||!MEDIA.has(m.id)){MEDIA.set(m.id,m);L.put('media',m)}libMemo=null;L.put('meta',META)}
+let personalQ=Promise.resolve();
+/* each account sees only its own pupils, also when two teachers use one computer */
+function personalOpen(uid){return personalQ=personalQ.then(async()=>{await Private.ready;if(META.owner&&META.owner!==uid)await personalClose();Private.user(uid);if(META.owner===uid)return;const d=await Private.kv('me:'+uid);META.owner=uid;if(d)personalMerge(d);L.put('meta',META)}).catch(()=>{})}
+/* signing out puts the details aside on this computer, out of sight, until the same account comes back */
+async function personalClose(forget){await Private.ready;await favPull().catch(()=>{});const uid=META.owner||AUTH?.uid;if(uid){Private.user(uid);if(forget){await decksForget(uid);await Private.wipe()}else await Private.kvPut('me:'+uid,personalAll())}
+ for(const k of [...Private.keys,'owner'])delete META[k];META.shortcuts=(META.shortcuts||[]).filter(Private.general);for(const l of await L.all('log'))L.del('log',l.id);for(const m of await L.all('media'))L.del('media',m.id);if(forget)for(const f of await L.all('studentFiles'))if(f.owner===uid||f.owner==='local')L.del('studentFiles',f.id);logs.clear();MEDIA.clear();libMemo=null;L.put('meta',META);Private.user('')}
+async function clearLocal(forget){
+ await personalClose(forget);
  for(const g of await L.all('g'))if(g._sp)L.del('g',g.id);
- for(const l of await L.all('log'))L.del('log',l.id);
- for(const m of await L.all('media'))if(m._sp)L.del('media',m.id);
  L.del('meta','main');L.del('meta','symfav');L.del('meta','emofav');L.del('meta','mediafav');
  try{localStorage.removeItem('mk_path')}catch(e){}
 }
-async function logout(){
- const F=window.FBX;try{if(F)await F.logout()}catch(e){toast('היציאה לא הושלמה. הנתונים נשארו במכשיר. נסו שוב.');return}await clearLocal();
+function leaving(go){if(!hasPersonal())return go(false);
+ modal(`<h3>להתנתק?</h3><p class="hint">פרטי התלמידים והאחסון נשמרים רק במחשב הזה.<br>הם יוסתרו, ויחזרו כשתתחברו כאן שוב.</p><label class="tg big"><input type="checkbox" id="leave-wipe"><i></i><span>מחשב משותף: למחוק מכאן<small>אי אפשר לשחזר בלי קובץ העברה</small></span></label><button class="flink" data-xfer-save>${ic('dl')}קודם להוריד קובץ העברה</button><div class="row"><button class="btn g" data-leave>התנתקות</button><button class="btn w" data-close>ביטול</button></div>`,e=>{if(e.target.closest('[data-xfer-save]'))return transferSave(()=>leaving(go));const b=e.target.closest('[data-leave]');if(b&&!b.disabled){b.disabled=true;go($('#leave-wipe').checked)}})}
+const logout=()=>leaving(async forget=>{
+ const F=window.FBX;LEAVING=true;try{if(F)await F.logout()}catch(e){LEAVING=false;toast('היציאה לא הושלמה. הנתונים נשארו במכשיר. נסו שוב.');return}await clearLocal(forget);
  try{sessionStorage.setItem('mk_bye',firstName())}catch(e){}
  setTimeout(()=>location.reload(),250);
-}
-async function switchAcct(){
- const F=window.FBX;try{if(F)await F.logout()}catch(e){toast('החלפת החשבון לא הושלמה. נסו שוב.');return}await clearLocal();
+});
+const switchAcct=()=>leaving(async forget=>{
+ const F=window.FBX;LEAVING=true;try{if(F)await F.logout()}catch(e){LEAVING=false;toast('החלפת החשבון לא הושלמה. נסו שוב.');return}await clearLocal(forget);
  try{sessionStorage.setItem('mk_switch','1')}catch(e){}
  location.reload();
-}
+});
+let LEAVING=false;
+/* ---------- once: what earlier versions kept in the account comes home to the teacher's computer, and is deleted there ---------- */
+async function moveHome(db,left){const uid0=AUTH?.uid,P=PRIV,F=window.FBX;if(!uid0||KIOSK){HOLD=false;return}
+ let decks=[],flag='mk_moved:'+uid0,done=false;try{done=!!(window.STAGING&&localStorage.getItem(flag))}catch(e){}
+ try{decks=((await race(db.collection(P+'/lists/decks').get())).docs||[]).map(d=>d.data()).filter(d=>d&&d.id&&!d.deleted&&d.deck)}catch(e){left.failed=1}
+ const stale=decks.filter(d=>{try{return Private.clean(P+'/lists/decks/'+d.id,d).deck!==JSON.stringify(JSON.parse(d.deck))}catch(e){return false}}),old=()=>Private.oldUrls([[...games.values()],META,[...MEDIA.values()],...decks.map(d=>{try{return JSON.parse(d.deck)}catch(e){return ''}})],uid0);
+ const need=left.people||left.logs||left.media||stale.length||Object.keys(old()).length;
+ if(!need||done||left.failed||navigator.onLine===false){if(!need||done){HOLD=false;if(metaPend)metaFlush()}return}
+ /* a small thing is done at once; a person is asked only when details about pupils or files move */
+ return new Promise(res=>{const d=SiteLegal.dialog(`<h2>המידע האישי עובר למחשב הזה</h2><p>מהיום פרטי התלמידים והקבצים שלכם נשמרים רק אצלכם, ולא באתר. נעביר לכאן את מה ששמור בחשבון, ונמחק אותו משם.</p><p>כדאי לעשות את זה במחשב שעובדים בו בדרך כלל. למחשב נוסף מעבירים אחר כך בקובץ.</p><p class="gl-st" role="status"></p><div class="gl-row"><button type="button" class="gl-b go" data-yes>להעביר לכאן</button><button type="button" class="gl-b" data-no>זה לא המחשב שלי</button></div>`,{lock:true}),st=d.el.querySelector('.gl-st'),say=t=>st.textContent=t,go=d.el.querySelector('[data-yes]'),no=d.el.querySelector('[data-no]');
+  no.onclick=async()=>{d.close();LEAVING=true;metaPend=null;try{await F.logout()}catch(e){}await clearLocal(true);location.reload()};
+  go.onclick=async()=>{go.disabled=no.disabled=true;say('מעבירים… לא סוגרים את החלון.');
+   try{const r=await moveRun(db,uid0,P,decks,stale,old(),say);HOLD=false;metaFlush();try{if(window.STAGING)localStorage.setItem(flag,'1')}catch(e){}d.close(true);moveDone(r);res()}
+   catch(e){go.disabled=no.disabled=false;go.textContent='לנסות שוב';say(e.message==='quota'?'אין מספיק מקום פנוי במחשב הזה. שום דבר לא נמחק.':'ההעברה לא הושלמה. בודקים את החיבור ומנסים שוב. מה שעוד לא עבר נשאר בחשבון.')}}})}
+async function moveRun(db,uid0,P,decks,stale,urls,say){const F=window.FBX,map={},list=Object.keys(urls);let n=0,gone=0;
+ const pull=async path=>{const id=Private.fromUrl(path);if(!Private.has(id)){let r=null;try{const c=await caches.open('gesher-pics');r=await c.match(urls[path])}catch(e){}if(!r||r.type==='opaque')r=await fetch(urls[path]);if(!r.ok){if(r.status===404||r.status===403&&!window.STAGING||r.status===410){gone++;return}throw Error('net')}try{await Private.put(id,await r.blob())}catch(e){throw Error(/quota/i.test(e.name+e.message)?'quota':'net')}}map[path]=id;say('עברו '+(++n)+' קבצים מתוך '+list.length)};
+ for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(pull));
+ /* what is shared stays where people already see it */
+ const keepFor=(o,by)=>{for(const [path,url] of Object.entries(Private.oldUrls(o,uid0)))if(map[path])Private.shareAdopt(map[path],url,by)};
+ const keep=new Set();for(const c of ((await race(db.collection('community').get())).docs||[]).map(d=>d.data()))if(c.uid===uid0){keepFor(c,'comm:'+c.id);Object.keys(Private.oldUrls(c,uid0)).forEach(x=>keep.add(x))}
+ for(const g of games.values())if(g.pub){let o=g;try{const x=await race(db.doc('pub/'+g.id).get());if(x.exists)o=x.data()}catch(e){throw Error('net')}const u=Object.keys(Private.oldUrls(o,uid0));keepFor(o,'pub:'+g.id);if(u.length)g.pubPics=true;u.forEach(x=>keep.add(x))}
+ const mv=o=>Private.moveUrls(o,uid0,map);
+ for(const [id,g] of [...games]){const x=mv(cleanDoc(g)),named=x.type==='wheel'&&(x.items||[]).some(i=>(META.students||[]).includes(i.text));if(named||g.pubPics||JSON.stringify(x)!==JSON.stringify(cleanDoc(g)))persist(x)}
+ for(const m of [...MEDIA.values()])mediaPut(mv(cleanDoc(m)));META=mv(META);META.updated=Date.now();await new Promise(r=>{if(!L.db)return r();const t=L.db.transaction(['g','meta','media','log'],'readwrite');t.oncomplete=r;t.onerror=t.onabort=r;t.objectStore('meta').put(clone(META))});
+ say('מוחקים את העותק מהחשבון…');const bad=[],part=async(name,fn)=>{try{await fn()}catch(e){bad.push(name)}},empty=async c=>{for(const x of (await race(db.collection(P+'/lists/'+c).get())).docs||[])await db.doc(P+'/lists/'+c+'/'+x.id).delete()};
+ await part('פרטי התלמידים',()=>metaWrite(db,P,Private.meta(cleanDoc(META))));
+ for(const g of games.values())if(g.type==='wheel'||g.pnames)await part('גלגלים',()=>db.doc(P+'/'+g.id).set(cleanDoc(g)));
+ await part('ההתקדמות',()=>empty('logs'));await part('האחסון',()=>empty('media'));
+ for(const d of decks){const deck=JSON.stringify(mv(JSON.parse(d.deck)));if(stale.includes(d)||deck!==d.deck)await part('מצגות',()=>db.doc(P+'/lists/decks/'+d.id).set({...d,deck}))}
+ if(!bad.length&&F.st?.sweep)await part('קבצים',async()=>{META.bytes=await F.st.sweep('users/'+uid0+'/m',n=>keep.has(encodeURIComponent(n))||keep.has(n)||/^(s|deck)-/.test(n));L.put('meta',META)});
+ return {gone,bad:[...new Set(bad)]}}
+function moveDone(r){const d=SiteLegal.dialog(`<h2>${r.bad.length?'המידע עבר למחשב הזה':'הכול עבר למחשב הזה'}</h2><p>${r.bad.length?'חלק מהעותק הישן עוד לא נמחק מהחשבון ('+esc(r.bad.join(', '))+'). ננסה שוב בכניסה הבאה.':window.STAGING?'בגרסת הבדיקה שום דבר לא נמחק מהחשבון.':'העותק שהיה בחשבון נמחק.'}${r.gone?' '+(r.gone===1?'קובץ אחד':r.gone+' קבצים')+' כבר לא היו שם.':''}</p><p>כדאי לשמור קובץ העברה: הוא גם גיבוי, אם המחשב יתקלקל.</p><div class="gl-row"><button type="button" class="gl-b go" data-yes>קובץ העברה</button><button type="button" class="gl-b" data-x>אחר כך</button></div>`);d.el.querySelector('[data-yes]').onclick=()=>{d.close(true);transferSave()};if(view==='home')renderHome()}
+/* ---------- the file that brings pupils, storage and progress to another computer ---------- */
+const transferNote='בקובץ יש פרטים על תלמידים. שומרים אותו אצלכם, ולא שולחים אותו לאחרים.';
+async function transferBlobs(){const out={};for(const r of [...Object.values(META.sinfo||{}),...studentGroups()].flatMap(x=>x.resources||[]))if(r.local&&!Private.has(r.id)){const b=await studentBlobGet(r.id);if(b)out[r.id]=b}return out}
+function transferSave(back){if(needAccount('להעביר את המידע'))return;
+ modal(`<h3>קובץ העברה</h3><p class="hint">התלמידים, ההתקדמות והאחסון שלכם, בקובץ אחד. פותחים אותו במחשב אחר, או שומרים אותו כגיבוי.</p><label class="fld"><span>סיסמה לקובץ, לא חובה</span><input class="inp" id="xfer-pw" type="password" autocomplete="new-password" maxlength="80"></label><p class="snote">${transferNote}<br>שכחתם את הסיסמה? אי אפשר לפתוח את הקובץ, וגם אנחנו לא יכולים.</p><p id="xfer-st" role="status"></p><div class="row"><button class="btn g" data-xfer-go>הורדת הקובץ</button><button class="btn w" data-xfer-back>ביטול</button></div>`,async e=>{if(e.target.closest('[data-xfer-back]'))return back?back():settingsModal();const b=e.target.closest('[data-xfer-go]');if(!b||b.disabled)return;b.disabled=true;const st=$('#xfer-st');st.textContent='מכינים את הקובץ…';
+  try{const f=await Private.pack({...personalAll(),at:Date.now()},$('#xfer-pw').value,await transferBlobs());await saveFile('גשר-העברה-'+generalStamp()+'.gesher',f);if(back)back();else closeM()}catch(x){if(st.isConnected){st.textContent='הקובץ לא נוצר. ייתכן שאין מספיק מקום פנוי במחשב.';b.disabled=false}}});if(back)mDismiss=back}
+function transferOpen(){if(needAccount('להביא מידע ממחשב אחר'))return;let file=null;
+ modal(`<h3>הבאת מידע ממחשב אחר</h3><p class="hint">בוחרים קובץ העברה ששמרתם במחשב האחר. מה שכבר יש כאן נשאר.</p>${filePick('xfer-file','.gesher','בחירת קובץ')}<label class="fld" id="xfer-lock" hidden><span>הסיסמה של הקובץ</span><input class="inp" id="xfer-pw" type="password" autocomplete="off" maxlength="80"></label><p id="xfer-st" role="status"></p><div class="row"><button class="btn g" data-xfer-go disabled>הבאת המידע</button><button class="btn w" data-xfer-back>ביטול</button></div>`,async e=>{if(e.target.closest('[data-xfer-back]'))return settingsModal();const b=e.target.closest('[data-xfer-go]');if(!b||b.disabled||!file)return;b.disabled=true;const st=$('#xfer-st'),pw=$('#xfer-pw').value,own=AUTH?.uid;st.textContent='קוראים את הקובץ…';
+  try{const d=await Private.unpack(file,pw);if(own!==AUTH?.uid)return;personalMerge(d);for(const [id,g] of [...games])games.set(id,Private.show(g));metaPut();setTabK='stu';stuEdit=null;settingsModal();toast('המידע נמצא עכשיו גם במחשב הזה')}
+  catch(x){if(st.isConnected){st.textContent=$('#xfer-lock').hidden?'הקובץ לא נקרא. ייתכן שאין מספיק מקום פנוי, או שהוא ניזוק.':'הסיסמה לא מתאימה, או שהקובץ ניזוק.';b.disabled=false}}});
+ $('#xfer-file').onchange=async e=>{file=null;const f=e.target.files[0],st=$('#xfer-st'),go=$('[data-xfer-go]');go.disabled=true;$('#xfer-lock').hidden=true;st.textContent='';if(!f)return;try{const h=await Private.head(f);file=f;$('#xfer-lock').hidden=!h.salt;go.disabled=false;if(h.salt)$('#xfer-pw').focus()}catch(x){st.textContent='זה לא קובץ העברה של גשר. מחפשים קובץ עם הסיומת gesher.'}}}
 /* ---------- community ---------- */
 /* presentations are open to everyone since 23 Dec 2026 */
 const decksOpen=()=>true;
@@ -3315,7 +3388,7 @@ function communityBoardSnapshot(board){
  const ids=new Set(categories.map(c=>c.id));if(ids.size!==categories.length)throw Error('יש בלוח מזהים כפולים.');for(const category of categories){if(!ids.has(category.parentId))category.parentId='';const itemIds=new Set();for(const item of category.items){if(itemIds.has(item.id))throw Error('יש בלוח כרטיסים עם מזהה כפול.');itemIds.add(item.id);if(item.targetCategory&&!ids.has(item.targetCategory))delete item.targetCategory}}
  return {version:1,categories};
 }
-async function communityPrepareBoard(board,onProgress){
+async function communityPrepareBoard(board,onProgress){ /* a copy for me: its pictures come to this computer */
  const result=communityBoardSnapshot(board),nodes=result.categories.flatMap(category=>[category,...category.items]),sources=[...new Set(nodes.map(node=>node.img).filter(Boolean))],copies=new Map();let done=0;
  for(const source of sources){
   const video=videoOf(source);if(video?.yt||isSym(source)){copies.set(source,source);done++;continue}
@@ -3339,8 +3412,8 @@ function communitySelectShare(initial='game',initialScope='general'){
   button.disabled=true;owner.querySelectorAll('[data-share-type],input,select').forEach(input=>input.disabled=true);status.textContent='מכין את השיתוף…';progress.hidden=false;const tick=p=>progress.value=Math.round(p*100);
   try{
    const post={id:'resource-'+uid(),resourceType:type,kind:'resource',title,uid:account,author:{name:ME?.name||'מורה',photo:ME?.photo||''},ccat:topic,cdesc:description,cdate:Date.now(),cupd:Date.now()};
-   if(type==='board'){const scope=$('#share-board').value,board=boards.find(item=>item[0]===scope)?.[2];post.board=await communityPrepareBoard(board,tick)}
-   else{if(!cloudOK())throw Error('נדרש חיבור לענן כדי להעלות קובץ.');const ext=file.name.split('.').pop().toLowerCase(),url=await cloudUp(file,ext,tick);post.file={url,name:file.name.replace(/[\\/]/g,'_').slice(0,120),size:file.size,mime:file.type||'application/octet-stream'}}
+   if(type==='board'){const scope=$('#share-board').value,board=boards.find(item=>item[0]===scope)?.[2];post.board=await Private.share(window.FBX,account,communityBoardSnapshot(board),'comm:'+post.id,true,(k,n)=>tick(k/n))}
+   else{if(!cloudOK())throw Error('נדרש חיבור לענן כדי להעלות קובץ.');const ext=file.name.split('.').pop().toLowerCase(),url=await shareUp(file,ext,'comm:'+post.id,tick);post.file={url,name:file.name.replace(/[\\/]/g,'_').slice(0,120),size:file.size,mime:file.type||'application/octet-stream'}}
    if(!owner.isConnected||AUTH?.uid!==account)return;
    if(new Blob([JSON.stringify(post)]).size>900000)throw Error('הלוח גדול מדי לשיתוף כעת. נסו לשתף חלק ממנו.');
    await race(window.FBX.db.doc('community/'+post.id).set(cleanDoc(post)));COMM.set(post.id,{...post,shared:true});closeM();commRender();toast('התוכן שותף בקהילה');
@@ -3379,21 +3452,22 @@ document.addEventListener('click',e=>{
 function commPublish(g){
  if(!g)return;if(!AUTH)return loginModal();if(!canCreate())return needAccess();
  const pr=problem(g);if(pr)return toast(pr);
- const big=JSON.stringify(g).includes('data:image/');
+ const pics=myPics(g),bare=pics?onlyPics(g):0;let withPics=false;
  const cur=COMM.get(g.id),mine=cur&&cur.uid===AUTH.uid;let cat=(mine&&cur.ccat)||(TOPICS.find(t=>t.n===g.folder)||{}).id||'';
  const draw=()=>modal(`<h3>שיתוף בקהילה</h3><p class="hint">כל מי שנכנס לאתר יוכל לראות את המשחק, עם השם והתמונה שלך, ולקחת עותק.</p>
  <div class="cprev">${commCard({...g,author:{name:ME&&ME.name,photo:ME&&ME.photo},uid:''})}</div>
  <label class="fld"><span>באיזה נושא?</span><select class="inp" id="ccat"><option value="">בחירת נושא…</option>${[...TOPICS.map(t=>[t.id,t.e+' '+t.n]),['other','✨ אחר']].map(([v,l])=>`<option value="${v}" ${cat===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
  <label class="fld" style="margin-top:12px"><span>כמה מילים על המשחק (לא חובה)</span><input class="inp" id="cdesc" maxlength="90" value="${esc((mine&&cur.cdesc)||'')}" placeholder="למשל: מתאים לכיתות א׳–ב׳, עם תמונות אמיתיות"></label>
- ${big?'<p class="snote">ℹ️ חלק מהתמונות שמורות בתוך המשחק. אם המשחק גדול מדי לשיתוף, נודיע לך.</p>':''}
+ ${pics?`<label class="tg big"><input type="checkbox" id="cpics" ${withPics?'checked':''}><i></i><span>לצרף את התמונות שלי<small>${bare?'בלעדיהן '+(bare===1?'פריט אחד יישאר ריק':bare+' פריטים יישארו ריקים'):'בלעדיהן יופיעו רק המילים והאימוג׳י'}. תמונות שמצרפים עולות לאתר, וכולם רואים אותן.</small></span></label>`:''}
  ${shareOathHTML()}
  <div class="row"><button class="btn g" data-cpub disabled>${mine?'עדכון בקהילה':'שיתוף'}</button>${mine?'<button class="btn w" data-cun style="color:var(--r)">הסרה מהקהילה</button>':''}<button class="btn w" data-close>ביטול</button></div>`,async e=>{
   if(e.target.closest('[data-cun]'))return commRemove(g.id);
   if(e.target.closest('[data-cpub]')){if(!cat)return;
-   const doc={...cleanDoc(g),kind:'game',pub:false,fav:false,uid:AUTH.uid,author:{name:(ME&&ME.name)||'מורה',photo:(ME&&ME.photo)||''},ccat:cat,cdesc:$('#cdesc').value.trim().slice(0,90),cdate:mine?cur.cdate:Date.now(),cupd:Date.now()};
-   delete doc.shared;delete doc.folder;
-   if(JSON.stringify(doc).length>950000)return toast('המשחק גדול מדי לשיתוף. העלו מחדש כמה תמונות, כדי שיישמרו בענן');
-   try{await race(window.FBX.db.doc('community/'+g.id).set(doc));doc.shared=true;COMM.set(g.id,doc);closeM();toast(mine?'עודכן בקהילה':'שותף לקהילה! 🎉');if(view==='community'||HTAB==='comm')commRender()}catch(er){toast('השיתוף לא הצליח. נסו שוב')}
+   const b0=$('#modal [data-cpub]'),by='comm:'+g.id;b0.disabled=true;let base;try{if(!$('#cpics')?.checked)await Private.unshare(window.FBX,by);base=await Private.share(window.FBX,AUTH.uid,Private.game(cleanDoc(g),true),by,!!$('#cpics')?.checked)}catch(er){b0.disabled=false;return toast('התמונות לא עלו. בודקים את החיבור ומנסים שוב')}
+   const doc={...base,kind:'game',pub:false,fav:false,uid:AUTH.uid,author:{name:(ME&&ME.name)||'מורה',photo:(ME&&ME.photo)||''},ccat:cat,cdesc:$('#cdesc').value.trim().slice(0,90),cdate:mine?cur.cdate:Date.now(),cupd:Date.now()};
+   delete doc.shared;delete doc.folder;delete doc.pubPics;
+   if(JSON.stringify(doc).length>950000){b0.disabled=false;return toast('המשחק גדול מדי לשיתוף. מורידים כמה פריטים ומנסים שוב')};
+   try{await race(window.FBX.db.doc('community/'+g.id).set(doc));doc.shared=true;COMM.set(g.id,doc);closeM();toast(mine?'עודכן בקהילה':'שותף לקהילה! 🎉');if(view==='community'||HTAB==='comm')commRender()}catch(er){b0.disabled=false;toast('השיתוף לא הצליח. נסו שוב')}
   }});
  draw();
  const sel=$('#ccat'),pb=$('#modal [data-cpub]'),oath=$('#share-oath'),may=()=>{cat=sel.value;pb.disabled=!cat||!oath.checked};sel.addEventListener('change',may);oath.addEventListener('change',may);
@@ -3402,7 +3476,7 @@ function commPublish(g){
 const shareOathHTML=()=>`<label class="tg big"><input type="checkbox" id="share-oath"><i></i><span>מותר לשתף את זה<small>התוכן שלי או שיש לי רשות, ואין בו שמות, תמונות או פרטים של תלמידים</small></span></label>`;
 const reportBtn=p=>window.SiteLegal&&!(AUTH&&p.uid===AUTH.uid)?`<button class="comm-del comm-flag" data-creport="${esc(p.id)}" aria-label="דיווח על ${esc(p.title||'השיתוף')}" title="דיווח על תוכן">${ic('flag')}</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-creport]');if(!b)return;e.preventDefault();e.stopPropagation();const p=COMM.get(b.dataset.creport);if(p)SiteLegal.report({id:p.id,title:p.title||'משחק',kind:communityKind(p),author:p.author?.name||'',user:AUTH,toast})},true);
-function commRemove(id){ask('להסיר את השיתוף מהקהילה? התוכן המקורי ועותקים שכבר נשמרו נשארים.','הסרה',async()=>{try{await race(window.FBX.db.doc('community/'+id).delete());COMM.delete(id);toast('הוסר מהקהילה');commRender()}catch(e){toast('ההסרה לא הצליחה')}},true)}
+function commRemove(id){ask('להסיר את השיתוף מהקהילה? התוכן המקורי ועותקים שכבר נשמרו נשארים.','הסרה',async()=>{try{await race(window.FBX.db.doc('community/'+id).delete());COMM.delete(id);Private.unshare(window.FBX,'comm:'+id).catch(()=>{});toast('הוסר מהקהילה');commRender()}catch(e){toast('ההסרה לא הצליחה')}},true)}
 $('#cq')&&$('#cq').addEventListener('input',()=>commRender());
 $('#cfsel').addEventListener('click',e=>{const b=e.target.closest('[data-comm-topic]');if(!b)return;e.stopPropagation();commCat=b.dataset.commTopic;const filter=$('.community-filter');filter.open=false;filter.classList.toggle('has-filter',!!commCat);filter.querySelector('summary').focus();commRender()});
 window.dashHook=async el=>{if(!el||!window.FBX)return;if(!COMM.size&&Date.now()-commT>120000){try{await commOpen()}catch(e){}}const l=[...COMM.values()].sort((a,b)=>(b.cdate||0)-(a.cdate||0)).slice(0,8);if(!l.length)return el.innerHTML='';el.innerHTML=`<section class="ds"><h2 class="dh2">מהקהילה</h2>${hrow(l.map(commCard).join(''),'comm','לכל הקהילה')}</section>`;fitRows(el)};
@@ -3675,9 +3749,9 @@ function say(t,force,raw){
  if(TTS){TTS.speak(t,{language:'he',rate:Math.max(.7,Math.min(1.5,.95*rate()))}).catch(e=>{if(!e||e.code!=='viewer_stopped')webSay(t)});return}
  webSay(t);
 }
-/* a pupil's name is read by the voice of the device. Only where there is no Hebrew voice does the first word of it go to the cloud voice */
+/* a pupil's name is read by the voice of the device. It is never sent to the cloud voice: where the device has no Hebrew voice the name is only shown */
 function sayName(n,rest=''){n=String(n||'').trim();if(!n||MUTE)return;if(!VOICES.length)loadVoices();
- if(CLOUD&&(!window.speechSynthesis||!pickVoice('he')))return say(n.split(/\s+/)[0]+rest,true,rest?0:1);
+ if(CLOUD&&(!window.speechSynthesis||!pickVoice('he'))){try{captionShow(n+rest)}catch(e){}if(rest)say(rest.replace(/^, /,'').trim());return}
  hush();try{captionShow(n+rest)}catch(e){}if(A11Y.voice===false&&!ASKED)return;
  const web=t=>webSay(t);if(rest&&SLANG!=='he'){const q=CSEQ;translateContent(rest.replace(/^, /,''),SLANG).then(t=>{if(q===CSEQ)web(n+', '+t)}).catch(()=>web(n+rest));return}web(n+rest)}
 function hush(){CSEQ++;try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
@@ -3687,10 +3761,9 @@ function hush(){CSEQ++;try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catc
 const QUOTA=5*1024*1024*1024,VMAX=100*1024*1024;
 const fmtB=b=>b>=1073741824?(b/1073741824).toFixed(2)+'GB':b>=1048576?Math.round(b/1048576)+'MB':Math.max(0,Math.round((b||0)/1024))+'KB';
 const cloudOK=()=>!!(AUTH&&window.FBX&&window.FBX.st&&navigator.onLine!==false);
-async function cloudUp(blob,ext,onp){
- if((META.bytes||0)+blob.size>QUOTA){toast('אין מספיק מקום להעלאה כרגע. מחקו קבצים ישנים מהספרייה, או השתמשו בקישורי יוטיוב');throw new Error('quota')}
- const owner=AUTH.uid,url=await window.FBX.st.upload('users/'+owner+'/m/'+uid()+'.'+ext,blob,onp);
- if(AUTH?.uid===owner){META.bytes=(META.bytes||0)+blob.size;metaPut()}return url;
+/* only for what the teacher chose to share with the community: everything else stays in this browser (private.js) */
+async function shareUp(blob,ext,by,onp){
+ const owner=AUTH.uid,url=await window.FBX.st.upload('users/'+owner+'/m/s-'+uid()+uid()+'.'+ext,blob,onp,'share');Private.shareAdopt('x'+uid(),url,by);return url;
 }
 async function shrink(file,max,q){
  const url=URL.createObjectURL(file);
@@ -3701,13 +3774,11 @@ async function shrink(file,max,q){
 }
 async function procImg(file,mx,onp){
  if(file&&/^video\//.test(file.type))return procVideo(file,onp);
- if(!cloudOK())return procImgLocal(file,mx);
  let compressed;try{compressed=await shrink(file,Math.max(mx||0,900),.82)}catch(e){}
- if(compressed)return await cloudUp(compressed,compressed.type==='image/png'?'png':'jpg',onp);
+ if(compressed&&window.Private)try{const u=await Private.add(compressed);onp&&onp(1);return u}catch(e){}
  return procImgLocal(file,mx);
 }
 async function procVideo(file,onp){
- if(!cloudOK()){toast('כדי להעלות סרטונים צריך להתחבר עם Google');throw new Error('auth')}
  if(file.size>VMAX){toast('הסרטון גדול מ־100MB. אפשר לקצר אותו, או להדביק קישור מיוטיוב');throw new Error('big')}
  const url=URL.createObjectURL(file);let poster=null;
  try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
@@ -3716,20 +3787,13 @@ async function procVideo(file,onp){
   const W=v.videoWidth||640,H=v.videoHeight||360,sc=Math.min(1,900/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
   cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);poster=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
  }catch(e){}finally{URL.revokeObjectURL(url)}
- const ext=((file.name.match(/\.(\w{2,4})$/)||[])[1]||'mp4').toLowerCase();
- const pu=poster?await cloudUp(poster,'jpg'):'';
- let last=-1;const vu=await cloudUp(file,ext,p=>{onp&&onp(p);const k=Math.floor(p*10);if(!onp&&k!==last){last=k;toast(`מעלה סרטון… ${Math.round(p*100)}%`)}});
- return (pu||ytThumb('00000000000'))+'#v='+encodeURIComponent(vu);
+ let pu='',vu='';try{pu=poster?await Private.add(poster):'';vu=await Private.add(file.slice(0,file.size,file.type||'video/mp4'))}catch(e){toast('אין מספיק מקום במחשב הזה לסרטון');throw e}
+ onp&&onp(1);return (pu||ytThumb('00000000000'))+'#v='+encodeURIComponent(vu);
 }
+/* a file that nothing uses any more is deleted from this computer */
 async function cloudFree(src){
- if(!cloudOK()||typeof src!=='string'||!/^https:\/\/firebasestorage\.googleapis\.com\//.test(src))return;
- const base=src.split('#')[0];
- if(JSON.stringify(META).includes(base))return;
- for(const g of games.values())if(JSON.stringify(g).includes(base))return;
- for(const m of MEDIA.values())if(m.img===src)return;
- let freed=0;const v=videoOf(src);
- for(const u of [base,v&&v.vid].filter(Boolean)){try{freed+=await window.FBX.st.delUrl(u)}catch(e){}}
- if(freed){META.bytes=Math.max(0,(META.bytes||0)-freed);metaPut()}
+ if(typeof src!=='string')return;const v=videoOf(src),all=JSON.stringify([META,[...games.values()],[...MEDIA.values()]]);
+ for(const id of Private.ids(src+(v&&v.vid||'')))if(!all.includes(id))await Private.del(id);
 }
 function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
 function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
@@ -3775,7 +3839,7 @@ function setSync(st){SYNC=st;if(st==='ok')SYNCT=Date.now();renderAcct()}
 function renderAcct(){
  document.documentElement.classList.toggle('signed',!!AUTH);
  const a=$('#acct');if(!a)return;
- if(AUTH){const dot=SYNC==='busy'?'<i class="sd busy" title="שומר…"></i>':SYNC==='off'?'<i class="sd off" title="אין חיבור, נשמר במחשב ויעלה לענן כשהחיבור יחזור"></i>':'<i class="sd ok" title="הכול שמור בענן"></i>';
+ if(AUTH){const dot=SYNC==='busy'?'<i class="sd busy" title="שומר…"></i>':SYNC==='off'?'<i class="sd off" title="אין חיבור, נשמר במחשב ויעלה לחשבון כשהחיבור יחזור"></i>':'<i class="sd ok" title="המשחקים והלוח הכללי שמורים בחשבון"></i>';
   a.className='acct in';a.innerHTML=`<span class="avw">${avHTML()}${dot}</span><span>${esc(firstName()||'החשבון שלי')}</span>`;a.setAttribute('aria-label','החשבון שלי: '+((ME&&ME.name)||''))}
  else if(LOGGING){a.className='acct';a.innerHTML='<span class="av spin"></span><span>מתחבר…</span>'}
  else{a.className='acct loc';a.innerHTML=`<span class="av gw">${GLOGO}</span><span>התחברות</span>`;a.setAttribute('aria-label','התחברות עם Google')}
@@ -3802,7 +3866,7 @@ function acctMenu(){
  if(AUTH)rememberAcct();
  const others=AUTH?knownAccts().filter(a=>a.e&&a.e!==(AUTH&&AUTH.email)):[];
  m=document.createElement('div');m.id='amenu';m.setAttribute('role','menu');
- m.innerHTML=`${AUTH?`<div class="amh">${avHTML('acm-av')}<div><b>${esc((ME&&ME.name)||'החשבון שלי')}</b><span>${esc(AUTH.email||'')}</span></div></div>`:`<div class="amh"><span class="av gw">${GLOGO}</span><div><b>אורח</b><span>ההתחברות שומרת את המשחקים בענן</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>התחברות עם Google</button>`}
+ m.innerHTML=`${AUTH?`<div class="amh">${avHTML('acm-av')}<div><b>${esc((ME&&ME.name)||'החשבון שלי')}</b><span>${esc(AUTH.email||'')}</span></div></div>`:`<div class="amh"><span class="av gw">${GLOGO}</span><div><b>אורח</b><span>ההתחברות שומרת את המשחקים בחשבון</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>התחברות עם Google</button>`}
  ${others.length?`<div class="aml">${others.map(a=>`<button role="menuitem" data-asw="${esc(a.e)}">${/^https:\/\//.test(a.p)?`<img src="${esc(a.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="aav">${esc((a.n||a.e||'?')[0])}</span>`}<span><b>${esc(a.n||a.e)}</b><small>${esc(a.e)}</small></span></button>`).join('')}</div>`:''}
  <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById('b-set').innerHTML}</span>הגדרות</button><button role="menuitem" class="ami" data-amhelp><span class="aoi">${ic('chat')}</span>עזרה ויצירת קשר</button>${AUTH?'<button role="menuitem" class="ami" data-aadd><span class="bigplus" aria-hidden="true"></span>הוספת חשבון</button>':''}</div>
  ${AUTH?`<button role="menuitem" class="ami aout" data-aout><span class="aoi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/></svg></span>התנתקות</button>`:''}`;
@@ -3827,7 +3891,7 @@ function settingsModal(){
  const settingsOpen=[...document.querySelectorAll('.setsheet .setting-details[open]')].map(x=>x.querySelector('summary').textContent);
  const oldSettingsScroll=document.querySelector('.setsheet .sbody')?.scrollTop||0;
  const previousFocus=document.activeElement,focusKey=previousFocus?.dataset?.deft||previousFocus?.dataset?.def,focusValue=previousFocus?.dataset?.v;
- const sectionKey=setTabK+(stuEdit||'');
+ const sectionKey=setTabK+(stuEdit||'')+(setTabK==='stu'?studentPanel:'');
  const sectionChanged=sectionKey!==lastSettingsSection;lastSettingsSection=sectionKey;
  const d=META.defaults||{},studs=META.students||[];
  const val=k=>d[k]??DEF[k];
@@ -3849,8 +3913,8 @@ function settingsModal(){
   body=studentWorkspaceHTML(n);
  }else if(setTabK==='stu'){
   const groups=studentGroups(),filtered=studs.filter(n=>!studentGroupFilter||stuInfo(n).groupId===studentGroupFilter);
-  body=`<h3>התלמידים שלי</h3><p class="slead">השם, התמונה והלוח של כל תלמיד, במקום אחד.</p>${studs.length||groups.length?`<div class="student-list-tools">${groups.length?`<select class="inp" id="student-group-filter" aria-label="סינון לפי קבוצה"><option value="">כל התלמידים</option>${groups.map(g=>`<option value="${esc(g.id)}" ${studentGroupFilter===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`:''}<button class="btn w" data-student-groups>${ic('people')}קבוצות</button></div>`:''}
-  <div class="sgrid">${filtered.map(n=>`<button class="scard" data-sedit="${esc(n)}" title="המרחב של ${esc(n)}"><span class="savw">${avatar(n,'sav lg')}</span><b>${esc(n)}</b>${stuInfo(n).groupId?`<small>${esc(groups.find(g=>g.id===stuInfo(n).groupId)?.name||'')}</small>`:''}</button>`).join('')}<button class="scard add student-create" data-student-create><span class="sav lg plus bigplus" aria-hidden="true"></span><b>הוספת תלמיד</b></button></div><p class="snote">הפרטים נשמרים בחשבון שלך, ולא נכללים בקישורים לתלמידים.</p>`;
+  body=`<h3>התלמידים שלי</h3><p class="slead">הלוחות, הקבצים וההערות של כל תלמיד, במקום אחד.</p>${studs.length||groups.length?`<div class="student-list-tools">${groups.length?`<select class="inp" id="student-group-filter" aria-label="סינון לפי קבוצה"><option value="">כל התלמידים</option>${groups.map(g=>`<option value="${esc(g.id)}" ${studentGroupFilter===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`:''}<button class="btn w" data-student-groups>${ic('people')}קבוצות</button></div>`:''}
+  <div class="sgrid">${filtered.map(n=>`<button class="scard" data-sedit="${esc(n)}" title="המרחב של ${esc(n)}"><span class="savw">${avatar(n,'sav lg')}</span><b>${esc(n)}</b>${stuInfo(n).groupId?`<small>${esc(groups.find(g=>g.id===stuInfo(n).groupId)?.name||'')}</small>`:''}</button>`).join('')}<button class="scard add student-create" data-student-create><span class="sav lg plus bigplus" aria-hidden="true"></span><b>הוספת תלמיד</b></button></div><p class="snote stu-here">הפרטים נשמרים רק במחשב הזה. הם לא עולים לאתר, וגם מנהלי האתר לא רואים אותם.</p><div class="stu-move"><button class="flink" data-xfer-open>${ic('upload')}הבאה ממחשב אחר</button>${studs.length?`<button class="flink" data-xfer-save>${ic('dl')}קובץ למחשב אחר</button>`:''}</div>`;
  }else if(setTabK==='look'){
   const th=THEMES[val('theme')]||THEMES.fun,art=BGART[val('bgArt')],fs=[1,1,1.22,1.5][val('size')]||1.22,ff=val('font')==='noto'?"'Noto Sans Hebrew',Arial":'Rubik,Arial',wall=!!val('bgArt')||setBgMode==='wall';
   body=`<h3>מראה המשחק</h3>
@@ -3877,7 +3941,7 @@ function settingsModal(){
   <textarea class="inp" id="fbtx" rows="6" placeholder="${fbType==='bug'?'מה קרה? איפה באתר? מה ציפיתם שיקרה?':fbType==='idea'?'מה הייתם רוצים שיהיה?':'כתבו לנו…'}"></textarea>
   <div class="row"><button class="btn g" data-fbsend>שליחה</button></div>`;
   else if(setTabK==='credits')body=privacySettingsHTML();
-  else body=`<h3>גיבוי ושחזור</h3><h4>המשחקים</h4><div class="settings-links">${actRow('data-bk','dl','גיבוי לקובץ','כל המשחקים בקובץ אחד')}${actRow('data-im','upload','שחזור מגיבוי','מחזירים משחקים מקובץ ששמרתם')}</div><h4>הלוח הכללי</h4><div class="settings-links">${actRow('data-general="backup"','dl','גיבוי לקובץ','שומרים עותק של הלוח הכללי')}${actRow('data-general="restore"','upload','שחזור מגיבוי','מחזירים את הלוח מקובץ ששמרתם')}${actRow('data-general="import"','plus','הוספת לוחות מתוכנה אחרת','TouchChat, OBF או OBZ')}${actRow('data-general="reset"','undo','איפוס הלוח הכללי','חוזרים ללוח המקורי, אחרי שנשאל אם אתם בטוחים')}</div>`;
+  else body=`<h3>גיבוי ושחזור</h3><h4>המשחקים</h4><div class="settings-links">${actRow('data-bk','dl','גיבוי לקובץ','כל המשחקים בקובץ אחד')}${actRow('data-im','upload','שחזור מגיבוי','מחזירים משחקים מקובץ ששמרתם')}</div><h4>תלמידים, התקדמות ואחסון</h4><p class="slead">נשמרים רק במחשב הזה. קובץ העברה שומר עליהם, ומביא אותם למחשב אחר.</p><div class="settings-links">${actRow('data-xfer-save','dl','קובץ העברה','תלמידים, הערות, תמונות וקבצים, עם סיסמה למי שרוצה')}${actRow('data-xfer-open','upload','הבאה ממחשב אחר','פותחים קובץ העברה ששמרתם')}</div><h4>הלוח הכללי</h4><div class="settings-links">${actRow('data-general="backup"','dl','גיבוי לקובץ','שומרים עותק של הלוח הכללי')}${actRow('data-general="restore"','upload','שחזור מגיבוי','מחזירים את הלוח מקובץ ששמרתם')}${actRow('data-general="import"','plus','הוספת לוחות מתוכנה אחרת','TouchChat, OBF או OBZ')}${actRow('data-general="reset"','undo','איפוס הלוח הכללי','חוזרים ללוח המקורי, אחרי שנשאל אם אתם בטוחים')}</div>`;
  }
  if(isDefaults&&setTabK!=='defaults')body=`<button class="settings-back" data-stab="defaults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg><span>משחקים חדשים</span></button>`+body;
  modal(`<div class="setw"><nav class="snav" aria-label="אזורי הגדרות"><h3>הגדרות</h3>${NAV.map(([k,l,short,icon])=>`<button class="${(isDefaults?k==='defaults':setTabK===k)?'on':''}" data-stab="${k}" aria-current="${(isDefaults?k==='defaults':setTabK===k)?'page':'false'}" aria-label="${l}">${ic(icon)}<span class="nv-l">${l}</span><span class="nv-s" aria-hidden="true">${short}</span></button>`).join('')}</nav><div class="sbody ${sectionChanged?'settings-enter':''}">${body}</div></div>`,e=>{
@@ -3890,17 +3954,17 @@ function settingsModal(){
   const sb=e.target.closest('[data-sbm]');if(sb){setBgMode=sb.dataset.sbm;if(setBgMode==='solid'){META.defaults={...META.defaults,bgArt:''};metaPut()}return settingsModal()}
   const ft=e.target.closest('[data-fbt]');if(ft){fbType=ft.dataset.fbt;const t=$('#fbtx').value;settingsModal();$('#fbtx').value=t;return}
   if(e.target.closest('[data-fbsend]'))return sendFeedback();
+  if(e.target.closest('[data-xfer-save]'))return transferSave();if(e.target.closest('[data-xfer-open]'))return transferOpen();
   if(e.target.closest('[data-bkopen]'))return backupModal();
   const gen=e.target.closest('[data-general]')?.dataset.general;if(gen){if(gen==='import'){if(needAccount('לייבא לוחות'))return;closeM();enterBoard('general');return boardImportDialog()}return ({backup:generalBackupModal,restore:generalRestoreModal,reset:generalResetModal})[gen]()}
   const df=e.target.closest('[data-def]');if(df){let v=df.dataset.v;if(/^\d+(\.\d+)?$/.test(v))v=+v;META.defaults={...META.defaults,[df.dataset.def]:v};metaPut();return settingsModal()}
   if(e.target.closest('[data-student-create]'))return studentCreateForm();
   if(e.target.closest('[data-as]'))return addStu();
   if(e.target.closest('[data-aslist]')){const ns=($('#stlist').value||'').split(/\n|,/).map(x=>x.trim().slice(0,30)).filter(Boolean);if(!ns.length)return;META.students=[...new Set([...(META.students||[]),...ns])];metaPut();toast('נוספו '+ns.length+' תלמידים');return settingsModal()}
-  const se=e.target.closest('[data-sedit]');if(se){const selection=window.getSelection();if(selection&&!selection.isCollapsed&&se.contains(selection.anchorNode))return;stuEdit=se.dataset.sedit;return settingsModal()}
+  const se=e.target.closest('[data-sedit]');if(se){const selection=window.getSelection();if(selection&&!selection.isCollapsed&&se.contains(selection.anchorNode))return;stuEdit=se.dataset.sedit;studentPanel='files';return settingsModal()}
   if(e.target.closest('[data-sback]')){stuEdit=null;return settingsModal()}
   const co=e.target.closest('[data-scol]');if(co){setStuInfo(stuEdit,{color:co.dataset.scol});return settingsModal()}
   if(e.target.closest('[data-sphoto]'))return pickStudentPhoto(stuEdit);
-  if(e.target.closest('[data-consent-form]'))return void window.open(SiteLegal.url('parents'),'_blank','noopener');
   if(e.target.closest('[data-sdel]'))return studentDelete(stuEdit);
   if(e.target.closest('[data-sexport]'))return studentExport(stuEdit);
   if(e.target.closest('[data-bk]')){closeM();backup()}
@@ -3914,54 +3978,56 @@ function settingsModal(){
  if(!sectionChanged){document.querySelectorAll('.setsheet .setting-details').forEach(x=>x.open=settingsOpen.includes(x.querySelector('summary').textContent));$('.setsheet .sbody').scrollTop=oldSettingsScroll;if(focusKey)[...document.querySelectorAll('.setsheet [data-def],.setsheet [data-deft]')].find(x=>(x.dataset.def||x.dataset.deft)===focusKey&&x.dataset.v===focusValue)?.focus({preventScroll:true})}else{$('.setsheet .sbody h3')?.setAttribute('tabindex','-1');$('.setsheet .sbody h3')?.focus({preventScroll:true})}
  const addStu=()=>{const v=($('#stn').value||'').trim().slice(0,30);if(!v)return;META.students=[...(META.students||[]).filter(s=>s!==v),v];metaPut();settingsModal();setTimeout(()=>$('#stn')&&$('#stn').focus(),0)};
  $('#stn')&&$('#stn').addEventListener('keydown',e=>{if(e.key==='Enter')addStu()});
- const sn=$('#sname');if(sn)sn.addEventListener('change',()=>{const v=sn.value.trim().slice(0,30),o=stuEdit;if(!v||v===o)return;if((META.students||[]).includes(v))return toast('כבר יש תלמיד בשם הזה');if(fullName(v)&&!hasConsent(o)){sn.value=o;return toast('שם מלא נשמר רק עם אישור מההורים. אפשר כינוי או שם פרטי')}for(const l of logs.values())if(l.student===o){l.student=v;addLog(l)}META.students=(META.students||[]).map(x=>x===o?v:x);const si={...(META.sinfo||{})};if(si[o]){si[v]=si[o];delete si[o]}META.sinfo=si;if(Object.hasOwn(META.studentBoards||{},o)){META.studentBoards={...META.studentBoards,[v]:META.studentBoards[o]};delete META.studentBoards[o];if(aacScope===o)aacScope=v;META.shortcuts=(META.shortcuts||[]).map(shortcut=>shortcut.target?.scope===o?{...shortcut,target:{...shortcut.target,scope:v}}:shortcut)}metaPut();stuEdit=v;toast('השם עודכן')});
+ const sn=$('#sname');if(sn)sn.addEventListener('change',()=>{const v=sn.value.trim().slice(0,30),o=stuEdit;if(!v||v===o)return;if((META.students||[]).includes(v))return toast('כבר יש תלמיד בשם הזה');for(const l of logs.values())if(l.student===o){l.student=v;addLog(l)}META.students=(META.students||[]).map(x=>x===o?v:x);const si={...(META.sinfo||{})};if(si[o]){si[v]=si[o];delete si[o]}META.sinfo=si;if(Object.hasOwn(META.studentBoards||{},o)){META.studentBoards={...META.studentBoards,[v]:META.studentBoards[o]};delete META.studentBoards[o];if(aacScope===o)aacScope=v;META.shortcuts=(META.shortcuts||[]).map(shortcut=>shortcut.target?.scope===o?{...shortcut,target:{...shortcut.target,scope:v}}:shortcut)}metaPut();stuEdit=v;toast('השם עודכן')});
  $('#modal').querySelectorAll('[data-deft]').forEach(c=>c.addEventListener('change',()=>{META.defaults={...META.defaults,[c.dataset.deft]:c.checked};metaPut();if(c.dataset.deft==='speak')settingsModal()}));
 }
 
-let studentGroupFilter='';
+let studentPanel='files',studentGroupFilter='';
 const studentGroups=()=>Array.isArray(META.studentGroups)?META.studentGroups:[];
 function workspaceRecord(target){return target.kind==='group'?studentGroups().find(g=>g.id===target.id):stuInfo(target.id)}
 function workspacePatch(target,patch,persist=true){if(target.kind==='student'&&!(META.students||[]).includes(target.id))return false;if(target.kind==='group'&&!studentGroups().some(g=>g.id===target.id))return false;if(target.kind==='group'){META.studentGroups=studentGroups().map(g=>g.id===target.id?{...g,...patch}:g)}else META.sinfo={...(META.sinfo||{}),[target.id]:{...stuInfo(target.id),...patch}};if(persist)metaPut();else{META.updated=Date.now();L.put('meta',META)}}
 function studentWorkspaceHTML(name){
- const inf=stuInfo(name),groups=studentGroups(),group=groups.find(g=>g.id===inf.groupId);
- const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם או כינוי</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img||inf.emoji?'החלפת התמונה':'בחירת תמונה'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div>${consentSwitch(name)}<div class="row student-data-row"><button class="flink" data-sexport>${ic('dl')}הורדת כל המידע</button><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
+ const inf=stuInfo(name),groups=studentGroups(),group=groups.find(g=>g.id===inf.groupId),target={kind:'student',id:name};
+ const profile=`<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="בחירת תמונה או עריכת התמונה של ${esc(name)}">${avatar(name,'sav xl')}<span>${ic('edit')}</span></button><label class="fld"><span>שם או כינוי</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img||inf.emoji?'החלפת התמונה':'בחירת תמונה'}</button>${inf.img?'<button class="flink" data-student-crop>חיתוך ומיקום</button>':''}</div><label class="fld"><span>קבוצה</span><select class="inp" id="student-group"><option value="">ללא קבוצה</option>${groups.map(g=>`<option value="${esc(g.id)}" ${inf.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}<option value="@new">＋ קבוצה חדשה</option></select></label><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-scol="${c}" class="${inf.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><div class="row student-data-row"><button class="flink" data-sexport>${ic('dl')}הורדת כל המידע</button><button class="flink red" data-sdel>${ic('del')}מחיקת התלמיד</button></div></div>`;
  const boardExists=Object.hasOwn(META.studentBoards||{},name);
- return `<button class="settings-back" data-sback>${ic('back')}כל התלמידים</button><header class="student-workspace-heading">${avatar(name,'sav lg')}<div><h3>${esc(name)}</h3>${group?`<button class="flink" data-student-group-open="${esc(group.id)}">${ic('people')}${esc(group.name)}</button>`:''}</div></header><button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">${ic('chat')}</span><span><b>${boardExists?'הלוח של '+esc(name):'יצירת לוח ל'+esc(name)}</b></span><span class="workspace-chevron">${ic('back')}</span></button>${studentKeptHTML(name)}<section class="student-workspace-content">${profile}</section>`;
+ return `<button class="settings-back" data-sback>${ic('back')}כל התלמידים</button><header class="student-workspace-heading">${avatar(name,'sav lg')}<div><h3>${esc(name)}</h3>${group?`<button class="flink" data-student-group-open="${esc(group.id)}">${ic('people')}${esc(group.name)}</button>`:''}</div></header><button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">${ic('chat')}</span><span><b>${boardExists?'הלוח של '+esc(name):'יצירת לוח ל'+esc(name)}</b></span><span class="workspace-chevron">${ic('back')}</span></button><nav class="student-workspace-tabs" aria-label="המרחב של התלמיד">${[['files','קבצים'],['notes','הערות'],['profile','פרטים']].map(([id,label])=>`<button data-student-panel="${id}" aria-current="${studentPanel===id?'page':'false'}" class="${studentPanel===id?'on':''}">${label}</button>`).join('')}</nav><section class="student-workspace-content">${studentPanel==='profile'?profile:studentPanel==='notes'?workspaceNotesHTML(target):workspaceResourcesHTML(target)}</section>`;
 }
-function workspaceNotesHTML(target){const record=workspaceRecord(target)||{};return `<label class="fld workspace-notes"><span>הערות פרטיות</span><textarea class="inp" id="workspace-notes" rows="8" maxlength="12000" placeholder="למשל: מה עזר במפגש, תחומי עניין או תזכורת לפעם הבאה">${esc(record.notes||'')}</textarea></label><p class="hint">בלי שמות ופרטים של תלמידים.</p><p class="snote" id="workspace-note-status" role="status">נשמר אוטומטית</p>`}
-function workspaceResourcesHTML(target){const list=workspaceRecord(target)?.resources||[];return `${list.length?`<div class="workspace-resource-list">${list.map(r=>`<div class="workspace-resource"><span class="workspace-file-icon" aria-hidden="true">${ic(r.kind==='link'?'link':'copy')}</span><button data-workspace-resource="${esc(r.id)}"><b dir="auto">${esc(r.name)}</b><small>${r.kind==='link'?'קישור':(r.local?'במכשיר הזה · ':'')+fmtB(r.size||0)}</small></button><button class="workspace-resource-remove" data-workspace-resource-remove="${esc(r.id)}" aria-label="הסרת ${esc(r.name)}" title="הסרה">${ic('x')}</button></div>`).join('')}</div><button class="btn g workspace-add" data-workspace-resource-add>${ic('plus')}הוספה</button>`:'<button class="workspace-empty" data-workspace-resource-add><span class="bigplus" aria-hidden="true"></span><b>הוספת קובץ או קישור</b><small>מצגות, מסמכים ותמונות של המפגשים</small></button>'}`}
-function bindWorkspaceNotes(target){const input=$('#workspace-notes');if(!input)return;let timer;const owner=AUTH?.uid||'local';const save=()=>{clearTimeout(timer);if(owner!==(AUTH?.uid||'local'))return;workspacePatch(target,{notes:input.value});const status=$('#workspace-note-status');if(status)status.textContent='נשמר'};input.oninput=()=>{const status=$('#workspace-note-status');if(status)status.textContent='שומר…';workspacePatch(target,{notes:input.value},false);clearTimeout(timer);timer=setTimeout(save,500)};input.onblur=save}
-function bindStudentWorkspace(){if(setTabK!=='stu')return;const filter=$('#student-group-filter');if(filter)filter.onchange=()=>{studentGroupFilter=filter.value;settingsModal()};const group=$('#student-group');if(group)group.onchange=()=>{if(group.value==='@new')return createStudentGroup(id=>{setStuInfo(stuEdit,{groupId:id});settingsModal()},settingsModal);setStuInfo(stuEdit,{groupId:group.value})};}
+function workspaceNotesHTML(target){const record=workspaceRecord(target)||{};return `<label class="fld workspace-notes"><span>הערות פרטיות</span><textarea class="inp" id="workspace-notes" rows="8" maxlength="12000" placeholder="למשל: מה עזר במפגש, תחומי עניין או תזכורת לפעם הבאה">${esc(record.notes||'')}</textarea></label><p class="hint">בלי אבחנות, תרופות ומידע רפואי.</p><p class="snote" id="workspace-note-status" role="status">נשמר אוטומטית, רק במחשב הזה</p>`}
+function workspaceResourcesHTML(target){const list=workspaceRecord(target)?.resources||[];return `${list.length?`<div class="workspace-resource-list">${list.map(r=>`<div class="workspace-resource"><span class="workspace-file-icon" aria-hidden="true">${ic(r.kind==='link'?'link':'copy')}</span><button data-workspace-resource="${esc(r.id)}"><b dir="auto">${esc(r.name)}</b><small>${r.kind==='link'?'קישור':fmtB(r.size||0)}</small></button><button class="workspace-resource-remove" data-workspace-resource-remove="${esc(r.id)}" aria-label="הסרת ${esc(r.name)}" title="הסרה">${ic('x')}</button></div>`).join('')}</div><button class="btn g workspace-add" data-workspace-resource-add>${ic('plus')}הוספה</button>`:'<button class="workspace-empty" data-workspace-resource-add><span class="bigplus" aria-hidden="true"></span><b>הוספת קובץ או קישור</b><small>מצגות, מסמכים ותמונות של המפגשים</small></button>'}`}
+function bindWorkspaceNotes(target){const input=$('#workspace-notes');if(!input)return;let timer;const owner=AUTH?.uid||'local';const save=()=>{clearTimeout(timer);if(owner!==(AUTH?.uid||'local'))return;workspacePatch(target,{notes:input.value});const status=$('#workspace-note-status');if(status)status.textContent='נשמר במחשב הזה'};input.oninput=()=>{const status=$('#workspace-note-status');if(status)status.textContent='שומר…';workspacePatch(target,{notes:input.value},false);clearTimeout(timer);timer=setTimeout(save,500)};input.onblur=save}
+function bindStudentWorkspace(){if(setTabK!=='stu')return;const filter=$('#student-group-filter');if(filter)filter.onchange=()=>{studentGroupFilter=filter.value;settingsModal()};const group=$('#student-group');if(group)group.onchange=()=>{if(group.value==='@new')return createStudentGroup(id=>{setStuInfo(stuEdit,{groupId:id});settingsModal()},settingsModal);setStuInfo(stuEdit,{groupId:group.value})};if(stuEdit)bindWorkspaceNotes({kind:'student',id:stuEdit})}
 function studentWorkspaceAction(e){
  if(e.target.closest('[data-student-groups]')){studentGroupsModal();return true}
+ if(e.target.closest('[data-xfer-save]')){transferSave();return true}if(e.target.closest('[data-xfer-open]')){transferOpen();return true}
+ const panel=e.target.closest('[data-student-panel]');if(panel){studentPanel=panel.dataset.studentPanel;settingsModal();return true}
  const group=e.target.closest('[data-student-group-open]');if(group){studentGroupWorkspace(group.dataset.studentGroupOpen);return true}
  if(!stuEdit)return false;
  if(e.target.closest('[data-student-board]')){const name=stuEdit;closeM();navigateSite('boards');enterBoard(name);return true}
  if(e.target.closest('[data-student-crop]')){const name=stuEdit;cropStudentPhoto(stuInfo(name).img,img=>{setStuInfo(name,{img,emoji:''});settingsModal()},settingsModal);return true}
- if(e.target.closest('[data-kept-save]')){studentKeptSave(stuEdit);return true}
- if(e.target.closest('[data-kept-del]')){studentKeptDelete(stuEdit);return true}
- return false;
+ return workspaceResourceAction(e,{kind:'student',id:stuEdit},settingsModal);
 }
 function createStudentGroup(done,back){askName('קבוצה חדשה','',name=>{if(studentGroups().some(g=>g.name===name))return toast('כבר יש קבוצה בשם הזה');const id=uid();META.studentGroups=[...studentGroups(),{id,name,notes:'',resources:[]}];metaPut();done(id)},back)}
 function studentGroupsModal(){modal(`<button class="settings-back" data-group-back>${ic('back')}התלמידים שלי</button><h3>קבוצות תלמידים</h3><div class="student-group-list">${studentGroups().map(g=>`<button data-group-open="${esc(g.id)}"><b>${esc(g.name)}</b><small>${(n=>n===1?'תלמיד אחד':n?n+' תלמידים':'עוד אין תלמידים')((META.students||[]).filter(n=>stuInfo(n).groupId===g.id).length)}</small>${ic('back')}</button>`).join('')}</div><button class="btn g" data-group-new>${ic('plus')}קבוצה חדשה</button>`,e=>{if(e.target.closest('[data-group-back]'))return settingsModal();if(e.target.closest('[data-group-new]'))return createStudentGroup(()=>studentGroupsModal(),studentGroupsModal);const group=e.target.closest('[data-group-open]');if(group)studentGroupWorkspace(group.dataset.groupOpen)});mDismiss=settingsModal}
 function studentGroupWorkspace(id){const group=studentGroups().find(g=>g.id===id);if(!group)return studentGroupsModal();const target={kind:'group',id};modal(`<button class="settings-back" data-group-back>${ic('back')}הקבוצות שלי</button><header class="group-heading"><h3>${esc(group.name)}</h3><button class="student-quiet-edit" data-group-rename aria-label="שינוי שם הקבוצה">${ic('edit')}</button></header><p class="snote">${(META.students||[]).filter(n=>stuInfo(n).groupId===id).map(esc).join(' · ')||'משייכים תלמידים לקבוצה דרך פרטי התלמיד.'}</p><h4>חומרים משותפים לקבוצה</h4>${workspaceResourcesHTML(target)}<details class="setting-details"><summary>הערות לקבוצה</summary>${workspaceNotesHTML(target)}</details><button class="flink red" data-group-delete>מחיקת הקבוצה</button>`,e=>{if(e.target.closest('[data-group-back]'))return studentGroupsModal();if(e.target.closest('[data-group-rename]'))return askName('שם הקבוצה',group.name,name=>{if(studentGroups().some(g=>g.id!==id&&g.name===name))return toast('כבר יש קבוצה בשם הזה');workspacePatch(target,{name});studentGroupWorkspace(id)},()=>studentGroupWorkspace(id));if(e.target.closest('[data-group-delete]'))return ask('למחוק את הקבוצה? התלמידים נשארים ברשימה, החומרים וההערות של הקבוצה יוסרו.','מחיקת קבוצה',()=>{META.studentGroups=studentGroups().filter(g=>g.id!==id);for(const n of META.students||[])if(stuInfo(n).groupId===id)setStuInfo(n,{groupId:''});if(studentGroupFilter===id)studentGroupFilter='';metaPut();forgetWorkspaceResources(group);studentGroupsModal()},true,()=>studentGroupWorkspace(id));workspaceResourceAction(e,target,()=>studentGroupWorkspace(id))});$('#modal .sheet').classList.add('student-group-sheet');mDismiss=studentGroupsModal;bindWorkspaceNotes(target)}
-function studentBlobPut(id,file){return new Promise((resolve,reject)=>{if(!L.db)return reject(Error('storage'));try{const tx=L.db.transaction('studentFiles','readwrite');tx.objectStore('studentFiles').put({id,owner:AUTH?.uid||'local',blob:file});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)}catch(error){reject(error)}})}
-function studentBlobGet(id){return new Promise(resolve=>{if(!L.db)return resolve(null);try{const q=L.db.transaction('studentFiles').objectStore('studentFiles').get(id);q.onsuccess=()=>resolve(q.result&&((q.result.owner===(AUTH?.uid||'local')||q.result.owner==='local'))?q.result.blob:null);q.onerror=()=>resolve(null)}catch(error){resolve(null)}})}
-function forgetWorkspaceResources(record){for(const r of record?.resources||[])if(r.kind==='file'){if(r.local)L.del('studentFiles',r.id);else cloudFree(r.url)}}
+function studentBlobPut(id,file){return Private.put(id,file)}
+function studentBlobGet(id){return Private.get(id).then(b=>b||studentBlobOld(id))}
+/* files that an earlier version kept in the site's first database */
+function studentBlobOld(id){return new Promise(resolve=>{if(!L.db)return resolve(null);try{const q=L.db.transaction('studentFiles').objectStore('studentFiles').get(id);q.onsuccess=()=>resolve(q.result&&((q.result.owner===(AUTH?.uid||'local')||q.result.owner==='local'))?q.result.blob:null);q.onerror=()=>resolve(null)}catch(error){resolve(null)}})}
+function forgetWorkspaceResources(record){for(const r of record?.resources||[])if(r.kind==='file'){if(r.local){L.del('studentFiles',r.id);Private.del(r.id)}else cloudFree(r.url)}}
 function studentResourceAdd(target,resource){if(target.kind==='student'&&!(META.students||[]).includes(target.id))return false;const record=workspaceRecord(target);if(!record)return false;workspacePatch(target,{resources:[...(record.resources||[]),resource]});return true}
 async function workspaceFile(r){if(r.local){const b=await studentBlobGet(r.id);if(!b)throw Error('elsewhere');return b}const a=await fetch(r.url);if(!a.ok)throw Error('download');return a.blob()}
 function workspaceResourceAction(e,target,back){
  if(e.target.closest('[data-workspace-resource-add]')){workspaceAddResource(target,back);return true}
- const open=e.target.closest('[data-workspace-resource]');if(open){const r=workspaceRecord(target)?.resources?.find(r=>r.id===open.dataset.workspaceResource);if(r){if(r.kind==='link'){let address;try{address=new URL(r.url);if(!['https:','http:'].includes(address.protocol))throw Error('url')}catch(error){toast('הקישור אינו תקין');return true}window.open(address.href,'_blank','noopener,noreferrer')}else workspaceFile(r).then(blob=>saveFile(r.name,blob)).catch(()=>toast(r.local?'הקובץ שמור במכשיר שבו הועלה. אפשר להעלות אותו שוב כאן.':'הקובץ לא ירד. בדקו את החיבור ונסו שוב.'))}return true}
- const remove=e.target.closest('[data-workspace-resource-remove]');if(remove){const id=remove.dataset.workspaceResourceRemove;ask('להסיר את הקובץ או הקישור מהמרחב הזה?','הסרה',()=>{const record=workspaceRecord(target);workspacePatch(target,{resources:(record?.resources||[]).filter(r=>r.id!==id)});L.del('studentFiles',id);const removed=record?.resources?.find(r=>r.id===id);if(removed&&!removed.local&&removed.kind==='file')cloudFree(removed.url);back()},true);mDismiss=back;return true}
+ const open=e.target.closest('[data-workspace-resource]');if(open){const r=workspaceRecord(target)?.resources?.find(r=>r.id===open.dataset.workspaceResource);if(r){if(r.kind==='link'){let address;try{address=new URL(r.url);if(!['https:','http:'].includes(address.protocol))throw Error('url')}catch(error){toast('הקישור אינו תקין');return true}window.open(address.href,'_blank','noopener,noreferrer')}else workspaceFile(r).then(blob=>saveFile(r.name,blob)).catch(()=>toast('הקובץ שמור במחשב שבו נוסף. מביאים אותו לכאן בקובץ העברה.'))}return true}
+ const remove=e.target.closest('[data-workspace-resource-remove]');if(remove){const id=remove.dataset.workspaceResourceRemove;ask('להסיר את הקובץ או הקישור מהמרחב הזה?','הסרה',()=>{const record=workspaceRecord(target);workspacePatch(target,{resources:(record?.resources||[]).filter(r=>r.id!==id)});L.del('studentFiles',id);Private.del(id);const removed=record?.resources?.find(r=>r.id===id);if(removed&&!removed.local&&removed.kind==='file')cloudFree(removed.url);back()},true);mDismiss=back;return true}
  return false;
 }
 function workspaceAddResource(target,back){let busy=false;const scopeOwner=AUTH?.uid||'local';modal(`<h3>הוספה למרחב ${target.kind==='group'?'הקבוצה':'התלמיד'}</h3><button class="workspace-upload-choice" data-workspace-upload>${ic('upload')}<span><b>קבצים מהמכשיר</b><small>מצגות, מסמכים, PDF ותמונות</small></span></button><input id="workspace-upload" type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" hidden><label class="fld"><span>או קישור</span><input class="inp" type="url" id="workspace-url" dir="ltr" placeholder="https://"></label><label class="fld"><span>שם לקישור</span><input class="inp" id="workspace-url-name" maxlength="120" placeholder="למשל: המצגת למפגש"></label><p id="workspace-upload-status" role="status" class="snote"></p><progress id="workspace-upload-progress" max="1" value="0" hidden aria-label="התקדמות העלאה"></progress><div class="row"><button class="btn g" data-workspace-url-save>שמירת קישור</button><button class="btn w" data-workspace-back>חזרה</button></div>`,e=>{if(e.target.closest('[data-workspace-back]'))return back();if(e.target.closest('[data-workspace-upload]'))return $('#workspace-upload').click();if(e.target.closest('[data-workspace-url-save]')){let url;try{url=new URL($('#workspace-url').value);if(!['https:','http:'].includes(url.protocol))throw Error('url')}catch(error){$('#workspace-upload-status').textContent='הדביקו כתובת תקינה שמתחילה ב־https://';return $('#workspace-url').focus()}studentResourceAdd(target,{id:uid(),kind:'link',url:url.href,name:$('#workspace-url-name').value.trim()||url.hostname,date:Date.now()});back()}});const owner=$('#modal .sheet');owner.classList.add('student-resource-sheet');mDismiss=back;
- $('#workspace-upload').onchange=async e=>{const files=[...e.target.files];if(!files.length||busy)return;const job=beginTransfer(files.length,'הוספת קבצים למרחב');if(!job)return;busy=true;owner.querySelectorAll('button,input').forEach(el=>el.disabled=true);const progress=$('#workspace-upload-progress'),status=$('#workspace-upload-status');progress.hidden=false;let done=0,failed=0,local=0;const types=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','txt','csv','jpg','jpeg','png','gif','webp','avif','heic']);for(const file of files){job.progress(0,file.name);const ext=file.name.split('.').pop().toLowerCase();if(!types.has(ext)||file.size>100*1024*1024){failed++;done++;job.step(false);continue}status.textContent='מעלה '+(done+1)+' מתוך '+files.length;let resource={id:uid(),kind:'file',name:file.name.slice(0,180),mime:file.type,size:file.size,date:Date.now(),local:!cloudOK()};let succeeded=false;try{if(cloudOK()){try{resource.url=await cloudUp(file,ext,f=>{progress.value=(done+f)/files.length;job.progress(f,file.name)})}catch(error){resource.local=true}}if(scopeOwner!==(AUTH?.uid||'local'))throw Error('account changed');if(resource.local){await studentBlobPut(resource.id,file);local++}if(!studentResourceAdd(target,resource))throw Error('workspace removed');succeeded=true}catch(error){failed++}done++;job.step(succeeded);progress.value=done/files.length}job.finish();busy=false;if(owner.isConnected){back();toast(failed?`${files.length-failed} קבצים נוספו; ${failed} לא נוספו. תמיכה במסמכים, מצגות, PDF ותמונות עד 100MB.`:local?'הקבצים נוספו. חלקם נשמרו במכשיר הזה בלבד.':'הקבצים נוספו למרחב')}};
+ $('#workspace-upload').onchange=async e=>{const files=[...e.target.files];if(!files.length||busy)return;const job=beginTransfer(files.length,'הוספת קבצים למרחב');if(!job)return;busy=true;owner.querySelectorAll('button,input').forEach(el=>el.disabled=true);const progress=$('#workspace-upload-progress'),status=$('#workspace-upload-status');progress.hidden=false;let done=0,failed=0;const types=new Set(['pdf','doc','docx','ppt','pptx','xls','xlsx','txt','csv','jpg','jpeg','png','gif','webp','avif','heic']);for(const file of files){job.progress(0,file.name);const ext=file.name.split('.').pop().toLowerCase();if(!types.has(ext)||file.size>100*1024*1024){failed++;done++;job.step(false);continue}status.textContent='שומר '+(done+1)+' מתוך '+files.length;let resource={id:uid(),kind:'file',name:file.name.slice(0,180),mime:file.type,size:file.size,date:Date.now(),local:true};let succeeded=false;try{if(scopeOwner!==(AUTH?.uid||'local'))throw Error('account changed');await studentBlobPut(resource.id,file);if(!studentResourceAdd(target,resource))throw Error('workspace removed');succeeded=true}catch(error){failed++}done++;job.step(succeeded);progress.value=done/files.length}job.finish();busy=false;if(owner.isConnected){back();toast(failed?`${files.length-failed} קבצים נוספו; ${failed} לא נוספו. תמיכה במסמכים, מצגות, PDF ותמונות עד 100MB.`:'הקבצים נשמרו במחשב הזה')}};
 }
-/* without the parents' consent: emoji and symbols. With it: a photo too, and one that comes from the device goes straight to the crop, never to the storage */
-function studentPicture(cur,back,done,photo=true){const at=pickTabOf(cur);pickMedia({photo:true,direct:true,tabs:photo?['mine','lib','sym']:['lib','sym'],tab:photo?at:at==='mine'?'lib':at,title:photo?'תמונה לתלמיד':'סמל או אימוג׳י לתלמיד',back,onClear:cur.img||cur.emoji?()=>done({img:'',emoji:''}):null,onPick:x=>x.mine?cropStudentPhoto(x.img,img=>done({img,emoji:''}),back,x.img instanceof Blob?null:()=>done({img:x.img,emoji:''})):done({img:x.img||'',emoji:x.emoji||''})})}
-function pickStudentPhoto(name){studentPicture(stuInfo(name),settingsModal,o=>{if((META.students||[]).includes(name))setStuInfo(name,o);settingsModal()},hasConsent(name))}
+/* a photo that comes from the device goes straight to the crop, never to the storage */
+function studentPicture(cur,back,done){const at=pickTabOf(cur);pickMedia({photo:true,direct:true,tabs:['mine','lib','sym'],tab:at,title:'תמונה לתלמיד',back,onClear:cur.img||cur.emoji?()=>done({img:'',emoji:''}):null,onPick:x=>x.mine?cropStudentPhoto(x.img,img=>done({img,emoji:''}),back,x.img instanceof Blob?null:()=>done({img:x.img,emoji:''})):done({img:x.img||'',emoji:x.emoji||''})})}
+function pickStudentPhoto(name){studentPicture(stuInfo(name),settingsModal,o=>{if((META.students||[]).includes(name))setStuInfo(name,o);settingsModal()})}
 /* a pupil's photo is kept small inside the teacher's own private record, not as a file with an address */
 function faceSmall(cv){const used=Object.values(META.sinfo||{}).reduce((n,i)=>n+(/^data:/.test(i.img||'')?i.img.length:0),0),z=used>300000?120:192,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,z,z);return c.toDataURL('image/jpeg',.8)}
 function cropStudentPhoto(source,save,back,uncropped=null){const photoOwner=AUTH?.uid||'local';
@@ -3972,41 +4038,22 @@ function cropStudentPhoto(source,save,back,uncropped=null){const photoOwner=AUTH
  const temporary=source instanceof Blob?URL.createObjectURL(source):null;if(!temporary)image.crossOrigin='anonymous';image.onload=()=>{if(temporary)URL.revokeObjectURL(temporary);if(!owner.isConnected)return;picture=image;draw();$('#student-crop-status').textContent='';$('[data-crop-save]').disabled=false};image.onerror=()=>{if(temporary)URL.revokeObjectURL(temporary);if(owner.isConnected){if(uncropped)return uncropped();$('#student-crop-status').textContent='התמונה לא נטענה. נסו קובץ תמונה אחר.'}};image.src=temporary||source;
 }
 
-function studentCreateForm(draft={name:'',emoji:'',color:'#1cb0f6',img:'',consent:null}){if(needAccount('להוסיף תלמידים'))return;setTabK='stu';
- modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'<span class="bigplus" aria-hidden="true"></span>'}</button><label class="fld"><span>שם או כינוי</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off" placeholder="למשל: נועם, או כוכב"></label><button class="flink" data-student-photo>${draft.img||draft.emoji?'החלפת התמונה':'בחירת תמונה'}</button><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><label class="tg big"><input type="checkbox" id="student-new-consent" ${draft.consent?'checked':''}><i></i><span>יש לי אישור כתוב מההורים<small>פותח שם מלא, תמונה, הערות וקבצים</small></span></label><button class="flink" data-consent-form>טופס אישור מוכן להדפסה</button><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
-  draft.name=$('#student-new-name').value;draft.consent=$('#student-new-consent').checked?draft.consent||consentNow():null;if(!draft.consent&&safeSrc(draft.img)&&!isSym(draft.img))draft.img='';
-  if(e.target.closest('[data-consent-form]'))return void window.open(SiteLegal.url('parents'),'_blank','noopener');
+function studentCreateForm(draft={name:'',emoji:'',color:'#1cb0f6',img:''}){if(needAccount('להוסיף תלמידים'))return;setTabK='stu';
+ modal(`<button class="settings-back" data-student-cancel>${ic('back')}התלמידים שלי</button><h2>הוספת תלמיד</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="בחירת תמונה לתלמיד" title="בחירת תמונה" style="--ac:${draft.color}">${draft.img?`<img src="${esc(draft.img)}" alt="">`:draft.emoji||'<span class="bigplus" aria-hidden="true"></span>'}</button><label class="fld"><span>שם או כינוי</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off" placeholder="למשל: נועם, או כוכב"></label><button class="flink" data-student-photo>${draft.img||draft.emoji?'החלפת התמונה':'בחירת תמונה'}</button><div class="fld"><span>צבע</span><div class="pal">${AVC.map(c=>`<button data-student-color="${c}" class="${draft.color===c?'on':''}" style="background:${c}" aria-label="צבע ${c}"></button>`).join('')}</div></div><p class="snote">הפרטים נשמרים רק במחשב הזה.</p><div class="row"><button class="btn g" data-student-save>הוספת תלמיד</button><button class="btn w" data-student-cancel>ביטול</button></div><p id="student-new-error" role="status"></p></div>`,e=>{
+  draft.name=$('#student-new-name').value;
  if(e.target.closest('[data-student-cancel]'))return settingsModal();
- if(e.target.closest('[data-student-photo]'))return studentPicture(draft,()=>studentCreateForm(draft),o=>{Object.assign(draft,o);studentCreateForm(draft)},!!draft.consent);
+ if(e.target.closest('[data-student-photo]'))return studentPicture(draft,()=>studentCreateForm(draft),o=>{Object.assign(draft,o);studentCreateForm(draft)});
  const color=e.target.closest('[data-student-color]');
  if(color){draft.color=color.dataset.studentColor;return studentCreateForm(draft)}
- if(e.target.closest('[data-student-save]')){const name=draft.name.trim();if(!name){$('#student-new-error').textContent='מה שם התלמיד?';return $('#student-new-name').focus()}if((META.students||[]).includes(name)){ $('#student-new-error').textContent='כבר יש תלמיד בשם הזה. בחרו שם אחר.';return}if(fullName(name)&&!draft.consent){$('#student-new-error').textContent='שם מלא נשמר רק עם אישור מההורים. אפשר לכתוב כינוי או שם פרטי.';return $('#student-new-name').focus()}META.students=[...(META.students||[]),name];setStuInfo(name,{emoji:draft.emoji,color:draft.color,img:draft.img,groupId:studentGroupFilter||'',...(draft.consent?{consent:draft.consent}:{})});stuEdit=name;settingsModal();toast('התלמיד נוסף')}
+ if(e.target.closest('[data-student-save]')){const name=draft.name.trim();if(!name){$('#student-new-error').textContent='מה שם התלמיד?';return $('#student-new-name').focus()}if((META.students||[]).includes(name)){ $('#student-new-error').textContent='כבר יש תלמיד בשם הזה. בחרו שם אחר.';return}META.students=[...(META.students||[]),name];setStuInfo(name,{emoji:draft.emoji,color:draft.color,img:draft.img,groupId:studentGroupFilter||''});stuEdit=name;studentPanel='files';settingsModal();toast('התלמיד נוסף')}
  });
  $('#modal .sheet').classList.add('student-create-sheet');
 }
-/* ---------- a pupil's details: the parents' consent, taking everything out, and deleting it all. Why: legal/index.html ---------- */
-const CONSENT_V='2026-12-24',consentNow=()=>({v:CONSENT_V,at:Date.now()}),hasConsent=n=>!!stuInfo(n).consent;
-/* two real words are a full name; a letter after the name ("נועם א") is not */
-const fullName=n=>String(n||'').trim().split(/\s+/).filter(w=>w.replace(/[^\u05d0-\u05eaA-Za-z\u0400-\u04ff\u0620-\u064a]/g,'').length>1).length>1;
+/* ---------- a pupil's details: taking everything out, and deleting it all. Why: legal/index.html ---------- */
 const ownPhoto=i=>!!safeSrc(i.img)&&!isSym(i.img);
-function consentSwitch(n){const c=stuInfo(n).consent;return `<label class="tg big"><input type="checkbox" data-consent="${esc(n)}" ${c?'checked':''}><i></i><span>יש לי אישור כתוב מההורים<small>${c?'סומן ב־'+new Date(c.at).toLocaleDateString('he-IL'):'פותח שם מלא ותמונה'}</small></span></label>`}
-/* notes and files about a pupil are no longer kept (the owner's decision, Dec 24 2026). What was saved before stays until the teacher takes it and deletes it */
-const studentKept=n=>{const i=stuInfo(n);return !!((i.notes||'').trim()||(i.resources||[]).length)};
-function studentKeptHTML(n){if(!studentKept(n))return '';const i=stuInfo(n);return `<div class="consent-gate student-kept"><b>הערות וקבצים כבר לא נשמרים על תלמידים</b><p>מה ששמרתם בעבר עדיין כאן.<br>מורידים אותו למחשב, ואז מוחקים מהאתר.</p><small>${[(i.notes||'').trim()?'הערות':'',...(i.resources||[]).map(r=>r.name)].filter(Boolean).map(esc).join(' · ')}</small><div class="row"><button class="btn w" data-kept-save>${ic('dl')}הורדה</button><button class="btn w" data-kept-del>${ic('del')}מחיקה</button></div></div>`}
-async function studentKeptSave(n){const i=stuInfo(n),list=i.resources||[],links=list.filter(r=>r.kind==='link'),text=[(i.notes||'').trim(),...links.map(r=>r.name+'\n'+r.url)].filter(Boolean).join('\n\n');let bad=0;
- if(text)await saveFile('הערות על '+fname(n)+'.txt',new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));
- for(const r of list)if(r.kind!=='link')try{await saveFile(r.name,await workspaceFile(r))}catch(e){bad++}
- toast(bad?(bad===1?'קובץ אחד לא ירד':bad+' קבצים לא ירדו')+'. ייתכן שהוא שמור במכשיר אחר, או שאין חיבור':'הכול ירד')}
-function studentKeptDelete(n){ask('למחוק את ההערות והקבצים של '+n+'? אי אפשר לבטל.','מחיקה',()=>{const old=stuInfo(n);setStuInfo(n,{notes:'',resources:[]});forgetWorkspaceResources(old);settingsModal()},true,settingsModal)}
-document.addEventListener('change',e=>{const c=e.target.closest?.('[data-consent]');if(!c)return;const n=c.dataset.consent;if(!(META.students||[]).includes(n))return;
- if(c.checked){setStuInfo(n,{consent:consentNow()});return settingsModal()}
- const i=stuInfo(n),has=ownPhoto(i);
- const off=()=>{const old=stuInfo(n);setStuInfo(n,{consent:null,...(ownPhoto(old)?{img:''}:{})});if(ownPhoto(old))cloudFree(old.img);settingsModal();if(fullName(n))toast('השם המלא עדיין מופיע. אפשר להחליף אותו לכינוי')};
- if(!has)return off();c.checked=true;
- ask('לבטל את האישור? התמונה של '+n+' תימחק.','מחיקה',off,true,settingsModal)});
-async function logsDrop(list){const r=await Promise.allSettled(list.map(async l=>{if(DB&&PRIV)await race(DB.doc(PRIV+'/lists/logs/'+l.id).delete());L.del('log',l.id);logs.delete(l.id)}));return r.filter(x=>x.status==='rejected').length}
+async function logsDrop(list){for(const l of list){L.del('log',l.id);logs.delete(l.id)}return 0}
 function studentDelete(n){const mine=[...logs.values()].filter(l=>l.student===n);
- modal(`<h3>למחוק את ${esc(n)}?</h3><p class="hint">הפרטים, התמונה והלוח האישי יימחקו.<br>אי אפשר לבטל את המחיקה.</p>${mine.length?`<label class="tg big"><input type="checkbox" id="sdel-logs" checked><i></i><span>למחוק גם את ההתקדמות<small>${mine.length===1?'רשומה אחת':mine.length+' רשומות'} ממשחקים</small></span></label>`:''}<div class="row"><button class="btn r" data-sdel-go>מחיקה</button><button class="btn w" data-sdel-no>ביטול</button></div>`,async e=>{
+ modal(`<h3>למחוק את ${esc(n)}?</h3><p class="hint">הפרטים, התמונה, ההערות, הקבצים והלוח האישי יימחקו.<br>אי אפשר לבטל את המחיקה.</p>${mine.length?`<label class="tg big"><input type="checkbox" id="sdel-logs" checked><i></i><span>למחוק גם את ההתקדמות<small>${mine.length===1?'רשומה אחת':mine.length+' רשומות'} ממשחקים</small></span></label>`:''}<div class="row"><button class="btn r" data-sdel-go>מחיקה</button><button class="btn w" data-sdel-no>ביטול</button></div>`,async e=>{
   if(e.target.closest('[data-sdel-no]'))return settingsModal();const go=e.target.closest('[data-sdel-go]');if(!go||go.disabled)return;go.disabled=true;
   const all=$('#sdel-logs')?.checked,old=stuInfo(n),si={...(META.sinfo||{})};META.students=(META.students||[]).filter(x=>x!==n);delete si[n];META.sinfo=si;if(META.studentBoards)delete META.studentBoards[n];META.shortcuts=(META.shortcuts||[]).filter(x=>x.target?.scope!==n);metaPut();
   forgetWorkspaceResources(old);if(ownPhoto(old))cloudFree(old.img);const bad=all?await logsDrop(mine):0;
@@ -4015,11 +4062,11 @@ function studentDelete(n){const mine=[...logs.values()].filter(l=>l.student===n)
 async function studentExport(n){const i=stuInfo(n),g=studentGroups().find(g=>g.id===i.groupId),b=META.studentBoards?.[n],mine=[...logs.values()].filter(l=>l.student===n).sort((a,b)=>b.date-a.date);let pic=ownPhoto(i)?i.img:'';
  if(/^https:/.test(pic))try{const bl=await (await fetch(pic)).blob();pic=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)})}catch(e){}
  const row=(t,v)=>v?`<tr><th>${t}</th><td>${v}</td></tr>`:'',date=t=>new Date(t).toLocaleDateString('he-IL');
- saveFile('המידע על '+fname(n)+'.html',`<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>המידע על ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>המידע ששמור באתר על ${esc(n)}</h1><p>הופק ב־${date(Date.now())} מאתר גשר רונה רמון.</p>${pic?`<img src="${esc(pic)}" alt="התמונה של ${esc(n)}">`:''}<table>${row('שם או כינוי',esc(n))}${row('קבוצה',esc(g?.name||''))}${row('אישור הורים',i.consent?'סומן ב־'+date(i.consent.at):'לא סומן')}${row('הערות',esc(i.notes||''))}${row('קבצים וקישורים',(i.resources||[]).map(r=>esc(r.name)+(r.url?'\n'+esc(r.url):'')).join('\n'))}${row('הלוח האישי',(b?.categories||[]).map(c=>'<b>'+esc(c.text)+'</b>: '+(c.items||[]).map(x=>esc(x.text)).join(', ')).join('\n'))}</table><h2>התקדמות במשחקים</h2>${mine.length?`<table><tr><th>תאריך</th><th>משחק</th><th>טעויות</th><th>שניות</th><th>כוכבים</th></tr>${mine.map(l=>`<tr><td>${date(l.date)}</td><td>${esc(l.title||T[l.type]?.n||'')}</td><td>${+l.mist||0}</td><td>${+l.secs||0}</td><td>${+l.stars||0}</td></tr>`).join('')}</table>`:'<p>אין רשומות.</p>'}</html>`)}
+ saveFile('המידע על '+fname(n)+'.html',`<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>המידע על ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>המידע ששמור באתר על ${esc(n)}</h1><p>הופק ב־${date(Date.now())} מאתר גשר רונה רמון.</p>${pic?`<img src="${esc(pic)}" alt="התמונה של ${esc(n)}">`:''}<table>${row('שם או כינוי',esc(n))}${row('קבוצה',esc(g?.name||''))}${row('הערות',esc(i.notes||''))}${row('קבצים וקישורים',(i.resources||[]).map(r=>esc(r.name)+(r.url?'\n'+esc(r.url):'')).join('\n'))}${row('הלוח האישי',(b?.categories||[]).map(c=>'<b>'+esc(c.text)+'</b>: '+(c.items||[]).map(x=>esc(x.text)).join(', ')).join('\n'))}</table><h2>התקדמות במשחקים</h2>${mine.length?`<table><tr><th>תאריך</th><th>משחק</th><th>טעויות</th><th>שניות</th><th>כוכבים</th></tr>${mine.map(l=>`<tr><td>${date(l.date)}</td><td>${esc(l.title||T[l.type]?.n||'')}</td><td>${+l.mist||0}</td><td>${+l.secs||0}</td><td>${+l.stars||0}</td></tr>`).join('')}</table>`:'<p>אין רשומות.</p>'}</html>`)}
 /* ---------- the account: a copy of everything, and leaving for good ---------- */
 function privacySettingsHTML(){const go=(tab,icon,t,sub)=>`<a class="set-act" href="${SiteLegal.url(tab)}" target="_blank" rel="noopener">${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></a>`,act=(attr,icon,t,sub)=>`<button class="set-act" ${attr}>${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></button>`;
- return `<h3>פרטיות וקרדיטים</h3>${window.SiteLegal?`<div class="settings-links">${go('privacy','shield','מדיניות הפרטיות','מה נשמר, איפה, ומי רואה')}${go('terms','copy','תנאי השימוש','מה מותר, ומה באחריות מי')}${go('parents','people','להורים','טופס אישור, ובקשה לראות או למחוק מידע')}</div>`:''}<h4>קרדיטים</h4><p class="slead">סמלי התת״ח צוירו על ידי סרחיו פלאו (Sergio Palao) עבור <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, בבעלות ממשלת אראגון (Gobierno de Aragón), ומופצים ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>. חלק מהתמונות הן שילוב או ציור שלנו לפי הסמלים האלה, ומופצות באותו רישיון.</p>${window.SiteLegal?`<p>${SiteLegal.link('credits','כל הקרדיטים והרישיונות')}</p>`:''}${AUTH&&window.SiteLegal?`<h4>החשבון שלי</h4><div class="settings-links">${act('data-acc-all','dl','הורדת כל המידע שלי','משחקים, תלמידים, לוחות והתקדמות, בקובץ אחד')}${act('data-acc-del','del','מחיקת החשבון','מוחקים את החשבון ואת כל מה ששמור בו')}</div>`:''}`}
-async function accountExport(){toast('מכין קובץ…');let decks=[];try{if(DB&&PRIV)decks=((await race(DB.collection(PRIV+'/lists/decks').get())).docs||[]).map(d=>d.data()).filter(d=>!d.deleted)}catch(e){}
+ return `<h3>פרטיות וקרדיטים</h3>${window.SiteLegal?`<div class="settings-links">${go('privacy','shield','מדיניות הפרטיות','מה נשמר, איפה, ומי רואה')}${go('terms','copy','תנאי השימוש','מה מותר, ומה באחריות מי')}${go('parents','people','להורים','טופס אישור, ובקשה לראות או למחוק מידע')}</div>`:''}<h4>קרדיטים</h4><p class="slead">סמלי התת״ח צוירו על ידי סרחיו פלאו (Sergio Palao) עבור <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, בבעלות ממשלת אראגון (Gobierno de Aragón), ומופצים ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>. חלק מהתמונות הן שילוב או ציור שלנו לפי הסמלים האלה, ומופצות באותו רישיון.</p>${window.SiteLegal?`<p>${SiteLegal.link('credits','כל הקרדיטים והרישיונות')}</p>`:''}${AUTH&&window.SiteLegal?`<h4>החשבון שלי</h4><div class="settings-links">${act('data-acc-all','dl','הורדת כל המידע שלי','קובץ עם מה ששמור בחשבון, וקובץ עם מה ששמור כאן')}${act('data-acc-del','del','מחיקת החשבון','מוחקים את החשבון ואת כל מה ששמור בו')}</div>`:''}`}
+async function accountExport(){try{if(hasPersonal())await saveFile('גשר-העברה-'+generalStamp()+'.gesher',await Private.pack({...personalAll(),at:Date.now()},'',await transferBlobs()))}catch(e){toast('קובץ התלמידים והאחסון לא נוצר')}toast('מכין קובץ…');let decks=[];try{if(DB&&PRIV)decks=((await race(DB.collection(PRIV+'/lists/decks').get())).docs||[]).map(d=>d.data()).filter(d=>!d.deleted)}catch(e){}
  return saveFile('כל המידע שלי בגשר.json',JSON.stringify({app:'mishakiya',v:2,created:new Date().toISOString(),account:AUTH?{name:AUTH.displayName||'',email:AUTH.email||''}:null,games:[...games.values()].map(cleanDoc),details:cleanDoc(META),progress:[...logs.values()].map(cleanDoc),storage:[...MEDIA.values()].map(cleanDoc),decks},null,1))}
 function accountDelete(){
  modal(`<h3>למחוק את החשבון?</h3><p class="hint">המשחקים, התלמידים, הלוחות, המצגות, הקבצים וכל מה ששיתפתם בקהילה יימחקו.<br>אי אפשר לבטל את המחיקה.</p><button class="flink" data-acc-all>${ic('dl')}קודם להוריד עותק</button><p id="acc-status" role="status"></p><div class="row"><button class="btn r" data-acc-go>מחיקת החשבון</button><button class="btn w" data-acc-no>ביטול</button></div>`,async e=>{
@@ -4043,7 +4090,7 @@ async function accountWipe(){const F=window.FBX,uid0=AUTH.uid,mail=AUTH.email||'
  let rest='';try{await db.doc('members/'+uid0).delete()}catch(e){rest='רשומת המשתמש '}try{await F.dropUser()}catch(e){rest+='חשבון ההתחברות'}
  mailAdmin({subject:'משתמש מחק את החשבון שלו',message:mail+' מחק/ה את החשבון ואת כל המידע.'+(rest?'\nנשאר למחוק ידנית בקונסול של Firebase: '+rest+' ('+uid0+')':''),from_email:mail,reply_to:mail});
  for(const st of ['g','log','meta','media','studentFiles'])for(const x of await L.all(st))L.del(st,x.id);
- try{indexedDB.deleteDatabase('gesher-draw')}catch(e){}
+ await decksForget(uid0,true);await Private.wipe();try{indexedDB.deleteDatabase(window.STAGING?'gesher-draw-stg':'gesher-draw')}catch(e){}
  try{for(const k of Object.keys(localStorage))if(/^(mk_|gesher-)/.test(k)&&!/a11y/.test(k))localStorage.removeItem(k)}catch(e){}try{await caches.delete('mk-voice');await caches.delete('gesher-pics')}catch(e){}
  AUTH=null;try{await F.logout()}catch(e){}left.rest=rest;return left}
 const AVC=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3'];
@@ -4911,8 +4958,8 @@ function giveToStudent(id){
 }
 /* ---------- the general board as a file: backup, restore, reset ---------- */
 const generalStamp=()=>new Date().toLocaleDateString('en-CA');
-function exportGeneral(kind){
- const list=clone(generalView()),name='גשר-לוח-כללי-'+generalStamp();
+async function exportGeneral(kind){
+ const list=await inlineDev(clone(generalView())),name='גשר-לוח-כללי-'+generalStamp();
  if(kind==='json')return saveFile(name+'.json',JSON.stringify({app:'gesher',type:'general-board',version:1,created:new Date().toISOString(),categories:list}));
  if(kind==='csv'){const cell=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'},rows=[['נושא','לוח','מילה','אנגלית','רוסית','תמונה']];
   for(const c of list)for(const i of c.items)rows.push([topicOf(c)==='mine'?'הלוחות שלי':topicOf(c),c.text,i.text,knownTranslation(i.text,'en')||'',knownTranslation(i.text,'ru')||'',i.img&&i.img.startsWith('data:')?'תמונה מהמכשיר':i.img||i.emoji||'']);
@@ -4937,7 +4984,7 @@ function generalBackupModal(){modal(`<h3>גיבוי הלוח הכללי</h3><p c
 function generalRestoreModal(){
  let found=null;modal(`<h3>שחזור הלוח הכללי</h3><p class="hint">בוחרים קובץ גיבוי של הלוח הכללי (סיומת json). הוא יחליף את הלוח שיש עכשיו. לוחות התלמידים לא משתנים.</p>${filePick('general-file','.json,application/json','בחירת קובץ גיבוי')}<p id="general-info" role="status"></p><div class="row"><button class="btn r" data-general-restore disabled>כן, להחליף את הלוח</button><button class="btn w" data-close>ביטול</button></div>`,e=>{
   if(!e.target.closest('[data-general-restore]')||!found)return;const list=found,was=aacScope;closeM();aacScope='general';
-  const next=packGeneral(freshGeneral(),list);aacScope=was;setGeneral(next,'הלוח הכללי שוחזר מהגיבוי')});
+  const next=packGeneral(freshGeneral(),list);aacScope=was;setGeneral(Private.out(next),'הלוח הכללי שוחזר מהגיבוי')});
  $('#general-file').onchange=async e=>{const file=e.target.files[0],info=$('#general-info'),go=$('[data-general-restore]');found=null;go.disabled=true;info.textContent='';if(!file)return;
   try{if(file.size>40*1024*1024)throw 0;const data=JSON.parse(await file.text());if(data?.type!=='general-board')throw 0;const topics=new Map((data.categories||[]).map(c=>[String(c.id),c])),list=communityBoardSnapshot({categories:data.categories.slice(0,150)}).categories.map(c=>{const o=topics.get(c.id)||{};delete c.columns;if(o.columns)c.columns=Math.max(1,Math.min(20,+o.columns||4));if(!o.emoji)c.emoji='';for(const i of c.items)if(!i.speech)delete i.speech;const text=x=>String(x).slice(0,60);return {id:c.id,...(READY_BY.has(o.ready)?{ready:o.ready}:{}),...(o.topic?{topic:text(o.topic)}:{}),...c}});
    if(!list.length)throw 0;found=list.map(c=>{const b=READY_BY.get(c.ready);if(!b||c.id!==b.id)return c;const same=c.text===b.text&&c.img===b.img&&!c.layout&&!c.parentId&&!c.topic&&c.items.length===b.items.length&&c.items.every((i,n)=>i.id===b.items[n].id&&i.text===b.items[n].text&&i.img===b.items[n].img&&!i.speech);return same?clone(b):c});
@@ -5906,7 +5953,7 @@ function renderDash(mineAll,TP){
 $('#b-quick').onclick=quickCreate;
 const getG=id=>games.get(id)||shared.get(id)||BUILT.find(b=>b.id===id)||COMM.get(id);
 function newGame(type,folder){if(!canCreate()){closeM&&closeM();return needAccess()}const g=norm({...newLook(type),type,folder:folder||''});persist(g);edit(games.get(g.id),true)}
-function copyOf(g,kind,title){const c=norm({...clone(g),id:uid(),kind,builtin:false,pub:false,title:title??g.title});delete c.shared;delete c._sp;return c}
+function copyOf(g,kind,title){const c=norm({...clone(g),id:uid(),kind,builtin:false,pub:false,title:title??g.title});delete c.shared;delete c.pubPics;delete c._sp;return c}
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('article[data-use],article[data-edit]')){e.preventDefault();e.target.click()}});
 $('#home').addEventListener('click',e=>{
  {const gt=e.target.closest('[data-goto]');if(gt){setTab(gt.dataset.goto,'top');return}
@@ -5960,9 +6007,13 @@ async function saveFile(fn,data){
  modal(`<h3>אי אפשר להוריד קובץ כאן</h3><p class="hint">אפשר להעתיק את התוכן ולשמור אותו בקובץ בעצמכם.</p><textarea class="inp" id="expt" rows="6" readonly></textarea><div class="row"><button class="btn g" data-copy>העתקה</button><button class="btn w" data-close>סגירה</button></div>`,e=>{if(e.target.closest('[data-copy]')){navigator.clipboard.writeText(data).then(()=>toast('הועתק')).catch(()=>{$('#expt').select();toast('סמנו והעתיקו')})}});
  $('#expt').value=data.length>300000?data.slice(0,300000)+'…':data;return false;
 }
+const asData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+/* the pictures and short videos that are kept on this computer are written into the copy */
+async function inlineDev(o){const map={};for(const id of Private.ids(o)){const b=await Private.get(id);if(b)map[id]=/^video/.test(b.type)&&b.size>25*1024*1024?'':await asData(b)}
+ return Private.walk(o,v=>{const at=v.indexOf('#v=');const one=x=>{const m=/^\/_blob\/([\w-]+)(.*)$/.exec(x);return m?map[m[1]]?map[m[1]]+m[2]:'':x};if(at<0)return one(v);let u=v.slice(at+3);try{u=decodeURIComponent(u)}catch(e){}const p=one(v.slice(0,at));u=one(u);return u&&p?p+'#v='+encodeURIComponent(u):p})}
 async function inlineImgs(g){
- const c=cleanDoc(g);const objs=[];c.items.forEach(it=>objs.push(it,it.b,...(it.opts||[])));(c.cols||[]).forEach(x=>objs.push(x));
- for(const o of objs){if(o&&typeof o.img==='string'&&(o.img.startsWith('/_blob/')||isSym(o.img)||o.img.startsWith(SCENE_AT))){try{const bl=await (await fetch(o.img)).blob();o.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)})}catch(e){}}}
+ const c=await inlineDev(cleanDoc(g));const objs=[];c.items.forEach(it=>objs.push(it,it.b,...(it.opts||[])));(c.cols||[]).forEach(x=>objs.push(x));
+ for(const o of objs){if(o&&typeof o.img==='string'&&(isSym(o.img)||o.img.startsWith(SCENE_AT))){try{const bl=await (await fetch(o.img)).blob();o.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)})}catch(e){}}}
  return c;
 }
 const fname=n=>(n||'משחק').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'משחק';
@@ -5977,7 +6028,7 @@ async function exportPlayer(g){
 async function importText(txt){
  let o;try{o=JSON.parse(txt)}catch(e){return toast('הקובץ לא נקרא')}
  const list=Array.isArray(o)?o:o.games||[o];let n=0;
- for(const raw of list){if(!raw||!T[raw.type])continue;const g=norm({...raw,id:uid(),builtin:false,pub:false});delete g._sp;
+ for(const raw of list){if(!raw||!T[raw.type])continue;const g=norm({...Private.out(raw),id:uid(),builtin:false,pub:false});delete g._sp;delete g.pubPics;
   if(ASSETS){const objs=[];g.items.forEach(it=>objs.push(it,it.b,...it.opts));g.cols.forEach(x=>objs.push(x));
    for(const x of objs){if(x.img&&x.img.startsWith('data:image')){try{const bl=await (await fetch(x.img)).blob();const a=await ASSETS.upload(bl);if(a&&a.id)x.img='/_blob/'+a.id}catch(e){}}}}
   persist(g);n++}
@@ -6085,6 +6136,7 @@ const chipSet=(k,opts)=>{const lim=WZL[k],N=E.items.filter(hasFace).length,needs
  return `<div class="chips">${opts.map(([v,l,sw])=>{const over=needs&&typeof v==='number'&&v>N&&v!==0;return `<button class="chip ${String(E[k]??'')===String(v)?'on':''}${over?' off':''}" ${over?'disabled title="אין מספיק פריטים. הוסיפו עוד בתוכן המשחק"':''} aria-pressed="${String(E[k]??'')===String(v)}" data-set="${k}" data-v="${v}">${sw?`<span class="sw" style="background:${sw}"></span>`:''}${esc(l)}</button>`}).join('')}${lim?`<button class="chip wz-cu ${!known&&cur?'on':''}" data-numo="${k}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known&&cur?cur:''}" data-label="מספר לבחירה"><span>אחר${!known&&cur?': '+cur:''}</span></button>`:''}</div>${needs&&N<Math.max(...opts.map(o=>+o[0]||0))?`<p class="hint" style="color:#9a6a00">יש כרגע ${N} פריטים, ולכן אי אפשר לבחור יותר.</p>`:''}`};
 const seg=(p,cur,opts)=>`<span class="seg">${opts.map(([v,l,no])=>`<button class="chip ${+cur===v?'on':''} ${no?'no':''}" aria-pressed="${+cur===v}" data-a="setv" data-p="${p}" data-v="${v}">${esc(l)}</button>`).join('')}</span>`;
 const settingContext={
+ pubPics:'בלי זה התלמידים רואים רק מילים ואימוג׳י. תמונות שמצרפים עולות לאתר, וכל מי שיש לו הקישור יראה אותן. לא מצרפים תמונות של ילדים.',
  speak:'הטקסט במשחק יוקרא בקול הזמין במכשיר.',
  sound:'צלילי תגובה לפעולות ולתשובות.',
  startScreen:'קודם רואים את השם וההוראה, ולוחצים ״מתחילים״.',lockExit:'יציאה מהמשחק דורשת פעולה של המורה.',
@@ -6426,7 +6478,7 @@ const TAB={
   const g=E,folders=[...new Set([...games.values()].map(x=>x.folder).filter(Boolean))],pr=problem(g);
   return `<p class="coach"><b>${pr?'לפני ההפעלה' :'המשחק מוכן להפעלה'}</b> ${pr?`${esc(pr)} <button class="btn w sm" data-tab="content">חזרה לתוכן</button>`:''}</p>
   <button class="btn g" data-a="play" ${pr?'disabled':''}>${ic('play')}הפעלה בכיתה</button>
-  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">📲</em><span><b>שליחה לתלמידים</b></span></h3><div class="sp-panel">${sec('delivery','קישור, קוד לסריקה או קובץ',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`)}</div></section>
+  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">📲</em><span><b>שליחה לתלמידים</b></span></h3><div class="sp-panel">${sec('delivery','קישור, קוד לסריקה או קובץ',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&myPics(g)?tog('pubPics','לצרף את התמונות שלי'):''}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`)}</div></section>
   ${FREEPLAY(g.type)?'':`<section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">🖨️</em><span><b>שמירה והדפסה</b></span></h3><div class="sp-panel"><div class="share-print"><button class="area-link" data-a="print" ${pr?'disabled':''}><span><b>דף עבודה, כרטיסים לגזירה או קובץ Word</b></span><span aria-hidden="true" class="area-chevron">${ic('back')}</span></button></div></div></section>`}
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">🌍</em><span><b>שיתוף לקהילה ועוד</b><small>${NOCONV(g.type)?'קהילה וקיצור דרך':'קהילה, קיצור דרך, משחק אחר מאותו תוכן'}</small></span></h3><div class="sp-panel"><div class="bigacts"><button class="bact" data-a="shortcut"><b>קיצור דרך לגשר</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button>${NOCONV(g.type)?'':`<button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button>`}<button class="bact comm-only" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></div></section>
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">📁</em><span><b>סידור בתיקייה</b><small>${g.folder?'בתיקייה: '+esc(g.folder):'לא בתיקייה'}</small></span></h3><div class="sp-panel"><div class="fld folder-field"><div class="h4r"><label for="game-folder">תיקייה ${g.kind==='template'?'לתבנית':'למשחק'} <small>(לא חובה)</small></label><button class="hb" data-help="folder" aria-label="למה לבחור תיקייה?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
@@ -6777,15 +6829,12 @@ function lib(){
  return libMemo=all.filter(m=>!isSym(m.img)&&!burst.has(m)&&!((m.folder===LIB_IMP||m.folder===LIB_COMM)&&cards.has(m.img+'\n'+m.name)));
 }
 const mFolders=()=>[...new Set([...(META.mfolders||[]),...lib().map(m=>m.folder||'כללי')])].sort((a,b)=>a==='כללי'?-1:b==='כללי'?1:a.localeCompare(b,'he'));
-function mediaPut(m){libMemo=null;MEDIA.set(m.id,m);L.put('media',m);if(DB&&PRIV){const P=PRIV;Promise.resolve().then(()=>DB.doc(P+'/lists/media/'+m.id).set(cleanDoc(m))).then(()=>{m._sp=P;L.put('media',m)}).catch(()=>{})}}
-function mediaDel(id){const _m=MEDIA.get(id);if(_m)setTimeout(()=>cloudFree(_m.img),50);libMemo=null;MEDIA.delete(id);L.del('media',id);if(DB&&PRIV)Promise.resolve().then(()=>DB.doc(PRIV+'/lists/media/'+id).delete()).catch(()=>{})}
+function mediaPut(m){libMemo=null;MEDIA.set(m.id,m);L.put('media',m)}
+function mediaDel(id){const _m=MEDIA.get(id);if(_m)setTimeout(()=>cloudFree(_m.img),50);libMemo=null;MEDIA.delete(id);L.del('media',id)}
 function addToLib(img,name,folder){const targetFolder=folder||'כללי';if(!img)return '';const same=[...MEDIA.values()].find(m=>m.img===img&&(m.folder||'כללי')===targetFolder);if(same)return same.id;const id=uid();mediaPut({id,img,name:(name||'תמונה').slice(0,40),folder:targetFolder,created:Date.now()});return id}
-async function syncMedia(db){
- try{const s=await race(db.collection(PRIV+'/lists/media').get());const ids=new Set();
-  (s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){ids.add(r.id);r._sp=PRIV;MEDIA.set(r.id,r);L.put('media',r)}});
-  const cached=s.metadata&&s.metadata.fromCache;
-  for(const m of [...MEDIA.values()]){if(!ids.has(m.id)){if(m._sp===PRIV){if(!cached){MEDIA.delete(m.id);L.del('media',m.id)}}else mediaPut(m)}}
- }catch(e){}
+/* the storage is on this computer. What an earlier version kept in the account is only read, once, by moveHome() */
+async function syncMedia(db){const s=await race(db.collection(PRIV+'/lists/media').get());let n=0;
+ (s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){n++;if(!MEDIA.has(r.id)){MEDIA.set(r.id,r);L.put('media',r)}}});libMemo=null;return n
 }
 let mFolder='',mQuery='';
 const storageFolderIcon='<svg viewBox="0 0 72 58" fill="none" aria-hidden="true"><path d="M5 12a6 6 0 0 1 6-6h17l7 8h26a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6Z" fill="#e6b75e"/><rect x="5" y="19" width="62" height="36" rx="6" fill="#ffdda0"/></svg>';
@@ -6880,7 +6929,7 @@ function mediaPreview(id,back,pick){
 const storageSelection=new Set();let storageSelecting=false;
 function storageSettingsHTML(){
  for(const id of storageSelection)if(!MEDIA.has(id))storageSelection.delete(id);
- return `<h3>האחסון שלי</h3><div class="storage-secondary">${lib().length?`<button class="flink" data-storage-select aria-pressed="${storageSelecting}">${storageSelecting?'סיום בחירה':'בחירה'}</button>`:''}${lib().length||(mFolder&&mFolder!=='כללי')?`<details class="storage-more"><summary>עוד פעולות</summary><div>${lib().length?'<button data-storage-export>ייצוא האחסון</button>':''}${mFolder&&mFolder!=='כללי'?'<button data-mren>שינוי שם התיקייה</button><button data-mdelf>מחיקת התיקייה</button>':''}</div></details>`:''}</div>${mineHTML(storageSelecting?storageSelection:null,'manage')}
+ return `<h3>האחסון שלי</h3><p class="slead">הקבצים נשמרים רק במחשב הזה, ולא באתר.</p><div class="storage-secondary">${lib().length?`<button class="flink" data-storage-select aria-pressed="${storageSelecting}">${storageSelecting?'סיום בחירה':'בחירה'}</button>`:''}${lib().length||(mFolder&&mFolder!=='כללי')?`<details class="storage-more"><summary>עוד פעולות</summary><div>${lib().length?'<button data-storage-export>ייצוא האחסון</button>':''}${mFolder&&mFolder!=='כללי'?'<button data-mren>שינוי שם התיקייה</button><button data-mdelf>מחיקת התיקייה</button>':''}</div></details>`:''}</div>${mineHTML(storageSelecting?storageSelection:null,'manage')}
  ${storageSelecting?`<div class="storage-selection"><span role="status">נבחרו ${storageSelection.size}</span><button class="flink" data-storage-all>בחירת הכול בתצוגה</button>${storageSelection.size?`<label class="sr-only" for="storage-move">העברה לתיקייה</label><select class="inp" id="storage-move"><option value="">העברה לתיקייה…</option>${[...new Set(['כללי',...mFolders()])].map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select><button class="btn w sm" data-mdsel>מחיקת הנבחרים</button>`:''}</div>`:''}`;
 }
 function storageSettingsAction(e){
@@ -7374,7 +7423,7 @@ ed.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;let 
  if(f==='scale'||f==='imgScale'){const s=$(f==='scale'?'#scv':'#scv2');s&&(s.textContent=Math.round(v*100)+'%')}
  if(t.type==='color'){const l=t.closest('.cpick');l&&l.style.setProperty('--cc',v)}
  saveSoon();if(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'){checkpoint();if(t.type==='radio'||f==='speak'||f==='mathVis'||f==='showText')renderEd()}});
-ed.addEventListener('change',e=>{const t=e.target;if(!t.dataset.f)return;if('clk' in t.dataset)t.value=clkIn(t.value)||getP(E,t.dataset.f);checkpoint();if(t.type==='color')renderEd();if(t.dataset.f==='pub'&&E){if(!E.pub)unpublish(E.id);persist(E);renderEd()}});
+ed.addEventListener('change',e=>{const t=e.target;if(!t.dataset.f)return;if('clk' in t.dataset)t.value=clkIn(t.value)||getP(E,t.dataset.f);checkpoint();if(t.type==='color')renderEd();if((t.dataset.f==='pub'||t.dataset.f==='pubPics')&&E){if(!E.pub)unpublish(E.id);persist(E);renderEd()}});
 ed.addEventListener('click',e=>{if(!E)return;
  const acc=e.target.closest('[data-acc]');if(acc){const box=acc.closest('.sec2'),id=acc.dataset.acc,o=!box.classList.contains('open');box.classList.toggle('open',o);box.querySelector('.secw').inert=!o;acc.setAttribute('aria-expanded',o);o?OPEN.add(id):OPEN.delete(id);return}
  const hb=e.target.closest('[data-help]');if(hb){const w=hb.parentElement.nextElementSibling;if(w&&w.classList.contains('tipw')){const o=!w.classList.contains('open');if(hb.dataset.help==='folder')w.hidden=!o;w.classList.toggle('open',o);w.setAttribute('aria-hidden',String(!o));hb.setAttribute('aria-expanded',o)}return}
@@ -7403,7 +7452,7 @@ ed.addEventListener('click',e=>{if(!E)return;
  if(a==='comm'){persist(E);return commPublish(games.get(E.id)||clone(E))}
  if(a==='bulklib')return bulkLib();
  if(a==='shareopen'){SHARE_OPEN=!SHARE_OPEN;if(!SHARE_OPEN)SHARE_SUB='';return renderEd()}
- if(a==='stuwheel'){const st=META.students||[];if(!st.length){closeM();setTabK='stu';return settingsModal()}flip(()=>{E.items=[];addItems(st.map(n=>{const i=stuInfo(n);return{text:n,img:i.img||'',emoji:i.img?'':(i.emoji||'')}}));if(!E.title||/גלגל/.test(E.title))E.title='גלגל התורות של הכיתה';change()});return toast('הגלגל מולא ב־'+st.length+' תלמידים')}
+ if(a==='stuwheel'){const st=META.students||[];if(!st.length){closeM();setTabK='stu';return settingsModal()}flip(()=>{E.items=[];addItems(st.map(n=>{const i=stuInfo(n);return{text:n,stu:1,img:i.img||'',emoji:i.img?'':(i.emoji||'')}}));if(!E.title||/גלגל/.test(E.title))E.title='גלגל התורות של הכיתה';change()});return toast('הגלגל מולא ב־'+st.length+' תלמידים')}
  if(a==='add'&&!b.dataset.raw&&!['quiz','spell','tf','money'].includes(E.type))return bulkLib({word:()=>setTimeout(()=>{const r=document.createElement('button');r.dataset.a='add';r.dataset.raw='1';r.hidden=true;ed.append(r);r.click();r.remove()},60)});
  if(a==='add'){if(E.type==='memory'&&E.memPair==='custom'){flip(()=>{addItems([{}]);change()});ed.querySelector('[data-f="items.'+(E.items.length-1)+'.text"]')?.focus();return}flip(()=>{addItems([{}]);if(QUIZLIKE(E.type))QO=E.items[E.items.length-1].id;change()});setTimeout(()=>{const l=E&&ed.querySelector(`[data-rid="${E.items[E.items.length-1]?.id}"]`),ins=l?l.querySelectorAll('.inp'):[];ins.length&&ins[QUIZLIKE(E.type)?0:ins.length-1].focus()},30);return}
  if(a==='qopen'){QO=p;flip(()=>renderEd());const t=p&&ed.querySelector(`[data-rid="${p}"] textarea`);t&&t.focus({preventScroll:true});ed.querySelector(`[data-rid="${p}"]`)?.scrollIntoView({block:'nearest'});return}
@@ -11339,11 +11388,12 @@ let accountBooted=false,localCacheReady=false,pendingAccountSync=null;
 function startAccount(){if(accountBooted)return;accountBooted=true;
  const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}setTimeout(()=>{if(ACST==='checking'&&!AUTH){ACST='local';renderAcct()}},8000);F.onUser(u=>{
   try{isAdminU(u)?localStorage.setItem('mk_adm','1'):localStorage.removeItem('mk_adm')}catch(e){} /* site-menu.js reads it in the presentations and the timer */
-  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();if(view==='portal')renderPortal();legalFirst(F,u).then(yes=>yes&&memberCheck(F,u)).then(ok=>{if(ok&&AUTH?.uid===u.uid){if(localCacheReady)syncAll(F.db);else pendingAccountSync={F,u};setTimeout(usageSync,4000)}}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 מעכשיו הכול נשמר בענן`),400)}
+  if(LEAVING)return;let out=null;try{out=sessionStorage.getItem('mk_out');sessionStorage.removeItem('mk_out')}catch(e){}if(out&&u){AUTH=u;welcomeShown=true;setTimeout(logout,600)}if(!u&&window.Private&&!KIOSK){const hush0=()=>{if(!AUTH&&META.owner)personalQ=personalQ.then(()=>personalClose()).then(()=>{if(view==='home')renderHome();if(view==='aac')renderBoard()}).catch(()=>{})};if(localCacheReady)hush0();else setTimeout(hush0,3000)}
+  if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();if(view==='portal')renderPortal();legalFirst(F,u).then(yes=>yes&&memberCheck(F,u)).then(ok=>{if(ok&&AUTH?.uid===u.uid){if(localCacheReady)syncAll(F.db);else pendingAccountSync={F,u};setTimeout(usageSync,4000)}}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 המשחקים והלוח הכללי נשמרים בחשבון`),400)}
   else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome();if(view==='portal')renderPortal()}
  });
  F.redirectResult&&F.redirectResult().catch(e=>{const c=String(e&&e.code||'');if(!c.includes('cancelled'))toast('ההתחברות לא הצליחה. נסו שוב')});
- try{const b=sessionStorage.getItem('mk_bye');if(b!==null){sessionStorage.removeItem('mk_bye');welcomeShown=true;setTimeout(()=>toast(b?`להתראות ${b}! הכול שמור בענן`:'התנתקת. הכול שמור בענן'),300)}
+ try{const b=sessionStorage.getItem('mk_bye');if(b!==null){sessionStorage.removeItem('mk_bye');welcomeShown=true;setTimeout(()=>toast(b?`להתראות ${b}!`:'התנתקת'),300)}
   if(sessionStorage.getItem('mk_switch')){sessionStorage.removeItem('mk_switch');welcomeShown=true;setTimeout(()=>{if(!AUTH)loginModal()},500)}}catch(e){}
  window.addEventListener('offline',()=>AUTH&&setSync('off'));window.addEventListener('online',()=>{if(AUTH&&DB)syncAll(DB)});
  };
@@ -11401,8 +11451,8 @@ if(cfg&&cfg.apiKey){
  auth.languageCode='he';try{setPersistence(auth,browserLocalPersistence)}catch(e){}
  const prov=()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
  let st=null;try{st=getStorage(app)}catch(e){}
- const ST=st&&{upload:(path,blob,onp)=>new Promise((res,rej)=>{const tk=uploadBytesResumable(sref(st,path),blob,{contentType:blob.type||undefined,cacheControl:'public,max-age=31536000'});tk.on('state_changed',s=>onp&&s.totalBytes&&onp(s.bytesTransferred/s.totalBytes),rej,async()=>{try{res(await getDownloadURL(tk.snapshot.ref))}catch(e){rej(e)}})}),delUrl:async u=>{if(window.STAGING)return 0;const r=sref(st,u);let n=0;try{n=(await getMetadata(r)).size||0}catch(e){}await deleteObject(r);return n},wipe:async path=>{if(window.STAGING)return;const l=await listAll(sref(st,path));for(const r of l.items)await deleteObject(r)}};
- window.FBX={st:ST,db:A,login:()=>signInWithPopup(auth,prov()),loginRedirect:()=>signInWithRedirect(auth,prov()),redirectResult:()=>getRedirectResult(auth),logout:()=>signOut(auth),dropUser:()=>window.STAGING?Promise.resolve():deleteUser(auth.currentUser),onUser:cb=>onAuthStateChanged(auth,cb)};
+ const ST=st&&{upload:(path,blob,onp)=>new Promise((res,rej)=>{const tk=uploadBytesResumable(sref(st,path),blob,{contentType:blob.type||undefined,cacheControl:'public,max-age=31536000'});tk.on('state_changed',s=>onp&&s.totalBytes&&onp(s.bytesTransferred/s.totalBytes),rej,async()=>{try{res(await getDownloadURL(tk.snapshot.ref))}catch(e){rej(e)}})}),delUrl:async u=>{if(window.STAGING)return 0;const r=sref(st,u);let n=0;try{n=(await getMetadata(r)).size||0}catch(e){}await deleteObject(r);return n},sweep:async(path,keep)=>{if(window.STAGING)return 0;const l=await listAll(sref(st,path));let left=0;for(const r of l.items)if(keep(r.name))left+=(await getMetadata(r).catch(()=>({}))).size||0;else await deleteObject(r);return left},wipe:async path=>{if(window.STAGING)return;const l=await listAll(sref(st,path));for(const r of l.items)await deleteObject(r)}};
+ window.FBX=(window.Private?Private.wrap:F=>{const d=F.db.doc,no=()=>Promise.reject(Error('private.js'));F.db.doc=p=>({...d(p),set:no,merge:no});F.st=null;return F})({st:ST,db:A,login:()=>signInWithPopup(auth,prov()),loginRedirect:()=>signInWithRedirect(auth,prov()),redirectResult:()=>getRedirectResult(auth),logout:()=>signOut(auth),dropUser:()=>window.STAGING?Promise.resolve():deleteUser(auth.currentUser),onUser:cb=>onAuthStateChanged(auth,cb)});
  window.dispatchEvent(new Event('fbready'));
 }
 </script>
@@ -14231,8 +14281,8 @@ html body #site-nav a:not(.on):not([aria-current]) .site-nav-label{color:#55707e
 #modal .flink[data-acc-all]{display:inline-flex;align-items:center;gap:6px;min-height:var(--hit)}
 .lgn-note .gl-a,.setsheet .gl-a{display:inline-flex;align-items:center;min-height:var(--hit);margin-inline:8px;color:#146c96;font-weight:700;text-decoration:underline;text-underline-offset:3px}.setsheet .gl-a{margin:0}
 html body .settings-links a.set-act{display:flex;align-items:center;box-sizing:border-box;color:inherit;text-decoration:none}
-.consent-gate{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px;border:2px solid var(--line);border-radius:var(--r-surface);text-align:center}.consent-gate p{margin:0;color:var(--mut)}.consent-gate .tg{width:100%;max-width:420px;box-sizing:border-box;text-align:start}.student-kept{margin:0 0 20px}.student-kept .row{justify-content:center}.consent-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e7f4fc;color:#146c96}.consent-ic svg{width:30px;height:30px}
-[data-consent-form],.student-data-row .flink{display:inline-flex!important;align-items:center;gap:6px;min-height:var(--hit)}
+.stu-move{display:flex;flex-wrap:wrap;gap:0 20px}.stu-move .flink,#modal .flink[data-xfer-save]{display:inline-flex;align-items:center;gap:6px;min-height:var(--hit)}.snote.stu-here{margin-bottom:4px}
+.student-data-row .flink{display:inline-flex!important;align-items:center;gap:6px;min-height:var(--hit)}
 .tg input:not(:checked)+i{background:#8fa3af}
 .st-cred{min-height:var(--hit);padding:6px 14px;border:0;background:none;color:inherit;opacity:.8;font:inherit;font-size:var(--fs-note);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .aac-urgent{margin:14px 0 0;text-align:center;font-weight:700;color:var(--ink)}
