@@ -2313,7 +2313,7 @@ function swapWin(scrim, after){
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 /* reading aloud: the same clear Hebrew voice as the rest of the site (on the site's own address),
    and the best Hebrew voice of the device anywhere else. Pictures and symbols are never read out. */
-const SAY_KEY = 'AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M', SAY_CLOUD = /(^|\.)gesher-ronaramon\.github\.io$/.test(location.hostname);
+const SAY_KEY = 'AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M', SAY_CLOUD = /(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
 /* words the voice tends to misread: niqqud is added for the voice only, the slide text stays as it is */
 const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק'],['משחקים','מִשְׂחָקִים'],['משחק','מִשְׂחָק'],['כל הכבוד','כׇּל הַכָּבוֹד'],['עוד','עוֹד'],['כן','כֵּן'],['לא','לֹא'],
   ['היום','הַיּוֹם'],['יום','יוֹם'],['מי','מִי'],['כאן','כָּאן'],['פה','פֹּה'],['מרגיש','מַרְגִּישׁ'],['מרגישה','מַרְגִּישָׁה'],['מרגישים','מַרְגִּישִׁים'],['מזג האוויר','מֶזֶג הָאֲוִיר'],

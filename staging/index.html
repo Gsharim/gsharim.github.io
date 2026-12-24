@@ -3690,7 +3690,7 @@ function webSay(t,lang='he',retry){try{
  setTimeout(()=>{try{if(!speechSynthesis.speaking&&!speechSynthesis.pending)speechSynthesis.resume()}catch(e){}},300)
 }catch(e){speechFail('ההקראה לא עובדת כרגע')}}
 /* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
-const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)gesher-ronaramon\.github\.io$/.test(location.hostname);
+const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
 const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'}};
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
