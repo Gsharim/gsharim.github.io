@@ -1267,6 +1267,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <script src="../a11y.js"></script>
 <script src="../legal.js"></script>
 <script src="../private.js"></script>
+<script src="../sync.js"></script>
 <script>
 /* ============================= icons ============================= */
 const IC = {
@@ -5389,7 +5390,7 @@ function saveDeck(quiet){
   if (!LIB.includes(D)) LIB.unshift(D);
   delete D._new; if (CU) D._own = CU.uid; D.updated = Date.now(); persist(); dirty = false; statUI();
   cloudPush(D);
-  if (!quiet) toast(window.CU && !window.CSTG ? 'המצגת נשמרה. שמות ותמונות נשארים רק במחשב הזה' : 'המצגת נשמרה ב"המצגות שלי"');
+  if (!quiet) toast(window.CU && !window.CSTG ? 'המצגת נשמרה בחשבון' : 'המצגת נשמרה ב"המצגות שלי"');
 }
 function statUI(){
   const st = document.getElementById('stat'), sv = document.getElementById('saveb');
@@ -7259,7 +7260,7 @@ function moreFields(s, out){
   if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') {
     s.people = s.people || [];
     const lock = document.createElement('div'); lock.className = 'note';
-    lock.textContent = 'התמונות נשמרות רק במחשב הזה, בתוך המצגת. הן לא עולות לאינטרנט ולא נשלחות לשום מקום.';
+    lock.textContent = 'התמונות נשמרות בחשבון שלכם, מוצפנות. כשמשתפים מצגת הן לא נשלחות.';
     H('מי בכיתה', 'לוחצים על התמונה הקטנה כדי לבחור ציור, או על המצלמה כדי לשים תמונה אמיתית. בזמן ההצגה לוחצים על כל מי שהגיע.');
     (s.type === 'staffin' ? ['staff'] : s.type === 'kidsin' ? ['kid'] : ['staff','kid']).forEach(role => {
       const sub = document.createElement('div'); sub.className = 'fsub'; sub.textContent = role === 'staff' ? 'הצוות' : 'התלמידים'; out.push(sub);
@@ -7981,7 +7982,7 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 <script id="fbcfg">window.FB_CONFIG={apiKey:"AIzaSyC3Uc3L-Xc7wSPyoiwThrgRJ7mAw42jO1A",authDomain:"mishakiya-39ed8.firebaseapp.com",projectId:"mishakiya-39ed8",appId:"1:611227716610:web:83ca2c3c553a5525bc2b1b",storageBucket:"mishakiya-39ed8.firebasestorage.app"};</script>
 <script id="cloud">
 /* the teacher's decks also live in their account (like the games), so they open on any computer.
-   Names and photos never leave this device: ../private.js takes them out of every copy on its way to the account and puts them back on the way in. */
+   Names and photos are not in that copy: ../private.js takes them out on the way to the account and puts them back on the way in. ../sync.js brings them to the other devices, closed. */
 var CU = null, CSTG = location.pathname.indexOf('/staging/') === 0, CPH = '\uD83D\uDE42\u200B', cloudWarned = false;
 /* the agreement to the terms (../legal.js) comes before the decks are copied to the account. Not on the phone that serves as a remote */
 function legalFirst(u){ return !window.SiteLegal || document.body.classList.contains('rmtpage') ? Promise.resolve(true) : SiteLegal.check(FBX, u, () => FBX.logout()); }
@@ -8009,9 +8010,13 @@ function cloudDel(d){
   if (!CU || CSTG || !window.FBX || !d) return;
   FBX.db.doc(cloudPath() + '/' + d.id).set({ id:d.id, updated:Date.now(), deleted:true }).catch(cloudFail);
 }
+/* names and photos that have just come from another device take their place in decks that are already here */
+function libHome(){ var ch = false; LIB.forEach(function (d, i) { if (d === D && dirty) return; var h = comeHome(d); if (JSON.stringify(h) !== JSON.stringify(d)) { LIB[i] = h; if (D === d) D = h; ch = true; } }); if (ch) persist(); }
 async function cloudPull(){
   if (!CU || !window.FBX) return;
   await Private.ready; Private.user(CU.uid);
+  if (window.Sync) { var ask = function () { return Sync.start(FBX, me0, { only:true, names:libHome, redraw:function () { if (view === 'home') draw(); } }); }, me0 = CU.uid; /* the names and photos in the decks come first, so the decks open whole */
+    await Promise.race([ask().catch(function () {}), new Promise(function (r) { setTimeout(r, 6000); })]); if (!CU || CU.uid !== me0) return; }
   var snap; try { snap = await FBX.db.collection(cloudPath()).get(); } catch (e) { cloudFail(e); return; }
   var seen = {}, changed = false, me = CU.uid;
   LIB.forEach(function (d, i) { if (d === D && dirty) return; var h = comeHome(d); if (!h._own) { h._own = me; changed = true; } if (JSON.stringify(h) !== JSON.stringify(d)) { LIB[i] = h; if (D === d) D = h; changed = true; } });
@@ -8026,7 +8031,7 @@ async function cloudPull(){
   LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
   if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
 }
-window.addEventListener('fbready', function () { FBX.onUser(function (u) { var was = whoHere(); CU = u || null; AUTHOK = true; try { u ? localStorage.setItem(HK + 'mk_deckme', u.uid) : localStorage.removeItem(HK + 'mk_deckme'); } catch (e) {} if (whoHere() !== was && view === 'home') try { draw(); } catch (e) {} if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) legalFirst(u).then(yes => { if (yes && CU === u) cloudPull(); }); if (signWait) { const w = signWait; signWait = null; w(); } }); });
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { if (!u && window.Sync) Sync.stop(); var was = whoHere(); CU = u || null; AUTHOK = true; try { u ? localStorage.setItem(HK + 'mk_deckme', u.uid) : localStorage.removeItem(HK + 'mk_deckme'); } catch (e) {} if (whoHere() !== was && view === 'home') try { draw(); } catch (e) {} if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) legalFirst(u).then(yes => { if (yes && CU === u) cloudPull(); }); if (signWait) { const w = signWait; signWait = null; w(); } }); });
 /* owner's rule (Dec 23): without an account you can look at decks and present them; making or changing a deck needs signing in */
 var AUTHOK = false, signWait = null;
 function needSign(go, o){
@@ -8077,7 +8082,7 @@ if (cfg && cfg.apiKey) { try {
   window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()), logout:() => signOut(auth),
     listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), e => cb(null, e || true)) };
   if (!window.FBX.st) { let stg = null; try { stg = getStorage(app); } catch (e) {}
-    if (stg) window.FBX.st = { upload:async (path, blob) => { const r = sref(stg, path); await uploadBytes(r, blob, { contentType:blob.type || undefined, cacheControl:'public,max-age=31536000' }); return getDownloadURL(r); }, delUrl:u => deleteObject(sref(stg, u)) }; }
+    if (stg) window.FBX.st = { read:async path => { const r = await fetch(await getDownloadURL(sref(stg, path))); if (!r.ok) throw Error('file ' + r.status); return r.blob(); }, upload:async (path, blob) => { const r = sref(stg, path); await uploadBytes(r, blob, { contentType:blob.type || undefined, cacheControl:'public,max-age=31536000' }); return getDownloadURL(r); }, delUrl:u => deleteObject(sref(stg, u)) }; }
   if (window.Private) Private.wrap(window.FBX); else { const d0 = window.FBX.db.doc, no = () => Promise.reject(Error('private.js')); window.FBX.db.doc = p => Object.assign({}, d0(p), { set:no, merge:no }); window.FBX.st = null; }
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
