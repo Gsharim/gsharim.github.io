@@ -5270,7 +5270,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, playerHTML2 = function(g) {
     const doc = new DOMParser().parseFromString(SRC, "text/html");
     doc.querySelectorAll("script:not(#app)").forEach((s) => s.remove());
-    ["worlds", "polish"].forEach((id) => {
+    ["worlds", "polish", "play-screens", "book"].forEach((id) => {
       const ws = document.getElementById(id);
       if (ws) doc.getElementById("app").before(doc.importNode(ws, true));
     });
@@ -6792,7 +6792,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, applyLook2 = function(pl, g) {
     const th = THEMES[g.theme] || THEMES.fun;
     pl.className = `t-${g.theme} f-${g.font || "rubik"}${g.pattern ? " pat-" + g.pattern : ""}${g.showTitle === false ? " no-title" : ""}${g.showBar === false ? " no-bar" : ""}${document.body.classList.contains("pv") ? " in-pv" : ""}`;
-    const art = BGART[g.bgArt], bg = g.cBg || (art ? art.bg : th.bg), pc = g.cCard || th.pc;
+    const art = BGART[g.bgArt];
+    if ((art || safeSrc(g.bgImg)) && !dark(g.cBg || (art ? art.bg : th.bg)) && g.theme !== "hc") pl.classList.add("on-art");
+    const bg = g.cBg || (art ? art.bg : th.bg), pc = g.cCard || th.pc;
     const ink = g.cInk || (dark(pc) ? dark(th.pc) ? th.ink : "#ffffff" : dark(th.ink) ? th.ink : "#26323a");
     const hink = dark(bg) ? !g.cBg && th.hink ? th.hink : "#ffffff" : g.cInk && dark(g.cInk) ? g.cInk : dark(th.ink) ? th.ink : "#26323a";
     const flat = g.depth === "flat" || g.depth !== "3d" && th.flat;
@@ -6830,11 +6832,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     el.style.transition = "background .3s";
     K.forEach((k, i) => el.style[k] = own[i]);
   }, bubble2 = function(m, ok) {
-    const b = document.createElement("div");
+    document.querySelectorAll("#play>.bub").forEach((x) => x.remove());
+    const b = document.createElement("div"), p = $("#pinw"), a = (p && p.getClientRects().length ? p : $("#play .ph") || $("#play")).getBoundingClientRect(), z = +getComputedStyle(document.documentElement).getPropertyValue("--az") || 1, ms = Math.max(1250, 650 + String(m).length * 60);
     b.className = "bub" + (ok ? " ok" : "");
     b.textContent = m;
+    b.style.setProperty("--bt", (p && p.getClientRects().length ? a.top + a.height / 2 : a.bottom + 30) / z + "px");
+    b.style.animationDuration = ms + "ms";
     $("#play").append(b);
-    setTimeout(() => b.remove(), 1250);
+    if (p) p.classList.add("hush");
+    setTimeout(() => {
+      b.remove();
+      if (p && !$("#play>.bub")) p.classList.remove("hush");
+    }, ms + 50);
   }, prog2 = function() {
     const i = $("#pbar"), n = S.all || S.total;
     i && (i.style.width = (n ? Math.min(100, ((S.off || 0) + S.done) / n * 100) : 0) + "%");
@@ -7369,7 +7378,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       w.className = "win";
       const top = g.sticker ? `<div class="stk">${esc(g.sticker)}</div>` : `<div class="stars">${[0, 1, 2].map((i) => STAR.replace("<svg", `<svg class="${i < n ? "" : "dim"}"`)).join("")}</div>`;
       const rank = S.team ? S.team.map((n2) => [n2, S.pts[n2] || 0]).sort((a, b) => b[1] - a[1]) : null, best = rank && rank[0][1], wins = rank ? rank.filter((r) => r[1] === best).map((r) => r[0]) : [];
-      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button>${(META.students || []).length || g.levels ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}<button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button></div></div>`;
+      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button><button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button>${(META.students || []).length || g.levels ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}</div></div>`;
       $("#play").append(w);
       embedTell("done");
       playFocus2(w.querySelector(".wc"));
@@ -7383,7 +7392,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           c.style.setProperty("--r", Math.random() * 900 - 450 + "deg");
           c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
           c.style.animationDelay = Math.random() * 0.4 + "s";
-          $("#play").append(c);
+          w.prepend(c);
           setTimeout(() => c.remove(), 4200);
         }
       }
@@ -7714,7 +7723,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         b.classList.toggle("up", Math.floor(i / bc) < br - 1);
         pile(b);
       });
-      if (bks.firstElementChild) $("#play").style.setProperty("--bubt", Math.round((shf.getBoundingClientRect().bottom + bks.getBoundingClientRect().top + bh * 0.36) / 2) + "px");
     };
     fit();
     if (window.ResizeObserver) {
