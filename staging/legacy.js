@@ -12144,6 +12144,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   aac.addEventListener("toggle", (e) => {
     if (e.target.matches(".aac-size-control")) requestAnimationFrame(fitBoard2);
   }, true);
+  aac.addEventListener("mousedown", (e) => {
+    if (e.target.closest(".aac-type-options,[data-aac-type-speak]")) e.preventDefault();
+  });
   aac.addEventListener("change", (e) => {
     var _a2;
     if (e.target.matches("[data-aac-type-auto]")) {
