@@ -9,6 +9,7 @@ cp staging/site-menu.js site-menu.js
 cp staging/a11y.js a11y.js
 cp staging/legal.js legal.js
 cp staging/private.js private.js
+cp staging/sync.js sync.js
 mkdir -p legal && cp staging/legal/index.html legal/index.html
 if grep -q 'data-todo>' legal/index.html; then echo "NOTE: legal/index.html still has details to fill in ([data-todo]). They are hidden on the live site: tell the owner."; fi
 cp staging/sw.js sw.js

@@ -1,4 +1,5 @@
-/* What never leaves the teacher's computer, and the gate that makes sure of it.
+/* What never leaves the teacher's computer in the open, and the gate that makes sure of it. It leaves only as closed packets, for the same teacher's
+   other devices (sync.js), or when the teacher chose to share it.
    Shared by index.html and presentations/index.html. sw.js serves the files kept here at the address /_blob/<id>.
    Three parts:
    1. files   - pictures, videos and documents, kept in this browser's own database. In games and boards they are written as /_blob/<id>.
@@ -10,7 +11,7 @@
   var TEST = /^\/staging(\/|$)/.test(location.pathname), NAME = 'gesher-private' + (TEST ? '-stg' : '');
   var DEV = /\/_blob\/([\w-]+)/, DEVALL = /\/_blob\/([\w-]+)/g, MINE = /https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/users%2F([\w-]+)%2Fm%2F([\w.%-]+?)(\?[\w=&%.-]*)?(?=$|["'\\#\s)])/g;
   var MARK = /[\u200B\u200C]{32}/, user = '', opening = null;
-  var hid = {}, back = {}, have = {}, ups = {};
+  var hid = {}, back = {}, whose = {}, have = {}, ups = {};
 
   /* ---------- the database ---------- */
   function open() {
@@ -40,15 +41,23 @@
     run('kv', 'readonly', function (s) { return s.getAll(); }).catch(function () { return []; }),
     run('files', 'readonly', function (s) { return s.getAllKeys(); }).catch(function () { return []; })
   ]).then(function (r) {
-    r[0].forEach(function (x) { if (x.id.indexOf('names:') === 0) byUser[x.id.slice(6)] = x.v || []; if (x.id.indexOf('h:') === 0) { hid[x.id.slice(2)] = x.v; back[x.owner + '\n' + x.v] = x.id.slice(2); } if (x.id === 'ups') ups = x.v || {}; });
+    r[0].forEach(function (x) { if (x.id.indexOf('names:') === 0) byUser[x.id.slice(6)] = x.v || []; if (x.id.indexOf('h:') === 0) { hid[x.id.slice(2)] = x.v; whose[x.id.slice(2)] = x.owner || ''; back[x.owner + '\n' + x.v] = x.id.slice(2); } if (x.id === 'ups') ups = x.v || {}; });
     r[1].forEach(function (k) { have[k] = 1; });
   });
 
   /* ---------- files ---------- */
-  function put(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { return '/_blob/' + id; }, function (e) { delete have[id]; throw e; }); }
+  function put(id, blob) { return arrive(id, blob).then(function (r) { hint(); return r; }); }
+  function arrive(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { return '/_blob/' + id; }, function (e) { delete have[id]; throw e; }); }
   function add(blob) { return put(rnd(), blob); }
   function get(id) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { return r ? r.blob : null; }, function () { return null; }); }
-  function del(id) { delete have[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }).catch(function () {}); }
+  /* deleted by the teacher: sync.js takes it off the account and the other devices too */
+  function del(id) { var u = user; delete have[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }).catch(function () {}).then(function () { return u ? goneQ = goneQ.then(function () { return kv('gone:' + u); }).then(function (g) { g = g || {}; g[id] = 1; return kvPut('gone:' + u, g); }).catch(function () {}) : 0; }).then(hint); }
+  var goneQ = Promise.resolve();
+  function ungone(u, ids) { return goneQ = goneQ.then(function () { return kv('gone:' + u); }).then(function (g) { g = g || {}; ids.forEach(function (i) { delete g[i]; }); return kvPut('gone:' + u, g); }).catch(function () {}); }
+  /* deleted on another device, before t */
+  function drop(id, t) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!r || r.at > t) return; delete have[id]; delete urls[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }); }).catch(function () {}); }
+  function list() { return run('files', 'readonly', function (s) { return s.getAll(); }).then(function (l) { return l.filter(mine).map(function (x) { return { id: x.id, size: x.blob.size, type: x.type, at: x.at || 0 }; }); }); }
+  function hint() { if (window.Private && window.Private.onchange) window.Private.onchange(); }
   function bytes(u) { var m = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(u); if (!m) return null; var raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), b = new Uint8Array(raw.length), i; for (i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return new Blob([b], { type: m[1] }); }
   /* a picture written inside a game becomes a file here, and the game keeps only its address. The same picture always gets the same address */
   function fromData(u) { var c = u.indexOf('#') > 0 ? u.slice(u.indexOf('#')) : '', b = c ? u.slice(0, u.indexOf('#')) : u, id = 'd' + hash(b); if (!have[id]) { try { put(id, bytes(b)).catch(function () {}); } catch (e) { return ''; } } return '/_blob/' + id + c; }
@@ -72,9 +81,12 @@
   function hide(v, label) {
     if (typeof v !== 'string' || !v || MARK.test(v)) return v;
     var k = user + '\n' + v, id = back[k], i, a;
-    if (!id) { a = new Uint8Array(4); window.crypto.getRandomValues(a); id = ''; for (i = 0; i < 32; i++) id += (a[i >> 3] >> (i & 7)) & 1 ? '\u200C' : '\u200B'; hid[id] = v; back[k] = id; keep(); kvPut('h:' + id, v).catch(function () {}); }
+    if (!id) { a = new Uint8Array(4); window.crypto.getRandomValues(a); id = ''; for (i = 0; i < 32; i++) id += (a[i >> 3] >> (i & 7)) & 1 ? '\u200C' : '\u200B'; hid[id] = v; back[k] = id; whose[id] = user; keep(); kvPut('h:' + id, v).then(hint, function () {}); }
     return label + id;
   }
+  /* the hidden words of this teacher, and those that came from another device */
+  function hidden() { var r = {}, k; for (k in hid) if (!whose[k] || whose[k] === user) r[k] = hid[k]; return r; }
+  function adopt(m) { return Promise.all(Object.keys(m).map(function (id) { hid[id] = m[id]; whose[id] = user; if (!back[user + '\n' + m[id]]) back[user + '\n' + m[id]] = id; return kvPut('h:' + id, m[id]).catch(function () {}); })); }
   function show(o) { return walk(o, function (v) { var m = MARK.exec(v); return m && Object.prototype.hasOwnProperty.call(hid, m[0]) ? hid[m[0]] : v; }); }
   function plain(o) { return walk(o, function (v) { return v.replace(/[\u200B\u200C]{32}/g, ''); }); }
 
@@ -133,6 +145,7 @@
     if (p[0] === 'data') {
       if (p[1] === 'users' && p.length === 4) return o && o.type ? V(game(o)) : null;
       if (p[3] !== 'lists') return null;
+      if (/^safe(stg|key)?$/.test(p[4])) { var at = sealed.indexOf(o); if (at < 0) return null; sealed.splice(at, 1); return o; } /* only what was closed here, by the functions below */
       if (p[4] === 'meta') return V(meta(o));
       if (p[4] === 'boardparts') return typeof o.data === 'string' ? { board: o.board, order: o.order, data: JSON.stringify(V(dataOut(JSON.parse(o.data)))) } : null;
       if (p[4] === 'decks') { if (o.deleted) return o; var raw = JSON.parse(o.deck), who = peopleOf(raw); return { id: o.id, updated: o.updated, name: V(o.name, who), deck: JSON.stringify(V(deck(raw), who)) }; }
@@ -154,7 +167,7 @@
       if (merge) r.merge = function (o) { return go(merge, o); };
       return r;
     };
-    if (F.st && F.st.upload) { var up = F.st.upload; F.st.upload = function (path, blob, onp, why) { return why === 'share' ? (TEST ? Promise.resolve(URL.createObjectURL(blob)) : up(path, blob, onp)) : Promise.reject(Error('stays on this computer')); }; }
+    if (F.st && F.st.upload) { var up = F.st.upload; F.st.upload = function (path, blob, onp, why) { if (why === 'sealed') { var at = sealed.indexOf(blob); if (at < 0) return Promise.reject(Error('open')); sealed.splice(at, 1); return up(path, blob, onp); } return why === 'share' ? (TEST ? Promise.resolve(URL.createObjectURL(blob)) : up(path, blob, onp)) : Promise.reject(Error('stays on this computer')); }; }
     return F;
   }
 
@@ -182,6 +195,27 @@
     return Promise.all(gone.map(function (id) { var url = ups[id].url; return Promise.resolve(F.st && F.st.delUrl ? F.st.delUrl(url) : Promise.reject()).then(function () { delete ups[id]; }, function () {}); })).then(upSave); }); }
   function shared() { return Object.keys(ups).map(function (k) { return ups[k].url; }); }
 
+  /* ---------- closed packets for the teacher's other devices (sync.js) ---------- */
+  var sealed = [], CHUNK = 4194304;
+  function newKey(raw) { var o = { k: raw || b64(crypto.getRandomValues(new Uint8Array(32))) }; sealed.push(o); return o; }
+  function openKey(raw) { return crypto.subtle.importKey('raw', un64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']).then(function (k) { k = { aes: k, raw: raw }; return k; }); }
+  function shut(K, data, name) { var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(name) }, K.aes, data).then(function (x) { var r = new Uint8Array(12 + x.byteLength); r.set(iv); r.set(new Uint8Array(x), 12); return r; }); }
+  function unshut(K, a, name) { a = new Uint8Array(a); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.slice(0, 12), additionalData: new TextEncoder().encode(name) }, K.aes, a.slice(12)); }
+  function long64(a) { var s = '', i; for (i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
+  function lock(K, text, name) { return shut(K, new TextEncoder().encode(text), name).then(function (a) { closed = long64(a); return closed; }); }
+  function unlock(K, s, name) { return unshut(K, un64(s), name).then(function (x) { return new TextDecoder().decode(x); }); }
+  /* a packet may go up only if its letters came out of lock() */
+  var closed = '';
+  function packet(s) { if (!s || closed.indexOf(s) < 0) throw Error('open'); var o = { d: s }; sealed.push(o); return o; }
+  function packetHead(m) { for (var k in m) if (!/^[a-z0-9]{1,40}$/.test(k) || !/^[a-f0-9]{12}$/.test(m[k][0]) || typeof m[k][1] !== 'number') throw Error('open'); var o = { r: m }; sealed.push(o); return o; }
+  function tag(K, text) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(K.raw + '\n' + text)).then(function (x) { return [].map.call(new Uint8Array(x).slice(0, 10), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+  /* a file is closed in pieces of 4MB, so a video does not have to fit in memory at once */
+  function lockFile(K, blob, name) { var n = Math.max(1, Math.ceil(blob.size / CHUNK)), out = [], i = 0;
+    function next() { if (i === n) { var b = new Blob(out, { type: 'application/octet-stream' }); sealed.push(b); return b; } var j = i++; return buf(blob.slice(j * CHUNK, (j + 1) * CHUNK)).then(function (x) { return shut(K, x, name + '/' + j + '/' + n); }).then(function (x) { out.push(new Blob([x])); return next(); }); } return Promise.resolve().then(next); }
+  function unlockFile(K, blob, name, type) { var S = CHUNK + 28, n = Math.max(1, Math.ceil(blob.size / S)), out = [], i = 0;
+    function next() { if (i === n) return new Blob(out, { type: type || '' }); var j = i++; return buf(blob.slice(j * S, (j + 1) * S)).then(function (x) { return unshut(K, x, name + '/' + j + '/' + n); }).then(function (x) { out.push(new Blob([x])); return next(); }); } return Promise.resolve().then(next); }
+  function keysOf(pre) { return run('kv', 'readonly', function (s) { return s.getAllKeys(); }).then(function (l) { return l.filter(function (k) { return k.indexOf(pre) === 0; }).map(function (k) { return k.slice(pre.length); }); }, function () { return []; }); }
+
   /* ---------- the file that moves everything to another computer: a line that lists the parts, then the parts ---------- */
   function mine(x) { return !x.owner || x.owner === user; }
   function key(pw, salt) { return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 310000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }); }
@@ -204,26 +238,29 @@
     var K = null, h, rd = function (b) { return K ? buf(b).then(function (x) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(x, 0, 12) }, K, new Uint8Array(x, 12)); }) : buf(b); };
     return head(file).then(function (x) { h = x; return h.salt ? key(pw || '', un64(h.salt)) : null; }).then(function (k) { K = k; return rd(file.slice(h.at, h.at + h.main)); }).then(function (a) {
       var m = JSON.parse(new TextDecoder().decode(a)), at = h.at + h.main;
-      m.hidden.forEach(function (x) { hid[x[0]] = x[1]; back[user + '\n' + x[1]] = x[0]; });
+      m.hidden.forEach(function (x) { hid[x[0]] = x[1]; whose[x[0]] = user; back[user + '\n' + x[1]] = x[0]; });
       return m.hidden.reduce(function (p, x) { return p.then(function () { return kvPut('h:' + x[0], x[1]); }); }, Promise.resolve()).then(function () {
         return m.files.reduce(function (p, f) { return p.then(function () { var b = file.slice(at, at + f.size); at += f.size; return rd(b); }).then(function (x) { return put(f.id, new Blob([x], { type: f.type })); }); }, Promise.resolve());
       }).then(function () { return m.data; });
     });
   }
-  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; have = {}; byUser[user] = []; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
+  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; whose = {}; have = {}; byUser[user] = []; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
 
-  /* ---------- showing a file when the service worker is not there yet, and a quiet sign when the file is on another computer ---------- */
+  /* ---------- showing a file when the service worker is not there yet, and a quiet sign when the file has not arrived from another device ---------- */
   var AWAY = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#eef4f8"/><g fill="none" stroke="#6d8594" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="30" width="68" height="46" rx="6"/><path d="M50 90h20M60 76v14M38 66l14-14 10 10 6-6 12 12"/></g></svg>'), urls = {};
-  function url(id) { return urls[id] ? Promise.resolve(urls[id]) : get(id).then(function (b) { return b ? (urls[id] = URL.createObjectURL(b)) : ''; }); }
+  function url(id) { return urls[id] ? Promise.resolve(urls[id]) : get(id).then(function (b) { return b || (window.Sync ? Sync.file(id) : null); }).then(function (b) { return b ? (urls[id] = URL.createObjectURL(b)) : ''; }); }
   document.addEventListener('error', function (e) {
     var t = e.target, m = t && t.getAttribute && /^(IMG|VIDEO)$/.test(t.tagName) && DEV.exec(t.getAttribute('src') || ''); if (!m || t._dev === m[1]) return; t._dev = m[1];
     e.stopImmediatePropagation();
-    url(m[1]).then(function (u) { if (u) t.src = u; else if (t.tagName === 'IMG') { t.src = AWAY; t.title = 'התמונה שמורה במחשב אחר'; } });
+    url(m[1]).then(function (u) { if (u) t.src = u; else if (t.tagName === 'IMG') { t.src = AWAY; t.title = 'התמונה עוד לא הגיעה למכשיר הזה'; away.push([t, m[1]]); } else away.push([t, m[1]]); });
   }, true);
+  var away = [];
+  function retry() { var l = away; away = []; l.forEach(function (x) { if (x[0].isConnected === false) return; url(x[1]).then(function (u) { if (u) { x[0].src = u; x[0].removeAttribute('title'); } else away.push(x); }); }); }
   var net = window.fetch;
-  if (net) window.fetch = function (a, o) { var m = typeof a === 'string' && /^(https?:\/\/[^\/]+)?\/_blob\/([\w-]+)/.exec(a); return m && (!m[1] || m[1] === location.origin) ? get(m[2]).then(function (b) { return b ? new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : new Response('', { status: 404 }); }) : net.call(window, a, o); };
+  if (net) window.fetch = function (a, o) { var m = typeof a === 'string' && /^(https?:\/\/[^\/]+)?\/_blob\/([\w-]+)/.exec(a); return m && (!m[1] || m[1] === location.origin) ? get(m[2]).then(function (b) { return b || (window.Sync ? Sync.file(m[2]) : null); }).then(function (b) { return b ? new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : new Response('', { status: 404 }); }) : net.call(window, a, o); };
 
   window.Private = { names: names, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
     kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut,
-    wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe };
+    wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe,
+    hash: hash, rnd: rnd, arrive: arrive, drop: drop, list: list, ungone: ungone, hidden: hidden, adopt: adopt, keysOf: keysOf, newKey: newKey, openKey: openKey, lock: lock, unlock: unlock, packet: packet, packetHead: packetHead, tag: tag, lockFile: lockFile, unlockFile: unlockFile, retry: retry, nameList: function () { return byUser[user] || []; }, onchange: null };
 })();

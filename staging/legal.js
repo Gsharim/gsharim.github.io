@@ -4,7 +4,7 @@
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
   'use strict';
-  var V = '2026-12-25';
+  var V = '2026-12-25-2';
   var TEST = /^\/staging(\/|$)/.test(location.pathname), P = !window.STAGING && TEST ? 'stg:' : '';
   var me = document.currentScript && document.currentScript.src || '', ROOT = me ? me.replace(/legal\.js.*$/, '') : '/';
   var MAIL = { service_id: 'service_6okjoih', template_id: 'template_barzqac', user_id: 'KNbe0MnyJapu7akXI' };
@@ -70,7 +70,7 @@
   function ok(uid) { return get('mk_terms:' + uid) === V; }
   function gate(name, yes, no) {
     var d = dialog('<h2>לפני שממשיכים</h2><p>שני דברים שחשוב לדעת. מאשרים אותם פעם אחת.</p><ul>' +
-      '<li>' + ico('<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>') + 'פרטי תלמידים וקבצים אישיים נשמרים רק במחשב שלכם, ולא מגיעים אלינו. השמירה עליהם באחריותכם.</li>' +
+      '<li>' + ico('<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/><path d="m9 12 2 2 4-4"/>') + 'פרטי תלמידים וקבצים אישיים נשמרים בחשבון שלכם, מוצפנים, ומופיעים בכל מכשיר. באחריותכם לקבל את אישור ההורים.</li>' +
       '<li>' + ico('<path d="M12 16V5M8 9l4-4 4 4M5 19h14"/>') + 'מעלים ומשתפים רק מה שמותר לנו להשתמש&nbsp;בו.</li></ul>' +
       '<div class="gl-links">' + link('privacy', 'מדיניות הפרטיות') + link('terms', 'תנאי השימוש') + '</div>' +
       sw('קראתי, ואני מסכים או מסכימה לתנאי השימוש ולמדיניות הפרטיות') +
