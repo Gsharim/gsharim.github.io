@@ -16,6 +16,7 @@ for name in FILES:
     s = s.replace(r'/(^|\.)gesher-ronaramon\.github\.io$/.test(location.hostname)', r'/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname)')
     # links to pages follow the site; pictures under vendor/ stay at the old address, where saved games look for them
     s = re.sub(r"https://gesher-ronaramon\.github\.io/(?=['\"])", 'https://gsharim.github.io/', s)
+    s = s.replace('>gesher-ronaramon.github.io/legal<', '>gsharim.github.io/legal<')
     if s != old:
         f.write_text(s, encoding='utf-8')
         print(name)

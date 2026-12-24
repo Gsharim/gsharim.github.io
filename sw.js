@@ -4,13 +4,13 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 1;
+var VERSION = 2;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
-var FIRST = ['./', 'site-menu.js', 'a11y.js', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+var FIRST = ['./', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -72,8 +72,33 @@ function upic(e, url) {
   }).catch(function () { return fetch(e.request); });
 }
 
+/* files that stay on this computer (private.js keeps them). Nothing here goes to the network. A video is read in pieces */
+var PRIVATE = 'gesher-private' + (TEST ? '-stg' : '');
+function own(id, range) {
+  return new Promise(function (ok) {
+    var q = indexedDB.open(PRIVATE);
+    q.onupgradeneeded = function () { q.transaction.abort(); };
+    q.onerror = function () { ok(null); };
+    q.onsuccess = function () {
+      var d = q.result, g; d.onversionchange = function () { d.close(); };
+      try { g = d.transaction('files').objectStore('files').get(id); } catch (e) { d.close(); return ok(null); }
+      g.onsuccess = function () { d.close(); ok(g.result ? g.result.blob : null); }; g.onerror = function () { d.close(); ok(null); };
+    };
+  }).then(function (b) {
+    if (!b) return new Response('', { status: 404 });
+    var h = { 'Content-Type': b.type || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" }, m = /bytes=(\d*)-(\d*)/.exec(range || '');
+    if (!m) { h['Content-Length'] = b.size; return new Response(b, { headers: h }); }
+    var from = m[1] ? +m[1] : Math.max(0, b.size - +m[2]), to = m[1] && m[2] ? Math.min(+m[2], b.size - 1) : b.size - 1;
+    if (from > to) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + b.size } });
+    h['Content-Range'] = 'bytes ' + from + '-' + to + '/' + b.size; h['Content-Length'] = to - from + 1;
+    return new Response(b.slice(from, to + 1, b.type), { status: 206, headers: h });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
-  var r = e.request; if (r.method !== 'GET' || r.headers.get('range')) return;
+  var r = e.request, dev = new RegExp('^' + self.location.origin + '/_blob/([\\w-]+)').exec(r.url);
+  if (dev) { e.respondWith(own(dev[1], r.headers.get('range'))); return; }
+  if (r.method !== 'GET' || r.headers.get('range')) return;
   var u = new URL(r.url);
   if (u.origin === self.location.origin) {
     if (!TEST && /\/staging\//.test(u.pathname)) return;

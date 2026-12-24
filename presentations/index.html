@@ -536,7 +536,7 @@ button{font:inherit;color:inherit}
 .slogo img{width:40px;height:40px}
 .slogo small{font-size:.62em;font-weight:700;opacity:.65;margin-inline-start:6px}
 .snav{display:flex;gap:4px;justify-self:center}
-.snav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border-radius:12px;color:#66808e;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
+.snav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border-radius:12px;color:#55707e;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
 .snav a svg{width:24px;height:24px;transition:transform .2s}
 .snav a:hover{background:#f0f6fa}.snav a:hover svg{transform:translateY(-2px)}
 .snav a.on{background:#e7f4fc;color:#146c96;font-weight:800}
@@ -894,7 +894,7 @@ button{font:inherit;color:inherit}
 .shead .slogo img{width:40px;height:40px;flex:none}
 .shead .slogo small{font-size:13.64px;font-weight:700;color:#2f3a40;opacity:1;margin:0}
 .shead .snav{display:flex;gap:4px;justify-self:center}
-.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;min-height:0;padding:10px 14px;box-sizing:border-box;border-radius:12px;color:#66808e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;background:transparent;transition:background .18s,color .18s}
+.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;min-height:0;padding:10px 14px;box-sizing:border-box;border-radius:12px;color:#55707e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;background:transparent;transition:background .18s,color .18s}
 .shead .snav a:hover{background:#f2f7fa;color:#3f5a68}
 .shead .snav a.on{background:#e7f4fc;color:#146c96;font-weight:600}
 .shead .site-nav-icon{display:grid;width:25px;height:25px}
@@ -1265,6 +1265,8 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <div class="app" id="app"></div>
 <script src="../site-menu.js"></script>
 <script src="../a11y.js"></script>
+<script src="../legal.js"></script>
+<script src="../private.js"></script>
 <script>
 /* ============================= icons ============================= */
 const IC = {
@@ -2340,6 +2342,7 @@ function sayWeb(t){
   } catch(e){}
 }
 async function sayCloud(t, my){
+  if (window.Private && Private.named(t)) throw Error('name'); /* read by the device */
   let url = sayMem.get(t);
   if (!url) {
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + SAY_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' },
@@ -2360,6 +2363,14 @@ function say(t, asked){
   hushSay(); const my = saySeq, spoken = sayFix(clean);
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
+}
+/* a pupil's name is read by the voice of the device. Only where there is no Hebrew voice does its first word go to the cloud voice */
+function sayName(n){
+  const t = sayClean(n); if (!t) return;
+  HKIT.caption(t); /* a name never goes to the cloud voice: with no Hebrew voice on the device it is only shown */
+  if (!sayVoice()) return;
+  if (present && pMuted() || vOff()) return;
+  hushSay(); sayWeb(sayFix(t));
 }
 const isOff = () => navigator.onLine === false;
 function toast(t, act){ /* announced to a screen reader too */
@@ -2822,9 +2833,14 @@ function popMenu(btn, list){
     if (e.key === 'Escape') { e.stopPropagation(); m.remove(); btn.focus(); } };
   addEventListener('scroll', function off(){ m.remove(); removeEventListener('scroll', off, true); }, true);
 }
+/* one computer, several teachers: each sees only their own decks. After signing out the decks stay, with "ילד 1" in place of the names.
+   mk_deckme: the last account here, so it is right at once, and also without internet */
+function whoHere(){ if (window.CU) return CU.uid; try { return window.AUTHOK && window.FBX ? '' : localStorage.getItem(HK + 'mk_deckme'); } catch (e) { return null; } }
+function myDecks(){ const me = whoHere(); return LIB.filter(d => !me || !d._own || d._own === me); }
+function deckSeen(d){ return whoHere() === '' && d._own ? Private.deck(d, true) : d; }
 function deckCard(d, i){
   const c = document.createElement('article'); c.className = 'dcard';
-  c.tabIndex = 0; c.setAttribute('role', 'button');
+  c.tabIndex = 0; c.setAttribute('role', 'group');
   c.setAttribute('aria-label', 'פתיחת המצגת ' + d.name + ', ' + d.slides.length + ' שקופיות');
   c.style.animationDelay = (i * 35) + 'ms';
   c.onkeydown = e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDeck(d); } };
@@ -2837,7 +2853,7 @@ function deckCard(d, i){
   const nm = document.createElement('b'); nm.textContent = d.name; gb.appendChild(nm);
   const sub = document.createElement('i'); sub.textContent = 'עודכן ' + when(d.updated); gb.appendChild(sub);
   const pl = document.createElement('button'); pl.className = 'dplay'; pl.innerHTML = ic('play') + 'להציג'; pl.setAttribute('aria-label', 'להציג את ' + d.name);
-  pl.onclick = e => { e.stopPropagation(); if (window.FBX && !CU) return presentTemp(JSON.parse(JSON.stringify(d))); openDeck(d); present = true; pIdx = 0; drawPresent(); };
+  pl.onclick = e => { e.stopPropagation(); if (window.FBX && !CU) return presentTemp(JSON.parse(JSON.stringify(deckSeen(d)))); openDeck(d); present = true; pIdx = 0; drawPresent(); };
   gb.appendChild(pl);
   c.appendChild(gb);
   /* one button on the card: pressing the card edits, the green button presents, and everything rarer waits behind the three dots */
@@ -2847,7 +2863,7 @@ function deckCard(d, i){
     ['pen', 'לשנות', () => openDeck(d)],
     ['copy', 'לשכפל', () => { const n = JSON.parse(JSON.stringify(d)); n.id = uid(); n.updated = Date.now();
       n.name = d.name + ' – עותק'; LIB.unshift(fix(n)); persist(); draw(); toast('שוכפל'); }],
-    ['printer', 'להדפיס', () => printDeck(d)],
+    ['printer', 'להדפיס', () => printDeck(deckSeen(d))],
     ['share', 'לשתף בקהילת המורים', () => shareDeck(d)], null,
     ['trash', 'למחוק', () => confirmBox({
       title: 'למחוק את המצגת “' + d.name + '”?',
@@ -2865,7 +2881,7 @@ function tplCard(t, ti){
   b.style.setProperty('--c', TPLC[t.th] || '#1cb0f6');
   b.style.animationDelay = (ti * 45) + 'ms';
   b.setAttribute('aria-label', 'תבנית ' + t.n + ', ' + slides.length + ' שקופיות. פתיחת תצוגה מקדימה');
-  const fan = document.createElement('span'); fan.className = 'fan';
+  const fan = document.createElement('span'); fan.className = 'fan'; fan.inert = true;
   [[slides[2] || slides[1], 's0'], [slides[1] || slides[0], 's1'], [slides[0], 's2']].forEach(([sl, cls]) => {
     const box = document.createElement('span'); box.className = 's ' + cls; fan.appendChild(box); miniInto(box, sl, t.th); });
   const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = slides.length + ' שקופיות'; fan.appendChild(cnt);
@@ -2999,7 +3015,7 @@ function homeEl(part){
     hero.querySelector('#totpl').onclick = () => goTab('tpl');
     h.appendChild(hero);
 
-    const mine = LIB.slice().sort((a, b) => b.updated - a.updated);
+    const mine = myDecks().sort((a, b) => b.updated - a.updated);
     /* same as the other rows: the "all" pill shows only when the row runs past the screen, over the fade */
     if (mine.length) w.appendChild(strip('המצגות שלי', mine.slice(0, 12).map(deckCard), 'כל המצגות שלי', () => goTab('mine')));
     else {
@@ -3017,7 +3033,7 @@ function homeEl(part){
     const hero = tabHero('המצגות שלי', 'כל מה שיצרתם, מוכן לשיעור הבא.', MINE_ART, '#d9f3be',
       '<button class="pri hb" id="new"><span class="bigplus">＋</span>מצגת חדשה</button>');
     hero.querySelector('#new').onclick = () => openWizard(); h.appendChild(hero);
-    if (!LIB.length) {
+    if (!myDecks().length) {
       const o = document.createElement('div'); o.className = 'onbw';
       o.innerHTML = '<h3 class="onbh">איך מתחילים?</h3><p class="onbp">כל מה שתיצרו יופיע כאן.</p><div class="onb">' +
         '<button data-o="tpl"><span class="oi" style="background:#ce82ff">' + ic('layout') + '</span><b>מתבנית מוכנה</b><span>' + TPL.length + ' מצגות מוכנות לפי נושאים, מציגים או מתאימים לכיתה.</span></button>' +
@@ -3026,10 +3042,10 @@ function homeEl(part){
       o.querySelector('[data-o="new"]').onclick = () => openWizard();
       w.appendChild(o);
     } else {
-      if (LIB.length > 8) { const head = document.createElement('div'); head.className = 'thead';
+      if (myDecks().length > 8) { const head = document.createElement('div'); head.className = 'thead';
         head.innerHTML = '<label class="search tsearch">' + ic('search') + '<input id="ms" placeholder="חיפוש מצגת" aria-label="חיפוש מצגת"></label>'; w.appendChild(head); }
       const g = document.createElement('div'); g.className = 'decks g4';
-      LIB.slice().sort((a, b) => b.updated - a.updated).forEach((d, i) => { const c = deckCard(d, i); c.dataset.n = d.name; g.appendChild(c); });
+      myDecks().sort((a, b) => b.updated - a.updated).forEach((d, i) => { const c = deckCard(d, i); c.dataset.n = d.name; g.appendChild(c); });
       w.appendChild(g);
       const ms = w.querySelector('#ms');
       if (ms) ms.oninput = () => g.querySelectorAll('.dcard').forEach(c => { c.hidden = !c.dataset.n.includes(ms.value.trim()); });
@@ -4197,7 +4213,7 @@ function commAsTpl(c){
 }
 function commCardEl(c, i){
   const t = commAsTpl(c), mine = window.CU && c.uid === window.CU.uid;
-  const card = document.createElement('article'); card.className = 'dcard ccard'; card.tabIndex = 0; card.setAttribute('role', 'button');
+  const card = document.createElement('article'); card.className = 'dcard ccard'; card.tabIndex = 0; card.setAttribute('role', 'group');
   card.style.animationDelay = (i * 35) + 'ms'; card.setAttribute('aria-label', 'מצגת מהקהילה: ' + t.n);
   const slides = t.mk(); const pv = document.createElement('div'); pv.className = 'pv';
   pv.innerHTML = '<div class="gov"><span>' + slides.length + ' שקופיות</span><span class="sp"></span></div>'; card.appendChild(pv);
@@ -4207,8 +4223,13 @@ function commCardEl(c, i){
   if (mine) { const acts = document.createElement('div'); acts.className = 'dacts'; pv.appendChild(acts);
     const x = document.createElement('button'); x.innerHTML = ic('trash'); x.title = 'להסיר מהקהילה'; x.setAttribute('aria-label', 'להסיר מהקהילה: ' + t.n);
     x.onclick = e => { e.stopPropagation(); confirmBox({ title:'להסיר את "' + t.n + '" מהקהילה?', text:'המצגת שלכם נשארת אצלכם. מורים שכבר שמרו עותק ישמרו אותו.', yes:'להסיר',
-      ok:async () => { try { await FBX.db.doc('community/' + c.id).delete(); COMMD = COMMD.filter(z => z !== c); draw(); toast('הוסר מהקהילה'); } catch (er) { toast('ההסרה לא הצליחה. נסו שוב'); } } }); };
+      ok:async () => { try { await FBX.db.doc('community/' + c.id).delete(); Private.unshare(FBX, 'comm:' + c.id).catch(() => {}); COMMD = COMMD.filter(z => z !== c); draw(); toast('הוסר מהקהילה'); } catch (er) { toast('ההסרה לא הצליחה. נסו שוב'); } } }); };
     acts.appendChild(x); }
+  else if (window.SiteLegal) { const acts = document.createElement('div'); acts.className = 'dacts'; pv.appendChild(acts);
+    const f = document.createElement('button'); f.title = 'דיווח על תוכן'; f.setAttribute('aria-label', 'דיווח על ' + t.n);
+    f.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4.5L18 13H5"/></svg>';
+    f.onclick = e => { e.stopPropagation(); SiteLegal.report({ id:c.id, title:t.n, kind:'deck', author:c.author && c.author.name, user:window.CU, toast }); };
+    acts.appendChild(f); }
   card.appendChild(gb);
   if (slides[0]) miniInto(pv, slides[0], t.th);
   card.onclick = () => openTemplate(t);
@@ -4219,7 +4240,7 @@ let CQ = '', CC = '';
 function commTab(h, w){
   const hero = tabHero('מהקהילה', 'מצגות שמורים אחרים שיתפו. מציגים, או שומרים עותק ומתאימים לכיתה.', TPL_ART, '#ffe1c2',
     '<button class="pri hb" id="shr">' + ic('share') + 'לשתף מצגת שלי</button>');
-  hero.querySelector('#shr').onclick = () => { const mine = LIB.filter(d => !d._new); if (!mine.length) return toast('עוד אין לכם מצגת שמורה לשתף'); pickToShare(mine); };
+  hero.querySelector('#shr').onclick = () => { const mine = myDecks().filter(d => !d._new); if (!mine.length) return toast('עוד אין לכם מצגת שמורה לשתף'); pickToShare(mine); };
   h.appendChild(hero);
   const head = document.createElement('div'); head.className = 'thead cthead';
   head.innerHTML = '<label class="search tsearch">' + ic('search') + '<input id="cq" placeholder="חיפוש בקהילה" aria-label="חיפוש בקהילה" value="' + esc(CQ) + '"></label>' +
@@ -4248,63 +4269,48 @@ function pickToShare(list){
     b.onclick = () => shut(scrim, () => shareDeck(d)); g.appendChild(b); });
   m.querySelector('#x').onclick = () => shut(scrim);
 }
-/* a shared deck: photos of people never leave this computer (the emoji that was there comes back);
+/* a shared deck: photos and names of people never leave this computer (the emoji that was there comes back, and "ילד 1" for a name);
    every other picture goes with it, uploaded once to the sharer's storage and kept there as a link */
-const PEOPLE_T = { class:1, staffin:1, kidsin:1, guest:1 }, UPKEY = 'gesher-slides-up';
-function picHash(str){ let h = 5381, g = 52711; for (let i = 0; i < str.length; i += 7) { const c = str.charCodeAt(i); h = (h * 33) ^ c; g = (g * 31) ^ c; } return (h >>> 0).toString(36) + (g >>> 0).toString(36) + str.length.toString(36); }
-function dataBlob(u){ const m = /^data:([^;,]+)(;base64)?,(.*)$/.exec(u); if (!m) return null;
-  const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return new Blob([b], { type:m[1] }); }
-function noPeople(o){ /* who-is-here photos and a guest's photo go back to an emoji */
-  const isD = v => typeof v === 'string' && /^data:image\//.test(v);
-  (o.slides || []).forEach(sl => { if (!PEOPLE_T[sl.type]) return;
-    (sl.people || []).forEach(q => { delete q.img; if (isD(q.e)) q.e = q.r === 'staff' ? '👩‍🏫' : '🙂'; });
-    ['emoji', 'e', 'img', 'pic'].forEach(k => { if (isD(sl[k])) sl[k] = '🙋'; }); });
-  return o; }
-async function sharePics(o, onp){ /* returns { o, fail } with every remaining data picture turned into a link */
-  let up = {}; try { up = JSON.parse(localStorage.getItem(UPKEY) || '{}'); } catch (e) {}
-  const todo = new Map(); let fail = 0;
-  const walk = v => { if (typeof v === 'string') { if (/^data:image\//.test(v)) todo.set(v.split('#')[0], 1); return; }
-    if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
-  walk(o.slides); let n = 0;
-  for (const u of todo.keys()) { const h = picHash(u);
-    if (!up[h]) { try { if (!window.FBX || !FBX.st || !window.CU) throw Error('no storage'); const b = dataBlob(u);
-        up[h] = await FBX.st.upload('users/' + window.CU.uid + '/m/deck-' + h + '.' + (/png/.test(b.type) ? 'png' : 'jpg'), b);
-        try { localStorage.setItem(UPKEY, JSON.stringify(up)); } catch (e) {} } catch (e) { fail++; } }
-    n++; if (onp) onp(n, todo.size); }
-  const swap = v => { if (typeof v === 'string') { if (!/^data:image\//.test(v)) return v; const i = v.indexOf('#'), base = i < 0 ? v : v.slice(0, i), url = up[picHash(base)]; return url ? url + (i < 0 ? '' : v.slice(i)) : CPH; }
-    if (Array.isArray(v)) return v.map(swap); if (v && typeof v === 'object') { const r = {}; for (const k in v) r[k] = swap(v[k]); return r; } return v; };
-  return { o:swap(o), fail }; }
+const PEOPLE_T = { class:1, staffin:1, kidsin:1, guest:1, wheel:1, month:1 };
 function shareDeck(d){
   if (isOff()) return toast('שיתוף בקהילה צריך אינטרנט. המצגת שמורה, ואפשר לשתף כשיש חיבור');
   if (!window.CU) { confirmBox({ title:'צריך להתחבר כדי לשתף', text:'מתחברים בעמוד הבית של האתר, וחוזרים לכאן. המצגות שלכם לא ייעלמו.', yes:'לעמוד הבית', no:'לא עכשיו', ok:() => { location.href = '../'; } }); return; }
-  const hasPhotos = /data:image\//.test(JSON.stringify(d.slides));
+  const isDev = v => typeof v === 'string' && /^(data:image\/|\/_blob\/)/.test(v), left = new Set(); let hasPhotos = false;
+  Private.walk(d.slides, v => { if (isDev(v)) hasPhotos = true; return v; }); Private.walk(Private.deck({ slides:d.slides }, true), v => { if (isDev(v)) left.add(v.split('#')[0]); return v; });
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const m = document.createElement('div'); m.className = 'modal shmod'; scrim.appendChild(m); document.body.appendChild(scrim);
   wireDialog(scrim, m, 'שיתוף בקהילת המורים'); scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
-  m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>מורים אחרים יוכלו להציג אותה ולשמור עותק. המצגת שלכם לא משתנה.</p></div><span style="flex-grow:1"></span>' +
+  m.innerHTML = '<div class="mhead"><div><h2>שיתוף בקהילת המורים</h2><p>כל מי שנכנס לאתר יוכל לראות אותה, עם השם והתמונה שלכם, ולשמור עותק.</p></div><span style="flex-grow:1"></span>' +
     '<button class="b iconbtn" id="x" aria-label="סגירה">' + ic('close') + '</button></div>' +
     '<div class="shbody"><div class="shpv"></div><div class="shf">' +
     '<div class="shrow"><div><label class="fh" for="sht">שם המצגת בקהילה</label><input class="inp" id="sht" maxlength="60" value="' + esc(d.name) + '"></div>' +
     '<div><label class="fh" for="shc">נושא</label><select class="inp shsel" id="shc"><option value="">בוחרים נושא</option>' + CTOPICS.map(([k, n, e]) => '<option value="' + k + '">' + e + ' ' + n + '</option>').join('') + '</select></div></div>' +
     '<label class="fh" for="shd">כמה מילים עליה (לא חובה)</label><input class="inp" id="shd" maxlength="140" placeholder="למשל: מפגש בוקר לגן, עם שירים ומזג אוויר">' +
-    (hasPhotos ? '<p class="shnote">' + ic('person') + 'התמונות של התלמידים והצוות נשארות רק אצלכם, ובמקומן יופיע האימוג׳י שהיה שם. כל שאר התמונות יוצאות עם המצגת.</p>' : '') +
+    (d.slides.some(s => PEOPLE_T[s.type]) ? '<p class="shnote">' + ic('person') + 'שמות ותמונות של ילדים וצוות, שמות על גלגל וימי הולדת נשארים רק אצלכם. במקומם יופיעו ״ילד 1״ ואימוג׳י. שאר הטקסט יוצא עם המצגת, אז בודקים שאין בו שמות.</p>' : '') +
+    (left.size ? '<div class="swrow shoath"><span class="swl">לצרף את התמונות שלי<small>' + (left.size === 1 ? 'תמונה אחת תעלה' : left.size + ' תמונות יעלו') + ' לאתר, וכולם יראו אותן. בלעדיהן יופיע אימוג׳י</small></span><button type="button" class="sw" id="pics" role="switch" aria-checked="false" aria-label="לצרף את התמונות שלי"><i></i></button></div>' : '') +
+    '<div class="swrow shoath"><span class="swl">מותר לשתף את זה<small>התוכן שלי או שיש לי רשות, ואין בו שמות, תמונות או פרטים של תלמידים</small></span><button type="button" class="sw" id="oath" role="switch" aria-checked="false" aria-label="מותר לשתף: התוכן שלי או שיש לי רשות, ואין בו פרטים של תלמידים"><i></i></button></div>' +
     '<p class="shst" role="status"></p><button class="pri" id="go">' + ic('share') + 'לשתף</button></div></div>';
   miniInto(m.querySelector('.shpv'), d.slides[0], d.theme, d.style || {});
   let topic = d.kind === 'morning' ? 'morning' : '';
   const sel = m.querySelector('#shc'); sel.value = topic; sel.onchange = () => { topic = sel.value; sel.classList.toggle('empty', !topic); }; sel.classList.toggle('empty', !topic);
+  const oath = m.querySelector('#oath'); oath.onclick = () => { const y = oath.classList.toggle('on'); oath.setAttribute('aria-checked', y); m.querySelector('.shst').textContent = ''; };
+  const pics = m.querySelector('#pics'); if (pics) pics.onclick = () => pics.setAttribute('aria-checked', pics.classList.toggle('on'));
   m.querySelector('#x').onclick = () => shut(scrim);
   m.querySelector('#go').onclick = async () => {
     const st = m.querySelector('.shst'), title = m.querySelector('#sht').value.trim();
     if (!title) { st.textContent = 'כותבים שם למצגת.'; return m.querySelector('#sht').focus(); }
     if (!topic) { st.textContent = 'בוחרים נושא, כדי שמורים ימצאו אותה.'; return sel.focus(); }
+    if (!oath.classList.contains('on')) { st.textContent = 'מדליקים את האישור כדי לשתף.'; return oath.focus(); }
     const go0 = m.querySelector('#go'); go0.disabled = true;
-    const base = noPeople(JSON.parse(JSON.stringify({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides })));
-    const sp = await sharePics(base, (k, n) => { st.textContent = 'מעלים את התמונות של המצגת… ' + k + ' מתוך ' + n; });
+    const id = 'deck-' + d.id + '-' + window.CU.uid.slice(0, 6), by = 'comm:' + id, withPics = !!pics && pics.classList.contains('on');
+    let base = Private.deck({ name:title, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides }, true);
+    if (!withPics) base = Private.walk(base, v => isDev(v) ? CPH : v);
+    try { if (withPics && !FBX.st) throw 0; await Private.unshare(FBX, by); base = await Private.share(FBX, window.CU.uid, base, by, withPics, (k, n) => { st.textContent = 'מעלים את התמונות של המצגת… ' + k + ' מתוך ' + n; }); }
+    catch (e) { go0.disabled = false; st.textContent = 'התמונות לא עלו. בודקים את החיבור ומנסים שוב.'; return; }
     go0.disabled = false;
-    if (sp.fail) { st.textContent = sp.fail === 1 ? 'תמונה אחת לא עלתה. בודקים את החיבור ומנסים שוב.' : sp.fail + ' תמונות לא עלו. בודקים את החיבור ומנסים שוב.'; return; }
-    const deck = JSON.stringify(cloudStrip(sp.o));
+    const deck = JSON.stringify(cloudStrip(base));
     if (deck.length > 900000) { st.textContent = 'המצגת גדולה מדי לשיתוף. אפשר לשתף עותק עם פחות שקופיות.'; return; }
-    const id = 'deck-' + d.id + '-' + window.CU.uid.slice(0, 6), now = Date.now();
+    const now = Date.now();
     const post = { id, resourceType:'deck', kind:'resource', title, uid:window.CU.uid, author:{ name:window.CU.displayName || 'מורה', photo:window.CU.photoURL || '' },
       ccat:topic, cdesc:m.querySelector('#shd').value.trim(), cdate:now, cupd:now, slides:d.slides.length, deck };
     const go = m.querySelector('#go'); go.disabled = true; st.textContent = 'משתפים…';
@@ -4316,7 +4322,7 @@ function shareDeck(d){
 }
 /* ?share=1 opens "which deck to share?" (the community page links here) */
 (function () { if (new URLSearchParams(location.search).get('share') !== '1') return;
-  setTimeout(() => { const mine = (typeof LIB !== 'undefined' ? LIB : []).filter(d => !d._new);
+  setTimeout(() => { const mine = myDecks().filter(d => !d._new);
     if (!mine.length) toast('עוד אין לכם מצגת שמורה לשתף. יוצרים מצגת ושומרים אותה, ואז משתפים'); else pickToShare(mine); }, 400); })();
 /* a link to one shared deck: /presentations/?deck=<id> */
 (function () { const q = new URLSearchParams(location.search).get('deck'); if (!q) return;
@@ -5105,6 +5111,7 @@ function remoteState(end){
   FBX.db.doc(remoteDoc('state')).set({ code:RMT.code, t:Date.now(), live:!end && !!present, at:pIdx, of:D ? D.slides.length : 0, name:D ? D.name : '',
     title:s ? String(s.title || (TYPES[s.type] || {}).n || '').slice(0, 60) : '', auto:pAuto, paused:autoPause,
     list:D ? D.slides.map(x => String(x.title || (TYPES[x.type] || {}).n || '').slice(0, 40)) : [] }).catch(() => { if (!RMT.warned) { RMT.warned = true; toast('השלט בטלפון לא הצליח להתחבר לחשבון. אפשר להמשיך להציג כרגיל'); } });
+  if (end) FBX.db.doc(remoteDoc('state')).set({ code:RMT.code, t:Date.now(), live:false, at:0, of:0, name:'', title:'', list:[] }).catch(() => {});
   if (end) { try { RMT.stop && RMT.stop(); } catch (e) {} RMT.on = false; }
 }
 function loadQR(cb){ if (window.QRCode) return cb();
@@ -5380,9 +5387,9 @@ function redo(){ if (!R.length) return toast('אין מה להחזיר'); U.push
 function saveDeck(quiet){
   if (!D) return;
   if (!LIB.includes(D)) LIB.unshift(D);
-  delete D._new; D.updated = Date.now(); persist(); dirty = false; statUI();
+  delete D._new; if (CU) D._own = CU.uid; D.updated = Date.now(); persist(); dirty = false; statUI();
   cloudPush(D);
-  if (!quiet) toast(window.CU && !window.CSTG ? 'המצגת נשמרה ב"המצגות שלי" ובחשבון שלך' : 'המצגת נשמרה ב"המצגות שלי"');
+  if (!quiet) toast(window.CU && !window.CSTG ? 'המצגת נשמרה. שמות ותמונות נשארים רק במחשב הזה' : 'המצגת נשמרה ב"המצגות שלי"');
 }
 function statUI(){
   const st = document.getElementById('stat'), sv = document.getElementById('saveb');
@@ -5916,7 +5923,7 @@ const PIC_EMO = {
   'חגים':'🍯 דבש|🍏 תפוח בדבש|🕎 חנוכייה|🍩 סופגנייה|🎭 מסכה|🍷 יין|🫓 מצה|🇮🇱 דגל|🌾 חיטה|🕯️ נר|🌴 לולב|🍋 אתרוג'
 };
 const PICS = []; for (const [c, v] of Object.entries(PIC_EMO)) for (const x of v.split('|')) { const i = x.indexOf(' '); PICS.push({ e:x.slice(0, i), n:x.slice(i + 1), c }); }
-const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)(#c=[0-9.,]+)?$/.test(v);
+const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|\/_blob\/[\w\-]+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)(#c=[0-9.,]+)?$/.test(v);
 /* the site's own storage ("האחסון שלי"): the same library the games use, kept in this browser and synced by the site */
 const MDB = location.pathname.indexOf('/staging/') === 0 ? 'mishakiya-stg' : 'mishakiya';
 function mdb(){
@@ -6004,6 +6011,7 @@ const SYMS = []; for (const [c, v] of Object.entries(SYMSRC)) for (const x of v.
 const SYM_CREDIT = 'סמלים: סרחיו פלאו, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון CC BY-NC-SA';
 const symCache = new Map();
 async function symSearch(q){
+  if (window.Private && Private.named(q)) return [];
   if (symCache.has(q)) return symCache.get(q);
   try { const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(q));
     if (r.status === 404) { symCache.set(q, []); return []; } if (!r.ok) return null;
@@ -6047,19 +6055,37 @@ function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(S
 /* the symbols the teacher starred: the same list as in the rest of the site. The site keeps it in meta/main (symFav) and syncs it;
    from here only meta/symfav is written, never the main record, and the newer of the two wins */
 let SYMFAV = { t:0, list:[] };
+let MEDFAV = { t:0, list:[] };   /* files of the storage: only their ids, never a picture or a name. mediaFav there, meta/mediafav here */
+let EMOFAV = { t:0, list:[] };   /* the same for emoji: {e, n}, in emoFav there and meta/emofav here */
 async function symFavLoad(){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
   return new Promise(res => { try { const q = d.transaction('meta').objectStore('meta').getAll();
-    q.onsuccess = () => { const by = k => (q.result || []).find(x => x.id === k) || {}; [by('main').symFav, by('symfav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > SYMFAV.t) SYMFAV = { t:x.t, list:x.list }; }); res(); };
+    q.onsuccess = () => { const by = k => (q.result || []).find(x => x.id === k) || {}; [by('main').symFav, by('symfav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > SYMFAV.t) SYMFAV = { t:x.t, list:x.list }; });
+      [by('main').emoFav, by('emofav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > EMOFAV.t) EMOFAV = { t:x.t, list:x.list }; });
+      [by('main').mediaFav, by('mediafav')].forEach(x => { if (x && Array.isArray(x.list) && (x.t || 0) > MEDFAV.t) MEDFAV = { t:x.t, list:x.list }; }); res(); };
     q.onerror = () => res(); } catch (e) { res(); } });
 }
-async function symFavPut(list){
-  SYMFAV = { t:Date.now(), list };
+function symFavPut(list){ SYMFAV = { t:Date.now(), list }; return favWrite('symfav', SYMFAV); }
+function emoFavPut(list){ EMOFAV = { t:Date.now(), list }; return favWrite('emofav', EMOFAV); }
+function medFavPut(list){ MEDFAV = { t:Date.now(), list }; return favWrite('mediafav', MEDFAV); }
+async function favWrite(id, F){
   const d = await mdb(); if (!d || !d.objectStoreNames.contains('meta')) return;
-  try { d.transaction('meta', 'readwrite').objectStore('meta').put({ id:'symfav', t:SYMFAV.t, list }); } catch (e) {}
+  try { d.transaction('meta', 'readwrite').objectStore('meta').put({ id, t:F.t, list:F.list }); } catch (e) {}
 }
 const symFavs = () => SYMFAV.list.filter(x => x && /^\d+$/.test(String(x.id)));   /* the site's own composite symbols are not drawn here */
+const emoFavs = () => EMOFAV.list.filter(x => x && x.e), isEmoFav = e => EMOFAV.list.some(x => x.e === e);
 const isSymFav = id => SYMFAV.list.some(x => String(x.id) === String(id));
+/* holding a picture stars it, without choosing it. Returns a check: was the press that just ended such a hold */
+function favHold(G, favToggle){
+  let hold = 0, held = false, from = null;
+  const drop = () => { clearTimeout(hold); hold = 0; const p = G.querySelector('.symw.press'); if (p) p.classList.remove('press'); };
+  G.onpointerdown = e => { held = false; drop(); const b = e.target.closest('[data-sid]'); if (!b || e.button || !e.isPrimary) return; from = [e.clientX, e.clientY]; b.parentNode.classList.add('press');
+    hold = setTimeout(() => { drop(); if (!b.isConnected) return; held = true; if (navigator.vibrate) navigator.vibrate(15); favToggle(b); }, 550); };
+  G.onpointermove = e => { if (hold && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) drop(); };
+  G.onpointerup = G.onpointercancel = G.onpointerleave = drop;
+  G.oncontextmenu = e => { if ((hold || held) && e.target.closest('[data-sid]')) e.preventDefault(); };
+  return () => { const was = held; held = false; return was; };
+}
 let picTab = 'emo', stFolder = '';
 const PTABS = [['up','האחסון שלי'],['emo','אימוג׳ים'],['sym','סמלים']];
 function openPic(o){
@@ -6132,6 +6158,22 @@ function openPic(o){
             catch (er) { toast('האתר הזה לא מאפשר להעתיק את התמונה. שומרים אותה במחשב ומעלים מכאן'); } }); };
         p.querySelector('button').focus(); });
       let items = [], fresh = new Set();
+      /* starred files come first, above everything, also those that are inside folders */
+      let favAll = false;
+      const stBtn = (m, i) => { const on = MEDFAV.list.includes(m.id), n = esc(m.name || 'תמונה'); return '<div class="symw"><button class="pk st' + (fresh.has(m.id) ? ' rv' : '') + '" style="--i:' + i + '" data-v="' + m.img + '" data-sid="' + esc(m.id) + '" title="' + esc(m.name || '') + '" aria-label="' + n + '"><img src="' + m.img + '" alt="" loading="lazy" draggable="false"><small>' + esc(m.name || '') + '</small></button>' +
+        '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + esc(m.id) + '" aria-pressed="' + on + '" aria-label="' + n + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
+      const favIn = () => { const L = MEDFAV.list.map(id => items.find(m => m.id === id)).filter(Boolean), cut = !favAll && L.length > 10;
+        return L.length ? '<h4>המועדפים שלי</h4><div class="pgr stg">' + (cut ? L.slice(0, 8) : L).map(stBtn).join('') + '</div>' + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') + '<h4>כל התמונות</h4>' : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על תמונה ואז על הכוכב, והיא תחכה לכם כאן.</span></p>'; };
+      const favPaint = anchor => { const box = G.querySelector('.symfavs'), at = anchor && anchor.isConnected && !(box && box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
+        if (box) box.innerHTML = favIn();
+        G.querySelectorAll('[data-symfav]').forEach(b => { const on = MEDFAV.list.includes(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
+        if (at === null) return; const off = () => anchor.getBoundingClientRect().top - at; B.scrollTop += off();
+        if (off() > 1) { G.style.paddingBottom = (parseFloat(G.style.paddingBottom) || 0) + off() + 'px'; B.scrollTop += off(); } };   /* a short list has no room to scroll: make some */
+      const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = MEDFAV.list, on = !was.includes(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
+        medFavPut(on ? [id, ...was] : was.filter(x => x !== id)); favPaint(b);
+        if (foc && inRow) (G.querySelector('.symfavs [data-sid]') || I).focus({ preventScroll:true });
+        toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { medFavPut(was); favPaint(); }]); };
+      const wasHold = favHold(G, favToggle);
       const paintS = () => {
         const fs = [...new Set(items.map(m => m.folder || 'כללי').concat(extraF))].sort((a, b) => a === 'כללי' ? -1 : b === 'כללי' ? 1 : a.localeCompare(b, 'he'));
         if (stFolder && !fs.includes(stFolder)) stFolder = '';
@@ -6139,10 +6181,10 @@ function openPic(o){
         const t = q.trim(), L = items.filter(m => (!stFolder || (m.folder || 'כללי') === stFolder) && (!t || (m.name || '').includes(t)));
         if (!items.length) { G.innerHTML = '<label class="picdrop stempty"><input type="file" accept="image/*" multiple hidden>' + ic('image') + '<b>האחסון עוד ריק</b><span>מעלים לכאן תמונות מהמחשב, ואז בוחרים מהן. אפשר גם לגרור לכאן.</span></label>';
           G.querySelector('input').onchange = e => take(e.target.files); return; }
-        G.innerHTML = L.length ? '<div class="pgr stg">' + L.map((m, i) => '<button class="pk st' + (fresh.has(m.id) ? ' rv' : '') + '" style="--i:' + i + '" data-v="' + m.img + '" title="' + esc(m.name || '') + '" aria-label="' + esc(m.name || 'תמונה') + '"><img src="' + m.img + '" alt="" loading="lazy"><small>' + esc(m.name || '') + '</small></button>').join('') + '</div>'
+        G.innerHTML = L.length ? (stFolder || t ? '' : '<div class="symfavs">' + favIn() + '</div>') + '<div class="pgr stg">' + L.map(stBtn).join('') + '</div>'
           : '<p class="picnone">לא נמצאה תמונה בשם הזה.</p>';
         fresh.clear(); };
-      const load = async () => { items = await mediaList(); paintS(); };
+      const load = async () => { [items] = await Promise.all([mediaList(), symFavLoad()]); paintS(); };
       const take = async files => {
         const L = [...(files || [])].filter(f => /^image\//.test(f.type)).slice(0, 20); if (!L.length) return;
         G.insertAdjacentHTML('afterbegin', '<p class="picnone">מעלים לאחסון…</p>');
@@ -6155,7 +6197,9 @@ function openPic(o){
       I.oninput = () => { q = I.value; paintS(); };
       up.onchange = () => { take(up.files); up.value = ''; };
       F.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { stFolder = b.dataset.f; paintS(); } };
-      G.onclick = markClick; G.ondblclick = bigView;
+      G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; }
+        const s = e.target.closest('[data-symfav]'); if (s) return favToggle(s.parentNode.querySelector('[data-sid]')); if (e.target.closest('[data-sid]') && wasHold()) return; markClick(e); };
+      G.ondblclick = e => { if (!e.target.closest('[data-symfav]')) bigView(e); };
       B.ondragover = e => { e.preventDefault(); B.classList.add('over'); }; B.ondragleave = e => { if (!B.contains(e.relatedTarget)) B.classList.remove('over'); };
       B.ondrop = e => { e.preventDefault(); B.classList.remove('over'); take(e.dataTransfer.files); };
       G.innerHTML = '<p class="picnone">פותחים את האחסון…</p>'; load(); setTimeout(() => I.focus(), 60);
@@ -6165,34 +6209,30 @@ function openPic(o){
       (picTab === 'sym' ? '<p class="symcredit">' + SYM_CREDIT + '</p>' : '');
     const G = B.querySelector('.picgrid'), I = B.querySelector('input');
     const sec = (n, html) => '<section><h4>' + esc(n) + '</h4><div class="pgr">' + html + '</div></section>';
-    const emoBtn = x => '<button class="pk" data-v="' + x.e + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><span>' + x.e + '</span></button>';
+    /* on a starred emoji the star is only a mark; it can be pressed when the emoji is chosen, pointed at or focused */
+    const emoBtn = x => { const on = isEmoFav(x.e); return '<div class="symw emow"><button class="pk" data-v="' + esc(x.e) + '" data-sid="' + esc(x.e) + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><span>' + esc(x.e) + '</span></button>' +
+      '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + esc(x.e) + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
+    const emo = picTab === 'emo', favBtn = x => emo ? emoBtn(x) : symBtn(x), favList = () => emo ? emoFavs() : symFavs(), isFav = id => emo ? isEmoFav(id) : isSymFav(id), favPut = L => emo ? emoFavPut(L) : symFavPut(L);
     const symBtn = x => { const on = isSymFav(x.id); return '<div class="symw"><button class="pk sym" data-v="' + symURL(x.id) + '" data-sid="' + x.id + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><img src="' + symURL(x.id) + '" alt="" loading="lazy" draggable="false" onerror="this.closest(\'.symw\').hidden=true"><small>' + esc(x.n) + '</small></button>' +
       '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + x.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
-    /* favourites: always first in the symbols tab */
+    /* favourites: always first in the emoji tab and in the symbols tab */
     let favAll = false;
-    const favIn = () => { const L = symFavs(), two = Math.max(6, 2 * Math.floor((G.clientWidth + 6) / 98)), cut = !favAll && L.length > two;
-      return L.length ? sec('המועדפים שלי', (cut ? L.slice(0, two) : L).map(symBtn).join('')) + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על סמל ואז על הכוכב, והוא יחכה לכם כאן.</span></p>'; };
+    const favIn = () => { const L = favList(), two = Math.max(6, 2 * Math.floor((G.clientWidth + 6) / (emo ? 72 : 98))), cut = !favAll && L.length > two;
+      return L.length ? sec('המועדפים שלי', (cut ? L.slice(0, two) : L).map(favBtn).join('')) + (cut ? '<button type="button" class="b symfav-all" data-favall>כל המועדפים (' + L.length + ')</button>' : '') : '<p class="symfav-tip">' + ic('star') + '<span>לוחצים על ' + (emo ? 'אימוג׳י' : 'סמל') + ' ואז על הכוכב, והוא יחכה לכם כאן.</span></p>'; };
     const favBox = () => '<div class="symfavs">' + favIn() + '</div>';
     const favPaint = anchor => { const box = G.querySelector('.symfavs'), at = anchor && anchor.isConnected && !(box && box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
       if (box) box.innerHTML = favIn();
-      G.querySelectorAll('[data-symfav]').forEach(b => { const on = isSymFav(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
+      G.querySelectorAll('[data-symfav]').forEach(b => { const on = isFav(b.dataset.symfav); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'הסרה מהמועדפים' : 'שמירה במועדפים'; });
       if (at !== null) B.scrollTop += anchor.getBoundingClientRect().top - at; };
-    const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = SYMFAV.list, on = !isSymFav(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
-      symFavPut(on ? [{ id:+id, n }, ...was] : was.filter(x => String(x.id) !== id)); favPaint(b);
+    const favToggle = b => { const id = b.dataset.sid, n = b.getAttribute('aria-label'), was = (emo ? EMOFAV : SYMFAV).list, on = !isFav(id), inRow = !!b.closest('.symfavs'), foc = b.parentNode.contains(document.activeElement);
+      favPut(on ? [emo ? { e:id, n } : { id:+id, n }, ...was] : was.filter(x => String(emo ? x.e : x.id) !== id)); favPaint(b);
       if (foc && inRow) { const nx = G.querySelector('.symfavs [data-symfav]') || I; nx.focus({ preventScroll:true }); }
-      toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { symFavPut(was); favPaint(); }]); };
-    /* holding a symbol stars it, without choosing it */
-    let hold = 0, held = false, from = null;
-    const drop = () => { clearTimeout(hold); hold = 0; const p = G.querySelector('.symw.press'); if (p) p.classList.remove('press'); };
-    G.onpointerdown = e => { held = false; drop(); const b = e.target.closest('[data-sid]'); if (!b || e.button || !e.isPrimary) return; from = [e.clientX, e.clientY]; b.parentNode.classList.add('press');
-      hold = setTimeout(() => { drop(); if (!b.isConnected) return; held = true; if (navigator.vibrate) navigator.vibrate(15); favToggle(b); }, 550); };
-    G.onpointermove = e => { if (hold && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) drop(); };
-    G.onpointerup = G.onpointercancel = G.onpointerleave = drop;
-    G.oncontextmenu = e => { if ((hold || held) && e.target.closest('[data-sid]')) e.preventDefault(); };
+      toast(on ? '"' + n + '" נשמר במועדפים' : '"' + n + '" הוסר מהמועדפים', ['ביטול', () => { favPut(was); favPaint(); }]); };
+    const wasHold = favHold(G, favToggle);
     async function paint(){
       const t = q.trim(), my = ++seq;
       if (picTab === 'emo') {
-        if (!t) G.innerHTML = Object.keys(PIC_EMO).map(c => sec(c, PICS.filter(x => x.c === c).map(emoBtn).join(''))).join('');
+        if (!t) G.innerHTML = favBox() + Object.keys(PIC_EMO).map(c => sec(c, PICS.filter(x => x.c === c).map(emoBtn).join(''))).join('');
         else { const L = PICS.filter(x => x.n.includes(t)); G.innerHTML = L.length ? sec('תוצאות', L.map(emoBtn).join('')) : '<p class="picnone">לא נמצא. נסו מילה אחרת, או לשונית "סמלים".</p>'; }
         return;
       }
@@ -6227,9 +6267,9 @@ function openPic(o){
       G.innerHTML = all.length ? sec('תוצאות', all.map(symBtn).join('')) : '<p class="picnone">' + (found ? 'לא נמצא סמל. נסו מילה קצרה או אחרת.' : 'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.') + '</p>';
     }
     I.oninput = () => { q = I.value; paint(); };
-    G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; } const st = e.target.closest('[data-symfav]'); if (st) return favToggle(st.parentNode.querySelector('[data-sid]')); if (held) { held = false; return; } markClick(e); };
+    G.onclick = e => { if (e.target.closest('[data-favall]')) { favAll = true; favPaint(); const f = G.querySelector('.symfavs [data-sid]'); if (f) f.focus({ preventScroll:true }); return; } const st = e.target.closest('[data-symfav]'); if (st) return favToggle(st.parentNode.querySelector('[data-sid]')); if (e.target.closest('[data-sid]') && wasHold()) return; markClick(e); };
     G.ondblclick = e => { if (!e.target.closest('[data-symfav]')) bigView(e); };
-    paint(); if (picTab === 'sym') { const t0 = SYMFAV.t; symFavLoad().then(() => { if (SYMFAV.t !== t0 && G.isConnected) favPaint(); }); } setTimeout(() => I.focus(), 60);
+    paint(); { const F = () => (emo ? EMOFAV : SYMFAV).t, t0 = F(); symFavLoad().then(() => { if (F() !== t0 && G.isConnected) favPaint(); }); } setTimeout(() => I.focus(), 60);
   }
   body();
 }
@@ -6440,7 +6480,7 @@ function renderClass(C, s, th, live0, wrap){
       c.innerHTML = av(p) + '<span class="pn" style="font-size:' + (big > 90 ? 21 : 18) + 'px">' + esc(p.n || '') + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
         c.onclick = () => { const here = c.classList.toggle('here'); c.classList.toggle('away', !here); c.setAttribute('aria-pressed', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
+          if (here) { sayName(p.n); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
     const lt = (s.lay || {})[C.children.length]; g.dataset.big = big; g._fit = t => pplFit(g, t);
@@ -6454,7 +6494,7 @@ function renderClass(C, s, th, live0, wrap){
         (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
-          if (here) { say(p.n || ''); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
+          if (here) { sayName(p.n); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
         r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.click(); } }; }
       L.appendChild(r); });
     C.appendChild(L);
@@ -7416,7 +7456,7 @@ async function hLogin(){
   if (isOff()) return toast('כדי להתחבר צריך אינטרנט');
   if (!window.FBX || !FBX.login) { location.href = '../'; return; }
   hLogging = true; hAcct();
-  try { await FBX.login(); let n = 0; while (!window.CU && n++ < 30) await new Promise(r => setTimeout(r, 100)); if (window.CU) toast('התחברתם. המצגות נשמרות בחשבון'); }
+  try { await FBX.login(); let n = 0; while (!window.CU && n++ < 30) await new Promise(r => setTimeout(r, 100)); if (window.CU) toast('התחברתם. המצגות נשמרות בחשבון, בלי שמות ותמונות'); }
   catch (e) { if (!/cancel|closed/i.test(String(e && e.code))) { if (/popup-blocked/.test(String(e && e.code)) && FBX.loginRedirect) { try { await FBX.loginRedirect(); } catch (e2) {} } else toast('ההתחברות לא הצליחה. אפשר לנסות שוב'); } }
   hLogging = false; hAcct();
 }
@@ -7426,7 +7466,7 @@ function hAcctMenu(){
   m = document.createElement('div'); m.id = 'amenu'; m.setAttribute('role', 'menu');
   const nm = CU ? (CU.displayName || 'החשבון שלי') : '', ph = CU && /^https:\/\//.test(CU.photoURL || '') ? CU.photoURL.replace(/"/g, '%22') : '';
   m.innerHTML = (CU ? '<div class="amh">' + (ph ? '<img class="acm-av pic" src="' + ph + '" alt="" referrerpolicy="no-referrer">' : '<span class="acm-av">' + esc(nm[0] || '✓') + '</span>') + '<div><b>' + esc(nm) + '</b><span>' + esc(CU.email || '') + '</span></div></div>'
-      : '<div class="amh"><span class="av gw">' + HG_LOGO + '</span><div><b>אורח</b><span>ההתחברות שומרת את המצגות בענן</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">' + HG_LOGO + '</span>התחברות עם Google</button>') +
+      : '<div class="amh"><span class="av gw">' + HG_LOGO + '</span><div><b>אורח</b><span>ההתחברות שומרת את המצגות בחשבון</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">' + HG_LOGO + '</span>התחברות עם Google</button>') +
     '<div class="amsec"><a role="menuitem" class="ami" href="../#site-home" data-amset><span class="aoi">' + hic('gear') + '</span>הגדרות האתר</a><button role="menuitem" class="ami" data-amhelp><span class="aoi">' + hic('chat') + '</span>עזרה ויצירת קשר</button></div>' +
     (CU && FBX.logout ? '<button role="menuitem" class="ami aout" data-aout><span class="aoi">' + hic('out') + '</span>התנתקות</button>' : '');
   document.body.appendChild(m);
@@ -7435,7 +7475,7 @@ function hAcctMenu(){
   m.onclick = e => {
     if (e.target.closest('[data-amli]')) { m.remove(); hLogin(); }
     else if (e.target.closest('[data-amhelp]')) { m.remove(); const f = document.querySelector('.site-feedback'); if (f) f.click(); }
-    else if (e.target.closest('[data-aout]')) { m.remove(); FBX.logout().then(() => { window.CU = null; hAcct(); toast('התנתקתם. המצגות נשארות גם במכשיר הזה'); }).catch(() => toast('ההתנתקות לא הצליחה')); }
+    else if (e.target.closest('[data-aout]')) { m.remove(); try { sessionStorage.setItem('mk_out', '1'); } catch (e) {} location.href = '../'; } /* one sign-out window for the whole site: it asks what to do with the details on this computer */
   };
   setTimeout(() => { const off = e => { if (!e.target.closest('#amenu,#acct')) { m.remove(); document.removeEventListener('click', off); } }; document.addEventListener('click', off); }, 0);
 }
@@ -7941,12 +7981,17 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 <script id="fbcfg">window.FB_CONFIG={apiKey:"AIzaSyC3Uc3L-Xc7wSPyoiwThrgRJ7mAw42jO1A",authDomain:"mishakiya-39ed8.firebaseapp.com",projectId:"mishakiya-39ed8",appId:"1:611227716610:web:83ca2c3c553a5525bc2b1b",storageBucket:"mishakiya-39ed8.firebasestorage.app"};</script>
 <script id="cloud">
 /* the teacher's decks also live in their account (like the games), so they open on any computer.
-   Photos of students and staff never leave this device: in the cloud copy they become a placeholder, and the local photo is kept. */
+   Names and photos never leave this device: ../private.js takes them out of every copy on its way to the account and puts them back on the way in. */
 var CU = null, CSTG = location.pathname.indexOf('/staging/') === 0, CPH = '\uD83D\uDE42\u200B', cloudWarned = false;
+/* the agreement to the terms (../legal.js) comes before the decks are copied to the account. Not on the phone that serves as a remote */
+function legalFirst(u){ return !window.SiteLegal || document.body.classList.contains('rmtpage') ? Promise.resolve(true) : SiteLegal.check(FBX, u, () => FBX.logout()); }
 function cloudPath(){ return 'data/users/' + CU.uid + '/lists/decks'; }
 function cloudStrip(o){ if (typeof o === 'string') return /^data:image\//.test(o) ? CPH : o;
   if (Array.isArray(o)) return o.map(cloudStrip);
   if (o && typeof o === 'object') { var r = {}; for (var k in o) if (k.charAt(0) !== '_' || k === '_dayOf' || k === '_dayN') r[k] = cloudStrip(o[k]); return r; } return o; }
+function tidy(o){ if (Array.isArray(o)) return o.map(tidy); if (o && typeof o === 'object') { var r = {}; for (var k in o) if (k.charAt(0) !== '_' || k === '_dayOf' || k === '_dayN') r[k] = tidy(o[k]); return r; } return o; }
+/* names, photos and files that are kept here take their place: after opening, after a copy from the account, and after a file from another computer */
+function comeHome(o){ var map = {}, uid = CU && CU.uid, urls = uid ? Private.oldUrls(o, uid) : {}; Object.keys(urls).forEach(function (p) { var id = Private.fromUrl(p); if (Private.has(id)) map[p] = id; }); o = Private.show(o); return Object.keys(map).length ? Private.moveUrls(o, uid, map) : o; }
 function cloudKeepPhotos(nw, old){ /* put this device's photos back where the cloud copy has the placeholder */
   if (typeof nw === 'string') return nw === CPH && typeof old === 'string' && /^data:image\//.test(old) ? old : nw;
   if (Array.isArray(nw)) return nw.map(function (x, i) { return cloudKeepPhotos(x, old && old[i]); });
@@ -7955,8 +8000,9 @@ function cloudFail(e){ if (cloudWarned) return; cloudWarned = true; try { consol
   if (typeof toast === 'function') toast('השמירה בחשבון לא הצליחה כרגע. המצגות שמורות במחשב הזה.'); }
 function cloudPush(d){
   if (!CU || CSTG || !window.FBX || !d || d._new) return;
-  var copy = cloudStrip({ id:d.id, name:d.name, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides, updated:d.updated });
-  var js = JSON.stringify(copy); if (js.length > 900000) { cloudFail('too big'); return; }
+  if (d._own && d._own !== CU.uid) return; /* made by another teacher who uses this computer */
+  var js = JSON.stringify(tidy({ id:d.id, name:d.name, theme:d.theme, style:d.style || null, kind:d.kind || null, slides:d.slides, updated:d.updated }));
+  if (JSON.stringify(Private.deck(JSON.parse(js))).length > 900000) { cloudFail('too big'); return; }
   FBX.db.doc(cloudPath() + '/' + d.id).set({ id:d.id, updated:d.updated || Date.now(), name:d.name || '', deck:js }).catch(cloudFail);
 }
 function cloudDel(d){
@@ -7965,18 +8011,22 @@ function cloudDel(d){
 }
 async function cloudPull(){
   if (!CU || !window.FBX) return;
+  await Private.ready; Private.user(CU.uid);
   var snap; try { snap = await FBX.db.collection(cloudPath()).get(); } catch (e) { cloudFail(e); return; }
-  var seen = {}, changed = false;
+  var seen = {}, changed = false, me = CU.uid;
+  LIB.forEach(function (d, i) { if (d === D && dirty) return; var h = comeHome(d); if (!h._own) { h._own = me; changed = true; } if (JSON.stringify(h) !== JSON.stringify(d)) { LIB[i] = h; if (D === d) D = h; changed = true; } });
   (snap.docs || []).forEach(function (x) { var c = x.data() || {}; if (!c.id) return; seen[c.id] = 1;
     var i = LIB.findIndex(function (d) { return d.id === c.id; }), mine = i >= 0 ? LIB[i] : null;
     if (c.deleted) { if (mine && (mine.updated || 0) <= c.updated && mine !== D) { LIB.splice(i, 1); changed = true; } return; }
+    /* written by an earlier version, with names or photos in it: the clean copy takes its place */
+    try { var raw = JSON.parse(c.deck); if (!CSTG && Private.clean(cloudPath() + '/' + c.id, c).deck !== JSON.stringify(raw)) FBX.db.doc(cloudPath() + '/' + c.id).set(c).catch(cloudFail); } catch (e) {}
     if (mine && (mine.updated || 0) >= c.updated) { if ((mine.updated || 0) > c.updated) cloudPush(mine); return; }
-    try { var deck = fix(cloudKeepPhotos(JSON.parse(c.deck), mine));
+    try { var deck = fix(cloudKeepPhotos(comeHome(JSON.parse(c.deck)), mine)); deck._own = me;
       if (mine) { if (mine === D && dirty) return; LIB[i] = deck; if (D === mine) D = deck; } else LIB.push(deck); changed = true; } catch (e) {} });
   LIB.forEach(function (d) { if (!seen[d.id] && !d._new) cloudPush(d); });
   if (changed) { persist(); if (typeof view !== 'undefined' && view === 'home') draw(); }
 }
-window.addEventListener('fbready', function () { FBX.onUser(function (u) { CU = u || null; AUTHOK = true; if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) cloudPull(); if (signWait) { const w = signWait; signWait = null; w(); } }); });
+window.addEventListener('fbready', function () { FBX.onUser(function (u) { var was = whoHere(); CU = u || null; AUTHOK = true; try { u ? localStorage.setItem(HK + 'mk_deckme', u.uid) : localStorage.removeItem(HK + 'mk_deckme'); } catch (e) {} if (whoHere() !== was && view === 'home') try { draw(); } catch (e) {} if (!CU) try { localStorage.removeItem(HK + 'mk_adm'); } catch (e) {} if (CU) legalFirst(u).then(yes => { if (yes && CU === u) cloudPull(); }); if (signWait) { const w = signWait; signWait = null; w(); } }); });
 /* owner's rule (Dec 23): without an account you can look at decks and present them; making or changing a deck needs signing in */
 var AUTHOK = false, signWait = null;
 function needSign(go, o){
@@ -8010,24 +8060,25 @@ function needSign(go, o){
   openWizard = k => needSign(() => ow(k));
   newDeckBlank = () => needSign(() => nb());
   walkSlides = (a, b) => needSign(() => ws(a, b), { title:'כדי להתאים מצגת לכיתה צריך להתחבר' });
-  openDeck = (d, ...r) => needSign(() => od(d, ...r), { title:'כדי לשנות מצגת צריך להתחבר', show:() => presentTemp(JSON.parse(JSON.stringify(d))) }); }
+  openDeck = (d, ...r) => needSign(() => od(d, ...r), { title:'כדי לשנות מצגת צריך להתחבר', show:() => presentTemp(JSON.parse(JSON.stringify(deckSeen(d)))) }); }
 </script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,doc,collection,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {getStorage,ref as sref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import {initializeFirestore,doc,collection,getDoc,getDocs,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getStorage,ref as sref,uploadBytes,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const cfg = window.FB_CONFIG;
 if (cfg && cfg.apiKey) { try {
   const app = initializeApp(cfg), auth = getAuth(app), db = initializeFirestore(app, {});
   try { setPersistence(auth, browserLocalPersistence); } catch (e) {}
-  const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), delete:() => deleteDoc(doc(db, p)) }),
+  const A = { doc:p => ({ set:o => setDoc(doc(db, p), o), merge:o => setDoc(doc(db, p), o, { merge:true }), get:async () => { const s = await getDoc(doc(db, p)); return { exists:s.exists(), data:() => s.data() }; }, delete:() => deleteDoc(doc(db, p)) }),
     collection:p => ({ get:async () => { const s = await getDocs(collection(db, p)); return { docs:s.docs.map(d => ({ id:d.id, data:() => d.data() })) }; } }) };
   const prov = () => { const pr = new GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' }); return pr; };
   window.FBX = window.FBX || { db:A, onUser:cb => onAuthStateChanged(auth, cb), login:() => signInWithPopup(auth, prov()), loginRedirect:() => signInWithRedirect(auth, prov()), logout:() => signOut(auth),
     listen:(p, cb) => onSnapshot(doc(db, p), sn => cb(sn.exists() ? sn.data() : null), e => cb(null, e || true)) };
   if (!window.FBX.st) { let stg = null; try { stg = getStorage(app); } catch (e) {}
-    if (stg) window.FBX.st = { upload:async (path, blob) => { const r = sref(stg, path); await uploadBytes(r, blob, { contentType:blob.type || undefined, cacheControl:'public,max-age=31536000' }); return getDownloadURL(r); } }; }
+    if (stg) window.FBX.st = { upload:async (path, blob) => { const r = sref(stg, path); await uploadBytes(r, blob, { contentType:blob.type || undefined, cacheControl:'public,max-age=31536000' }); return getDownloadURL(r); }, delUrl:u => deleteObject(sref(stg, u)) }; }
+  if (window.Private) Private.wrap(window.FBX); else { const d0 = window.FBX.db.doc, no = () => Promise.reject(Error('private.js')); window.FBX.db.doc = p => Object.assign({}, d0(p), { set:no, merge:no }); window.FBX.st = null; }
   window.dispatchEvent(new Event('fbready'));
 } catch (e) { console.warn('firebase', e); } }
 </script>
@@ -8046,6 +8097,7 @@ if (cfg && cfg.apiKey) { try {
 .shf{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .shnote{display:flex;gap:8px;align-items:center;background:#fff7e6;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;color:#7a5200;margin:4px 0 0}
 .shnote .ic{flex:none;width:18px;height:18px}
+.shoath{align-items:center;gap:12px}.shoath .swl small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#4f616c}
 .shst{min-height:18px;margin:0;font-size:13.5px;font-weight:700;color:#c0392b}
 .shf .pri{height:50px;justify-content:center;gap:8px;display:flex;align-items:center}
 .shpick{max-width:760px}.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 22px;max-height:60vh;overflow:auto}
@@ -8218,11 +8270,16 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .symstar{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;display:grid;place-items:center;border:0;padding:0;background:none;cursor:pointer;opacity:0;pointer-events:none;touch-action:manipulation}
 .symstar svg{width:28px;height:28px;padding:4px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--line);fill:none;stroke:#6b7c86;stroke-width:2;stroke-linejoin:round}
 .symstar.on svg{fill:#ffc800;stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}
-.symstar.on,.symstar:focus-visible,.pk.sym.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.symw:hover .symstar{opacity:1;pointer-events:auto}.symstar:hover svg{stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}}
+.symstar.on,.symstar:focus-visible,.pk.st.on+.symstar,.pk.sym.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.symw:hover .symstar{opacity:1;pointer-events:auto}.symstar:hover svg{stroke:#b98900;box-shadow:0 0 0 2px #f0d58a}}
 .toast .tact{margin-inline-start:12px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#fff;color:#1f2d35;font:inherit;font-weight:800;cursor:pointer;pointer-events:auto}
 .symfav-tip{display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:14px;color:var(--ink)}
 @media(max-width:700px){body:has(.picm) .toast:has(.tact){bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}}
 .toast:has(.tact){display:flex;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}.toast .tact{flex:none}.symfavs{margin-bottom:12px}.symfav-all{margin-top:8px;min-height:44px}.symfav-tip svg{flex:none;width:20px;height:20px;fill:#ffc800;stroke:#b98900;stroke-width:2;stroke-linejoin:round}
+.symw .pk.st{width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}.stgrid .symfavs h4{margin:6px 2px 8px;font-size:14px}
+/* emoji tiles are small: the star sits on the corner, partly outside, and on a tile that is not chosen it is only a mark */
+.pgr:has(.emow){grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.emow .pk{width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.emow .symstar{top:-13px;inset-inline-end:-13px;z-index:1}.emow .symstar svg{width:24px;height:24px;padding:3px}.emow .symstar.on{pointer-events:none}
+.emow .symstar:focus-visible,.emow .pk.on+.symstar{opacity:1;pointer-events:auto}@media(hover:hover){.emow:hover .symstar{opacity:1;pointer-events:auto}}
 .pk.on{border-color:#58cc02!important;background:#effbe4;box-shadow:0 0 0 2px #58cc02}
 .pk.on::after{content:"";position:absolute;top:-7px;inset-inline-start:-7px;width:22px;height:22px;border-radius:50%;background:#58cc02 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.2 4.2L18.6 7.6'/%3E%3C/svg%3E") no-repeat center/14px;box-shadow:0 0 0 2px #fff;animation:popIn .2s ease both}
 .picfoot{display:flex;align-items:center;gap:10px}
@@ -8360,7 +8417,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
     m.querySelectorAll('.fbseg button').forEach(x => x.onclick = () => { fbType = x.dataset.t; seg(); ta.focus(); }); seg();
     scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
     m.querySelector('.no').onclick = () => shut(scrim);
-    m.querySelector('.yes').onclick = async () => { const tx = ta.value.trim(); if (tx.length < 3) { toast('כתבו כמה מילים'); return ta.focus(); }
+    m.querySelector('.yes').onclick = async () => { const tx = Private.words(ta.value.trim()); if (tx.length < 3) { toast('כתבו כמה מילים'); return ta.focus(); }
       const F = window.FBX, A = typeof CU !== 'undefined' ? CU : null;
       if (!F || !F.db) return toast('השליחה זמינה רק כשמחוברים לאינטרנט');
       if (!A) return toast('כדי לשלוח צריך להתחבר. מתחברים בעמוד הראשי של האתר');

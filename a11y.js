@@ -5,6 +5,7 @@
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
   var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
+  var LEGAL = 'https://gsharim.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; try { INNER = window.parent !== window && !!window.parent.document; } catch (e) {}
@@ -30,12 +31,13 @@
     'html:not([data-az-own])[data-az="115"] body{zoom:1.15}html:not([data-az-own])[data-az="130"] body{zoom:1.3}html:not([data-az-own])[data-az="150"] body{zoom:1.5}',
 
     /* contrast: black on white, black frames, and darker colours under white words */
-    'html.a11y-contrast{--line:#111;--mut:#222;--mute:#222}html.a11y-contrast body{color:#000;background:#fff}',
+    'html.a11y-contrast{--line:#111;--mut:#222;--mute:#222;--g:#1f6b00;--gd:#0f3d00;--b:#005f8a;--bd:#003f5c}html.a11y-contrast body{color:#000;background:#fff}',
     'html.a11y-contrast button,html.a11y-contrast .btn,html.a11y-contrast input{border-color:#111!important}html.a11y-contrast p,html.a11y-contrast small{color:#111!important}',
     'html.a11y-contrast :is(.btn,button,.inp,input,textarea,.gc2,.pcard,.aac-tile,.chip,.b,.act,.dcard,.tpl){border-color:#111!important}',
     'html.a11y-contrast :is(p,small,.hint,.sub,h1,h2,h3,label,summary):not(.dark *):not(.slide *):not(#play *):not(.gc2 .gv *){color:#000!important}',
     'html.a11y-contrast :is(.site-nav,.snav) a:not(.on){color:#111!important}html.a11y-contrast :is(.site-nav,.snav) a.on{color:#003f5c!important;box-shadow:inset 0 0 0 2px #003f5c}',
-    'html.a11y-contrast :is(.btn.g,.pri,#go,.b.g,.dplay){background:#1f6b00!important;color:#fff!important;border-color:#000!important}',
+    'html.a11y-contrast .upd-tag,html.a11y-contrast .upd-go:not(#_){color:#000!important}html.a11y-contrast .upd-big .upd-go:not(#_){color:#fff!important}'+
+    'html.a11y-contrast :is(.btn.g,.pri,#go,.b.g,.dplay,.lcard .btn[type=submit],.gl-b.go,.bigplus,.sw-take b){background:#1f6b00!important;color:#fff!important;border-color:#000!important}',
     'html.a11y-contrast .hpill button:not(.open){color:#000!important}',
     'html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_),html.a11y-contrast .home:not(#_):not(#_),html.a11y-contrast .page-banner>.wrap:not(#_):not(#_){background:#fff!important}html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_){border-bottom:2px solid #111!important}html.a11y-contrast .page-banner:not(#_):not(#_)::before,html.a11y-contrast .page-banner:not(#_):not(#_)::after,html.a11y-contrast .portal-welcome:not(#_):not(#_)::before,html.a11y-contrast .portal-welcome:not(#_):not(#_)::after,html.a11y-contrast .homeh:not(#_):not(#_)::before,html.a11y-contrast .homeh:not(#_):not(#_)::after{display:none!important}',
 
@@ -95,7 +97,7 @@
     '.ax-wd{padding:10px 12px;border:2px solid #dbe8f1;border-bottom-width:5px;border-radius:22px}.ax-wd .ax-l{margin:0;gap:14px}.ax-wd .ax-l>span:nth-child(2){flex:1}.ax-wd small{display:block;font-size:13px;font-weight:500;color:#526674}',
     '.ax-e{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border:2px solid #dbe8f1;border-bottom-width:4px;border-radius:13px;background:#fff;font-size:15px;font-weight:700}.ax-e svg{width:20px;height:20px}',
     '.ax-f{display:flex;justify-content:space-between;margin-top:10px}.ax-f button{min-height:44px;padding:0 2px;border:0;background:none;color:#146c96;font-size:15px;font-weight:700}.ax-f button:only-child,.ax-f [hidden]+button{margin:0 auto}',
-    '.ax-st p{margin:8px 0;font-size:16px;line-height:1.6}',
+    '.ax-st p{margin:8px 0;font-size:16px;line-height:1.6}.ax-st a{display:inline-flex;align-items:center;min-height:44px;color:#146c96;font-weight:700}',
     '.ax button:focus{outline:none}.ax button:focus-visible{outline:3px solid #1686b5;outline-offset:2px}',
     '@media(hover:hover){.ax-o:hover,.ax-sz button:hover,.ax-sp button:hover,.ax-e:hover{border-color:#8fc9e6}.ax-x:hover{background:#ffe3e3;color:#c22a2a}}',
     'html.a11y-contrast .ax,html.a11y-contrast .ax-o,html.a11y-contrast .ax-wd{border-color:#111}html.a11y-contrast .ax .ax-w{background:#666}html.a11y-contrast .ax .on>.ax-r .ax-w,html.a11y-contrast .ax .on>.ax-w{background:#003f5c}html.a11y-contrast .ax button.on:not(.ax-l){background:#fff;box-shadow:inset 0 0 0 2px #003f5c;border-color:#003f5c!important}html.a11y-contrast .ax-f button{color:#000}',
@@ -219,7 +221,7 @@
       '<div class="ax-f"><button type="button" data-axb="reset">חזרה למצב הרגיל</button><button type="button" data-axb="about">הצהרת נגישות</button></div>';
   }
   function about() {
-    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. אם נתקלתם בבעיה, ספרו לנו דרך כפתור סימן השאלה ונתקן.</p></div>';
+    return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. נתקלתם בבעיה? כתבו לנו ונתקן.</p><p><a href="' + LEGAL + '#access" target="_blank" rel="noopener">ההצהרה המלאה</a></p><p><a href="' + LEGAL + '#contact-access" target="_blank" rel="noopener">כתיבה על בעיית נגישות</a></p></div>';
   }
   function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : n === 'endRead' ? !!(S.endRead && S.voice) : !!S[n]; }
   function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
@@ -289,7 +291,7 @@
     if (!back) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return page ? show('') : close(); }
     if (e.key === 'Tab') {
-      var l = [].slice.call(back.querySelectorAll('button')).filter(function (b) { return b.offsetWidth; }), i = l.indexOf(document.activeElement);
+      var l = [].slice.call(back.querySelectorAll('button,a[href]')).filter(function (b) { return b.offsetWidth; }), i = l.indexOf(document.activeElement);
       e.preventDefault(); l[i < 0 ? (e.shiftKey ? l.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus();
     }
     e.stopPropagation();
