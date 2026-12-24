@@ -98,6 +98,29 @@ main{background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-
     }
     open(d.version);
   }
+  /* reads back what was written. The old address deletes its copy only after this says yes */
+  function check(d, cb) {
+    var use = d.stores.filter(function (s) { return s.rows.length; }), good = true, q;
+    if (!use.length) return cb(true);
+    try { q = indexedDB.open(d.name); } catch (e) { return cb(false); }
+    q.onerror = function () { cb(false); };
+    q.onsuccess = function () {
+      var db = q.result, tx;
+      try { tx = db.transaction(use.map(function (s) { return s.name; }), 'readonly'); } catch (e) { db.close(); return cb(false); }
+      tx.oncomplete = function () { db.close(); cb(good); };
+      tx.onabort = function () { db.close(); cb(false); };
+      use.forEach(function (s) {
+        s.rows.forEach(function (r) { tx.objectStore(s.name).get(r[0]).onsuccess = function (e) { if (!arrived(s.name, e.target.result, r[1])) good = false; }; });
+      });
+    };
+  }
+  function arrived(store, now, came) {
+    if (now === undefined) return false;
+    var k, v = join(store, now, came);
+    if (v !== undefined && JSON.stringify(v) !== JSON.stringify(now)) return false; /* something would still be added */
+    if (plain(came)) for (k in came) if (came[k] instanceof Blob && came[k].size && !(now[k] instanceof Blob && now[k].size)) return false;
+    return true;
+  }
   window.addEventListener('message', function (e) {
     if (e.origin !== OLD || e.source !== from || !e.data || e.data.move !== 'data' || busy) return;
     busy = true;
@@ -107,8 +130,8 @@ main{background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-
       next();
     });
     function next() {
-      if (i < dbs.length) return put(dbs[i++], function (r) { ok = ok && r; next(); });
-      Object.keys(ls).forEach(function (k) { if (/^(stg:|firebase:)/.test(k)) return; try { if (localStorage.getItem(k) === null) localStorage.setItem(k, ls[k]); } catch (x) { if (k !== 'gesher-proto-v1:lib') ok = false; } }); /* the presentations are also in the database */
+      if (i < dbs.length) return put(dbs[i], function (r) { if (!r) { ok = false; i++; return next(); } check(dbs[i++], function (c) { ok = ok && c; next(); }); });
+      Object.keys(ls).forEach(function (k) { if (/^(stg:|firebase:)/.test(k)) return; try { if (localStorage.getItem(k) === null) localStorage.setItem(k, ls[k]); if (localStorage.getItem(k) === null) throw 0; } catch (x) { if (k !== 'gesher-proto-v1:lib') ok = false; } }); /* the presentations are also in the database */
       if (!ok) { busy = false; say('ההעברה לא הסתיימה. שום דבר לא נמחק מהכתובת הישנה.', true); return tell('failed'); }
       tell('done'); say('הכול עבר'); setTimeout(function () { location.replace(to); }, 700);
     }
