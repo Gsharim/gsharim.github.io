@@ -2502,7 +2502,20 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (o.plain && !safeSrc(o.img)) return "";
     return safeSrc(o.img) ? /^https:\/\/static\.arasaac\.org\//.test(o.img) ? `<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji || "")}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">` : `<img src="${esc(o.img)}" alt="">` : o.emoji ? `<span aria-hidden="true">${esc(o.emoji)}</span>` : `<span aria-hidden="true">\u{1F4AC}</span>`;
   }, plateSpots2 = function(pl, n, fs) {
-    const R = pl.r, out = [], md = fs * 0.8;
+    let best = null, bd = -1;
+    for (let k = 0; k < 60; k++) {
+      const o = plateTry2(pl, n, fs);
+      let d = 999;
+      for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) d = Math.min(d, Math.hypot(o[i].x - o[j].x, o[i].y - o[j].y));
+      if (d > bd) {
+        bd = d;
+        best = o;
+      }
+      if (d >= fs * 0.95) break;
+    }
+    return best;
+  }, plateTry2 = function(pl, n, fs) {
+    const R = pl.r, out = [], md = fs * 0.95;
     const sample = (k) => {
       const a = Math.random() * 6.283, d = Math.sqrt(Math.random());
       if (R.t === "c") return [R.cx + Math.cos(a) * d * R.r, R.cy + Math.sin(a) * d * R.r];
@@ -7213,6 +7226,48 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     prog2();
     if (!$("#play").contains(document.activeElement) || document.activeElement.closest(".win")) playFocus2(st);
     if (g.speak) setTimeout(() => say2(g.instr), 200);
+  }, dragTo2 = function(host, sel, over, drop) {
+    host.addEventListener("pointerdown", (e) => {
+      const el = e.target.closest(sel);
+      if (!el || e.button > 0) return;
+      const x = e.clientX, y = e.clientY, z = +getComputedStyle(document.body).zoom || 1;
+      let on = false, t = null;
+      const mv3 = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        const dx = ev.clientX - x, dy = ev.clientY - y;
+        if (!on && Math.hypot(dx, dy) > 10) {
+          on = true;
+          el.classList.add("dragging");
+          sfx2("tap");
+        }
+        if (!on) return;
+        el.style.translate = `${dx / z}px ${dy / z}px`;
+        const q = document.elementFromPoint(ev.clientX, ev.clientY), n = q && q.closest(over);
+        if (n !== t) {
+          t && t.classList.remove("over");
+          t = n;
+          t && t.classList.add("over");
+        }
+      };
+      const up = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        ["pointermove", "pointerup", "pointercancel"].forEach((k) => window.removeEventListener(k, k === "pointermove" ? mv3 : up));
+        t && t.classList.remove("over");
+        if (!on) return;
+        const sw = (c) => {
+          c.stopPropagation();
+          c.preventDefault();
+        };
+        window.addEventListener("click", sw, true);
+        setTimeout(() => window.removeEventListener("click", sw, true), 50);
+        el.classList.remove("dragging");
+        el.style.translate = "";
+        if (ev.type === "pointerup" && el.isConnected) drop(el, t, ev);
+      };
+      window.addEventListener("pointermove", mv3);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    });
   }, askTop2 = function(g, q) {
     g.instr = q;
     const p = $("#pin");
@@ -8917,7 +8972,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, a11yApply = a11yApply2, a11yModal = a11yModal2, captionShow = captionShow3, scanRoot = scanRoot2, scanItems = scanItems2, scanLabel = scanLabel2, scanMark = scanMark2, scanTick = scanTick2, scanSelect = scanSelect2, scanApply = scanApply2, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, fitTray = fitTray2, board = board2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   let _d;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
@@ -16002,19 +16057,18 @@ ${printCSS}</style>
         const fs0 = n <= 3 ? 30 : n <= 4 ? 27 : n <= 5 ? 24 : n <= 6 ? 22 : n <= 7 ? 20 : n <= 8 ? 19 : n <= 10 ? 17 : 15, fs = pl.r.t === "m" ? fs0 * 0.85 : fs0;
         const pts = plateSpots2(pl, n, fs), idx = foods.map((_, i) => i).sort((a, b) => pts[a].y - pts[b].y);
         let left = pb.length;
-        st.innerHTML = `<div class="qz plq">${ownAsk(g, g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0")}<div class="pllf" id="pllf" aria-live="polite"></div><div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri + "x" + Math.floor(Math.random() * 9999))}${idx.map((i) => {
+        st.innerHTML = `<div class="qz plq">${ownAsk(g, g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0")}<div class="plt ${pl.tbl}"><div class="plw" id="plw">${pl.svg(ri + "x" + Math.floor(Math.random() * 9999))}${idx.map((i) => {
           const f = foods[i], q = pts[i];
           return `<button class="pf" data-k="${f.id}" data-ok="${+f.ok ? 1 : 0}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--r:${q.r}deg;--s:${q.s};--fs:${fs.toFixed(1)}" aria-label="${esc(f.text || "\u05DE\u05D0\u05DB\u05DC")}">${face(f, false)}</button>`;
-        }).join("")}</div><div class="plbin" id="plbin" aria-hidden="true">\u{1F5D1}\uFE0F</div></div></div>`;
+        }).join("")}</div><div class="plbin" id="plbin"><span aria-hidden="true">\u{1F5D1}\uFE0F</span>${'<i aria-hidden="true"></i>'.repeat(left)}<small id="pllf" aria-live="polite"></small></div></div></div>`;
         const upd = () => {
           const el = $("#pllf");
-          if (el) el.innerHTML = left > 0 ? `\u05E0\u05E9\u05D0\u05E8\u05D5 \u05DC\u05D4\u05D5\u05E6\u05D9\u05D0: <b>${left}</b>` : "<b>\u2713 \u05D4\u05E6\u05DC\u05D7\u05EA \u05D1\u05E8\u05D9\u05D0\u05D4!</b>";
+          if (el) el.textContent = left > 0 ? `\u05E0\u05E9\u05D0\u05E8\u05D5 \u05DC\u05D4\u05D5\u05E6\u05D9\u05D0: ${left}` : "\u05D4\u05E6\u05DC\u05D7\u05EA \u05D1\u05E8\u05D9\u05D0\u05D4!";
         };
         upd();
         if (g.speak && ri > 0) say2(g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0");
         const s = { busy: false };
-        $("#plw").onclick = (e) => {
-          const b = e.target.closest(".pf");
+        const out = (b) => {
           if (!b || b.classList.contains("out") || s.busy) return;
           if (b.dataset.ok === "1") {
             S.mist++;
@@ -16036,6 +16090,11 @@ ${printCSS}</style>
             bin.classList.remove("bump");
             void bin.offsetWidth;
             bin.classList.add("bump");
+            const h = bin.querySelector("i:not(.on)");
+            if (h) {
+              h.className = "on";
+              h.innerHTML = face(its.find((x) => x.id === b.dataset.k), false);
+            }
           }
           const f = its.find((x) => x.id === b.dataset.k);
           if (f && f.text) say2(f.text);
@@ -16058,6 +16117,11 @@ ${printCSS}</style>
             }, 450);
           }
         };
+        $("#plw").onclick = (e) => out(e.target.closest(".pf"));
+        dragTo2($("#plw"), ".pf:not(.out)", "#plbin", (b, t, ev) => {
+          const q = $("#plw .plsvg").getBoundingClientRect();
+          if (t || Math.hypot((ev.clientX - q.left) / q.width - 0.5, (ev.clientY - q.top) / q.height - 0.5) > 0.47) out(b);
+        });
       };
       show3();
     },
@@ -16075,47 +16139,35 @@ ${printCSS}</style>
         } while (rm === lastRim && MEALRIM.length > 1);
         lastRim = rm;
         const rim = MEALRIM[rm];
-        st.innerHTML = `<div class="qz mlq"><div class="qt">${esc(g.mealQ || "\u05DE\u05E0\u05D9\u05D7\u05D9\u05DD \u05DB\u05DC \u05DE\u05D0\u05DB\u05DC \u05D1\u05D7\u05DC\u05E7 \u05D4\u05E0\u05DB\u05D5\u05DF \u05E9\u05DC \u05D4\u05E6\u05DC\u05D7\u05EA")}</div><div class="mlp n${n}" style="--rim:${rim[0]};--rim2:${rim[1]}">${use.map((c, i) => `<div class="mlw" data-c="${c.id}" style="--wc:${c.color || P[i % P.length]}" role="button" tabindex="0" aria-label="${esc(c.title)}"><span class="mll">${c.emoji ? esc(c.emoji) + " " : ""}${esc(c.title)}</span><div class="mld"></div></div>`).join("")}</div><div class="mltray" id="mltray">${foods.map((f) => `<button class="mlf" data-k="${f.id}" data-c="${f.col}" aria-label="${esc(f.text || "\u05DE\u05D0\u05DB\u05DC")}">${face(f, false)}</button>`).join("")}</div></div>`;
+        st.innerHTML = `<div class="qz mlq">${g.mealQ ? ownAsk(g, g.mealQ) : ""}<div class="mlp n${n} p${per}" style="--rim:${rim[0]};--rim2:${rim[1]}">${use.map((c, i) => `<div class="mlw" data-c="${c.id}" style="--wc:${c.color || P[i % P.length]}" role="button" tabindex="0" aria-label="${esc(c.title)}"><span class="mll">${esc(c.title)}</span><div class="mld">${c.emoji ? `<i aria-hidden="true">${esc(c.emoji)}</i>` : ""}</div></div>`).join("")}</div><div class="mltray" id="mltray" style="--mp:${foods.length > 4 ? Math.ceil(foods.length / 2) : foods.length};--md:${foods.length > 8 ? Math.ceil(foods.length / 2) : foods.length}">${foods.map((f) => `<button class="mlf" data-k="${f.id}" data-c="${f.col}" aria-label="${esc(f.text || "\u05DE\u05D0\u05DB\u05DC")}">${face(f, false)}</button>`).join("")}</div></div>`;
         let sel = null, left = foods.length;
-        const cnt = {};
         const sayFood = (b) => {
           const f = g.items.find((x) => x.id === b.dataset.k);
           if (f && f.text) say2(f.text);
         };
-        st.querySelector(".mlq").onclick = (e) => {
-          const fb = e.target.closest(".mlf");
-          if (fb) {
-            st.querySelectorAll(".mlf.sel").forEach((x) => x.classList.remove("sel"));
-            sel = fb === sel ? null : fb;
-            if (sel) {
-              sel.classList.add("sel");
-              sfx2("tap");
-              sayFood(sel);
-            }
-            return;
-          }
-          const w = e.target.closest(".mlw");
-          if (!w || !sel) return;
-          if (sel.dataset.c !== w.dataset.c) {
+        const put = (sel2, w) => {
+          if (sel2.dataset.c !== w.dataset.c) {
             S.mist++;
             sfx2("no");
             w.classList.remove("shake");
             void w.offsetWidth;
             w.classList.add("shake");
             {
-              const f = g.items.find((x) => x.id === sel.dataset.k), c = use.find((x) => x.id === f.col);
+              const f = g.items.find((x) => x.id === sel2.dataset.k), c = use.find((x) => x.id === f.col);
               bubble2("\u05DC\u05D0 \u05DB\u05D0\u05DF. \u05E0\u05E1\u05D5 \u05D7\u05DC\u05E7 \u05D0\u05D7\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
               if (f && f.text && c && c.title) say2(f.text + " \u05E9\u05D9\u05D9\u05DA \u05DC" + c.title);
             }
             return;
           }
-          const k = cnt[w.dataset.c] = (cnt[w.dataset.c] || 0) + 1, d = w.querySelector(".mld"), el = document.createElement("span");
+          const d = w.querySelector(".mld"), el = document.createElement("span");
           el.className = "mli";
-          el.style.cssText = `left:${18 + (k - 1) % 3 * 30 + Math.random() * 8}%;top:${26 + Math.floor((k - 1) / 3) * 30 + Math.random() * 8}%;--r:${Math.round(Math.random() * 30 - 15)}deg`;
-          el.innerHTML = sel.innerHTML;
+          w.classList.add("has");
+          el.style.cssText = `--r:${Math.round(Math.random() * 24 - 12)}deg`;
+          el.innerHTML = sel2.innerHTML;
           d.append(el);
-          sel.remove();
-          sel = null;
+          sel2.classList.remove("sel");
+          sel2.classList.add("gone");
+          sel2.disabled = true;
           left--;
           sfx2("ok");
           if (left <= 0) {
@@ -16131,6 +16183,36 @@ ${printCSS}</style>
             }, 350);
           }
         };
+        const q = st.querySelector(".mlq"), pick2 = (b) => {
+          st.querySelectorAll(".mlf.sel").forEach((x) => x.classList.remove("sel"));
+          sel = b;
+          if (b) {
+            b.classList.add("sel");
+            sfx2("tap");
+            sayFood(b);
+          }
+        };
+        q.onclick = (e) => {
+          const fb = e.target.closest(".mlf");
+          if (fb) return pick2(fb === sel ? null : fb);
+          const w = e.target.closest(".mlw");
+          if (!w || !sel) return;
+          const b = sel;
+          put(b, w);
+          if (b.disabled) sel = null;
+        };
+        q.onkeydown = (e) => {
+          const w = (e.key === "Enter" || e.key === " ") && e.target.closest(".mlw");
+          if (w) {
+            e.preventDefault();
+            w.click();
+          }
+        };
+        dragTo2(q, ".mlf", ".mlw", (b, w) => {
+          if (!w) return;
+          pick2(null);
+          put(b, w);
+        });
       };
       show3();
     },
