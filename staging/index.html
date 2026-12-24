@@ -3170,7 +3170,7 @@ async function metaWrite(db,path,doc){
   await db.doc(path+'/lists/meta/main').set(shrinkMeta(doc))
  }
 }
-function metaPut(){usageSync();META.updated=Date.now();L.put('meta',META);if(DB&&PRIV){if(metaPend&&(metaPend.db!==DB||metaPend.path!==PRIV))metaFlush();metaPend={db:DB,path:PRIV};clearTimeout(metaT);metaT=setTimeout(metaFlush,1200)}}
+function metaPut(){usageSync();if(window.Private&&!KIOSK&&Private.names(META.students))setTimeout(nameSweep,300);META.updated=Date.now();L.put('meta',META);if(DB&&PRIV){if(metaPend&&(metaPend.db!==DB||metaPend.path!==PRIV))metaFlush();metaPend={db:DB,path:PRIV};clearTimeout(metaT);metaT=setTimeout(metaFlush,1200)}}
 addEventListener('pagehide',()=>{if(metaPend)metaFlush()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&metaPend)metaFlush()});
 /* a pupil's progress stays on this computer */
 function addLog(l){logs.set(l.id,l);L.put('log',l)}
@@ -3191,7 +3191,7 @@ async function syncAll(db){
   if((r.updated||0)>(META.updated||0)){await unshardMeta(db,PRIV,r);META={...META,...Private.meta(r),shortcuts:[...(r.shortcuts||[]).filter(Private.general),...(META.shortcuts||[]).filter(x=>!Private.general(x))],id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){left.failed=1}
  try{left.media=await syncMedia(db)}catch(e){left.failed=1}
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){left.logs=(left.logs||0)+1;if(!logs.has(r.id)){logs.set(r.id,r);L.put('log',r)}}})}catch(e){left.failed=1}
- await moveHome(db,left);
+ await moveHome(db,left);nameSweep();
  setSync(navigator.onLine===false?'off':'ok');
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
@@ -3228,9 +3228,11 @@ const hasPersonal=()=>!!(deckPeople()||(META.students||[]).length||studentGroups
 function personalMerge(d,win=false){const both=(a,b)=>{const r={...(a||{})};for(const k in b||{})r[k]=!Object.hasOwn(r,k)?b[k]:Array.isArray(b[k])||typeof b[k]!=='object'||!b[k]?(win?b[k]:r[k]):win?{...r[k],...b[k]}:{...b[k],...r[k]};return r},byId=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));for(const x of b||[])if(win||!m.has(x.id))m.set(x.id,x);return [...m.values()]};
  META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;
  for(const l of d.logs||[])if(!logs.has(l.id)){logs.set(l.id,l);L.put('log',l)}for(const m of d.media||[])if(win||!MEDIA.has(m.id)){MEDIA.set(m.id,m);L.put('media',m)}libMemo=null;L.put('meta',META)}
+/* games that already sit in the account with the name of a pupil in their text: written again, without it */
+function nameSweep(){if(HOLD||!DB||!PRIV)return;for(const g of games.values()){const p=PRIV+'/'+g.id,d=cleanDoc(g);if(JSON.stringify(Private.clean(p,d))!==JSON.stringify(Private.clean(p,d,true)))dbPut(g)}}
 let personalQ=Promise.resolve();
 /* each account sees only its own pupils, also when two teachers use one computer */
-function personalOpen(uid){return personalQ=personalQ.then(async()=>{await Private.ready;if(META.owner&&META.owner!==uid)await personalClose();Private.user(uid);if(META.owner===uid)return;const d=await Private.kv('me:'+uid);META.owner=uid;if(d)personalMerge(d);L.put('meta',META)}).catch(()=>{})}
+function personalOpen(uid){return personalQ=personalQ.then(async()=>{await Private.ready;if(META.owner&&META.owner!==uid)await personalClose();Private.user(uid);if(META.owner===uid){Private.names(META.students);return}const d=await Private.kv('me:'+uid);META.owner=uid;if(d)personalMerge(d);Private.names(META.students);L.put('meta',META)}).catch(()=>{})}
 /* signing out puts the details aside on this computer, out of sight, until the same account comes back */
 async function personalClose(forget){await Private.ready;await favPull().catch(()=>{});const uid=META.owner||AUTH?.uid;if(uid){Private.user(uid);if(forget){await decksForget(uid);await Private.wipe()}else await Private.kvPut('me:'+uid,personalAll())}
  for(const k of [...Private.keys,'owner'])delete META[k];META.shortcuts=(META.shortcuts||[]).filter(Private.general);for(const l of await L.all('log'))L.del('log',l.id);for(const m of await L.all('media'))L.del('media',m.id);if(forget)for(const f of await L.all('studentFiles'))if(f.owner===uid||f.owner==='local')L.del('studentFiles',f.id);logs.clear();MEDIA.clear();libMemo=null;L.put('meta',META);Private.user('')}
@@ -3257,7 +3259,7 @@ let LEAVING=false;
 async function moveHome(db,left){const uid0=AUTH?.uid,P=PRIV,F=window.FBX;if(!uid0||KIOSK){HOLD=false;return}
  let decks=[],flag='mk_moved:'+uid0,done=false;try{done=!!(window.STAGING&&localStorage.getItem(flag))}catch(e){}
  try{decks=((await race(db.collection(P+'/lists/decks').get())).docs||[]).map(d=>d.data()).filter(d=>d&&d.id&&!d.deleted&&d.deck)}catch(e){left.failed=1}
- const stale=decks.filter(d=>{try{return Private.clean(P+'/lists/decks/'+d.id,d).deck!==JSON.stringify(JSON.parse(d.deck))}catch(e){return false}}),old=()=>Private.oldUrls([[...games.values()],META,[...MEDIA.values()],...decks.map(d=>{try{return JSON.parse(d.deck)}catch(e){return ''}})],uid0);
+ Private.names(META.students);const stale=decks.filter(d=>{try{return Private.clean(P+'/lists/decks/'+d.id,d,true).deck!==JSON.stringify(JSON.parse(d.deck))}catch(e){return false}}),old=()=>Private.oldUrls([[...games.values()],META,[...MEDIA.values()],...decks.map(d=>{try{return JSON.parse(d.deck)}catch(e){return ''}})],uid0);
  const need=left.people||left.logs||left.media||stale.length||Object.keys(old()).length;
  if(!need||done||left.failed||navigator.onLine===false){if(!need||done){HOLD=false;if(metaPend)metaFlush()}return}
  /* a small thing is done at once; a person is asked only when details about pupils or files move */
@@ -3590,7 +3592,7 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&isAdmin()
 const filePick=(id,accept,label)=>`<label class="fpk">${ic('upload')}<b data-fpk="${label}">${label}</b><input type="file" id="${id}" accept="${accept}"></label>`;
 document.addEventListener('change',e=>{const l=e.target.closest?.('.fpk');if(!l||e.target.type!=='file')return;const f=e.target.files[0],b=l.querySelector('b');b.textContent=f?f.name:b.dataset.fpk;l.classList.toggle('has',!!f)},true);
 function backupModal(){modal(`<h3>גיבוי</h3><div class="general-files"><button data-bk>${ic('dl')}<b>גיבוי לקובץ</b><small>כל המשחקים בקובץ אחד</small></button><button data-im>${ic('upload')}<b>שחזור מקובץ</b><small>מחזירים משחקים מקובץ גיבוי</small></button></div>`,e=>{if(e.target.closest('[data-bk]')){closeM();backup()}if(e.target.closest('[data-im]')){closeM();importModal()}})}
-async function sendFeedback(){const t=($('#fbtx').value||'').trim();if(t.length<3)return toast('כתבו כמה מילים');
+async function sendFeedback(){const t=Private.words(($('#fbtx').value||'').trim());if(t.length<3)return toast('כתבו כמה מילים');
  const doc={id:uid(),type:fbType,text:t.slice(0,3000),date:Date.now(),page:location.href.slice(0,200),ua:navigator.userAgent.slice(0,200)};
  const F=window.FBX,A=typeof AUTH!=='undefined'?AUTH:null;
  if(!F)return toast('השליחה זמינה באתר עצמו');
@@ -3693,12 +3695,12 @@ const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
-async function trText(t,to){const k=to+'|'+t;if(TRC[k])return TRC[k];
+async function trText(t,to){if(window.Private&&Private.named(t))return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
 const voiceKey=(t,lang,rt)=>'https://tts.cache/'+encodeURIComponent(lang+'|'+rt+'|'+t);
-async function voiceFetch(t,lang,rt){const L=LANGS[lang];
+async function voiceFetch(t,lang,rt){if(window.Private&&Private.named(t))throw Error('name'); /* a pupil's name is read by the device, never by the cloud voice */const L=LANGS[lang];
  const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
  if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  return new Blob([a],{type:'audio/mpeg'})}
@@ -3710,7 +3712,7 @@ async function cloudAudio0(t,lang,rt,still){const k=lang+'|'+rt+'|'+t;
  await new Promise(r=>setTimeout(r,110));if(!still())throw new Error('replaced');
  const blob=await voiceFetch(t,lang,rt);try{c&&await c.put(ck,new Response(blob))}catch(e){}const u=URL.createObjectURL(blob);CMEM.set(k,u);return u}
 /* keeps a word for later without playing it; true when it is on the device */
-async function voiceSave(t,lang,rt){const c=await caches.open('mk-voice'),ck=voiceKey(t,lang,rt);if(await c.match(ck))return true;await c.put(ck,new Response(await voiceFetch(t,lang,rt)));return true}
+async function voiceSave(t,lang,rt){if(window.Private&&Private.named(t))return true;const c=await caches.open('mk-voice'),ck=voiceKey(t,lang,rt);if(await c.match(ck))return true;await c.put(ck,new Response(await voiceFetch(t,lang,rt)));return true}
 /* words the voice tends to misread; niqqud is added for the voice only, the screen text stays as is */
 const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
 function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
@@ -5180,7 +5182,7 @@ async function arasaacPictures(categories,tick){
  /* what the word list lacks (phrases, spellings): ask the search once per word, most used first */
  misses.sort((a,b)=>words.get(b).length-words.get(a).length);const todo=misses.slice(0,300);let at=0,done=0;
  await Promise.all(Array.from({length:8},async()=>{while(at<todo.length){const key=todo[at++];let id=0;
-  try{const r=await fetch('https://api.arasaac.org/v1/pictograms/'+key.slice(0,2)+'/bestsearch/'+encodeURIComponent(key.slice(3)),{signal:AbortSignal.timeout(10000)});if(r.ok){const list=await r.json();id=(list.find(x=>x.aac&&!x.violence&&!x.sex)||list.find(x=>!x.violence&&!x.sex)||{})._id||0}}catch(e){}
+  if(!Private.named(key.slice(3)))try{const r=await fetch('https://api.arasaac.org/v1/pictograms/'+key.slice(0,2)+'/bestsearch/'+encodeURIComponent(key.slice(3)),{signal:AbortSignal.timeout(10000)});if(r.ok){const list=await r.json();id=(list.find(x=>x.aac&&!x.violence&&!x.sex)||list.find(x=>!x.violence&&!x.sex)||{})._id||0}}catch(e){}
   if(id){for(const item of words.get(key)){item.img=url(id);item.plain=false}found+=words.get(key).length}done++;tick?.(done,todo.length)}}));
  return found;
 }
@@ -6490,7 +6492,7 @@ const TAB={
  }
 };
 const gameLink=id=>location.origin+location.pathname+'#play-'+id;
-function drawQR(){const b=$('#qrbox');if(!b||!E)return;const go=()=>{try{b.innerHTML='';new QRCode(b,{text:gameLink(E.id),width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){b.hidden=true}};if(window.QRCode)return go();if(!document.getElementById('qrlib')){const sc=document.createElement('script');sc.id='qrlib';sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;sc.onerror=()=>{b.hidden=true};document.head.append(sc)}}
+function drawQR(){const b=$('#qrbox');if(!b||!E)return;const go=()=>{try{b.innerHTML='';new QRCode(b,{text:gameLink(E.id),width:160,height:160,correctLevel:QRCode.CorrectLevel.M})}catch(e){b.hidden=true}};if(window.QRCode)return go();if(!document.getElementById('qrlib')){const sc=document.createElement('script');sc.id='qrlib';sc.src=ROOT+'vendor/qrcode.min.js';sc.onload=go;sc.onerror=()=>{b.hidden=true};document.head.append(sc)}}
 function renderEd(){queueMicrotask(()=>{try{wizSync()}catch(e){}});
  const previous=document.activeElement;
  const focusKey=edTab===lastTab&&previous?.closest('#editor')?['set','bgm','f','a'].find(k=>previous.dataset[k]!==undefined&&(k!=='a'||previous.hasAttribute('aria-pressed'))):null;
@@ -6690,7 +6692,7 @@ function symLocal(q){
  const score=s=>{if(s.n===q)return 9;if((' '+s.n).includes(' '+q))return 7;const nw=symWords(s.n);let n=0;words.forEach((w,i)=>{if(nw.includes(w))n+=3;else if(roots[i].length>2&&nw.some(x=>symRoot(x)===roots[i]))n+=2});return n};
  return SYMS.map((s,i)=>({s,i,v:score(s)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.i-b.i).map(x=>x.s).filter(s=>!seen.has(s.id)&&seen.add(s.id));
 }
-async function symFetch(kind,q){try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/'+kind+'/'+encodeURIComponent(q),{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(r.status===404)return [];if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function symFetch(kind,q){if(window.Private&&Private.named(q))return [];try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/'+kind+'/'+encodeURIComponent(q),{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(r.status===404)return [];if(!r.ok)return null;return await r.json()}catch(e){return null}}
 /* closest first: the exact phrase, then each word of it, then everything that mentions it */
 async function symSearch(q){
  if(symCache.has(q))return symCache.get(q);
@@ -7423,7 +7425,7 @@ ed.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;let 
  if(f==='scale'||f==='imgScale'){const s=$(f==='scale'?'#scv':'#scv2');s&&(s.textContent=Math.round(v*100)+'%')}
  if(t.type==='color'){const l=t.closest('.cpick');l&&l.style.setProperty('--cc',v)}
  saveSoon();if(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'){checkpoint();if(t.type==='radio'||f==='speak'||f==='mathVis'||f==='showText')renderEd()}});
-ed.addEventListener('change',e=>{const t=e.target;if(!t.dataset.f)return;if('clk' in t.dataset)t.value=clkIn(t.value)||getP(E,t.dataset.f);checkpoint();if(t.type==='color')renderEd();if((t.dataset.f==='pub'||t.dataset.f==='pubPics')&&E){if(!E.pub)unpublish(E.id);persist(E);renderEd()}});
+ed.addEventListener('change',e=>{const t=e.target;if(!t.dataset.f)return;if('clk' in t.dataset)t.value=clkIn(t.value)||getP(E,t.dataset.f);checkpoint();if(t.type==='color')renderEd();if((t.dataset.f==='pub'||t.dataset.f==='pubPics')&&E){if(!E.pub)unpublish(E.id);persist(E);renderEd();if(t.dataset.f==='pub'&&E.pub&&Private.named(JSON.stringify(E)))toast('שמות של תלמידים מהרשימה שלכם מוחלפים בקישור במילה ״תלמיד״')}});
 ed.addEventListener('click',e=>{if(!E)return;
  const acc=e.target.closest('[data-acc]');if(acc){const box=acc.closest('.sec2'),id=acc.dataset.acc,o=!box.classList.contains('open');box.classList.toggle('open',o);box.querySelector('.secw').inert=!o;acc.setAttribute('aria-expanded',o);o?OPEN.add(id):OPEN.delete(id);return}
  const hb=e.target.closest('[data-help]');if(hb){const w=hb.parentElement.nextElementSibling;if(w&&w.classList.contains('tipw')){const o=!w.classList.contains('open');if(hb.dataset.help==='folder')w.hidden=!o;w.classList.toggle('open',o);w.setAttribute('aria-hidden',String(!o));hb.setAttribute('aria-expanded',o)}return}
