@@ -31,12 +31,13 @@
     'html:not([data-az-own])[data-az="115"] body{zoom:1.15}html:not([data-az-own])[data-az="130"] body{zoom:1.3}html:not([data-az-own])[data-az="150"] body{zoom:1.5}',
 
     /* contrast: black on white, black frames, and darker colours under white words */
-    'html.a11y-contrast{--line:#111;--mut:#222;--mute:#222}html.a11y-contrast body{color:#000;background:#fff}',
+    'html.a11y-contrast{--line:#111;--mut:#222;--mute:#222;--g:#1f6b00;--gd:#0f3d00;--b:#005f8a;--bd:#003f5c}html.a11y-contrast body{color:#000;background:#fff}',
     'html.a11y-contrast button,html.a11y-contrast .btn,html.a11y-contrast input{border-color:#111!important}html.a11y-contrast p,html.a11y-contrast small{color:#111!important}',
     'html.a11y-contrast :is(.btn,button,.inp,input,textarea,.gc2,.pcard,.aac-tile,.chip,.b,.act,.dcard,.tpl){border-color:#111!important}',
     'html.a11y-contrast :is(p,small,.hint,.sub,h1,h2,h3,label,summary):not(.dark *):not(.slide *):not(#play *):not(.gc2 .gv *){color:#000!important}',
     'html.a11y-contrast :is(.site-nav,.snav) a:not(.on){color:#111!important}html.a11y-contrast :is(.site-nav,.snav) a.on{color:#003f5c!important;box-shadow:inset 0 0 0 2px #003f5c}',
-    'html.a11y-contrast :is(.btn.g,.pri,#go,.b.g,.dplay){background:#1f6b00!important;color:#fff!important;border-color:#000!important}',
+    'html.a11y-contrast .upd-tag,html.a11y-contrast .upd-go:not(#_){color:#000!important}html.a11y-contrast .upd-big .upd-go:not(#_){color:#fff!important}'+
+    'html.a11y-contrast :is(.btn.g,.pri,#go,.b.g,.dplay,.lcard .btn[type=submit],.gl-b.go,.bigplus,.sw-take b){background:#1f6b00!important;color:#fff!important;border-color:#000!important}',
     'html.a11y-contrast .hpill button:not(.open){color:#000!important}',
     'html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_),html.a11y-contrast .home:not(#_):not(#_),html.a11y-contrast .page-banner>.wrap:not(#_):not(#_){background:#fff!important}html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_){border-bottom:2px solid #111!important}html.a11y-contrast .page-banner:not(#_):not(#_)::before,html.a11y-contrast .page-banner:not(#_):not(#_)::after,html.a11y-contrast .portal-welcome:not(#_):not(#_)::before,html.a11y-contrast .portal-welcome:not(#_):not(#_)::after,html.a11y-contrast .homeh:not(#_):not(#_)::before,html.a11y-contrast .homeh:not(#_):not(#_)::after{display:none!important}',
 
