@@ -97,6 +97,7 @@
 
   /* ---------- messages to the site: no account needed ---------- */
   function send(p) {
+    if (window.Private) p.message = Private.words(p.message);
     if (TEST) return Promise.resolve('test');
     return fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service_id: MAIL.service_id, template_id: MAIL.template_id, user_id: MAIL.user_id,
       template_params: { link: location.origin + '/#admin', subject: p.subject, message: p.message, from_name: p.name || '', from_email: p.email || '', reply_to: p.email || '' } }) }).then(function (r) { if (!r.ok) throw Error('mail'); return 'sent'; });

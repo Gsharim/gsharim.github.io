@@ -2342,6 +2342,7 @@ function sayWeb(t){
   } catch(e){}
 }
 async function sayCloud(t, my){
+  if (window.Private && Private.named(t)) throw Error('name'); /* read by the device */
   let url = sayMem.get(t);
   if (!url) {
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + SAY_KEY, { method:'POST', headers:{ 'Content-Type':'application/json' },
@@ -6010,6 +6011,7 @@ const SYMS = []; for (const [c, v] of Object.entries(SYMSRC)) for (const x of v.
 const SYM_CREDIT = 'סמלים: סרחיו פלאו, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון CC BY-NC-SA';
 const symCache = new Map();
 async function symSearch(q){
+  if (window.Private && Private.named(q)) return [];
   if (symCache.has(q)) return symCache.get(q);
   try { const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(q));
     if (r.status === 404) { symCache.set(q, []); return []; } if (!r.ok) return null;
@@ -8017,7 +8019,7 @@ async function cloudPull(){
     var i = LIB.findIndex(function (d) { return d.id === c.id; }), mine = i >= 0 ? LIB[i] : null;
     if (c.deleted) { if (mine && (mine.updated || 0) <= c.updated && mine !== D) { LIB.splice(i, 1); changed = true; } return; }
     /* written by an earlier version, with names or photos in it: the clean copy takes its place */
-    try { var raw = JSON.parse(c.deck); if (!CSTG && JSON.stringify(Private.deck(raw)) !== JSON.stringify(raw)) FBX.db.doc(cloudPath() + '/' + c.id).set(c).catch(cloudFail); } catch (e) {}
+    try { var raw = JSON.parse(c.deck); if (!CSTG && Private.clean(cloudPath() + '/' + c.id, c).deck !== JSON.stringify(raw)) FBX.db.doc(cloudPath() + '/' + c.id).set(c).catch(cloudFail); } catch (e) {}
     if (mine && (mine.updated || 0) >= c.updated) { if ((mine.updated || 0) > c.updated) cloudPush(mine); return; }
     try { var deck = fix(cloudKeepPhotos(comeHome(JSON.parse(c.deck)), mine)); deck._own = me;
       if (mine) { if (mine === D && dirty) return; LIB[i] = deck; if (D === mine) D = deck; } else LIB.push(deck); changed = true; } catch (e) {} });
@@ -8415,7 +8417,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
     m.querySelectorAll('.fbseg button').forEach(x => x.onclick = () => { fbType = x.dataset.t; seg(); ta.focus(); }); seg();
     scrim.onclick = e => { if (e.target === scrim) shut(scrim); };
     m.querySelector('.no').onclick = () => shut(scrim);
-    m.querySelector('.yes').onclick = async () => { const tx = ta.value.trim(); if (tx.length < 3) { toast('כתבו כמה מילים'); return ta.focus(); }
+    m.querySelector('.yes').onclick = async () => { const tx = Private.words(ta.value.trim()); if (tx.length < 3) { toast('כתבו כמה מילים'); return ta.focus(); }
       const F = window.FBX, A = typeof CU !== 'undefined' ? CU : null;
       if (!F || !F.db) return toast('השליחה זמינה רק כשמחוברים לאינטרנט');
       if (!A) return toast('כדי לשלוח צריך להתחבר. מתחברים בעמוד הראשי של האתר');

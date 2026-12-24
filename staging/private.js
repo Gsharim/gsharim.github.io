@@ -40,7 +40,7 @@
     run('kv', 'readonly', function (s) { return s.getAll(); }).catch(function () { return []; }),
     run('files', 'readonly', function (s) { return s.getAllKeys(); }).catch(function () { return []; })
   ]).then(function (r) {
-    r[0].forEach(function (x) { if (x.id.indexOf('h:') === 0) { hid[x.id.slice(2)] = x.v; back[x.owner + '\n' + x.v] = x.id.slice(2); } if (x.id === 'ups') ups = x.v || {}; });
+    r[0].forEach(function (x) { if (x.id.indexOf('names:') === 0) byUser[x.id.slice(6)] = x.v || []; if (x.id.indexOf('h:') === 0) { hid[x.id.slice(2)] = x.v; back[x.owner + '\n' + x.v] = x.id.slice(2); } if (x.id === 'ups') ups = x.v || {}; });
     r[1].forEach(function (k) { have[k] = 1; });
   });
 
@@ -78,6 +78,24 @@
   function show(o) { return walk(o, function (v) { var m = MARK.exec(v); return m && Object.prototype.hasOwnProperty.call(hid, m[0]) ? hid[m[0]] : v; }); }
   function plain(o) { return walk(o, function (v) { return v.replace(/[\u200B\u200C]{32}/g, ''); }); }
 
+  /* a pupil's name that the teacher typed anywhere else: a title, a question, a card on the general board, a message to the site.
+     The account gets "תלמיד" in its place, and the full words stay here. A name that is also an everyday word (COMMON) is left alone only
+     in what is read aloud, searched or shared, where swapping it would spoil the game and it points at no one */
+  var byUser = {}, res = {}, COMMON = ' אביב אגם אור אורה אושר אלה אמת ארז אריה בן בר בת גיל גל גפן דב דבש דגן דור דקל דרור הדס הדר ורד זאב זוהר זיו חיים חן טוהר טל יונה ים יער ירדן כוכב כרמל לב לביא מור מים מתן נוי נור נחל ניצן ספיר סתיו עדי עדן עופר ענבר פז פנינה פרח צבי צור קשת רון רותם רז רינה שוקו שושנה שחר שי שיר שלום שמש שקד תום תות תמר ';
+  /* a name stays on the list after the pupil is deleted: old titles may still have it */
+  function names(list) { list = (byUser[user] || []).concat((list || []).filter(function (n) { return n && (byUser[user] || []).indexOf(n) < 0; })); if (JSON.stringify(byUser[user] || []) === JSON.stringify(list)) return false; byUser[user] = list; kvPut('names:' + user, list).catch(function () {}); return true; }
+  function nameRe(open, extra) {
+    var l = {}, k, out;
+    (byUser[user] || []).concat(extra || []).forEach(function (n) { n = String(n).trim(); [n, n.split(/\s+/)[0]].forEach(function (x) { if (x.length > 1 && /[A-Za-z\u05d0-\u05ea]/.test(x) && !(open && COMMON.indexOf(' ' + x + ' ') >= 0)) l[x] = 1; }); });
+    out = Object.keys(l).sort(function (a, b) { return b.length - a.length; }); if (!out.length) return null; k = out.join('\n');
+    return res[k] || (res[k] = new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])([ושהלבכמ]{0,2})(?:' + out.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?=$|[^\u05d0-\u05eaA-Za-z0-9])', 'g'));
+  }
+  function swap(v, re) { return /^(https?:|data:|blob:|\/_blob\/)/.test(v) || MARK.test(v) ? v : v.replace(re, '$1$2תלמיד'); }
+  function named(t) { var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
+  function words(o) { var re = nameRe(true); return re ? walk(o, function (v) { return swap(v, re); }) : o; }
+  function veil(o, extra) { var re = nameRe(false, extra); return re ? walk(o, function (v) { var x = swap(v, re); return x === v ? v : hide(v, x); }) : o; }
+  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); return l; }
+
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
   var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
   function deck(d, share) {
@@ -110,19 +128,22 @@
   function open1(x) { var s = x && x.target && x.target.scope; return !s || s === 'general'; }
 
   /* ---------- the gate ---------- */
-  function clean(path, o) {
-    var p = path.split('/');
+  function clean(path, o, bare) { /* bare: without looking for pupils' names in free text */
+    var p = path.split('/'), V = bare ? function (x) { return x; } : veil;
     if (p[0] === 'data') {
-      if (p[1] === 'users' && p.length === 4) return o && o.type ? game(o) : null;
+      if (p[1] === 'users' && p.length === 4) return o && o.type ? V(game(o)) : null;
       if (p[3] !== 'lists') return null;
-      if (p[4] === 'meta') return meta(o);
-      if (p[4] === 'boardparts') return typeof o.data === 'string' ? { board: o.board, order: o.order, data: JSON.stringify(dataOut(JSON.parse(o.data))) } : null;
-      if (p[4] === 'decks') return o.deleted ? o : { id: o.id, updated: o.updated, name: o.name, deck: JSON.stringify(deck(JSON.parse(o.deck))) };
-      if (p[4] === 'remote') return dataOut(o);
+      if (p[4] === 'meta') return V(meta(o));
+      if (p[4] === 'boardparts') return typeof o.data === 'string' ? { board: o.board, order: o.order, data: JSON.stringify(V(dataOut(JSON.parse(o.data)))) } : null;
+      if (p[4] === 'decks') { if (o.deleted) return o; var raw = JSON.parse(o.deck), who = peopleOf(raw); return { id: o.id, updated: o.updated, name: V(o.name, who), deck: JSON.stringify(V(deck(raw), who)) }; }
+      if (p[4] === 'remote') return V(dataOut(o));
       return null; /* pupils' progress, the storage list, and whatever is added one day */
     }
     /* what the teacher chose to share, the member's own record and messages to the site: never an address of a file on this computer */
-    return walk(plain(o), function (v) { return DEV.test(v) || /%2F_blob%2F/.test(v) ? '' : v; });
+    o = walk(plain(o), function (v) { return DEV.test(v) || /%2F_blob%2F/.test(v) ? '' : v; });
+    if (p[0] === 'members') return o;
+    var w = words(o); if (o.author) w.author = o.author; if (p[0] === 'feedback' && o.name) w.name = o.name; /* the teacher's own name */
+    return w;
   }
   function wrap(F) {
     var doc = F.db.doc;
@@ -189,7 +210,7 @@
       }).then(function () { return m.data; });
     });
   }
-  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; have = {}; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
+  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; have = {}; byUser[user] = []; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
 
   /* ---------- showing a file when the service worker is not there yet, and a quiet sign when the file is on another computer ---------- */
   var AWAY = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#eef4f8"/><g fill="none" stroke="#6d8594" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="30" width="68" height="46" rx="6"/><path d="M50 90h20M60 76v14M38 66l14-14 10 10 6-6 12 12"/></g></svg>'), urls = {};
@@ -202,7 +223,7 @@
   var net = window.fetch;
   if (net) window.fetch = function (a, o) { var m = typeof a === 'string' && /^(https?:\/\/[^\/]+)?\/_blob\/([\w-]+)/.exec(a); return m && (!m[1] || m[1] === location.origin) ? get(m[2]).then(function (b) { return b ? new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : new Response('', { status: 404 }); }) : net.call(window, a, o); };
 
-  window.Private = { ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
+  window.Private = { names: names, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
     kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut,
     wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe };
 })();
