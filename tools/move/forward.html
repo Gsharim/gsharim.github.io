@@ -77,11 +77,11 @@ button[disabled]{opacity:.6;cursor:default}
   }
   var moved = false; try { moved = localStorage.getItem(DONE) === '1'; } catch (e) {}
   /* a pupil who opens a game link never sees a question; an embedded page neither */
-  if (moved && window.indexedDB) return wipe(leave);
-  if (moved || /^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
+  if (/^#play-/.test(location.hash) || /^\/staging(\/|$)/.test(location.pathname) || window.parent !== window || !window.indexedDB) return leave();
   readAll(function (dbs) {
     var ls = lsAll();
-    if (!hasWork(dbs, ls)) return leave();
+    /* rows after a move: an old tab was still open and saved something, or the deletion was cut. They are moved again */
+    if (!hasWork(dbs, ls)) return moved ? wipe(leave) : leave();
     show();
     $('go').onclick = function () {
       var win = window.open(NEW + '/move/?to=' + encodeURIComponent(at), '_blank'), timer;
