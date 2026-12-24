@@ -21,7 +21,7 @@ button[disabled]{opacity:.6;cursor:default}
 (function () {
   'use strict';
   var NEW = 'https://gsharim.github.io', DONE = 'gesher-moved';
-  var DBS = ['mishakiya', 'gesher-draw', 'gesher-slides'];
+  var DBS = ['mishakiya', 'gesher-private', 'gesher-draw', 'gesher-slides'];
   var at = location.pathname + location.search + location.hash, to = NEW + at;
   function $(i) { return document.getElementById(i); }
   function leave() { location.replace(to); }
@@ -73,20 +73,21 @@ button[disabled]{opacity:.6;cursor:default}
       $('go').disabled = true; $('msg').textContent = 'מעבירים את העבודה. לא סוגרים את החלון הזה.';
       function on(e) {
         if (e.origin !== NEW || e.source !== win || !e.data) return;
-        if (e.data.move === 'ready') { win.postMessage({ move: 'data', dbs: dbs, ls: ls }, NEW); clearTimeout(timer); timer = setTimeout(fail, 120000); }
+        if (e.data.move === 'ready') { win.postMessage({ move: 'data', dbs: dbs, ls: ls }, NEW); clearTimeout(timer); timer = setTimeout(function () { fail(); }, 120000); }
         if (e.data.move === 'done') {
           clearTimeout(timer); window.removeEventListener('message', on);
           try { localStorage.setItem(DONE, '1'); } catch (x) {}
           $('msg').textContent = 'הכול עבר. אפשר לסגור את החלון הזה.'; $('go').style.display = 'none';
         }
+        if (e.data.move === 'other') { clearTimeout(timer); fail('באתר החדש מחובר במחשב הזה חשבון אחר. יוצאים ממנו שם, חוזרים לכאן ומנסים שוב.'); }
         if (e.data.move === 'failed') { clearTimeout(timer); fail(); }
       }
-      function fail() {
+      function fail(why) {
         window.removeEventListener('message', on);
-        $('go').disabled = false; $('msg').textContent = 'ההעברה לא הסתיימה. שום דבר לא נמחק, ואפשר לנסות שוב.'; $('alt').style.display = 'block';
+        $('go').disabled = false; $('msg').textContent = why || 'ההעברה לא הסתיימה. שום דבר לא נמחק, ואפשר לנסות שוב.'; $('alt').style.display = 'block';
       }
       window.addEventListener('message', on);
-      timer = setTimeout(fail, 30000);
+      timer = setTimeout(function () { fail(); }, 30000);
     };
   });
 })();

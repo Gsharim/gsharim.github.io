@@ -11,7 +11,7 @@ main{background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-
 (function () {
   'use strict';
   var OLD = 'https://gesher-ronaramon.github.io', from = window.opener, busy = false;
-  var DBS = { 'mishakiya': 1, 'gesher-draw': 1, 'gesher-slides': 1 };
+  var DBS = { 'mishakiya': 1, 'gesher-private': 1, 'gesher-draw': 1, 'gesher-slides': 1 };
   var m = /[?&]to=([^&]*)/.exec(location.search), to = '/';
   try { if (m) to = decodeURIComponent(m[1]); } catch (e) {}
   if (!/^\/(?![\/\\])/.test(to) || /^\/move(\/|$)/.test(to)) to = '/'; /* this site only */
@@ -27,16 +27,38 @@ main{background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-
     });
     return out;
   }
+  function plain(o) { return Object.prototype.toString.call(o) === '[object Object]'; }
+  /* fills in what is missing; where both sides have something, what is already here stays */
+  function mix(have, came) {
+    if (have === undefined || have === null || have === '') return came;
+    if (Array.isArray(have) && Array.isArray(came)) {
+      var out = have.slice(), seen = {}, key = function (x) { return x && x.id ? 'id:' + x.id : JSON.stringify(x); };
+      have.forEach(function (x) { seen[key(x)] = 1; });
+      came.forEach(function (x) { if (!seen[key(x)]) { seen[key(x)] = 1; out.push(x); } });
+      return out;
+    }
+    if (plain(have) && plain(came)) { var r = {}, k; for (k in have) r[k] = have[k]; for (k in came) r[k] = mix(have[k], came[k]); return r; }
+    return have;
+  }
+  /* two teachers on one computer: the pupils of one must not land with the other */
+  function otherOwner(dbs, cb) {
+    var mine = '', q;
+    dbs.forEach(function (d) { if (d.name === 'mishakiya') (d.stores || []).forEach(function (s) { if (s.name === 'meta') s.rows.forEach(function (r) { if (r[1] && r[1].id === 'main') mine = r[1].owner || ''; }); }); });
+    if (!mine) return cb(false);
+    q = indexedDB.open('mishakiya');
+    q.onupgradeneeded = function () { q.transaction.abort(); };
+    q.onerror = function (e) { if (e.preventDefault) e.preventDefault(); cb(false); };
+    q.onsuccess = function () {
+      var db = q.result; if (!db.objectStoreNames.contains('meta')) { db.close(); return cb(false); }
+      db.transaction('meta').objectStore('meta').get('main').onsuccess = function (e) { var m = e.target.result; db.close(); cb(!!(m && m.owner && m.owner !== mine)); };
+    };
+  }
   /* what to write for one record; undefined = leave what is here */
   function join(store, have, came) {
     if (have === undefined) return came;
     if (store === 'g') return (came.updated || 0) > (have.updated || 0) ? came : undefined;
-    if (store === 'meta' && have.id === 'main') {
-      var m = {}, k; for (k in came) m[k] = came[k]; for (k in have) m[k] = have[k];
-      m.students = both(came.students || [], have.students || []);
-      m.defaults = {}; for (k in came.defaults) m.defaults[k] = came.defaults[k]; for (k in have.defaults) m.defaults[k] = have.defaults[k];
-      m.updated = Math.max(came.updated || 0, have.updated || 0); return m;
-    }
+    if (store === 'meta' && have.id === 'main') { var m = mix(have, came); m.updated = Math.max(came.updated || 0, have.updated || 0); return m; }
+    if (store === 'kv' && have.id) return mix(have, came); /* what the new site keeps only on this computer */
     if (store === 'kv' && typeof have === 'string' && typeof came === 'string') { /* the presentations, all in one text */
       try { var a = JSON.parse(have), b = JSON.parse(came); if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify(both(a, b)); } catch (e) {}
     }
@@ -80,12 +102,16 @@ main{background:#fff;border:2px solid #dbe7ee;box-shadow:0 4px 0 #dbe7ee;border-
     if (e.origin !== OLD || e.source !== from || !e.data || e.data.move !== 'data' || busy) return;
     busy = true;
     var i = 0, ok = true, dbs = e.data.dbs || [], ls = e.data.ls || {};
-    (function next() {
+    otherOwner(dbs, function (other) {
+      if (other) { busy = false; say('באתר החדש מחובר במחשב הזה חשבון אחר. שום דבר לא הועבר ולא נמחק.', true); return tell('other'); }
+      next();
+    });
+    function next() {
       if (i < dbs.length) return put(dbs[i++], function (r) { ok = ok && r; next(); });
       Object.keys(ls).forEach(function (k) { if (/^(stg:|firebase:)/.test(k)) return; try { if (localStorage.getItem(k) === null) localStorage.setItem(k, ls[k]); } catch (x) { if (k !== 'gesher-proto-v1:lib') ok = false; } }); /* the presentations are also in the database */
       if (!ok) { busy = false; say('ההעברה לא הסתיימה. שום דבר לא נמחק מהכתובת הישנה.', true); return tell('failed'); }
       tell('done'); say('הכול עבר'); setTimeout(function () { location.replace(to); }, 700);
-    })();
+    }
   });
   tell('ready');
 })();
