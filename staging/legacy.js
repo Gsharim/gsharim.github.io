@@ -15743,9 +15743,26 @@ ${printCSS}</style>
       const nj = Math.max(2, Math.round(N / 10));
       if (g.ladders !== "none") for (let k = 0; k < nj; k++) tryAdd(true);
       if (g.ladders === "both") for (let k = 0; k < nj - 1; k++) tryAdd(false);
+      const under = (c) => {
+        const [cx, cy] = posOf(c);
+        return Object.entries(jumps).some(([a, b]) => {
+          const [x1, y1] = posOf(+a), [x2, y2] = posOf(b), dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / (dx * dx + dy * dy)));
+          return Math.hypot(cx - x1 - t * dx, cy - y1 - t * dy) < 0.62;
+        });
+      };
       const qset = /* @__PURE__ */ new Set();
       if (qs.length) {
-        for (let c = 3; c < N; c += 3) if (!taken.has(c)) qset.add(c);
+        const add = (ok) => {
+          for (let c = 3, last = 0; c < N; c++) if (c - last > 2 && !taken.has(c) && ok(c)) {
+            qset.add(c);
+            last = c;
+          }
+        };
+        add((c) => !under(c));
+        if (qset.size < 3) {
+          qset.clear();
+          add(() => true);
+        }
       }
       const xy = (c) => {
         const r = Math.floor((c - 1) / cols), k = (c - 1) % cols, cx = r % 2 === 0 ? cols - 1 - k : k;
@@ -15777,13 +15794,13 @@ ${printCSS}</style>
       }).join("");
       const DOTS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
       const face6 = (v) => `<span class="dface">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<i class="${DOTS[v].includes(k) ? "on" : ""}"></i>`).join("")}</span>`;
-      st.innerHTML = `<div class="snw"><div class="snb" style="aspect-ratio:${cols}/${rows};--bw:min(calc(94vw / var(--az,1)),calc((calc(100vh / var(--az,1)) - 230px) * ${cols / rows}),820px)">${cells}<svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none">${svg}</svg>${pl.map((p, i) => `<span class="tok" id="tok${i}" style="--c:${p.c}"></span>`).join("")}</div><div class="snside"><div class="turn pc" id="turn"></div><button class="dice pc" id="dice" aria-label="\u05DC\u05D4\u05D8\u05D9\u05DC \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4">${face6(1)}</button><div class="plist">${pl.map((p, i) => `<span style="--c:${p.c}"><i></i>${esc(p.name)}</span>`).join("")}</div></div></div>`;
+      st.innerHTML = `<div class="snw"><div class="snb" style="aspect-ratio:${cols}/${rows};--bw:min(calc(94vw / var(--az,1)),calc((calc(100vh / var(--az,1)) - 230px) * ${cols / rows}),820px)">${cells}<svg viewBox="0 0 ${cols * 100} ${rows * 100}" preserveAspectRatio="none">${svg}</svg>${pl.map((p, i) => `<span class="tok" id="tok${i}" style="--c:${p.c}"></span>`).join("")}</div><div class="snside"><span class="snt" id="turn" aria-live="polite"></span><button class="dice pc" id="dice" aria-label="\u05DC\u05D4\u05D8\u05D9\u05DC \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4">${face6(1)}</button>${np > 1 ? `<div class="plist">${pl.map((p, i) => `<span style="--c:${p.c}"><i></i>${esc(p.name)}</span>`).join("")}</div>` : ""}</div></div>`;
       S.total = N - 1;
       let cur = 0, busy = false;
       const place = (i, anim = true) => {
         const p = pl[i], [x, y] = xy(p.pos), t = $("#tok" + i);
         if (!t) return;
-        const off = [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]][i];
+        const off = np < 2 ? [0, 0.12] : np < 3 ? [[-0.2, 0.16], [0.2, 0.16]][i] : [[-0.2, -0.1], [0.2, -0.1], [-0.2, 0.27], [0.2, 0.27]][i];
         t.style.transition = anim ? "" : "none";
         t.style.left = `${(x + 0.5 + off[0]) / cols * 100}%`;
         t.style.top = `${(y + 0.5 + off[1]) / rows * 100}%`;
@@ -15792,7 +15809,11 @@ ${printCSS}</style>
       const showTurn = () => {
         const p = pl[cur], tn = $("#turn");
         if (!tn) return;
-        tn.innerHTML = `<i style="background:${p.c}"></i>\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC <b>${esc(p.name)}</b>`;
+        tn.textContent = `\u05D4\u05EA\u05D5\u05E8 \u05E9\u05DC ${p.name}`;
+        st.querySelectorAll(".plist span").forEach((x, i) => x.classList.toggle("on", i === cur));
+        const d = $("#dice");
+        d.style.setProperty("--c", p.c);
+        d.classList.add("ready");
         S.done = Math.max(...pl.map((q) => q.pos)) - 1;
         prog2();
       };
@@ -15842,6 +15863,7 @@ ${printCSS}</style>
         if (busy || S.won) return;
         busy = true;
         const d = $("#dice");
+        d.classList.remove("ready");
         d.classList.add("roll");
         let v = 1;
         for (let k = 0; k < 8; k++) {
@@ -15884,7 +15906,15 @@ ${printCSS}</style>
       const its = g.items.filter(hasVis);
       S.total = its.length;
       const ord = g.shuffle ? shuffle(its.slice()) : its;
-      st.innerHTML = `<div class="mts shd">${ord.map((it) => `<div class="mt pc dt" tabindex="0" data-k="${it.id}"><div class="mtf sil">${face({ img: it.img, emoji: it.emoji }, false)}</div><div class="ms"></div></div>`).join("")}</div>${trayHtml(shuffle(its.slice()).map((it) => drEl({ img: it.img, emoji: it.emoji, text: it.text }, `data-k="${it.id}"`, colr(g, it, g.items.indexOf(it)))).join(""), g.feedback === "check")}`;
+      st.innerHTML = `<div class="mts shd" style="--cp:${[1, 2, 4].includes(ord.length) ? Math.min(2, ord.length) : 3};--cd:${ord.length > 7 ? Math.ceil(ord.length / 2) : ord.length}">${ord.map((it) => `<div class="mt pc dt" tabindex="0" data-k="${it.id}"><div class="mtf sil">${face({ img: it.img, emoji: it.emoji }, false)}</div><div class="ms"></div></div>`).join("")}</div>${trayHtml(shuffle(its.slice()).map((it) => drEl({ img: it.img, emoji: it.emoji, text: it.text }, `data-k="${it.id}"`, colr(g, it, g.items.indexOf(it)))).join(""), g.feedback === "check")}`;
+      const lock = () => {
+        const t = st.querySelector(".tray");
+        if (t && t.offsetHeight && !t.style.minWidth) {
+          t.style.minHeight = t.offsetHeight + "px";
+          t.style.minWidth = t.offsetWidth + "px";
+        }
+      };
+      ["pointerdown", "keydown"].forEach((e) => st.addEventListener(e, lock, { once: true, capture: true }));
       board2(st, { one: true, body: (t) => t.querySelector(".ms"), ok: (el, t) => el.dataset.k === t.dataset.k, hint: (el) => st.querySelector(`.mt[data-k="${el.dataset.k}"]`) });
     },
     listen(g, st) {
@@ -16237,7 +16267,7 @@ ${printCSS}</style>
       st.innerHTML = `<div class="sky" id="sky"></div>`;
       const sky = st.querySelector("#sky");
       const dur = g.bspeed === "fast" ? 6 : g.bspeed === "mid" ? 8 : 11;
-      const spawn = () => {
+      const spawn = (first) => {
         if (S.g !== g || S.won) return;
         const pend = tg.filter((i) => left.has(i.id) && !sky.querySelector(`.bal[data-k="${i.id}"]`)), dis = its.filter((i) => !+i.ok);
         const it = Math.random() < 0.55 && pend.length || !dis.length ? pend[Math.floor(Math.random() * pend.length)] : dis[Math.floor(Math.random() * dis.length)];
@@ -16246,15 +16276,26 @@ ${printCSS}</style>
         b.className = "bal";
         b.dataset.k = it.id;
         b.dataset.ok = +it.ok ? 1 : 0;
-        b.style.left = 4 + Math.random() * 80 + "%";
+        const near = [...sky.querySelectorAll(".bal")].slice(-3).map((x) => +x.dataset.x);
+        let bx = 0.5, bd = -1;
+        for (let k = 0; k < 12; k++) {
+          const x = Math.random(), d = Math.min(9, ...near.map((n) => Math.abs(n - x)));
+          if (d > bd) {
+            bd = d;
+            bx = x;
+          }
+        }
+        b.dataset.x = bx;
+        b.style.left = `calc((100% - var(--bw))*${bx.toFixed(3)})`;
+        if (first) b.style.animationDelay = -dur * 0.2 + "s";
         b.style.setProperty("--bc", P[Math.floor(Math.random() * 8)]);
         b.style.animationDuration = dur + Math.random() * 2 + "s";
         b.innerHTML = `<span class="bb">${face(it)}</span><i></i>`;
         b.onanimationend = () => b.remove();
         sky.append(b);
       };
-      spawn();
-      S.timer = setInterval(spawn, Math.round(dur * 170));
+      spawn(true);
+      S.timer = setInterval(() => spawn(), Math.round(dur * 170));
       sky.onclick = (e) => {
         const b = e.target.closest(".bal");
         if (!b || b.classList.contains("pop")) return;
@@ -16577,7 +16618,7 @@ ${printCSS}</style>
         sfx2(yes ? "ok" : "flip");
         $("#pinw").classList.add("in-game");
         st.innerHTML = `<div class="wi"><div class="wi-then"><div class="wi-c a pc">${pic(p.a)}${p.a.text ? `<span>${esc(p.a.text)}</span>` : ""}</div><svg class="wi-ar n4-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_ARROW}"/></svg><div class="wi-c r ${yes ? "yes" : "no"} pc">${pic(p.b)}${p.b.text ? `<span>${esc(p.b.text)}</span>` : ""}</div></div>
-   <div class="wi-go">${yes ? `<button class="btn g" data-wn>${qi + 1 < qs.length ? "\u05DC\u05E1\u05D9\u05E4\u05D5\u05E8 \u05D4\u05D1\u05D0" : "\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9"}</button>${ps.some((x) => !seen.has(x.i)) ? '<button class="btn w" data-wb>\u05D5\u05DE\u05D4 \u05D0\u05DD \u05E2\u05D5\u05E9\u05D9\u05DD \u05D0\u05D7\u05E8\u05EA?</button>' : ""}` : '<button class="btn g" data-wb>\u05DC\u05E0\u05E1\u05D5\u05EA \u05D3\u05E8\u05DA \u05D0\u05D7\u05E8\u05EA</button>'}<button class="btn w" data-ws>${ic("snd")} \u05DC\u05E9\u05DE\u05D5\u05E2 \u05E9\u05D5\u05D1</button></div></div>`;
+   <div class="wi-go">${yes ? `<button class="btn g" data-wn>${qi + 1 < qs.length ? "\u05DC\u05E1\u05D9\u05E4\u05D5\u05E8 \u05D4\u05D1\u05D0" : "\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9"}</button>${ps.some((x) => !seen.has(x.i)) ? '<button class="btn w wi-alt" data-wb>\u05D5\u05DE\u05D4 \u05D0\u05DD \u05E2\u05D5\u05E9\u05D9\u05DD \u05D0\u05D7\u05E8\u05EA?</button>' : ""}` : '<button class="btn g" data-wb>\u05DC\u05E0\u05E1\u05D5\u05EA \u05D3\u05E8\u05DA \u05D0\u05D7\u05E8\u05EA</button>'}<button class="btn w wi-snd" data-ws aria-label="\u05DC\u05E9\u05DE\u05D5\u05E2 \u05E9\u05D5\u05D1" title="\u05DC\u05E9\u05DE\u05D5\u05E2 \u05E9\u05D5\u05D1">${ic("snd")}</button></div></div>`;
         st.scrollTop = 0;
         const tell = (f) => say2([p.a.text, p.b.text].filter(Boolean).join(". "), f);
         if (g.speak) tell();
