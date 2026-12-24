@@ -159,10 +159,10 @@ var _a, _b, _c, _e, _f, _g;
     if (DRAFTS.has(g.id)) return;
     if (!DB || !PRIV) return;
     const P2 = PRIV, doc = cleanDoc(g);
-    if (JSON.stringify(doc).length > 95e4) {
+    if (JSON.stringify(Private.game(doc)).length > 95e4) {
       if (!bigWarn) {
         bigWarn = true;
-        toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05E2\u05E0\u05DF. \u05DE\u05D7\u05E7\u05D5 \u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA");
+        toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF. \u05D4\u05D5\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4");
       }
       return;
     }
@@ -178,10 +178,19 @@ var _a, _b, _c, _e, _f, _g;
         L.put("g", c);
       }
     }).catch(cloudFail2);
-    if (AUTH && g.pub && g.kind !== "template") Promise.resolve().then(() => DB.doc("pub/" + g.id).set(__spreadProps(__spreadValues({}, doc), { uid: AUTH.uid }))).catch(() => {
+    if (AUTH && g.pub && g.kind !== "template") pubPut2(doc);
+  }, pubPut2 = function(g) {
+    const F = window.FBX, u = AUTH.uid, by = "pub:" + g.id;
+    return pubQ[g.id] = (pubQ[g.id] || Promise.resolve()).then(() => g.pubPics ? 0 : Private.unshare(F, by)).then(() => Private.share(F, u, Private.game(g, true), by, !!g.pubPics)).then((d) => {
+      var _a2;
+      return ((_a2 = games.get(g.id)) == null ? void 0 : _a2.pub) && (AUTH == null ? void 0 : AUTH.uid) === u ? F.db.doc("pub/" + g.id).set(__spreadProps(__spreadValues({}, d), { uid: u })) : 0;
+    }).catch(() => {
     });
   }, persist2 = function(g) {
     g.updated = Date.now();
+    if (g.type === "wheel") {
+      for (const i of g.items || []) if (i.text && (META.students || []).includes(i.text)) i.stu = 1;
+    }
     const c = cleanDoc(g);
     c._sp = null;
     games.set(c.id, c);
@@ -193,11 +202,14 @@ var _a, _b, _c, _e, _f, _g;
     L.del("g", id);
     if (DB && PRIV) Promise.resolve().then(() => DB.doc(PRIV + "/" + id).delete()).catch(() => {
     });
-    if (DB && AUTH && g && g.pub) Promise.resolve().then(() => DB.doc("pub/" + id).delete()).catch(() => {
+    if (DB && AUTH && g && g.pub) Promise.resolve().then(() => unpublish2(id)).catch(() => {
     });
   }, unpublish2 = function(id) {
-    if (DB && AUTH) Promise.resolve().then(() => DB.doc("pub/" + id).delete()).catch(() => {
-    });
+    if (DB && AUTH) {
+      const F = window.FBX;
+      Promise.resolve().then(() => F.db.doc("pub/" + id).delete()).then(() => Private.unshare(F, "pub:" + id)).catch(() => {
+      });
+    }
   }, usageSync2 = function() {
     clearTimeout(usageT);
     usageT = setTimeout(() => {
@@ -211,9 +223,10 @@ var _a, _b, _c, _e, _f, _g;
   }, metaFlush2 = function() {
     clearTimeout(metaT);
     metaT = 0;
+    if (HOLD) return;
     const pend = metaPend;
     metaPend = null;
-    if (pend && DB === pend.db && PRIV === pend.path) Promise.resolve().then(() => metaWrite(pend.db, pend.path, cleanDoc(META))).catch(() => {
+    if (pend && DB === pend.db && PRIV === pend.path) Promise.resolve().then(() => metaWrite(pend.db, pend.path, Private.meta(cleanDoc(META)))).catch(() => {
     });
   }, shardMeta2 = function(doc) {
     if (bytesOf(JSON.stringify(doc)) < META_LIMIT) return { main: doc, parts: [] };
@@ -265,18 +278,132 @@ var _a, _b, _c, _e, _f, _g;
       clearTimeout(metaT);
       metaT = setTimeout(metaFlush2, 1200);
     }
-  }, logPut2 = function(l) {
-    if (!DB || !PRIV) return;
-    const P2 = PRIV;
-    Promise.resolve().then(() => DB.doc(P2 + "/lists/logs/" + l.id).set(cleanDoc(l))).then(() => {
-      l._sp = P2;
-      L.put("log", l);
-    }).catch(() => {
-    });
   }, addLog2 = function(l) {
     logs.set(l.id, l);
     L.put("log", l);
-    logPut2(l);
+  }, personalMerge2 = function(d, win3 = false) {
+    var _a2;
+    const both = (a, b) => {
+      const r = __spreadValues({}, a || {});
+      for (const k in b || {}) r[k] = !Object.hasOwn(r, k) ? b[k] : Array.isArray(b[k]) || typeof b[k] !== "object" || !b[k] ? win3 ? b[k] : r[k] : win3 ? __spreadValues(__spreadValues({}, r[k]), b[k]) : __spreadValues(__spreadValues({}, b[k]), r[k]);
+      return r;
+    }, byId = (a, b) => {
+      const m = new Map((a || []).map((x) => [x.id, x]));
+      for (const x of b || []) if (win3 || !m.has(x.id)) m.set(x.id, x);
+      return [...m.values()];
+    };
+    META.students = [.../* @__PURE__ */ new Set([...META.students || [], ...d.students || []])];
+    META.sinfo = both(META.sinfo, d.sinfo);
+    META.studentBoards = __spreadValues(__spreadValues({}, win3 ? META.studentBoards : d.studentBoards), win3 ? d.studentBoards : META.studentBoards);
+    META.studentGroups = byId(META.studentGroups, d.studentGroups);
+    META.mfolders = [.../* @__PURE__ */ new Set([...META.mfolders || [], ...d.mfolders || []])];
+    META.shortcuts = byId(META.shortcuts, d.shortcuts);
+    if (d.mediaFav && (d.mediaFav.t || 0) > (((_a2 = META.mediaFav) == null ? void 0 : _a2.t) || 0)) META.mediaFav = d.mediaFav;
+    for (const l of d.logs || []) if (!logs.has(l.id)) {
+      logs.set(l.id, l);
+      L.put("log", l);
+    }
+    for (const m of d.media || []) if (win3 || !MEDIA.has(m.id)) {
+      MEDIA.set(m.id, m);
+      L.put("media", m);
+    }
+    libMemo = null;
+    L.put("meta", META);
+  }, personalOpen2 = function(uid2) {
+    return personalQ = personalQ.then(() => __async(null, null, function* () {
+      yield Private.ready;
+      if (META.owner && META.owner !== uid2) yield personalClose();
+      Private.user(uid2);
+      if (META.owner === uid2) return;
+      const d = yield Private.kv("me:" + uid2);
+      META.owner = uid2;
+      if (d) personalMerge2(d);
+      L.put("meta", META);
+    })).catch(() => {
+    });
+  }, leaving2 = function(go) {
+    if (!hasPersonal()) return go(false);
+    modal2(`<h3>\u05DC\u05D4\u05EA\u05E0\u05EA\u05E7?</h3><p class="hint">\u05E4\u05E8\u05D8\u05D9 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D5\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4.<br>\u05D4\u05DD \u05D9\u05D5\u05E1\u05EA\u05E8\u05D5, \u05D5\u05D9\u05D7\u05D6\u05E8\u05D5 \u05DB\u05E9\u05EA\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DB\u05D0\u05DF \u05E9\u05D5\u05D1.</p><label class="tg big"><input type="checkbox" id="leave-wipe"><i></i><span>\u05DE\u05D7\u05E9\u05D1 \u05DE\u05E9\u05D5\u05EA\u05E3: \u05DC\u05DE\u05D7\u05D5\u05E7 \u05DE\u05DB\u05D0\u05DF<small>\u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D7\u05D6\u05E8 \u05D1\u05DC\u05D9 \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4</small></span></label><button class="flink" data-xfer-save>${ic("dl")}\u05E7\u05D5\u05D3\u05DD \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4</button><div class="row"><button class="btn g" data-leave>\u05D4\u05EA\u05E0\u05EA\u05E7\u05D5\u05EA</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => {
+      if (e.target.closest("[data-xfer-save]")) return transferSave2(() => leaving2(go));
+      const b = e.target.closest("[data-leave]");
+      if (b && !b.disabled) {
+        b.disabled = true;
+        go($("#leave-wipe").checked);
+      }
+    });
+  }, moveDone2 = function(r) {
+    const d = SiteLegal.dialog(`<h2>${r.bad.length ? "\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05D1\u05E8 \u05DC\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4" : "\u05D4\u05DB\u05D5\u05DC \u05E2\u05D1\u05E8 \u05DC\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4"}</h2><p>${r.bad.length ? "\u05D7\u05DC\u05E7 \u05DE\u05D4\u05E2\u05D5\u05EA\u05E7 \u05D4\u05D9\u05E9\u05DF \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05DE\u05D7\u05E7 \u05DE\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF (" + esc(r.bad.join(", ")) + "). \u05E0\u05E0\u05E1\u05D4 \u05E9\u05D5\u05D1 \u05D1\u05DB\u05E0\u05D9\u05E1\u05D4 \u05D4\u05D1\u05D0\u05D4." : window.STAGING ? "\u05D1\u05D2\u05E8\u05E1\u05EA \u05D4\u05D1\u05D3\u05D9\u05E7\u05D4 \u05E9\u05D5\u05DD \u05D3\u05D1\u05E8 \u05DC\u05D0 \u05E0\u05DE\u05D7\u05E7 \u05DE\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF." : "\u05D4\u05E2\u05D5\u05EA\u05E7 \u05E9\u05D4\u05D9\u05D4 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E0\u05DE\u05D7\u05E7."}${r.gone ? " " + (r.gone === 1 ? "\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3" : r.gone + " \u05E7\u05D1\u05E6\u05D9\u05DD") + " \u05DB\u05D1\u05E8 \u05DC\u05D0 \u05D4\u05D9\u05D5 \u05E9\u05DD." : ""}</p><p>\u05DB\u05D3\u05D0\u05D9 \u05DC\u05E9\u05DE\u05D5\u05E8 \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4: \u05D4\u05D5\u05D0 \u05D2\u05DD \u05D2\u05D9\u05D1\u05D5\u05D9, \u05D0\u05DD \u05D4\u05DE\u05D7\u05E9\u05D1 \u05D9\u05EA\u05E7\u05DC\u05E7\u05DC.</p><div class="gl-row"><button type="button" class="gl-b go" data-yes>\u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4</button><button type="button" class="gl-b" data-x>\u05D0\u05D7\u05E8 \u05DB\u05DA</button></div>`);
+    d.el.querySelector("[data-yes]").onclick = () => {
+      d.close(true);
+      transferSave2();
+    };
+    if (view === "home") renderHome2();
+  }, transferSave2 = function(back) {
+    if (needAccount2("\u05DC\u05D4\u05E2\u05D1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05DE\u05D9\u05D3\u05E2")) return;
+    modal2(`<h3>\u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4</h3><p class="hint">\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D5\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD, \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3. \u05E4\u05D5\u05EA\u05D7\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8, \u05D0\u05D5 \u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05DB\u05D2\u05D9\u05D1\u05D5\u05D9.</p><label class="fld"><span>\u05E1\u05D9\u05E1\u05DE\u05D4 \u05DC\u05E7\u05D5\u05D1\u05E5, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4</span><input class="inp" id="xfer-pw" type="password" autocomplete="new-password" maxlength="80"></label><p class="snote">${transferNote}<br>\u05E9\u05DB\u05D7\u05EA\u05DD \u05D0\u05EA \u05D4\u05E1\u05D9\u05E1\u05DE\u05D4? \u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5, \u05D5\u05D2\u05DD \u05D0\u05E0\u05D7\u05E0\u05D5 \u05DC\u05D0 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD.</p><p id="xfer-st" role="status"></p><div class="row"><button class="btn g" data-xfer-go>\u05D4\u05D5\u05E8\u05D3\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5</button><button class="btn w" data-xfer-back>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+      if (e.target.closest("[data-xfer-back]")) return back ? back() : settingsModal2();
+      const b = e.target.closest("[data-xfer-go]");
+      if (!b || b.disabled) return;
+      b.disabled = true;
+      const st = $("#xfer-st");
+      st.textContent = "\u05DE\u05DB\u05D9\u05E0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5\u2026";
+      try {
+        const f = yield Private.pack(__spreadProps(__spreadValues({}, personalAll()), { at: Date.now() }), $("#xfer-pw").value, yield transferBlobs());
+        yield saveFile("\u05D2\u05E9\u05E8-\u05D4\u05E2\u05D1\u05E8\u05D4-" + generalStamp() + ".gesher", f);
+        if (back) back();
+        else closeM2();
+      } catch (x) {
+        if (st.isConnected) {
+          st.textContent = "\u05D4\u05E7\u05D5\u05D1\u05E5 \u05DC\u05D0 \u05E0\u05D5\u05E6\u05E8. \u05D9\u05D9\u05EA\u05DB\u05DF \u05E9\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05E7\u05D5\u05DD \u05E4\u05E0\u05D5\u05D9 \u05D1\u05DE\u05D7\u05E9\u05D1.";
+          b.disabled = false;
+        }
+      }
+    }));
+    if (back) mDismiss = back;
+  }, transferOpen2 = function() {
+    if (needAccount2("\u05DC\u05D4\u05D1\u05D9\u05D0 \u05DE\u05D9\u05D3\u05E2 \u05DE\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8")) return;
+    let file = null;
+    modal2(`<h3>\u05D4\u05D1\u05D0\u05EA \u05DE\u05D9\u05D3\u05E2 \u05DE\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8</h3><p class="hint">\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D0\u05D7\u05E8. \u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05D9\u05E9 \u05DB\u05D0\u05DF \u05E0\u05E9\u05D0\u05E8.</p>${filePick("xfer-file", ".gesher", "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E7\u05D5\u05D1\u05E5")}<label class="fld" id="xfer-lock" hidden><span>\u05D4\u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05DC \u05D4\u05E7\u05D5\u05D1\u05E5</span><input class="inp" id="xfer-pw" type="password" autocomplete="off" maxlength="80"></label><p id="xfer-st" role="status"></p><div class="row"><button class="btn g" data-xfer-go disabled>\u05D4\u05D1\u05D0\u05EA \u05D4\u05DE\u05D9\u05D3\u05E2</button><button class="btn w" data-xfer-back>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+      if (e.target.closest("[data-xfer-back]")) return settingsModal2();
+      const b = e.target.closest("[data-xfer-go]");
+      if (!b || b.disabled || !file) return;
+      b.disabled = true;
+      const st = $("#xfer-st"), pw = $("#xfer-pw").value, own = AUTH == null ? void 0 : AUTH.uid;
+      st.textContent = "\u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5\u2026";
+      try {
+        const d = yield Private.unpack(file, pw);
+        if (own !== (AUTH == null ? void 0 : AUTH.uid)) return;
+        personalMerge2(d);
+        for (const [id, g] of [...games]) games.set(id, Private.show(g));
+        metaPut2();
+        setTabK = "stu";
+        stuEdit = null;
+        settingsModal2();
+        toast2("\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E0\u05DE\u05E6\u05D0 \u05E2\u05DB\u05E9\u05D9\u05D5 \u05D2\u05DD \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4");
+      } catch (x) {
+        if (st.isConnected) {
+          st.textContent = $("#xfer-lock").hidden ? "\u05D4\u05E7\u05D5\u05D1\u05E5 \u05DC\u05D0 \u05E0\u05E7\u05E8\u05D0. \u05D9\u05D9\u05EA\u05DB\u05DF \u05E9\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05E7\u05D5\u05DD \u05E4\u05E0\u05D5\u05D9, \u05D0\u05D5 \u05E9\u05D4\u05D5\u05D0 \u05E0\u05D9\u05D6\u05D5\u05E7." : "\u05D4\u05E1\u05D9\u05E1\u05DE\u05D4 \u05DC\u05D0 \u05DE\u05EA\u05D0\u05D9\u05DE\u05D4, \u05D0\u05D5 \u05E9\u05D4\u05E7\u05D5\u05D1\u05E5 \u05E0\u05D9\u05D6\u05D5\u05E7.";
+          b.disabled = false;
+        }
+      }
+    }));
+    $("#xfer-file").onchange = (e) => __async(null, null, function* () {
+      file = null;
+      const f = e.target.files[0], st = $("#xfer-st"), go = $("[data-xfer-go]");
+      go.disabled = true;
+      $("#xfer-lock").hidden = true;
+      st.textContent = "";
+      if (!f) return;
+      try {
+        const h = yield Private.head(f);
+        file = f;
+        $("#xfer-lock").hidden = !h.salt;
+        go.disabled = false;
+        if (h.salt) $("#xfer-pw").focus();
+      } catch (x) {
+        st.textContent = "\u05D6\u05D4 \u05DC\u05D0 \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4 \u05E9\u05DC \u05D2\u05E9\u05E8. \u05DE\u05D7\u05E4\u05E9\u05D9\u05DD \u05E7\u05D5\u05D1\u05E5 \u05E2\u05DD \u05D4\u05E1\u05D9\u05D5\u05DE\u05EA gesher.";
+      }
+    });
   }, deckCover2 = function(post) {
     var _a2;
     let d = {};
@@ -453,10 +580,10 @@ var _a, _b, _c, _e, _f, _g;
           const post = { id: "resource-" + uid(), resourceType: type, kind: "resource", title, uid: account, author: { name: (ME == null ? void 0 : ME.name) || "\u05DE\u05D5\u05E8\u05D4", photo: (ME == null ? void 0 : ME.photo) || "" }, ccat: topic, cdesc: description, cdate: Date.now(), cupd: Date.now() };
           if (type === "board") {
             const scope = $("#share-board").value, board3 = (_a2 = boards.find((item) => item[0] === scope)) == null ? void 0 : _a2[2];
-            post.board = yield communityPrepareBoard(board3, tick);
+            post.board = yield Private.share(window.FBX, account, communityBoardSnapshot2(board3), "comm:" + post.id, true, (k, n) => tick(k / n));
           } else {
             if (!cloudOK()) throw Error("\u05E0\u05D3\u05E8\u05E9 \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05E2\u05E0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05E7\u05D5\u05D1\u05E5.");
-            const ext = file.name.split(".").pop().toLowerCase(), url = yield cloudUp(file, ext, tick);
+            const ext = file.name.split(".").pop().toLowerCase(), url = yield shareUp(file, ext, "comm:" + post.id, tick);
             post.file = { url, name: file.name.replace(/[\\/]/g, "_").slice(0, 120), size: file.size, mime: file.type || "application/octet-stream" };
           }
           if (!owner.isConnected || (AUTH == null ? void 0 : AUTH.uid) !== account) return;
@@ -490,23 +617,40 @@ var _a, _b, _c, _e, _f, _g;
     if (!canCreate2()) return needAccess2();
     const pr = problem2(g);
     if (pr) return toast2(pr);
-    const big = JSON.stringify(g).includes("data:image/");
+    const pics = myPics(g), bare = pics ? onlyPics(g) : 0;
+    let withPics = false;
     const cur = COMM.get(g.id), mine = cur && cur.uid === AUTH.uid;
     let cat = mine && cur.ccat || (TOPICS.find((t) => t.n === g.folder) || {}).id || "";
     const draw = () => modal2(`<h3>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</h3><p class="hint">\u05DB\u05DC \u05DE\u05D9 \u05E9\u05E0\u05DB\u05E0\u05E1 \u05DC\u05D0\u05EA\u05E8 \u05D9\u05D5\u05DB\u05DC \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7, \u05E2\u05DD \u05D4\u05E9\u05DD \u05D5\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC\u05DA, \u05D5\u05DC\u05E7\u05D7\u05EA \u05E2\u05D5\u05EA\u05E7.</p>
  <div class="cprev">${commCard2(__spreadProps(__spreadValues({}, g), { author: { name: ME && ME.name, photo: ME && ME.photo }, uid: "" }))}</div>
  <label class="fld"><span>\u05D1\u05D0\u05D9\u05D6\u05D4 \u05E0\u05D5\u05E9\u05D0?</span><select class="inp" id="ccat"><option value="">\u05D1\u05D7\u05D9\u05E8\u05EA \u05E0\u05D5\u05E9\u05D0\u2026</option>${[...TOPICS.map((t) => [t.id, t.e + " " + t.n]), ["other", "\u2728 \u05D0\u05D7\u05E8"]].map(([v, l]) => `<option value="${v}" ${cat === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
  <label class="fld" style="margin-top:12px"><span>\u05DB\u05DE\u05D4 \u05DE\u05D9\u05DC\u05D9\u05DD \u05E2\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)</span><input class="inp" id="cdesc" maxlength="90" value="${esc(mine && cur.cdesc || "")}" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D5\u05EA \u05D0\u05F3\u2013\u05D1\u05F3, \u05E2\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05DE\u05D9\u05EA\u05D9\u05D5\u05EA"></label>
- ${big ? '<p class="snote">\u2139\uFE0F \u05D7\u05DC\u05E7 \u05DE\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DE\u05D5\u05E8\u05D5\u05EA \u05D1\u05EA\u05D5\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7. \u05D0\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3, \u05E0\u05D5\u05D3\u05D9\u05E2 \u05DC\u05DA.</p>' : ""}
+ ${pics ? `<label class="tg big"><input type="checkbox" id="cpics" ${withPics ? "checked" : ""}><i></i><span>\u05DC\u05E6\u05E8\u05E3 \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9<small>${bare ? "\u05D1\u05DC\u05E2\u05D3\u05D9\u05D4\u05DF " + (bare === 1 ? "\u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3 \u05D9\u05D9\u05E9\u05D0\u05E8 \u05E8\u05D9\u05E7" : bare + " \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D9\u05D9\u05E9\u05D0\u05E8\u05D5 \u05E8\u05D9\u05E7\u05D9\u05DD") : "\u05D1\u05DC\u05E2\u05D3\u05D9\u05D4\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05E8\u05E7 \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"}. \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DE\u05E6\u05E8\u05E4\u05D9\u05DD \u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05D0\u05EA\u05E8, \u05D5\u05DB\u05D5\u05DC\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05D5\u05EA\u05DF.</small></span></label>` : ""}
  ${shareOathHTML()}
  <div class="row"><button class="btn g" data-cpub disabled>${mine ? "\u05E2\u05D3\u05DB\u05D5\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4" : "\u05E9\u05D9\u05EA\u05D5\u05E3"}</button>${mine ? '<button class="btn w" data-cun style="color:var(--r)">\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4</button>' : ""}<button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+      var _a2, _b2;
       if (e.target.closest("[data-cun]")) return commRemove2(g.id);
       if (e.target.closest("[data-cpub]")) {
         if (!cat) return;
-        const doc = __spreadProps(__spreadValues({}, cleanDoc(g)), { kind: "game", pub: false, fav: false, uid: AUTH.uid, author: { name: ME && ME.name || "\u05DE\u05D5\u05E8\u05D4", photo: ME && ME.photo || "" }, ccat: cat, cdesc: $("#cdesc").value.trim().slice(0, 90), cdate: mine ? cur.cdate : Date.now(), cupd: Date.now() });
+        const b0 = $("#modal [data-cpub]"), by = "comm:" + g.id;
+        b0.disabled = true;
+        let base;
+        try {
+          if (!((_a2 = $("#cpics")) == null ? void 0 : _a2.checked)) yield Private.unshare(window.FBX, by);
+          base = yield Private.share(window.FBX, AUTH.uid, Private.game(cleanDoc(g), true), by, !!((_b2 = $("#cpics")) == null ? void 0 : _b2.checked));
+        } catch (er) {
+          b0.disabled = false;
+          return toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DC\u05D0 \u05E2\u05DC\u05D5. \u05D1\u05D5\u05D3\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D5\u05DE\u05E0\u05E1\u05D9\u05DD \u05E9\u05D5\u05D1");
+        }
+        const doc = __spreadProps(__spreadValues({}, base), { kind: "game", pub: false, fav: false, uid: AUTH.uid, author: { name: ME && ME.name || "\u05DE\u05D5\u05E8\u05D4", photo: ME && ME.photo || "" }, ccat: cat, cdesc: $("#cdesc").value.trim().slice(0, 90), cdate: mine ? cur.cdate : Date.now(), cupd: Date.now() });
         delete doc.shared;
         delete doc.folder;
-        if (JSON.stringify(doc).length > 95e4) return toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3. \u05D4\u05E2\u05DC\u05D5 \u05DE\u05D7\u05D3\u05E9 \u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05DB\u05D3\u05D9 \u05E9\u05D9\u05D9\u05E9\u05DE\u05E8\u05D5 \u05D1\u05E2\u05E0\u05DF");
+        delete doc.pubPics;
+        if (JSON.stringify(doc).length > 95e4) {
+          b0.disabled = false;
+          return toast2("\u05D4\u05DE\u05E9\u05D7\u05E7 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3. \u05DE\u05D5\u05E8\u05D9\u05D3\u05D9\u05DD \u05DB\u05DE\u05D4 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D5\u05DE\u05E0\u05E1\u05D9\u05DD \u05E9\u05D5\u05D1");
+        }
+        ;
         try {
           yield race(window.FBX.db.doc("community/" + g.id).set(doc));
           doc.shared = true;
@@ -515,6 +659,7 @@ var _a, _b, _c, _e, _f, _g;
           toast2(mine ? "\u05E2\u05D5\u05D3\u05DB\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4" : "\u05E9\u05D5\u05EA\u05E3 \u05DC\u05E7\u05D4\u05D9\u05DC\u05D4! \u{1F389}");
           if (view === "community" || HTAB === "comm") commRender2();
         } catch (er) {
+          b0.disabled = false;
           toast2("\u05D4\u05E9\u05D9\u05EA\u05D5\u05E3 \u05DC\u05D0 \u05D4\u05E6\u05DC\u05D9\u05D7. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1");
         }
       }
@@ -531,6 +676,8 @@ var _a, _b, _c, _e, _f, _g;
       try {
         yield race(window.FBX.db.doc("community/" + id).delete());
         COMM.delete(id);
+        Private.unshare(window.FBX, "comm:" + id).catch(() => {
+        });
         toast2("\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4");
         commRender2();
       } catch (e) {
@@ -1042,7 +1189,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     n = String(n || "").trim();
     if (!n || MUTE) return;
     if (!VOICES.length) loadVoices2();
-    if (CLOUD && (!window.speechSynthesis || !pickVoice2("he"))) return say2(n.split(/\s+/)[0] + rest, true, rest ? 0 : 1);
+    if (CLOUD && (!window.speechSynthesis || !pickVoice2("he"))) {
+      try {
+        captionShow3(n + rest);
+      } catch (e) {
+      }
+      if (rest) say2(rest.replace(/^, /, "").trim());
+      return;
+    }
     hush2();
     try {
       captionShow3(n + rest);
@@ -1170,7 +1324,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const a = $("#acct");
     if (!a) return;
     if (AUTH) {
-      const dot2 = SYNC === "busy" ? '<i class="sd busy" title="\u05E9\u05D5\u05DE\u05E8\u2026"></i>' : SYNC === "off" ? '<i class="sd off" title="\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8, \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D5\u05D9\u05E2\u05DC\u05D4 \u05DC\u05E2\u05E0\u05DF \u05DB\u05E9\u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D9\u05D7\u05D6\u05D5\u05E8"></i>' : '<i class="sd ok" title="\u05D4\u05DB\u05D5\u05DC \u05E9\u05DE\u05D5\u05E8 \u05D1\u05E2\u05E0\u05DF"></i>';
+      const dot2 = SYNC === "busy" ? '<i class="sd busy" title="\u05E9\u05D5\u05DE\u05E8\u2026"></i>' : SYNC === "off" ? '<i class="sd off" title="\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8, \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D5\u05D9\u05E2\u05DC\u05D4 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05DB\u05E9\u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D9\u05D7\u05D6\u05D5\u05E8"></i>' : '<i class="sd ok" title="\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05E9\u05DE\u05D5\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF"></i>';
       a.className = "acct in";
       a.innerHTML = `<span class="avw">${avHTML()}${dot2}</span><span>${esc(firstName() || "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9")}</span>`;
       a.setAttribute("aria-label", "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9: " + (ME && ME.name || ""));
@@ -1234,7 +1388,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     m = document.createElement("div");
     m.id = "amenu";
     m.setAttribute("role", "menu");
-    m.innerHTML = `${AUTH ? `<div class="amh">${avHTML("acm-av")}<div><b>${esc(ME && ME.name || "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9")}</b><span>${esc(AUTH.email || "")}</span></div></div>` : `<div class="amh"><span class="av gw">${GLOGO}</span><div><b>\u05D0\u05D5\u05E8\u05D7</b><span>\u05D4\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E9\u05D5\u05DE\u05E8\u05EA \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E2\u05E0\u05DF</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E2\u05DD Google</button>`}
+    m.innerHTML = `${AUTH ? `<div class="amh">${avHTML("acm-av")}<div><b>${esc(ME && ME.name || "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9")}</b><span>${esc(AUTH.email || "")}</span></div></div>` : `<div class="amh"><span class="av gw">${GLOGO}</span><div><b>\u05D0\u05D5\u05E8\u05D7</b><span>\u05D4\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E9\u05D5\u05DE\u05E8\u05EA \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF</span></div></div><button role="menuitem" class="ami" data-amli><span class="aoi">${GLOGO}</span>\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E2\u05DD Google</button>`}
  ${others.length ? `<div class="aml">${others.map((a) => `<button role="menuitem" data-asw="${esc(a.e)}">${/^https:\/\//.test(a.p) ? `<img src="${esc(a.p)}" alt="" referrerpolicy="no-referrer">` : `<span class="aav">${esc((a.n || a.e || "?")[0])}</span>`}<span><b>${esc(a.n || a.e)}</b><small>${esc(a.e)}</small></span></button>`).join("")}</div>` : ""}
  <div class="amsec"><button role="menuitem" class="ami" data-amset><span class="aoi">${document.getElementById("b-set").innerHTML}</span>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</button><button role="menuitem" class="ami" data-amhelp><span class="aoi">${ic("chat")}</span>\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D9\u05E6\u05D9\u05E8\u05EA \u05E7\u05E9\u05E8</button>${AUTH ? '<button role="menuitem" class="ami" data-aadd><span class="bigplus" aria-hidden="true"></span>\u05D4\u05D5\u05E1\u05E4\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF</button>' : ""}</div>
  ${AUTH ? `<button role="menuitem" class="ami aout" data-aout><span class="aoi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/></svg></span>\u05D4\u05EA\u05E0\u05EA\u05E7\u05D5\u05EA</button>` : ""}`;
@@ -1301,7 +1455,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const settingsOpen = [...document.querySelectorAll(".setsheet .setting-details[open]")].map((x) => x.querySelector("summary").textContent);
     const oldSettingsScroll = ((_a2 = document.querySelector(".setsheet .sbody")) == null ? void 0 : _a2.scrollTop) || 0;
     const previousFocus = document.activeElement, focusKey = ((_b2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _b2.deft) || ((_c2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _c2.def), focusValue = (_d2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _d2.v;
-    const sectionKey = setTabK + (stuEdit || "");
+    const sectionKey = setTabK + (stuEdit || "") + (setTabK === "stu" ? studentPanel : "");
     const sectionChanged = sectionKey !== lastSettingsSection;
     lastSettingsSection = sectionKey;
     const d = META.defaults || {}, studs = META.students || [];
@@ -1327,11 +1481,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       body = studentWorkspaceHTML2(n);
     } else if (setTabK === "stu") {
       const groups = studentGroups(), filtered = studs.filter((n) => !studentGroupFilter || stuInfo(n).groupId === studentGroupFilter);
-      body = `<h3>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</h3><p class="slead">\u05D4\u05E9\u05DD, \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC \u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D1\u05DE\u05E7\u05D5\u05DD \u05D0\u05D7\u05D3.</p>${studs.length || groups.length ? `<div class="student-list-tools">${groups.length ? `<select class="inp" id="student-group-filter" aria-label="\u05E1\u05D9\u05E0\u05D5\u05DF \u05DC\u05E4\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4"><option value="">\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</option>${groups.map((g) => `<option value="${esc(g.id)}" ${studentGroupFilter === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select>` : ""}<button class="btn w" data-student-groups>${ic("people")}\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA</button></div>` : ""}
+      body = `<h3>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</h3><p class="slead">\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA, \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05D4\u05D4\u05E2\u05E8\u05D5\u05EA \u05E9\u05DC \u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D1\u05DE\u05E7\u05D5\u05DD \u05D0\u05D7\u05D3.</p>${studs.length || groups.length ? `<div class="student-list-tools">${groups.length ? `<select class="inp" id="student-group-filter" aria-label="\u05E1\u05D9\u05E0\u05D5\u05DF \u05DC\u05E4\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4"><option value="">\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</option>${groups.map((g) => `<option value="${esc(g.id)}" ${studentGroupFilter === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select>` : ""}<button class="btn w" data-student-groups>${ic("people")}\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA</button></div>` : ""}
   <div class="sgrid">${filtered.map((n) => {
         var _a3;
         return `<button class="scard" data-sedit="${esc(n)}" title="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC ${esc(n)}"><span class="savw">${avatar2(n, "sav lg")}</span><b>${esc(n)}</b>${stuInfo(n).groupId ? `<small>${esc(((_a3 = groups.find((g) => g.id === stuInfo(n).groupId)) == null ? void 0 : _a3.name) || "")}</small>` : ""}</button>`;
-      }).join("")}<button class="scard add student-create" data-student-create><span class="sav lg plus bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</b></button></div><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA, \u05D5\u05DC\u05D0 \u05E0\u05DB\u05DC\u05DC\u05D9\u05DD \u05D1\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD.</p>`;
+      }).join("")}<button class="scard add student-create" data-student-create><span class="sav lg plus bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</b></button></div><p class="snote stu-here">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4. \u05D4\u05DD \u05DC\u05D0 \u05E2\u05D5\u05DC\u05D9\u05DD \u05DC\u05D0\u05EA\u05E8, \u05D5\u05D2\u05DD \u05DE\u05E0\u05D4\u05DC\u05D9 \u05D4\u05D0\u05EA\u05E8 \u05DC\u05D0 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05D5\u05EA\u05DD.</p><div class="stu-move"><button class="flink" data-xfer-open>${ic("upload")}\u05D4\u05D1\u05D0\u05D4 \u05DE\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8</button>${studs.length ? `<button class="flink" data-xfer-save>${ic("dl")}\u05E7\u05D5\u05D1\u05E5 \u05DC\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8</button>` : ""}</div>`;
     } else if (setTabK === "look") {
       const th = THEMES[val("theme")] || THEMES.fun, art = BGART[val("bgArt")], fs = [1, 1, 1.22, 1.5][val("size")] || 1.22, ff = val("font") === "noto" ? "'Noto Sans Hebrew',Arial" : "Rubik,Arial", wall = !!val("bgArt") || setBgMode === "wall";
       body = `<h3>\u05DE\u05E8\u05D0\u05D4 \u05D4\u05DE\u05E9\u05D7\u05E7</h3>
@@ -1358,7 +1512,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   <textarea class="inp" id="fbtx" rows="6" placeholder="${fbType === "bug" ? "\u05DE\u05D4 \u05E7\u05E8\u05D4? \u05D0\u05D9\u05E4\u05D4 \u05D1\u05D0\u05EA\u05E8? \u05DE\u05D4 \u05E6\u05D9\u05E4\u05D9\u05EA\u05DD \u05E9\u05D9\u05E7\u05E8\u05D4?" : fbType === "idea" ? "\u05DE\u05D4 \u05D4\u05D9\u05D9\u05EA\u05DD \u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05D9\u05D4\u05D9\u05D4?" : "\u05DB\u05EA\u05D1\u05D5 \u05DC\u05E0\u05D5\u2026"}"></textarea>
   <div class="row"><button class="btn g" data-fbsend>\u05E9\u05DC\u05D9\u05D7\u05D4</button></div>`;
       else if (setTabK === "credits") body = privacySettingsHTML2();
-      else body = `<h3>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8</h3><h4>\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h4><div class="settings-links">${actRow("data-bk", "dl", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05E7\u05D5\u05D1\u05E5", "\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3")}${actRow("data-im", "upload", "\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05D2\u05D9\u05D1\u05D5\u05D9", "\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DE\u05E7\u05D5\u05D1\u05E5 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD")}</div><h4>\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</h4><div class="settings-links">${actRow('data-general="backup"', "dl", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05E7\u05D5\u05D1\u05E5", "\u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9")}${actRow('data-general="restore"', "upload", "\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05D2\u05D9\u05D1\u05D5\u05D9", "\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05DE\u05E7\u05D5\u05D1\u05E5 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD")}${actRow('data-general="import"', "plus", "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05EA\u05D5\u05DB\u05E0\u05D4 \u05D0\u05D7\u05E8\u05EA", "TouchChat, OBF \u05D0\u05D5 OBZ")}${actRow('data-general="reset"', "undo", "\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9", "\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9, \u05D0\u05D7\u05E8\u05D9 \u05E9\u05E0\u05E9\u05D0\u05DC \u05D0\u05DD \u05D0\u05EA\u05DD \u05D1\u05D8\u05D5\u05D7\u05D9\u05DD")}</div>`;
+      else body = `<h3>\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8</h3><h4>\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h4><div class="settings-links">${actRow("data-bk", "dl", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05E7\u05D5\u05D1\u05E5", "\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3")}${actRow("data-im", "upload", "\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05D2\u05D9\u05D1\u05D5\u05D9", "\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DE\u05E7\u05D5\u05D1\u05E5 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD")}</div><h4>\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D5\u05D0\u05D7\u05E1\u05D5\u05DF</h4><p class="slead">\u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4. \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4 \u05E9\u05D5\u05DE\u05E8 \u05E2\u05DC\u05D9\u05D4\u05DD, \u05D5\u05DE\u05D1\u05D9\u05D0 \u05D0\u05D5\u05EA\u05DD \u05DC\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8.</p><div class="settings-links">${actRow("data-xfer-save", "dl", "\u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4", "\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05D4\u05E2\u05E8\u05D5\u05EA, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E7\u05D1\u05E6\u05D9\u05DD, \u05E2\u05DD \u05E1\u05D9\u05E1\u05DE\u05D4 \u05DC\u05DE\u05D9 \u05E9\u05E8\u05D5\u05E6\u05D4")}${actRow("data-xfer-open", "upload", "\u05D4\u05D1\u05D0\u05D4 \u05DE\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D7\u05E8", "\u05E4\u05D5\u05EA\u05D7\u05D9\u05DD \u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD")}</div><h4>\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9</h4><div class="settings-links">${actRow('data-general="backup"', "dl", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05E7\u05D5\u05D1\u05E5", "\u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9")}${actRow('data-general="restore"', "upload", "\u05E9\u05D7\u05D6\u05D5\u05E8 \u05DE\u05D2\u05D9\u05D1\u05D5\u05D9", "\u05DE\u05D7\u05D6\u05D9\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05DE\u05E7\u05D5\u05D1\u05E5 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD")}${actRow('data-general="import"', "plus", "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05EA\u05D5\u05DB\u05E0\u05D4 \u05D0\u05D7\u05E8\u05EA", "TouchChat, OBF \u05D0\u05D5 OBZ")}${actRow('data-general="reset"', "undo", "\u05D0\u05D9\u05E4\u05D5\u05E1 \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9", "\u05D7\u05D5\u05D6\u05E8\u05D9\u05DD \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9, \u05D0\u05D7\u05E8\u05D9 \u05E9\u05E0\u05E9\u05D0\u05DC \u05D0\u05DD \u05D0\u05EA\u05DD \u05D1\u05D8\u05D5\u05D7\u05D9\u05DD")}</div>`;
     }
     if (isDefaults && setTabK !== "defaults") body = `<button class="settings-back" data-stab="defaults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg><span>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD</span></button>` + body;
     modal2(`<div class="setw"><nav class="snav" aria-label="\u05D0\u05D6\u05D5\u05E8\u05D9 \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA"><h3>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</h3>${NAV.map(([k, l, short, icon]) => `<button class="${(isDefaults ? k === "defaults" : setTabK === k) ? "on" : ""}" data-stab="${k}" aria-current="${(isDefaults ? k === "defaults" : setTabK === k) ? "page" : "false"}" aria-label="${l}">${ic(icon)}<span class="nv-l">${l}</span><span class="nv-s" aria-hidden="true">${short}</span></button>`).join("")}</nav><div class="sbody ${sectionChanged ? "settings-enter" : ""}">${body}</div></div>`, (e) => {
@@ -1395,6 +1549,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return;
       }
       if (e.target.closest("[data-fbsend]")) return sendFeedback();
+      if (e.target.closest("[data-xfer-save]")) return transferSave2();
+      if (e.target.closest("[data-xfer-open]")) return transferOpen2();
       if (e.target.closest("[data-bkopen]")) return backupModal2();
       const gen = (_a3 = e.target.closest("[data-general]")) == null ? void 0 : _a3.dataset.general;
       if (gen) {
@@ -1429,6 +1585,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const selection = window.getSelection();
         if (selection && !selection.isCollapsed && se.contains(selection.anchorNode)) return;
         stuEdit = se.dataset.sedit;
+        studentPanel = "files";
         return settingsModal2();
       }
       if (e.target.closest("[data-sback]")) {
@@ -1441,7 +1598,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return settingsModal2();
       }
       if (e.target.closest("[data-sphoto]")) return pickStudentPhoto2(stuEdit);
-      if (e.target.closest("[data-consent-form]")) return void window.open(SiteLegal.url("parents"), "_blank", "noopener");
       if (e.target.closest("[data-sdel]")) return studentDelete2(stuEdit);
       if (e.target.closest("[data-sexport]")) return studentExport(stuEdit);
       if (e.target.closest("[data-bk]")) {
@@ -1501,10 +1657,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const v = sn.value.trim().slice(0, 30), o = stuEdit;
       if (!v || v === o) return;
       if ((META.students || []).includes(v)) return toast2("\u05DB\u05D1\u05E8 \u05D9\u05E9 \u05EA\u05DC\u05DE\u05D9\u05D3 \u05D1\u05E9\u05DD \u05D4\u05D6\u05D4");
-      if (fullName(v) && !hasConsent(o)) {
-        sn.value = o;
-        return toast2("\u05E9\u05DD \u05DE\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05E8\u05E7 \u05E2\u05DD \u05D0\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D4\u05D4\u05D5\u05E8\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DB\u05D9\u05E0\u05D5\u05D9 \u05D0\u05D5 \u05E9\u05DD \u05E4\u05E8\u05D8\u05D9");
-      }
       for (const l of logs.values()) if (l.student === o) {
         l.student = v;
         addLog2(l);
@@ -1548,17 +1700,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       L.put("meta", META);
     }
   }, studentWorkspaceHTML2 = function(name) {
-    const inf = stuInfo(name), groups = studentGroups(), group = groups.find((g) => g.id === inf.groupId);
-    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img || inf.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div>${consentSwitch2(name)}<div class="row student-data-row"><button class="flink" data-sexport>${ic("dl")}\u05D4\u05D5\u05E8\u05D3\u05EA \u05DB\u05DC \u05D4\u05DE\u05D9\u05D3\u05E2</button><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
+    const inf = stuInfo(name), groups = studentGroups(), group = groups.find((g) => g.id === inf.groupId), target = { kind: "student", id: name };
+    const profile = `<div class="student-profile-editor"><button class="student-avatar-edit" data-sphoto aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(name)}">${avatar2(name, "sav xl")}<span>${ic("edit")}</span></button><label class="fld"><span>\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9</span><input class="inp" id="sname" value="${esc(name)}" maxlength="30"></label><div class="student-photo-actions"><button class="flink" data-sphoto>${inf.img || inf.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button>${inf.img ? '<button class="flink" data-student-crop>\u05D7\u05D9\u05EA\u05D5\u05DA \u05D5\u05DE\u05D9\u05E7\u05D5\u05DD</button>' : ""}</div><label class="fld"><span>\u05E7\u05D1\u05D5\u05E6\u05D4</span><select class="inp" id="student-group"><option value="">\u05DC\u05DC\u05D0 \u05E7\u05D1\u05D5\u05E6\u05D4</option>${groups.map((g) => `<option value="${esc(g.id)}" ${inf.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}<option value="@new">\uFF0B \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4</option></select></label><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-scol="${c}" class="${inf.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><div class="row student-data-row"><button class="flink" data-sexport>${ic("dl")}\u05D4\u05D5\u05E8\u05D3\u05EA \u05DB\u05DC \u05D4\u05DE\u05D9\u05D3\u05E2</button><button class="flink red" data-sdel>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3</button></div></div>`;
     const boardExists = Object.hasOwn(META.studentBoards || {}, name);
-    return `<button class="settings-back" data-sback>${ic("back")}\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button><header class="student-workspace-heading">${avatar2(name, "sav lg")}<div><h3>${esc(name)}</h3>${group ? `<button class="flink" data-student-group-open="${esc(group.id)}">${ic("people")}${esc(group.name)}</button>` : ""}</div></header><button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">${ic("chat")}</span><span><b>${boardExists ? "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + esc(name) : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05DC" + esc(name)}</b></span><span class="workspace-chevron">${ic("back")}</span></button>${studentKeptHTML2(name)}<section class="student-workspace-content">${profile}</section>`;
+    return `<button class="settings-back" data-sback>${ic("back")}\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button><header class="student-workspace-heading">${avatar2(name, "sav lg")}<div><h3>${esc(name)}</h3>${group ? `<button class="flink" data-student-group-open="${esc(group.id)}">${ic("people")}${esc(group.name)}</button>` : ""}</div></header><button class="student-board-launch" data-student-board><span class="student-board-art" aria-hidden="true">${ic("chat")}</span><span><b>${boardExists ? "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + esc(name) : "\u05D9\u05E6\u05D9\u05E8\u05EA \u05DC\u05D5\u05D7 \u05DC" + esc(name)}</b></span><span class="workspace-chevron">${ic("back")}</span></button><nav class="student-workspace-tabs" aria-label="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3">${[["files", "\u05E7\u05D1\u05E6\u05D9\u05DD"], ["notes", "\u05D4\u05E2\u05E8\u05D5\u05EA"], ["profile", "\u05E4\u05E8\u05D8\u05D9\u05DD"]].map(([id, label]) => `<button data-student-panel="${id}" aria-current="${studentPanel === id ? "page" : "false"}" class="${studentPanel === id ? "on" : ""}">${label}</button>`).join("")}</nav><section class="student-workspace-content">${studentPanel === "profile" ? profile : studentPanel === "notes" ? workspaceNotesHTML2(target) : workspaceResourcesHTML2(target)}</section>`;
   }, workspaceNotesHTML2 = function(target) {
     const record = workspaceRecord2(target) || {};
-    return `<label class="fld workspace-notes"><span>\u05D4\u05E2\u05E8\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</span><textarea class="inp" id="workspace-notes" rows="8" maxlength="12000" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05DE\u05D4 \u05E2\u05D6\u05E8 \u05D1\u05DE\u05E4\u05D2\u05E9, \u05EA\u05D7\u05D5\u05DE\u05D9 \u05E2\u05E0\u05D9\u05D9\u05DF \u05D0\u05D5 \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05DC\u05E4\u05E2\u05DD \u05D4\u05D1\u05D0\u05D4">${esc(record.notes || "")}</textarea></label><p class="hint">\u05D1\u05DC\u05D9 \u05E9\u05DE\u05D5\u05EA \u05D5\u05E4\u05E8\u05D8\u05D9\u05DD \u05E9\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD.</p><p class="snote" id="workspace-note-status" role="status">\u05E0\u05E9\u05DE\u05E8 \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA</p>`;
+    return `<label class="fld workspace-notes"><span>\u05D4\u05E2\u05E8\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</span><textarea class="inp" id="workspace-notes" rows="8" maxlength="12000" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05DE\u05D4 \u05E2\u05D6\u05E8 \u05D1\u05DE\u05E4\u05D2\u05E9, \u05EA\u05D7\u05D5\u05DE\u05D9 \u05E2\u05E0\u05D9\u05D9\u05DF \u05D0\u05D5 \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05DC\u05E4\u05E2\u05DD \u05D4\u05D1\u05D0\u05D4">${esc(record.notes || "")}</textarea></label><p class="hint">\u05D1\u05DC\u05D9 \u05D0\u05D1\u05D7\u05E0\u05D5\u05EA, \u05EA\u05E8\u05D5\u05E4\u05D5\u05EA \u05D5\u05DE\u05D9\u05D3\u05E2 \u05E8\u05E4\u05D5\u05D0\u05D9.</p><p class="snote" id="workspace-note-status" role="status">\u05E0\u05E9\u05DE\u05E8 \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA, \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4</p>`;
   }, workspaceResourcesHTML2 = function(target) {
     var _a2;
     const list = ((_a2 = workspaceRecord2(target)) == null ? void 0 : _a2.resources) || [];
-    return `${list.length ? `<div class="workspace-resource-list">${list.map((r) => `<div class="workspace-resource"><span class="workspace-file-icon" aria-hidden="true">${ic(r.kind === "link" ? "link" : "copy")}</span><button data-workspace-resource="${esc(r.id)}"><b dir="auto">${esc(r.name)}</b><small>${r.kind === "link" ? "\u05E7\u05D9\u05E9\u05D5\u05E8" : (r.local ? "\u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4 \xB7 " : "") + fmtB(r.size || 0)}</small></button><button class="workspace-resource-remove" data-workspace-resource-remove="${esc(r.id)}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(r.name)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button></div>`).join("")}</div><button class="btn g workspace-add" data-workspace-resource-add>${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05D4</button>` : '<button class="workspace-empty" data-workspace-resource-add><span class="bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D5\u05D1\u05E5 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8</b><small>\u05DE\u05E6\u05D2\u05D5\u05EA, \u05DE\u05E1\u05DE\u05DB\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC \u05D4\u05DE\u05E4\u05D2\u05E9\u05D9\u05DD</small></button>'}`;
+    return `${list.length ? `<div class="workspace-resource-list">${list.map((r) => `<div class="workspace-resource"><span class="workspace-file-icon" aria-hidden="true">${ic(r.kind === "link" ? "link" : "copy")}</span><button data-workspace-resource="${esc(r.id)}"><b dir="auto">${esc(r.name)}</b><small>${r.kind === "link" ? "\u05E7\u05D9\u05E9\u05D5\u05E8" : fmtB(r.size || 0)}</small></button><button class="workspace-resource-remove" data-workspace-resource-remove="${esc(r.id)}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(r.name)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button></div>`).join("")}</div><button class="btn g workspace-add" data-workspace-resource-add>${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05D4</button>` : '<button class="workspace-empty" data-workspace-resource-add><span class="bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D5\u05D1\u05E5 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8</b><small>\u05DE\u05E6\u05D2\u05D5\u05EA, \u05DE\u05E1\u05DE\u05DB\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC \u05D4\u05DE\u05E4\u05D2\u05E9\u05D9\u05DD</small></button>'}`;
   }, bindWorkspaceNotes2 = function(target) {
     const input = $("#workspace-notes");
     if (!input) return;
@@ -1569,7 +1721,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (owner !== ((AUTH == null ? void 0 : AUTH.uid) || "local")) return;
       workspacePatch2(target, { notes: input.value });
       const status = $("#workspace-note-status");
-      if (status) status.textContent = "\u05E0\u05E9\u05DE\u05E8";
+      if (status) status.textContent = "\u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4";
     };
     input.oninput = () => {
       const status = $("#workspace-note-status");
@@ -1594,9 +1746,24 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, settingsModal2);
       setStuInfo2(stuEdit, { groupId: group.value });
     };
+    if (stuEdit) bindWorkspaceNotes2({ kind: "student", id: stuEdit });
   }, studentWorkspaceAction2 = function(e) {
     if (e.target.closest("[data-student-groups]")) {
       studentGroupsModal2();
+      return true;
+    }
+    if (e.target.closest("[data-xfer-save]")) {
+      transferSave2();
+      return true;
+    }
+    if (e.target.closest("[data-xfer-open]")) {
+      transferOpen2();
+      return true;
+    }
+    const panel = e.target.closest("[data-student-panel]");
+    if (panel) {
+      studentPanel = panel.dataset.studentPanel;
+      settingsModal2();
       return true;
     }
     const group = e.target.closest("[data-student-group-open]");
@@ -1620,15 +1787,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, settingsModal2);
       return true;
     }
-    if (e.target.closest("[data-kept-save]")) {
-      studentKeptSave(stuEdit);
-      return true;
-    }
-    if (e.target.closest("[data-kept-del]")) {
-      studentKeptDelete2(stuEdit);
-      return true;
-    }
-    return false;
+    return workspaceResourceAction2(e, { kind: "student", id: stuEdit }, settingsModal2);
   }, createStudentGroup2 = function(done, back) {
     askName2("\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D7\u05D3\u05E9\u05D4", "", (name) => {
       if (studentGroups().some((g) => g.name === name)) return toast2("\u05DB\u05D1\u05E8 \u05D9\u05E9 \u05E7\u05D1\u05D5\u05E6\u05D4 \u05D1\u05E9\u05DD \u05D4\u05D6\u05D4");
@@ -1670,18 +1829,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     mDismiss = studentGroupsModal2;
     bindWorkspaceNotes2(target);
   }, studentBlobPut2 = function(id, file) {
-    return new Promise((resolve, reject) => {
-      if (!L.db) return reject(Error("storage"));
-      try {
-        const tx = L.db.transaction("studentFiles", "readwrite");
-        tx.objectStore("studentFiles").put({ id, owner: (AUTH == null ? void 0 : AUTH.uid) || "local", blob: file });
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      } catch (error) {
-        reject(error);
-      }
-    });
+    return Private.put(id, file);
   }, studentBlobGet2 = function(id) {
+    return Private.get(id).then((b) => b || studentBlobOld2(id));
+  }, studentBlobOld2 = function(id) {
     return new Promise((resolve) => {
       if (!L.db) return resolve(null);
       try {
@@ -1694,8 +1845,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, forgetWorkspaceResources2 = function(record) {
     for (const r of (record == null ? void 0 : record.resources) || []) if (r.kind === "file") {
-      if (r.local) L.del("studentFiles", r.id);
-      else cloudFree(r.url);
+      if (r.local) {
+        L.del("studentFiles", r.id);
+        Private.del(r.id);
+      } else cloudFree(r.url);
     }
   }, studentResourceAdd2 = function(target, resource) {
     if (target.kind === "student" && !(META.students || []).includes(target.id)) return false;
@@ -1723,7 +1876,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
             return true;
           }
           window.open(address.href, "_blank", "noopener,noreferrer");
-        } else workspaceFile(r).then((blob) => saveFile(r.name, blob)).catch(() => toast2(r.local ? "\u05D4\u05E7\u05D5\u05D1\u05E5 \u05E9\u05DE\u05D5\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05E9\u05D1\u05D5 \u05D4\u05D5\u05E2\u05DC\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05D0\u05D5\u05EA\u05D5 \u05E9\u05D5\u05D1 \u05DB\u05D0\u05DF." : "\u05D4\u05E7\u05D5\u05D1\u05E5 \u05DC\u05D0 \u05D9\u05E8\u05D3. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1."));
+        } else workspaceFile(r).then((blob) => saveFile(r.name, blob)).catch(() => toast2("\u05D4\u05E7\u05D5\u05D1\u05E5 \u05E9\u05DE\u05D5\u05E8 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05E9\u05D1\u05D5 \u05E0\u05D5\u05E1\u05E3. \u05DE\u05D1\u05D9\u05D0\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05DC\u05DB\u05D0\u05DF \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D4\u05E2\u05D1\u05E8\u05D4."));
       }
       return true;
     }
@@ -1735,6 +1888,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const record = workspaceRecord2(target);
         workspacePatch2(target, { resources: ((record == null ? void 0 : record.resources) || []).filter((r) => r.id !== id) });
         L.del("studentFiles", id);
+        Private.del(id);
         const removed = (_a3 = record == null ? void 0 : record.resources) == null ? void 0 : _a3.find((r) => r.id === id);
         if (removed && !removed.local && removed.kind === "file") cloudFree(removed.url);
         back();
@@ -1774,7 +1928,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       owner.querySelectorAll("button,input").forEach((el) => el.disabled = true);
       const progress = $("#workspace-upload-progress"), status = $("#workspace-upload-status");
       progress.hidden = false;
-      let done = 0, failed = 0, local = 0;
+      let done = 0, failed = 0;
       const types = /* @__PURE__ */ new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "csv", "jpg", "jpeg", "png", "gif", "webp", "avif", "heic"]);
       for (const file of files) {
         job.progress(0, file.name);
@@ -1785,25 +1939,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           job.step(false);
           continue;
         }
-        status.textContent = "\u05DE\u05E2\u05DC\u05D4 " + (done + 1) + " \u05DE\u05EA\u05D5\u05DA " + files.length;
-        let resource = { id: uid(), kind: "file", name: file.name.slice(0, 180), mime: file.type, size: file.size, date: Date.now(), local: !cloudOK() };
+        status.textContent = "\u05E9\u05D5\u05DE\u05E8 " + (done + 1) + " \u05DE\u05EA\u05D5\u05DA " + files.length;
+        let resource = { id: uid(), kind: "file", name: file.name.slice(0, 180), mime: file.type, size: file.size, date: Date.now(), local: true };
         let succeeded = false;
         try {
-          if (cloudOK()) {
-            try {
-              resource.url = yield cloudUp(file, ext, (f) => {
-                progress.value = (done + f) / files.length;
-                job.progress(f, file.name);
-              });
-            } catch (error) {
-              resource.local = true;
-            }
-          }
           if (scopeOwner !== ((AUTH == null ? void 0 : AUTH.uid) || "local")) throw Error("account changed");
-          if (resource.local) {
-            yield studentBlobPut2(resource.id, file);
-            local++;
-          }
+          yield studentBlobPut2(resource.id, file);
           if (!studentResourceAdd2(target, resource)) throw Error("workspace removed");
           succeeded = true;
         } catch (error) {
@@ -1817,17 +1958,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       busy = false;
       if (owner.isConnected) {
         back();
-        toast2(failed ? `${files.length - failed} \u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5; ${failed} \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5. \u05EA\u05DE\u05D9\u05DB\u05D4 \u05D1\u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05DE\u05E6\u05D2\u05D5\u05EA, PDF \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E2\u05D3 100MB.` : local ? "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5. \u05D7\u05DC\u05E7\u05DD \u05E0\u05E9\u05DE\u05E8\u05D5 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4 \u05D1\u05DC\u05D1\u05D3." : "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05DE\u05E8\u05D7\u05D1");
+        toast2(failed ? `${files.length - failed} \u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5; ${failed} \u05DC\u05D0 \u05E0\u05D5\u05E1\u05E4\u05D5. \u05EA\u05DE\u05D9\u05DB\u05D4 \u05D1\u05DE\u05E1\u05DE\u05DB\u05D9\u05DD, \u05DE\u05E6\u05D2\u05D5\u05EA, PDF \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E2\u05D3 100MB.` : "\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D5 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4");
       }
     });
-  }, studentPicture2 = function(cur, back, done, photo = true) {
+  }, studentPicture2 = function(cur, back, done) {
     const at = pickTabOf(cur);
-    pickMedia2({ photo: true, direct: true, tabs: photo ? ["mine", "lib", "sym"] : ["lib", "sym"], tab: photo ? at : at === "mine" ? "lib" : at, title: photo ? "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" : "\u05E1\u05DE\u05DC \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3", back, onClear: cur.img || cur.emoji ? () => done({ img: "", emoji: "" }) : null, onPick: (x) => x.mine ? cropStudentPhoto2(x.img, (img) => done({ img, emoji: "" }), back, x.img instanceof Blob ? null : () => done({ img: x.img, emoji: "" })) : done({ img: x.img || "", emoji: x.emoji || "" }) });
+    pickMedia2({ photo: true, direct: true, tabs: ["mine", "lib", "sym"], tab: at, title: "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3", back, onClear: cur.img || cur.emoji ? () => done({ img: "", emoji: "" }) : null, onPick: (x) => x.mine ? cropStudentPhoto2(x.img, (img) => done({ img, emoji: "" }), back, x.img instanceof Blob ? null : () => done({ img: x.img, emoji: "" })) : done({ img: x.img || "", emoji: x.emoji || "" }) });
   }, pickStudentPhoto2 = function(name) {
     studentPicture2(stuInfo(name), settingsModal2, (o) => {
       if ((META.students || []).includes(name)) setStuInfo2(name, o);
       settingsModal2();
-    }, hasConsent(name));
+    });
   }, faceSmall2 = function(cv) {
     const used = Object.values(META.sinfo || {}).reduce((n, i) => n + (/^data:/.test(i.img || "") ? i.img.length : 0), 0), z = used > 3e5 ? 120 : 192, c = document.createElement("canvas");
     c.width = c.height = z;
@@ -1932,19 +2073,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     };
     image.src = temporary || source;
-  }, studentCreateForm2 = function(draft = { name: "", emoji: "", color: "#1cb0f6", img: "", consent: null }) {
+  }, studentCreateForm2 = function(draft = { name: "", emoji: "", color: "#1cb0f6", img: "" }) {
     if (needAccount2("\u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD")) return;
     setTabK = "stu";
-    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || '<span class="bigplus" aria-hidden="true"></span>'}</button><label class="fld"><span>\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05E0\u05D5\u05E2\u05DD, \u05D0\u05D5 \u05DB\u05D5\u05DB\u05D1"></label><button class="flink" data-student-photo>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><label class="tg big"><input type="checkbox" id="student-new-consent" ${draft.consent ? "checked" : ""}><i></i><span>\u05D9\u05E9 \u05DC\u05D9 \u05D0\u05D9\u05E9\u05D5\u05E8 \u05DB\u05EA\u05D5\u05D1 \u05DE\u05D4\u05D4\u05D5\u05E8\u05D9\u05DD<small>\u05E4\u05D5\u05EA\u05D7 \u05E9\u05DD \u05DE\u05DC\u05D0, \u05EA\u05DE\u05D5\u05E0\u05D4, \u05D4\u05E2\u05E8\u05D5\u05EA \u05D5\u05E7\u05D1\u05E6\u05D9\u05DD</small></span></label><button class="flink" data-consent-form>\u05D8\u05D5\u05E4\u05E1 \u05D0\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D5\u05DB\u05DF \u05DC\u05D4\u05D3\u05E4\u05E1\u05D4</button><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
+    modal2(`<button class="settings-back" data-student-cancel>${ic("back")}\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</button><h2>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</h2><div class="student-create-form"><button class="student-draft-avatar sav xl" data-student-photo aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3" title="\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4" style="--ac:${draft.color}">${draft.img ? `<img src="${esc(draft.img)}" alt="">` : draft.emoji || '<span class="bigplus" aria-hidden="true"></span>'}</button><label class="fld"><span>\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9</span><input class="inp" id="student-new-name" value="${esc(draft.name)}" maxlength="30" autocomplete="off" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05E0\u05D5\u05E2\u05DD, \u05D0\u05D5 \u05DB\u05D5\u05DB\u05D1"></label><button class="flink" data-student-photo>${draft.img || draft.emoji ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</button><div class="fld"><span>\u05E6\u05D1\u05E2</span><div class="pal">${AVC.map((c) => `<button data-student-color="${c}" class="${draft.color === c ? "on" : ""}" style="background:${c}" aria-label="\u05E6\u05D1\u05E2 ${c}"></button>`).join("")}</div></div><p class="snote">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4.</p><div class="row"><button class="btn g" data-student-save>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button><button class="btn w" data-student-cancel>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div><p id="student-new-error" role="status"></p></div>`, (e) => {
       draft.name = $("#student-new-name").value;
-      draft.consent = $("#student-new-consent").checked ? draft.consent || consentNow() : null;
-      if (!draft.consent && safeSrc(draft.img) && !isSym(draft.img)) draft.img = "";
-      if (e.target.closest("[data-consent-form]")) return void window.open(SiteLegal.url("parents"), "_blank", "noopener");
       if (e.target.closest("[data-student-cancel]")) return settingsModal2();
       if (e.target.closest("[data-student-photo]")) return studentPicture2(draft, () => studentCreateForm2(draft), (o) => {
         Object.assign(draft, o);
         studentCreateForm2(draft);
-      }, !!draft.consent);
+      });
       const color = e.target.closest("[data-student-color]");
       if (color) {
         draft.color = color.dataset.studentColor;
@@ -1960,35 +2098,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           $("#student-new-error").textContent = "\u05DB\u05D1\u05E8 \u05D9\u05E9 \u05EA\u05DC\u05DE\u05D9\u05D3 \u05D1\u05E9\u05DD \u05D4\u05D6\u05D4. \u05D1\u05D7\u05E8\u05D5 \u05E9\u05DD \u05D0\u05D7\u05E8.";
           return;
         }
-        if (fullName(name) && !draft.consent) {
-          $("#student-new-error").textContent = "\u05E9\u05DD \u05DE\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05E8\u05E7 \u05E2\u05DD \u05D0\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D4\u05D4\u05D5\u05E8\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DB\u05D9\u05E0\u05D5\u05D9 \u05D0\u05D5 \u05E9\u05DD \u05E4\u05E8\u05D8\u05D9.";
-          return $("#student-new-name").focus();
-        }
         META.students = [...META.students || [], name];
-        setStuInfo2(name, __spreadValues({ emoji: draft.emoji, color: draft.color, img: draft.img, groupId: studentGroupFilter || "" }, draft.consent ? { consent: draft.consent } : {}));
+        setStuInfo2(name, { emoji: draft.emoji, color: draft.color, img: draft.img, groupId: studentGroupFilter || "" });
         stuEdit = name;
+        studentPanel = "files";
         settingsModal2();
         toast2("\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05E0\u05D5\u05E1\u05E3");
       }
     });
     $("#modal .sheet").classList.add("student-create-sheet");
-  }, consentSwitch2 = function(n) {
-    const c = stuInfo(n).consent;
-    return `<label class="tg big"><input type="checkbox" data-consent="${esc(n)}" ${c ? "checked" : ""}><i></i><span>\u05D9\u05E9 \u05DC\u05D9 \u05D0\u05D9\u05E9\u05D5\u05E8 \u05DB\u05EA\u05D5\u05D1 \u05DE\u05D4\u05D4\u05D5\u05E8\u05D9\u05DD<small>${c ? "\u05E1\u05D5\u05DE\u05DF \u05D1\u05BE" + new Date(c.at).toLocaleDateString("he-IL") : "\u05E4\u05D5\u05EA\u05D7 \u05E9\u05DD \u05DE\u05DC\u05D0 \u05D5\u05EA\u05DE\u05D5\u05E0\u05D4"}</small></span></label>`;
-  }, studentKeptHTML2 = function(n) {
-    if (!studentKept(n)) return "";
-    const i = stuInfo(n);
-    return `<div class="consent-gate student-kept"><b>\u05D4\u05E2\u05E8\u05D5\u05EA \u05D5\u05E7\u05D1\u05E6\u05D9\u05DD \u05DB\u05D1\u05E8 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E2\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b><p>\u05DE\u05D4 \u05E9\u05E9\u05DE\u05E8\u05EA\u05DD \u05D1\u05E2\u05D1\u05E8 \u05E2\u05D3\u05D9\u05D9\u05DF \u05DB\u05D0\u05DF.<br>\u05DE\u05D5\u05E8\u05D9\u05D3\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05DC\u05DE\u05D7\u05E9\u05D1, \u05D5\u05D0\u05D6 \u05DE\u05D5\u05D7\u05E7\u05D9\u05DD \u05DE\u05D4\u05D0\u05EA\u05E8.</p><small>${[(i.notes || "").trim() ? "\u05D4\u05E2\u05E8\u05D5\u05EA" : "", ...(i.resources || []).map((r) => r.name)].filter(Boolean).map(esc).join(" \xB7 ")}</small><div class="row"><button class="btn w" data-kept-save>${ic("dl")}\u05D4\u05D5\u05E8\u05D3\u05D4</button><button class="btn w" data-kept-del>${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05D4</button></div></div>`;
-  }, studentKeptDelete2 = function(n) {
-    ask2("\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05D4\u05E2\u05E8\u05D5\u05EA \u05D5\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05DC " + n + "? \u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC.", "\u05DE\u05D7\u05D9\u05E7\u05D4", () => {
-      const old = stuInfo(n);
-      setStuInfo2(n, { notes: "", resources: [] });
-      forgetWorkspaceResources2(old);
-      settingsModal2();
-    }, true, settingsModal2);
   }, studentDelete2 = function(n) {
     const mine = [...logs.values()].filter((l) => l.student === n);
-    modal2(`<h3>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA ${esc(n)}?</h3><p class="hint">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD, \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5.<br>\u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05DE\u05D7\u05D9\u05E7\u05D4.</p>${mine.length ? `<label class="tg big"><input type="checkbox" id="sdel-logs" checked><i></i><span>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D2\u05DD \u05D0\u05EA \u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA<small>${mine.length === 1 ? "\u05E8\u05E9\u05D5\u05DE\u05D4 \u05D0\u05D7\u05EA" : mine.length + " \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA"} \u05DE\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</small></span></label>` : ""}<div class="row"><button class="btn r" data-sdel-go>\u05DE\u05D7\u05D9\u05E7\u05D4</button><button class="btn w" data-sdel-no>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
+    modal2(`<h3>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA ${esc(n)}?</h3><p class="hint">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD, \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4, \u05D4\u05D4\u05E2\u05E8\u05D5\u05EA, \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5.<br>\u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05DE\u05D7\u05D9\u05E7\u05D4.</p>${mine.length ? `<label class="tg big"><input type="checkbox" id="sdel-logs" checked><i></i><span>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D2\u05DD \u05D0\u05EA \u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA<small>${mine.length === 1 ? "\u05E8\u05E9\u05D5\u05DE\u05D4 \u05D0\u05D7\u05EA" : mine.length + " \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA"} \u05DE\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</small></span></label>` : ""}<div class="row"><button class="btn r" data-sdel-go>\u05DE\u05D7\u05D9\u05E7\u05D4</button><button class="btn w" data-sdel-no>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
       var _a2;
       if (e.target.closest("[data-sdel-no]")) return settingsModal2();
       const go = e.target.closest("[data-sdel-go]");
@@ -2014,7 +2135,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     mDismiss = settingsModal2;
   }, privacySettingsHTML2 = function() {
     const go = (tab, icon, t, sub) => `<a class="set-act" href="${SiteLegal.url(tab)}" target="_blank" rel="noopener">${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></a>`, act = (attr, icon, t, sub) => `<button class="set-act" ${attr}>${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></button>`;
-    return `<h3>\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA \u05D5\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</h3>${window.SiteLegal ? `<div class="settings-links">${go("privacy", "shield", "\u05DE\u05D3\u05D9\u05E0\u05D9\u05D5\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA", "\u05DE\u05D4 \u05E0\u05E9\u05DE\u05E8, \u05D0\u05D9\u05E4\u05D4, \u05D5\u05DE\u05D9 \u05E8\u05D5\u05D0\u05D4")}${go("terms", "copy", "\u05EA\u05E0\u05D0\u05D9 \u05D4\u05E9\u05D9\u05DE\u05D5\u05E9", "\u05DE\u05D4 \u05DE\u05D5\u05EA\u05E8, \u05D5\u05DE\u05D4 \u05D1\u05D0\u05D7\u05E8\u05D9\u05D5\u05EA \u05DE\u05D9")}${go("parents", "people", "\u05DC\u05D4\u05D5\u05E8\u05D9\u05DD", "\u05D8\u05D5\u05E4\u05E1 \u05D0\u05D9\u05E9\u05D5\u05E8, \u05D5\u05D1\u05E7\u05E9\u05D4 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D5 \u05DC\u05DE\u05D7\u05D5\u05E7 \u05DE\u05D9\u05D3\u05E2")}</div>` : ""}<h4>\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</h4><p class="slead">\u05E1\u05DE\u05DC\u05D9 \u05D4\u05EA\u05EA\u05F4\u05D7 \u05E6\u05D5\u05D9\u05E8\u05D5 \u05E2\u05DC \u05D9\u05D3\u05D9 \u05E1\u05E8\u05D7\u05D9\u05D5 \u05E4\u05DC\u05D0\u05D5 (Sergio Palao) \u05E2\u05D1\u05D5\u05E8 <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, \u05D1\u05D1\u05E2\u05DC\u05D5\u05EA \u05DE\u05DE\u05E9\u05DC\u05EA \u05D0\u05E8\u05D0\u05D2\u05D5\u05DF (Gobierno de Arag\xF3n), \u05D5\u05DE\u05D5\u05E4\u05E6\u05D9\u05DD \u05D1\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>. \u05D7\u05DC\u05E7 \u05DE\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D4\u05DF \u05E9\u05D9\u05DC\u05D5\u05D1 \u05D0\u05D5 \u05E6\u05D9\u05D5\u05E8 \u05E9\u05DC\u05E0\u05D5 \u05DC\u05E4\u05D9 \u05D4\u05E1\u05DE\u05DC\u05D9\u05DD \u05D4\u05D0\u05DC\u05D4, \u05D5\u05DE\u05D5\u05E4\u05E6\u05D5\u05EA \u05D1\u05D0\u05D5\u05EA\u05D5 \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF.</p>${window.SiteLegal ? `<p>${SiteLegal.link("credits", "\u05DB\u05DC \u05D4\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD \u05D5\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05E0\u05D5\u05EA")}</p>` : ""}${AUTH && window.SiteLegal ? `<h4>\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9</h4><div class="settings-links">${act("data-acc-all", "dl", "\u05D4\u05D5\u05E8\u05D3\u05EA \u05DB\u05DC \u05D4\u05DE\u05D9\u05D3\u05E2 \u05E9\u05DC\u05D9", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD, \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05DC\u05D5\u05D7\u05D5\u05EA \u05D5\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA, \u05D1\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3")}${act("data-acc-del", "del", "\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF", "\u05DE\u05D5\u05D7\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D0\u05EA \u05DB\u05DC \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D5")}</div>` : ""}`;
+    return `<h3>\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA \u05D5\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</h3>${window.SiteLegal ? `<div class="settings-links">${go("privacy", "shield", "\u05DE\u05D3\u05D9\u05E0\u05D9\u05D5\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA", "\u05DE\u05D4 \u05E0\u05E9\u05DE\u05E8, \u05D0\u05D9\u05E4\u05D4, \u05D5\u05DE\u05D9 \u05E8\u05D5\u05D0\u05D4")}${go("terms", "copy", "\u05EA\u05E0\u05D0\u05D9 \u05D4\u05E9\u05D9\u05DE\u05D5\u05E9", "\u05DE\u05D4 \u05DE\u05D5\u05EA\u05E8, \u05D5\u05DE\u05D4 \u05D1\u05D0\u05D7\u05E8\u05D9\u05D5\u05EA \u05DE\u05D9")}${go("parents", "people", "\u05DC\u05D4\u05D5\u05E8\u05D9\u05DD", "\u05D8\u05D5\u05E4\u05E1 \u05D0\u05D9\u05E9\u05D5\u05E8, \u05D5\u05D1\u05E7\u05E9\u05D4 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D5 \u05DC\u05DE\u05D7\u05D5\u05E7 \u05DE\u05D9\u05D3\u05E2")}</div>` : ""}<h4>\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</h4><p class="slead">\u05E1\u05DE\u05DC\u05D9 \u05D4\u05EA\u05EA\u05F4\u05D7 \u05E6\u05D5\u05D9\u05E8\u05D5 \u05E2\u05DC \u05D9\u05D3\u05D9 \u05E1\u05E8\u05D7\u05D9\u05D5 \u05E4\u05DC\u05D0\u05D5 (Sergio Palao) \u05E2\u05D1\u05D5\u05E8 <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, \u05D1\u05D1\u05E2\u05DC\u05D5\u05EA \u05DE\u05DE\u05E9\u05DC\u05EA \u05D0\u05E8\u05D0\u05D2\u05D5\u05DF (Gobierno de Arag\xF3n), \u05D5\u05DE\u05D5\u05E4\u05E6\u05D9\u05DD \u05D1\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>. \u05D7\u05DC\u05E7 \u05DE\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D4\u05DF \u05E9\u05D9\u05DC\u05D5\u05D1 \u05D0\u05D5 \u05E6\u05D9\u05D5\u05E8 \u05E9\u05DC\u05E0\u05D5 \u05DC\u05E4\u05D9 \u05D4\u05E1\u05DE\u05DC\u05D9\u05DD \u05D4\u05D0\u05DC\u05D4, \u05D5\u05DE\u05D5\u05E4\u05E6\u05D5\u05EA \u05D1\u05D0\u05D5\u05EA\u05D5 \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF.</p>${window.SiteLegal ? `<p>${SiteLegal.link("credits", "\u05DB\u05DC \u05D4\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD \u05D5\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05E0\u05D5\u05EA")}</p>` : ""}${AUTH && window.SiteLegal ? `<h4>\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D9</h4><div class="settings-links">${act("data-acc-all", "dl", "\u05D4\u05D5\u05E8\u05D3\u05EA \u05DB\u05DC \u05D4\u05DE\u05D9\u05D3\u05E2 \u05E9\u05DC\u05D9", "\u05E7\u05D5\u05D1\u05E5 \u05E2\u05DD \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF, \u05D5\u05E7\u05D5\u05D1\u05E5 \u05E2\u05DD \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05DB\u05D0\u05DF")}${act("data-acc-del", "del", "\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF", "\u05DE\u05D5\u05D7\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D0\u05EA \u05DB\u05DC \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D5")}</div>` : ""}`;
   }, accountDelete2 = function() {
     modal2(`<h3>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF?</h3><p class="hint">\u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD, \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA, \u05D4\u05DE\u05E6\u05D2\u05D5\u05EA, \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05DB\u05DC \u05DE\u05D4 \u05E9\u05E9\u05D9\u05EA\u05E4\u05EA\u05DD \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5.<br>\u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05DE\u05D7\u05D9\u05E7\u05D4.</p><button class="flink" data-acc-all>${ic("dl")}\u05E7\u05D5\u05D3\u05DD \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E2\u05D5\u05EA\u05E7</button><p id="acc-status" role="status"></p><div class="row"><button class="btn r" data-acc-go>\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF</button><button class="btn w" data-acc-no>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
       if (e.target.closest("[data-acc-all]")) return accountExport();
@@ -3250,46 +3371,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       });
     };
     draw();
-  }, exportGeneral2 = function(kind) {
-    const list = clone(generalView2()), name = "\u05D2\u05E9\u05E8-\u05DC\u05D5\u05D7-\u05DB\u05DC\u05DC\u05D9-" + generalStamp();
-    if (kind === "json") return saveFile(name + ".json", JSON.stringify({ app: "gesher", type: "general-board", version: 1, created: (/* @__PURE__ */ new Date()).toISOString(), categories: list }));
-    if (kind === "csv") {
-      const cell = (v) => {
-        v = String(v != null ? v : "");
-        if (/^[=+\-@\t]/.test(v)) v = "'" + v;
-        return '"' + v.replaceAll('"', '""') + '"';
-      }, rows = [["\u05E0\u05D5\u05E9\u05D0", "\u05DC\u05D5\u05D7", "\u05DE\u05D9\u05DC\u05D4", "\u05D0\u05E0\u05D2\u05DC\u05D9\u05EA", "\u05E8\u05D5\u05E1\u05D9\u05EA", "\u05EA\u05DE\u05D5\u05E0\u05D4"]];
-      for (const c of list) for (const i of c.items) rows.push([topicOf2(c) === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : topicOf2(c), c.text, i.text, knownTranslation2(i.text, "en") || "", knownTranslation2(i.text, "ru") || "", i.img && i.img.startsWith("data:") ? "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8" : i.img || i.emoji || ""]);
-      return saveFile(name + ".csv", "\uFEFF" + rows.map((x) => x.map(cell).join(",")).join("\r\n"));
-    }
-    const enc = new TextEncoder(), paths = {}, files = [], topics = [...new Set(list.filter((c) => !c.parentId).map(topicOf2))].map((t, i) => ({ id: "topic-" + i, text: t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : t, topic: t }));
-    const board3 = (id, title, cards) => {
-      const columns = Math.max(1, Math.min(6, Math.ceil(Math.sqrt(cards.length)))), rows = Math.max(1, Math.ceil(cards.length / columns)), images = [], path = "boards/" + files.length + ".obf";
-      paths[id] = path;
-      const buttons = cards.map((c, i) => {
-        const b = { id: String(i + 1), label: c.text };
-        if (c.speech) b.vocalization = c.speech;
-        const m = /^data:([^;,]+);base64,(.*)$/.exec(c.img || "");
-        if (m || /^https:/.test(c.img || "")) {
-          b.image_id = "i" + (i + 1);
-          images.push(__spreadValues(__spreadValues({ id: b.image_id, width: 300, height: 300, content_type: m ? m[1] : "image/png" }, m ? { data: c.img } : { url: c.img }), isSym(c.img) ? { license: { type: "CC BY-NC-SA", author_name: "Sergio Palao / ARASAAC", author_url: "https://arasaac.org" } } : {}));
-        } else if (c.emoji) b.label = c.emoji + " " + c.text;
-        if (c.to) b.load_board = { id: c.to };
-        return b;
-      });
-      files.push([path, { format: "open-board-0.1", id, locale: "he", name: title, buttons, images, sounds: [], grid: { rows, columns, order: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_2, x) => {
-        var _a2;
-        return ((_a2 = buttons[y * columns + x]) == null ? void 0 : _a2.id) || null;
-      })) } }]);
-    };
-    board3("root", "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9", topics.map((t) => {
-      var _a2;
-      return { text: t.text, img: ((_a2 = AAC_TOPICS.find((x) => x.id === t.topic)) == null ? void 0 : _a2.img) || "", to: t.id };
-    }));
-    for (const t of topics) board3(t.id, t.text, list.filter((c) => !c.parentId && topicOf2(c) === t.topic).map((c) => ({ text: c.text, img: c.img, emoji: c.emoji, to: c.id })));
-    for (const c of list) board3(c.id, c.text, [...c.items.map((i) => __spreadProps(__spreadValues({}, i), { to: i.targetCategory && list.some((x) => x.id === i.targetCategory) ? i.targetCategory : "" })), ...list.filter((x) => x.parentId === c.id && !c.items.some((i) => i.targetCategory === x.id)).map((x) => ({ text: x.text, img: x.img, emoji: x.emoji, to: x.id }))]);
-    for (const [, b] of files) for (const x of b.buttons) if (x.load_board) x.load_board.path = paths[x.load_board.id];
-    return saveFile(name + ".obz", zipStorage2([["manifest.json", enc.encode(JSON.stringify({ format: "open-board-0.1", root: paths.root, paths: { boards: paths, images: {}, sounds: {} } }))], ...files.map(([path, b]) => [path, enc.encode(JSON.stringify(b))])]));
   }, setGeneral2 = function(board3, message) {
     const before = META.communicationBoard, apply = (b) => {
       META.communicationBoard = b;
@@ -3311,7 +3392,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const b = e.target.closest("[data-general-file]");
       if (b) {
         closeM2();
-        exportGeneral2(b.dataset.generalFile);
+        exportGeneral(b.dataset.generalFile);
       }
     });
   }, generalRestoreModal2 = function() {
@@ -3323,7 +3404,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aacScope = "general";
       const next = packGeneral2(freshGeneral(), list);
       aacScope = was;
-      setGeneral2(next, "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05E9\u05D5\u05D7\u05D6\u05E8 \u05DE\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9");
+      setGeneral2(Private.out(next), "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05E9\u05D5\u05D7\u05D6\u05E8 \u05DE\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9");
     });
     $("#general-file").onchange = (e) => __async(null, null, function* () {
       const file = e.target.files[0], info = $("#general-info"), go = $("[data-general-restore]");
@@ -3363,7 +3444,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (!b) return;
       const save = b.dataset.generalReset === "save";
       closeM2();
-      if (save && (yield exportGeneral2("json")) === false) return toast2("\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8, \u05D5\u05DC\u05DB\u05DF \u05D4\u05DC\u05D5\u05D7 \u05DC\u05D0 \u05D0\u05D5\u05E4\u05E1.");
+      if (save && (yield exportGeneral("json")) === false) return toast2("\u05D4\u05D2\u05D9\u05D1\u05D5\u05D9 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8, \u05D5\u05DC\u05DB\u05DF \u05D4\u05DC\u05D5\u05D7 \u05DC\u05D0 \u05D0\u05D5\u05E4\u05E1.");
       setGeneral2(freshGeneral(), "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05D0\u05D5\u05E4\u05E1");
     }));
   }, aacForm2 = function(categoryId, itemId, draft) {
@@ -5125,6 +5206,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, copyOf2 = function(g, kind, title) {
     const c = norm2(__spreadProps(__spreadValues({}, clone(g)), { id: uid(), kind, builtin: false, pub: false, title: title != null ? title : g.title }));
     delete c.shared;
+    delete c.pubPics;
     delete c._sp;
     return c;
   }, moreMenu2 = function(g) {
@@ -5733,7 +5815,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) box == null ? void 0 : box.addEventListener(ev, drop);
     box == null ? void 0 : box.addEventListener("contextmenu", (e) => {
-      if ((hold || held) && e.target.closest(pick2)) e.preventDefault();
+      if ((hold || held) && e.target.closest(pick2)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
     });
     return () => {
       const was = held;
@@ -5875,6 +5960,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       else sel.set(id, x);
       btn.classList.toggle("on", sel.has(id));
       btn.setAttribute("aria-pressed", sel.has(id));
+      if (btn.dataset.mi) document.querySelectorAll(".storage-browser [data-mi]").forEach((b) => {
+        const on = sel.has(b.dataset.mi);
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+      });
       sfx2("tap");
       foot();
     };
@@ -6314,22 +6404,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     libMemo = null;
     MEDIA.set(m.id, m);
     L.put("media", m);
-    if (DB && PRIV) {
-      const P2 = PRIV;
-      Promise.resolve().then(() => DB.doc(P2 + "/lists/media/" + m.id).set(cleanDoc(m))).then(() => {
-        m._sp = P2;
-        L.put("media", m);
-      }).catch(() => {
-      });
-    }
   }, mediaDel2 = function(id) {
     const _m = MEDIA.get(id);
     if (_m) setTimeout(() => cloudFree(_m.img), 50);
     libMemo = null;
     MEDIA.delete(id);
     L.del("media", id);
-    if (DB && PRIV) Promise.resolve().then(() => DB.doc(PRIV + "/lists/media/" + id).delete()).catch(() => {
-    });
   }, addToLib2 = function(img, name, folder) {
     const targetFolder = folder || "\u05DB\u05DC\u05DC\u05D9";
     if (!img) return "";
@@ -6338,13 +6418,52 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const id = uid();
     mediaPut2({ id, img, name: (name || "\u05EA\u05DE\u05D5\u05E0\u05D4").slice(0, 40), folder: targetFolder, created: Date.now() });
     return id;
+  }, mediaFavHTML2 = function() {
+    const own = new Map(lib2().filter((m) => mineMode !== "photo" || !videoOf(m.img)).map((m) => [m.id, m])), list = mediaFavIds().map((id) => own.get(id)).filter(Boolean), cut = !mediaFavAll && list.length > 10;
+    if (!own.size) return "";
+    return list.length ? `<h4>\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E9\u05DC\u05D9</h4><div class="mgrid">${(cut ? list.slice(0, 8) : list).map(mineTile).join("")}</div>${cut ? `<button class="btn w symfav-all" data-mediafav-all>\u05DB\u05DC \u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD (${list.length})</button>` : ""}<h4>\u05DB\u05DC \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD</h4>` : `<p class="symfav-tip">${SYMSTAR}<span>${mineMode === "manage" ? "\u05E4\u05D5\u05EA\u05D7\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05DB\u05D5\u05DB\u05D1" : "\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05D0\u05D6 \u05E2\u05DC \u05D4\u05DB\u05D5\u05DB\u05D1"}, \u05D5\u05D4\u05D9\u05D0 \u05EA\u05D7\u05DB\u05D4 \u05DC\u05DB\u05DD \u05DB\u05D0\u05DF.</span></p>`;
+  }, mediaFavPaint2 = function(anchor) {
+    const box = $("#mediafav"), at = (anchor == null ? void 0 : anchor.isConnected) && !(box == null ? void 0 : box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
+    if (box) {
+      box.innerHTML = mediaFavHTML2();
+      mineFallback();
+    }
+    document.querySelectorAll(".storage-browser [data-mediafav]").forEach((b) => {
+      const on = isMediaFav(b.dataset.mediafav);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      b.title = on ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD";
+    });
+    if (at == null) return;
+    let scroll = anchor == null ? void 0 : anchor.parentElement;
+    while (scroll && !(scroll.scrollHeight > scroll.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(scroll).overflowY))) scroll = scroll.parentElement;
+    const off = () => anchor.getBoundingClientRect().top - at, browser = anchor.closest(".storage-browser");
+    if (!scroll) return;
+    scroll.scrollTop += off();
+    if (off() > 1 && browser) {
+      browser.style.paddingBottom = (parseFloat(browser.style.paddingBottom) || 0) + off() + "px";
+      scroll.scrollTop += off();
+    }
+  }, mediaFavToggle2 = function(b) {
+    var _a2;
+    const id = b.dataset.mi, n = b.title || "\u05D4\u05E7\u05D5\u05D1\u05E5", was = mediaFavIds(), on = !isMediaFav(id), inRow = !!b.closest("#mediafav"), focus = b.parentNode.contains(document.activeElement);
+    mediaFavPut(on ? [id, ...was] : was.filter((x) => x !== id));
+    sfx2("tap");
+    mediaFavPaint2(b);
+    if (focus && inRow) (_a2 = $("#mediafav [data-mi]") || $("#storage-search")) == null ? void 0 : _a2.focus({ preventScroll: true });
+    toast2(on ? `\u05F4${n}\u05F4 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD` : `\u05F4${n}\u05F4 \u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD`, ["\u05D1\u05D9\u05D8\u05D5\u05DC", () => {
+      mediaFavPut(was);
+      mediaFavPaint2();
+    }]);
   }, mineHTML2 = function(sel, mode) {
+    mineMode = mode;
+    mineSel = sel;
     const fs = mFolders(), items = lib2().filter((m) => mode !== "photo" || !videoOf(m.img));
     if (mFolder && !fs.includes(mFolder)) mFolder = "";
     const list = items.filter((m) => (mQuery ? !mFolder || (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : mFolder ? (m.folder || "\u05DB\u05DC\u05DC\u05D9") === mFolder : !(m.folder && m.folder !== "\u05DB\u05DC\u05DC\u05D9" && fs.includes(m.folder))) && (!mQuery || String(m.name || "").toLocaleLowerCase().includes(mQuery.toLocaleLowerCase()))).sort((a, b) => (b.created || 0) - (a.created || 0));
     const dirs = !mFolder ? fs.filter((f) => f !== "\u05DB\u05DC\u05DC\u05D9" && (!mQuery || f.includes(mQuery))) : [];
     return `<div class="storage-browser">${mFolder ? `<nav class="storage-path" aria-label="\u05DE\u05D9\u05E7\u05D5\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"><button data-mf="" aria-label="\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF \u05D4\u05E8\u05D0\u05E9\u05D9">${ic("back")}</button><button data-mf="">\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</button><span aria-hidden="true">/</span><b title="${esc(mFolder)}">${esc(mFolder)}</b></nav>` : ""}<div class="storage-toolbar"><label class="storage-search-field"><span aria-hidden="true">${ic("search")}</span><input class="inp storage-search" id="storage-search" type="search" value="${esc(mQuery)}" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D1\u05D0\u05D7\u05E1\u05D5\u05DF"></label><button class="btn g" data-storage-add-menu aria-label="\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D0\u05D7\u05E1\u05D5\u05DF: \u05D4\u05E2\u05DC\u05D0\u05D4, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" title="\u05D4\u05E2\u05DC\u05D0\u05D4, \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8" aria-haspopup="menu" aria-expanded="false">${ic("plus")}</button></div>
- <div class="storage-transfer" hidden></div><div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map((m) => `<button class="mi ${sel && sel.has(m.id) ? "on" : ""} ${freshMedia.has(m.id) ? "fresh" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${esc(m.name)}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${esc(m.name)}</small></button>`).join("")}${!list.length && !dirs.length ? mQuery ? `<div class="mempty">${ic("search")}<b>\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD</b><span>\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8.</span></div>` : `<button class="mempty mdrop" data-library-upload>${ic("upload")}<b>${mode === "photo" ? "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD"}</b><span>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF.</span></button>` : ""}</div></div>`;
+ <div class="storage-transfer" hidden></div>${mFolder || mQuery || mode === "manage" && storageSelecting ? "" : `<div id="mediafav">${mediaFavHTML2()}</div>`}<div class="mgrid">${dirs.map((f) => `<button class="mi storage-directory" data-dir="${esc(f)}" title="\u05E4\u05EA\u05D9\u05D7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${esc(f)}">${storageFolderIcon}<small>${esc(f)}</small></button>`).join("")}${list.map(mineTile).join("")}${!list.length && !dirs.length ? mQuery ? `<div class="mempty">${ic("search")}<b>\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD</b><span>\u05E0\u05E1\u05D5 \u05DC\u05D7\u05E4\u05E9 \u05D1\u05E9\u05DD \u05D0\u05D7\u05E8.</span></div>` : `<button class="mempty mdrop" data-library-upload>${ic("upload")}<b>${mode === "photo" ? "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" : "\u05D4\u05E2\u05DC\u05D0\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD"}</b><span>\u05DE\u05D4\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DE\u05D4\u05D8\u05DC\u05E4\u05D5\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF.</span></button>` : ""}</div></div>`;
   }, bindMine2 = function(redraw, options = {}) {
     libraryDrop = __spreadProps(__spreadValues({}, options), { owner: $("#modal .sheet"), redraw, folder: mFolder || "\u05DB\u05DC\u05DC\u05D9" });
     syncTransferUI2();
@@ -6352,17 +6471,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       freshMedia.clear();
       document.querySelectorAll(".mi.fresh").forEach((x) => x.classList.remove("fresh"));
     }, 5e3);
-    for (const image of document.querySelectorAll(".storage-browser .mimg img")) {
-      const fallback = () => {
-        if (!image.isConnected) return;
-        const mark = document.createElement("span");
-        mark.className = "storage-image-fallback";
-        mark.innerHTML = videoOf(image.getAttribute("src")) ? ic("play") : ic("image");
-        image.replaceWith(mark);
-      };
-      image.onerror = fallback;
-      if (image.complete && !image.naturalWidth) fallback();
-    }
+    mineFallback();
+    mineHeld = mineMode === "manage" && storageSelecting ? () => false : favHold2($("#modal .storage-browser"), "[data-mi]", mediaFavToggle2);
+    favPull().then((got) => {
+      if (got) mediaFavPaint2();
+    });
     const search = $("#storage-search");
     if (search) search.oninput = () => {
       mQuery = search.value;
@@ -6462,6 +6575,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     setTimeout(() => $("#nmi") && $("#nmi").focus(), 40);
   }, mineCommon2 = function(e, redraw) {
+    var _a2;
+    const star = e.target.closest("[data-mediafav]");
+    if (star) {
+      mediaFavToggle2(star.parentNode.querySelector("[data-mi]"));
+      return true;
+    }
+    if (e.target.closest("[data-mediafav-all]")) {
+      mediaFavAll = true;
+      mediaFavPaint2();
+      (_a2 = $("#mediafav [data-mi]")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      return true;
+    }
+    if (e.target.closest("[data-mi]") && mineHeld()) return true;
     const add = e.target.closest("[data-storage-add-menu]");
     if (add) {
       if (add.getAttribute("aria-expanded") === "true") closeStorageMenu2();
@@ -6509,10 +6635,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, mediaPreview2 = function(id, back, pick2) {
     const m = MEDIA.get(id);
     if (!m) return back();
-    modal2(`<h3>${videoOf(m.img) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"}</h3><div class="mbig">${mediaBig2(m.img)}</div><label class="fld"><span>\u05E9\u05DD \u05D4\u05E7\u05D5\u05D1\u05E5</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes("\u05DB\u05DC\u05DC\u05D9") ? [] : ["\u05DB\u05DC\u05DC\u05D9"]).map((f) => `<option ${f === (m.folder || "\u05DB\u05DC\u05DC\u05D9") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label><div class="row">${pick2 ? '<button class="btn g" data-mpick>\u05D9\u05D9\u05D1\u05D5\u05D0</button>' : ""}<button class="btn w" data-mback>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05D4</button></div>`, (e) => {
+    modal2(`<h3>${videoOf(m.img) ? "\u05E1\u05E8\u05D8\u05D5\u05DF" : "\u05EA\u05DE\u05D5\u05E0\u05D4"}</h3><div class="mbig">${mediaBig2(m.img)}</div><label class="fld"><span>\u05E9\u05DD \u05D4\u05E7\u05D5\u05D1\u05E5</span><input class="inp" id="mpn" value="${esc(m.name)}"></label><label class="fld"><span>\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</span><select class="inp" id="mpf">${mFolders().concat(mFolders().includes("\u05DB\u05DC\u05DC\u05D9") ? [] : ["\u05DB\u05DC\u05DC\u05D9"]).map((f) => `<option ${f === (m.folder || "\u05DB\u05DC\u05DC\u05D9") ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label><div class="row">${pick2 ? '<button class="btn g" data-mpick>\u05D9\u05D9\u05D1\u05D5\u05D0</button>' : ""}<button class="btn w" data-mback>${ic("back")}\u05D7\u05D6\u05E8\u05D4</button><button class="btn w mfavb" data-mfav aria-pressed="${isMediaFav(id)}">${SYMSTAR}\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD</button><span style="flex:1"></span><button class="btn w" data-mdel style="color:var(--r)">${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05D4</button></div>`, (e) => {
       if (e.target.closest("[data-mpick]")) {
         save();
         pick2(m);
+      }
+      const star = e.target.closest("[data-mfav]");
+      if (star) {
+        const on = !isMediaFav(id);
+        mediaFavPut(on ? [id, ...mediaFavIds()] : mediaFavIds().filter((x) => x !== id));
+        star.setAttribute("aria-pressed", on);
+        sfx2("tap");
       }
       if (e.target.closest("[data-mback]")) {
         save();
@@ -6534,7 +6667,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
   }, storageSettingsHTML2 = function() {
     for (const id of storageSelection) if (!MEDIA.has(id)) storageSelection.delete(id);
-    return `<h3>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</h3><div class="storage-secondary">${lib2().length ? `<button class="flink" data-storage-select aria-pressed="${storageSelecting}">${storageSelecting ? "\u05E1\u05D9\u05D5\u05DD \u05D1\u05D7\u05D9\u05E8\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05D4"}</button>` : ""}${lib2().length || mFolder && mFolder !== "\u05DB\u05DC\u05DC\u05D9" ? `<details class="storage-more"><summary>\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA</summary><div>${lib2().length ? "<button data-storage-export>\u05D9\u05D9\u05E6\u05D5\u05D0 \u05D4\u05D0\u05D7\u05E1\u05D5\u05DF</button>" : ""}${mFolder && mFolder !== "\u05DB\u05DC\u05DC\u05D9" ? "<button data-mren>\u05E9\u05D9\u05E0\u05D5\u05D9 \u05E9\u05DD \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</button><button data-mdelf>\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</button>" : ""}</div></details>` : ""}</div>${mineHTML2(storageSelecting ? storageSelection : null, "manage")}
+    return `<h3>\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9</h3><p class="slead">\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4, \u05D5\u05DC\u05D0 \u05D1\u05D0\u05EA\u05E8.</p><div class="storage-secondary">${lib2().length ? `<button class="flink" data-storage-select aria-pressed="${storageSelecting}">${storageSelecting ? "\u05E1\u05D9\u05D5\u05DD \u05D1\u05D7\u05D9\u05E8\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05D4"}</button>` : ""}${lib2().length || mFolder && mFolder !== "\u05DB\u05DC\u05DC\u05D9" ? `<details class="storage-more"><summary>\u05E2\u05D5\u05D3 \u05E4\u05E2\u05D5\u05DC\u05D5\u05EA</summary><div>${lib2().length ? "<button data-storage-export>\u05D9\u05D9\u05E6\u05D5\u05D0 \u05D4\u05D0\u05D7\u05E1\u05D5\u05DF</button>" : ""}${mFolder && mFolder !== "\u05DB\u05DC\u05DC\u05D9" ? "<button data-mren>\u05E9\u05D9\u05E0\u05D5\u05D9 \u05E9\u05DD \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</button><button data-mdelf>\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</button>" : ""}</div></details>` : ""}</div>${mineHTML2(storageSelecting ? storageSelection : null, "manage")}
  ${storageSelecting ? `<div class="storage-selection"><span role="status">\u05E0\u05D1\u05D7\u05E8\u05D5 ${storageSelection.size}</span><button class="flink" data-storage-all>\u05D1\u05D7\u05D9\u05E8\u05EA \u05D4\u05DB\u05D5\u05DC \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4</button>${storageSelection.size ? `<label class="sr-only" for="storage-move">\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</label><select class="inp" id="storage-move"><option value="">\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4\u2026</option>${[.../* @__PURE__ */ new Set(["\u05DB\u05DC\u05DC\u05D9", ...mFolders()])].map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</select><button class="btn w sm" data-mdsel>\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E0\u05D1\u05D7\u05E8\u05D9\u05DD</button>` : ""}</div>` : ""}`;
   }, storageSettingsAction2 = function(e) {
     const draw = settingsModal2;
@@ -17526,6 +17659,29 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           isAdminU2(u) ? localStorage.setItem("mk_adm", "1") : localStorage.removeItem("mk_adm");
         } catch (e) {
         }
+        if (LEAVING) return;
+        let out = null;
+        try {
+          out = sessionStorage.getItem("mk_out");
+          sessionStorage.removeItem("mk_out");
+        } catch (e) {
+        }
+        if (out && u) {
+          AUTH = u;
+          welcomeShown = true;
+          setTimeout(logout, 600);
+        }
+        if (!u && window.Private && !KIOSK) {
+          const hush0 = () => {
+            if (!AUTH && META.owner) personalQ = personalQ.then(() => personalClose()).then(() => {
+              if (view === "home") renderHome2();
+              if (view === "aac") renderBoard2();
+            }).catch(() => {
+            });
+          };
+          if (localCacheReady) hush0();
+          else setTimeout(hush0, 3e3);
+        }
         if (u) {
           const fresh = !AUTH && ACST !== "checking";
           AUTH = u;
@@ -17550,7 +17706,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
               toast2("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D1\u05D3\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D0\u05D5\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF. \u05E0\u05E1\u05D5 \u05DC\u05E8\u05E2\u05E0\u05DF.");
             }
           });
-          if (fresh || LOGGING) setTimeout(() => toast2(`\u05E9\u05DC\u05D5\u05DD ${firstName()}! \u{1F44B} \u05DE\u05E2\u05DB\u05E9\u05D9\u05D5 \u05D4\u05DB\u05D5\u05DC \u05E0\u05E9\u05DE\u05E8 \u05D1\u05E2\u05E0\u05DF`), 400);
+          if (fresh || LOGGING) setTimeout(() => toast2(`\u05E9\u05DC\u05D5\u05DD ${firstName()}! \u{1F44B} \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9 \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF`), 400);
         } else {
           AUTH = null;
           PRIV = null;
@@ -17572,7 +17728,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (b !== null) {
           sessionStorage.removeItem("mk_bye");
           welcomeShown = true;
-          setTimeout(() => toast2(b ? `\u05DC\u05D4\u05EA\u05E8\u05D0\u05D5\u05EA ${b}! \u05D4\u05DB\u05D5\u05DC \u05E9\u05DE\u05D5\u05E8 \u05D1\u05E2\u05E0\u05DF` : "\u05D4\u05EA\u05E0\u05EA\u05E7\u05EA. \u05D4\u05DB\u05D5\u05DC \u05E9\u05DE\u05D5\u05E8 \u05D1\u05E2\u05E0\u05DF"), 300);
+          setTimeout(() => toast2(b ? `\u05DC\u05D4\u05EA\u05E8\u05D0\u05D5\u05EA ${b}!` : "\u05D4\u05EA\u05E0\u05EA\u05E7\u05EA"), 300);
         }
         if (sessionStorage.getItem("mk_switch")) {
           sessionStorage.removeItem("mk_switch");
@@ -17599,7 +17755,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, logPut = logPut2, addLog = addLog2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, consentSwitch = consentSwitch2, studentKeptHTML = studentKeptHTML2, studentKeptDelete = studentKeptDelete2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, exportGeneral = exportGeneral2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, personalOpen = personalOpen2, leaving = leaving2, moveDone = moveDone2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heFix = heFix2, setSlang = setSlang2, langMenu = langMenu2, say = say2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, pvMsg = pvMsg2, startAccount = startAccount2;
   let _d;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
@@ -17626,7 +17782,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         u = decodeURIComponent(s.slice(k + 3));
       } catch (e) {
       }
-      if (/^https:\/\//.test(u)) return { vid: u };
+      if (/^(https:\/\/|\/_blob\/|data:video\/)/.test(u)) return { vid: u };
     }
     return null;
   };
@@ -18036,8 +18192,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
   };
+  const pubQ = {};
+  const myPics = (g) => Private.ids(g).length || JSON.stringify(g).includes("data:image/"), onlyPics = (g) => {
+    let n = 0;
+    for (const i of g.items || []) for (const o of [i, i.b, ...i.opts || []]) if (o && o.img && !isSym(o.img) && !o.text && !o.emoji) n++;
+    return n;
+  };
   let usageT = 0, usageLast = -1;
   let metaT = 0, metaPend = null;
+  let HOLD = false;
   const META_LIMIT = 7e5, PART_BYTES = 56e4, bytesOf = (t) => new TextEncoder().encode(t).length;
   let shardsKnown = false, shardWarned = false;
   function unshardMeta(db, path, r) {
@@ -18069,7 +18232,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (!parts.length) throw e;
         if (!shardWarned) {
           shardWarned = true;
-          toast2("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D2\u05D3\u05D5\u05DC \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4. \u05D4\u05D2\u05E8\u05E1\u05D4 \u05D1\u05E2\u05E0\u05DF \u05DE\u05DB\u05D9\u05DC\u05D4 \u05E8\u05E7 \u05D0\u05EA \u05D4\u05D3\u05E4\u05D9\u05DD \u05D4\u05E8\u05D0\u05E9\u05D5\u05E0\u05D9\u05DD.");
+          toast2("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D2\u05D3\u05D5\u05DC \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4. \u05D4\u05E2\u05D5\u05EA\u05E7 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF \u05DE\u05DB\u05D9\u05DC \u05E8\u05E7 \u05D0\u05EA \u05D4\u05D3\u05E4\u05D9\u05DD \u05D4\u05E8\u05D0\u05E9\u05D5\u05E0\u05D9\u05DD.");
         }
         yield db.doc(path + "/lists/meta/main").set(shrinkMeta2(doc));
       }
@@ -18098,12 +18261,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         for (const g of yield L.all("g")) if (g && g.id && (!g._sp || g._sp === PRIV) && !games.has(g.id)) games.set(g.id, g);
       }
       lastPath = PRIV;
+      HOLD = true;
+      yield personalOpen2(AUTH.uid);
+      const left = {};
       try {
         const snap = yield race(db.collection(PRIV).get());
         const cached = snap.metadata && snap.metadata.fromCache;
         const R = /* @__PURE__ */ new Map();
         (snap.docs || []).forEach((d) => {
-          const g = clone(d.data());
+          const g = Private.show(clone(d.data()));
           if (g && g.id && g.type) R.set(g.id, g);
         });
         for (const [id, r] of R) {
@@ -18130,32 +18296,41 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const m = yield race(db.doc(PRIV + "/lists/meta/main").get());
         if (m.exists) {
           const r = clone(m.data());
+          if (Private.keys.some((k) => r[k] && Object.keys(r[k]).length) || (r.shortcuts || []).some((x) => !Private.general(x))) {
+            left.people = 1;
+            yield unshardMeta(db, PRIV, r);
+            personalMerge2(__spreadValues({}, personalOf(r)), (r.updated || 0) > (META.updated || 0));
+          }
           if ((r.updated || 0) > (META.updated || 0)) {
             yield unshardMeta(db, PRIV, r);
-            META = __spreadProps(__spreadValues(__spreadValues({}, META), r), { id: "main" });
+            META = __spreadProps(__spreadValues(__spreadValues({}, META), Private.meta(r)), { shortcuts: [...(r.shortcuts || []).filter(Private.general), ...(META.shortcuts || []).filter((x) => !Private.general(x))], id: "main" });
             L.put("meta", META);
           } else if ((META.updated || 0) > (r.updated || 0)) metaPut2();
         } else if (META.updated) metaPut2();
       } catch (e) {
+        left.failed = 1;
       }
-      yield syncMedia(db);
+      try {
+        left.media = yield syncMedia(db);
+      } catch (e) {
+        left.failed = 1;
+      }
       try {
         const s = yield race(db.collection(PRIV + "/lists/logs").get());
-        const ids = /* @__PURE__ */ new Set();
         (s.docs || []).forEach((d) => {
           const r = clone(d.data());
           if (r && r.id) {
-            ids.add(r.id);
+            left.logs = (left.logs || 0) + 1;
             if (!logs.has(r.id)) {
-              r._sp = PRIV;
               logs.set(r.id, r);
               L.put("log", r);
             }
           }
         });
-        for (const l of logs.values()) if (!ids.has(l.id) && !l._sp) logPut2(l);
       } catch (e) {
+        left.failed = 1;
       }
+      yield moveHome(db, left);
       setSync2(navigator.onLine === false ? "off" : "ok");
       if (view === "home") renderHome2();
       if (view === "aac") renderBoard2();
@@ -18210,52 +18385,308 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
   }
-  function clearLocal() {
+  const personalOf = (m) => __spreadProps(__spreadValues({}, Object.fromEntries(Private.keys.filter((k) => m[k]).map((k) => [k, m[k]]))), { shortcuts: (m.shortcuts || []).filter((x) => !Private.general(x)) });
+  const personalAll = () => __spreadProps(__spreadValues({}, personalOf(cleanDoc(META))), { logs: [...logs.values()].map(cleanDoc), media: [...MEDIA.values()].map(cleanDoc) });
+  const deckRows = () => new Promise((ok) => {
+    try {
+      const q = indexedDB.open(window.STAGING ? "gesher-slides-stg" : "gesher-slides", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("kv");
+      q.onerror = () => ok(null);
+      q.onsuccess = () => {
+        const db = q.result, r = db.transaction("kv").objectStore("kv").get(DECKK);
+        r.onsuccess = () => ok({ db, js: r.result });
+        r.onerror = () => ok({ db });
+      };
+    } catch (e) {
+      ok(null);
+    }
+  });
+  const DECKK = (window.STAGING ? "stg:" : "") + "gesher-proto-v1:lib";
+  function decksForget(uid2, drop) {
     return __async(this, null, function* () {
-      for (const g of yield L.all("g")) if (g._sp) L.del("g", g.id);
+      const own = (d) => d && (!d._own || d._own === uid2), r = yield deckRows(), one = (js) => {
+        try {
+          const l = JSON.parse(js);
+          return JSON.stringify(drop ? l.filter((d) => !own(d)) : l.map((d) => own(d) ? Private.deck(d) : d));
+        } catch (e) {
+          return js;
+        }
+      };
+      if (!r) return;
+      if (r.js) yield new Promise((ok) => {
+        const t = r.db.transaction("kv", "readwrite");
+        t.objectStore("kv").put(one(r.js), DECKK);
+        t.oncomplete = t.onerror = t.onabort = ok;
+      });
+      r.db.close();
+      try {
+        const l = localStorage.getItem(DECKK);
+        if (l) localStorage.setItem(DECKK, one(l));
+      } catch (e) {
+      }
+    });
+  }
+  const deckPeople = () => {
+    try {
+      return JSON.parse(localStorage.getItem(DECKK) || "[]").some((d) => d && (!d._own || d._own === (AUTH == null ? void 0 : AUTH.uid)) && JSON.stringify(Private.deck(d, true)) !== JSON.stringify(d));
+    } catch (e) {
+      return false;
+    }
+  };
+  const hasPersonal = () => !!(deckPeople() || (META.students || []).length || studentGroups().length || logs.size || MEDIA.size);
+  let personalQ = Promise.resolve();
+  function personalClose(forget) {
+    return __async(this, null, function* () {
+      yield Private.ready;
+      yield favPull().catch(() => {
+      });
+      const uid2 = META.owner || (AUTH == null ? void 0 : AUTH.uid);
+      if (uid2) {
+        Private.user(uid2);
+        if (forget) {
+          yield decksForget(uid2);
+          yield Private.wipe();
+        } else yield Private.kvPut("me:" + uid2, personalAll());
+      }
+      for (const k of [...Private.keys, "owner"]) delete META[k];
+      META.shortcuts = (META.shortcuts || []).filter(Private.general);
       for (const l of yield L.all("log")) L.del("log", l.id);
-      for (const m of yield L.all("media")) if (m._sp) L.del("media", m.id);
+      for (const m of yield L.all("media")) L.del("media", m.id);
+      if (forget) {
+        for (const f of yield L.all("studentFiles")) if (f.owner === uid2 || f.owner === "local") L.del("studentFiles", f.id);
+      }
+      logs.clear();
+      MEDIA.clear();
+      libMemo = null;
+      L.put("meta", META);
+      Private.user("");
+    });
+  }
+  function clearLocal(forget) {
+    return __async(this, null, function* () {
+      yield personalClose(forget);
+      for (const g of yield L.all("g")) if (g._sp) L.del("g", g.id);
       L.del("meta", "main");
       L.del("meta", "symfav");
       L.del("meta", "emofav");
+      L.del("meta", "mediafav");
       try {
         localStorage.removeItem("mk_path");
       } catch (e) {
       }
     });
   }
-  function logout() {
+  const logout = () => leaving2((forget) => __async(null, null, function* () {
+    const F = window.FBX;
+    LEAVING = true;
+    try {
+      if (F) yield F.logout();
+    } catch (e) {
+      LEAVING = false;
+      toast2("\u05D4\u05D9\u05E6\u05D9\u05D0\u05D4 \u05DC\u05D0 \u05D4\u05D5\u05E9\u05DC\u05DE\u05D4. \u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05E0\u05E9\u05D0\u05E8\u05D5 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
+      return;
+    }
+    yield clearLocal(forget);
+    try {
+      sessionStorage.setItem("mk_bye", firstName());
+    } catch (e) {
+    }
+    setTimeout(() => location.reload(), 250);
+  }));
+  const switchAcct = () => leaving2((forget) => __async(null, null, function* () {
+    const F = window.FBX;
+    LEAVING = true;
+    try {
+      if (F) yield F.logout();
+    } catch (e) {
+      LEAVING = false;
+      toast2("\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E9\u05DC\u05DE\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
+      return;
+    }
+    yield clearLocal(forget);
+    try {
+      sessionStorage.setItem("mk_switch", "1");
+    } catch (e) {
+    }
+    location.reload();
+  }));
+  let LEAVING = false;
+  function moveHome(db, left) {
     return __async(this, null, function* () {
-      const F = window.FBX;
-      try {
-        if (F) yield F.logout();
-      } catch (e) {
-        toast2("\u05D4\u05D9\u05E6\u05D9\u05D0\u05D4 \u05DC\u05D0 \u05D4\u05D5\u05E9\u05DC\u05DE\u05D4. \u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05E0\u05E9\u05D0\u05E8\u05D5 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
+      const uid0 = AUTH == null ? void 0 : AUTH.uid, P2 = PRIV, F = window.FBX;
+      if (!uid0 || KIOSK) {
+        HOLD = false;
         return;
       }
-      yield clearLocal();
+      let decks = [], flag = "mk_moved:" + uid0, done = false;
       try {
-        sessionStorage.setItem("mk_bye", firstName());
+        done = !!(window.STAGING && localStorage.getItem(flag));
       } catch (e) {
       }
-      setTimeout(() => location.reload(), 250);
+      try {
+        decks = ((yield race(db.collection(P2 + "/lists/decks").get())).docs || []).map((d) => d.data()).filter((d) => d && d.id && !d.deleted && d.deck);
+      } catch (e) {
+        left.failed = 1;
+      }
+      const stale = decks.filter((d) => {
+        try {
+          return Private.clean(P2 + "/lists/decks/" + d.id, d).deck !== JSON.stringify(JSON.parse(d.deck));
+        } catch (e) {
+          return false;
+        }
+      }), old = () => Private.oldUrls([[...games.values()], META, [...MEDIA.values()], ...decks.map((d) => {
+        try {
+          return JSON.parse(d.deck);
+        } catch (e) {
+          return "";
+        }
+      })], uid0);
+      const need = left.people || left.logs || left.media || stale.length || Object.keys(old()).length;
+      if (!need || done || left.failed || navigator.onLine === false) {
+        if (!need || done) {
+          HOLD = false;
+          if (metaPend) metaFlush2();
+        }
+        return;
+      }
+      return new Promise((res) => {
+        const d = SiteLegal.dialog(`<h2>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05D4\u05D0\u05D9\u05E9\u05D9 \u05E2\u05D5\u05D1\u05E8 \u05DC\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4</h2><p>\u05DE\u05D4\u05D9\u05D5\u05DD \u05E4\u05E8\u05D8\u05D9 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D5\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05E9\u05DC\u05DB\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD \u05E8\u05E7 \u05D0\u05E6\u05DC\u05DB\u05DD, \u05D5\u05DC\u05D0 \u05D1\u05D0\u05EA\u05E8. \u05E0\u05E2\u05D1\u05D9\u05E8 \u05DC\u05DB\u05D0\u05DF \u05D0\u05EA \u05DE\u05D4 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF, \u05D5\u05E0\u05DE\u05D7\u05E7 \u05D0\u05D5\u05EA\u05D5 \u05DE\u05E9\u05DD.</p><p>\u05DB\u05D3\u05D0\u05D9 \u05DC\u05E2\u05E9\u05D5\u05EA \u05D0\u05EA \u05D6\u05D4 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05E9\u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D1\u05D5 \u05D1\u05D3\u05E8\u05DA \u05DB\u05DC\u05DC. \u05DC\u05DE\u05D7\u05E9\u05D1 \u05E0\u05D5\u05E1\u05E3 \u05DE\u05E2\u05D1\u05D9\u05E8\u05D9\u05DD \u05D0\u05D7\u05E8 \u05DB\u05DA \u05D1\u05E7\u05D5\u05D1\u05E5.</p><p class="gl-st" role="status"></p><div class="gl-row"><button type="button" class="gl-b go" data-yes>\u05DC\u05D4\u05E2\u05D1\u05D9\u05E8 \u05DC\u05DB\u05D0\u05DF</button><button type="button" class="gl-b" data-no>\u05D6\u05D4 \u05DC\u05D0 \u05D4\u05DE\u05D7\u05E9\u05D1 \u05E9\u05DC\u05D9</button></div>`, { lock: true }), st = d.el.querySelector(".gl-st"), say3 = (t) => st.textContent = t, go = d.el.querySelector("[data-yes]"), no = d.el.querySelector("[data-no]");
+        no.onclick = () => __async(null, null, function* () {
+          d.close();
+          LEAVING = true;
+          metaPend = null;
+          try {
+            yield F.logout();
+          } catch (e) {
+          }
+          yield clearLocal(true);
+          location.reload();
+        });
+        go.onclick = () => __async(null, null, function* () {
+          go.disabled = no.disabled = true;
+          say3("\u05DE\u05E2\u05D1\u05D9\u05E8\u05D9\u05DD\u2026 \u05DC\u05D0 \u05E1\u05D5\u05D2\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05DC\u05D5\u05DF.");
+          try {
+            const r = yield moveRun(db, uid0, P2, decks, stale, old(), say3);
+            HOLD = false;
+            metaFlush2();
+            try {
+              if (window.STAGING) localStorage.setItem(flag, "1");
+            } catch (e) {
+            }
+            d.close(true);
+            moveDone2(r);
+            res();
+          } catch (e) {
+            go.disabled = no.disabled = false;
+            go.textContent = "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1";
+            say3(e.message === "quota" ? "\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05E7\u05D5\u05DD \u05E4\u05E0\u05D5\u05D9 \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4. \u05E9\u05D5\u05DD \u05D3\u05D1\u05E8 \u05DC\u05D0 \u05E0\u05DE\u05D7\u05E7." : "\u05D4\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05D0 \u05D4\u05D5\u05E9\u05DC\u05DE\u05D4. \u05D1\u05D5\u05D3\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D5\u05DE\u05E0\u05E1\u05D9\u05DD \u05E9\u05D5\u05D1. \u05DE\u05D4 \u05E9\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E2\u05D1\u05E8 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF.");
+          }
+        });
+      });
     });
   }
-  function switchAcct() {
+  function moveRun(db, uid0, P2, decks, stale, urls, say3) {
     return __async(this, null, function* () {
-      const F = window.FBX;
-      try {
-        if (F) yield F.logout();
-      } catch (e) {
-        toast2("\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E9\u05DC\u05DE\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
-        return;
+      var _a2;
+      const F = window.FBX, map = {}, list = Object.keys(urls);
+      let n = 0, gone = 0;
+      const pull = (path) => __async(null, null, function* () {
+        const id = Private.fromUrl(path);
+        if (!Private.has(id)) {
+          let r = null;
+          try {
+            const c = yield caches.open("gesher-pics");
+            r = yield c.match(urls[path]);
+          } catch (e) {
+          }
+          if (!r || r.type === "opaque") r = yield fetch(urls[path]);
+          if (!r.ok) {
+            if (r.status === 404 || r.status === 403 && !window.STAGING || r.status === 410) {
+              gone++;
+              return;
+            }
+            throw Error("net");
+          }
+          try {
+            yield Private.put(id, yield r.blob());
+          } catch (e) {
+            throw Error(/quota/i.test(e.name + e.message) ? "quota" : "net");
+          }
+        }
+        map[path] = id;
+        say3("\u05E2\u05D1\u05E8\u05D5 " + ++n + " \u05E7\u05D1\u05E6\u05D9\u05DD \u05DE\u05EA\u05D5\u05DA " + list.length);
+      });
+      for (let i = 0; i < list.length; i += 4) yield Promise.all(list.slice(i, i + 4).map(pull));
+      const keepFor = (o, by) => {
+        for (const [path, url] of Object.entries(Private.oldUrls(o, uid0))) if (map[path]) Private.shareAdopt(map[path], url, by);
+      };
+      const keep = /* @__PURE__ */ new Set();
+      for (const c of ((yield race(db.collection("community").get())).docs || []).map((d) => d.data())) if (c.uid === uid0) {
+        keepFor(c, "comm:" + c.id);
+        Object.keys(Private.oldUrls(c, uid0)).forEach((x) => keep.add(x));
       }
-      yield clearLocal();
-      try {
-        sessionStorage.setItem("mk_switch", "1");
-      } catch (e) {
+      for (const g of games.values()) if (g.pub) {
+        let o = g;
+        try {
+          const x = yield race(db.doc("pub/" + g.id).get());
+          if (x.exists) o = x.data();
+        } catch (e) {
+          throw Error("net");
+        }
+        const u = Object.keys(Private.oldUrls(o, uid0));
+        keepFor(o, "pub:" + g.id);
+        if (u.length) g.pubPics = true;
+        u.forEach((x) => keep.add(x));
       }
-      location.reload();
+      const mv3 = (o) => Private.moveUrls(o, uid0, map);
+      for (const [id, g] of [...games]) {
+        const x = mv3(cleanDoc(g)), named = x.type === "wheel" && (x.items || []).some((i) => (META.students || []).includes(i.text));
+        if (named || g.pubPics || JSON.stringify(x) !== JSON.stringify(cleanDoc(g))) persist2(x);
+      }
+      for (const m of [...MEDIA.values()]) mediaPut2(mv3(cleanDoc(m)));
+      META = mv3(META);
+      META.updated = Date.now();
+      yield new Promise((r) => {
+        if (!L.db) return r();
+        const t = L.db.transaction(["g", "meta", "media", "log"], "readwrite");
+        t.oncomplete = r;
+        t.onerror = t.onabort = r;
+        t.objectStore("meta").put(clone(META));
+      });
+      say3("\u05DE\u05D5\u05D7\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05E2\u05D5\u05EA\u05E7 \u05DE\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF\u2026");
+      const bad = [], part = (name, fn) => __async(null, null, function* () {
+        try {
+          yield fn();
+        } catch (e) {
+          bad.push(name);
+        }
+      }), empty = (c) => __async(null, null, function* () {
+        for (const x of (yield race(db.collection(P2 + "/lists/" + c).get())).docs || []) yield db.doc(P2 + "/lists/" + c + "/" + x.id).delete();
+      });
+      yield part("\u05E4\u05E8\u05D8\u05D9 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD", () => metaWrite(db, P2, Private.meta(cleanDoc(META))));
+      for (const g of games.values()) if (g.type === "wheel" || g.pnames) yield part("\u05D2\u05DC\u05D2\u05DC\u05D9\u05DD", () => db.doc(P2 + "/" + g.id).set(cleanDoc(g)));
+      yield part("\u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA", () => empty("logs"));
+      yield part("\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF", () => empty("media"));
+      for (const d of decks) {
+        const deck = JSON.stringify(mv3(JSON.parse(d.deck)));
+        if (stale.includes(d) || deck !== d.deck) yield part("\u05DE\u05E6\u05D2\u05D5\u05EA", () => db.doc(P2 + "/lists/decks/" + d.id).set(__spreadProps(__spreadValues({}, d), { deck })));
+      }
+      if (!bad.length && ((_a2 = F.st) == null ? void 0 : _a2.sweep)) yield part("\u05E7\u05D1\u05E6\u05D9\u05DD", () => __async(null, null, function* () {
+        META.bytes = yield F.st.sweep("users/" + uid0 + "/m", (n2) => keep.has(encodeURIComponent(n2)) || keep.has(n2) || /^(s|deck)-/.test(n2));
+        L.put("meta", META);
+      }));
+      return { gone, bad: [...new Set(bad)] };
+    });
+  }
+  const transferNote = "\u05D1\u05E7\u05D5\u05D1\u05E5 \u05D9\u05E9 \u05E4\u05E8\u05D8\u05D9\u05DD \u05E2\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD. \u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05D0\u05E6\u05DC\u05DB\u05DD, \u05D5\u05DC\u05D0 \u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D9\u05DD.";
+  function transferBlobs() {
+    return __async(this, null, function* () {
+      const out = {};
+      for (const r of [...Object.values(META.sinfo || {}), ...studentGroups()].flatMap((x) => x.resources || [])) if (r.local && !Private.has(r.id)) {
+        const b = yield studentBlobGet2(r.id);
+        if (b) out[r.id] = b;
+      }
+      return out;
     });
   }
   const decksOpen = () => true;
@@ -18888,17 +19319,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const QUOTA = 5 * 1024 * 1024 * 1024, VMAX = 100 * 1024 * 1024;
   const fmtB = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + "GB" : b >= 1048576 ? Math.round(b / 1048576) + "MB" : Math.max(0, Math.round((b || 0) / 1024)) + "KB";
   const cloudOK = () => !!(AUTH && window.FBX && window.FBX.st && navigator.onLine !== false);
-  function cloudUp(blob, ext, onp) {
+  function shareUp(blob, ext, by, onp) {
     return __async(this, null, function* () {
-      if ((META.bytes || 0) + blob.size > QUOTA) {
-        toast2("\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05E7\u05D5\u05DD \u05DC\u05D4\u05E2\u05DC\u05D0\u05D4 \u05DB\u05E8\u05D2\u05E2. \u05DE\u05D7\u05E7\u05D5 \u05E7\u05D1\u05E6\u05D9\u05DD \u05D9\u05E9\u05E0\u05D9\u05DD \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4, \u05D0\u05D5 \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9 \u05D9\u05D5\u05D8\u05D9\u05D5\u05D1");
-        throw new Error("quota");
-      }
-      const owner = AUTH.uid, url = yield window.FBX.st.upload("users/" + owner + "/m/" + uid() + "." + ext, blob, onp);
-      if ((AUTH == null ? void 0 : AUTH.uid) === owner) {
-        META.bytes = (META.bytes || 0) + blob.size;
-        metaPut2();
-      }
+      const owner = AUTH.uid, url = yield window.FBX.st.upload("users/" + owner + "/m/s-" + uid() + uid() + "." + ext, blob, onp, "share");
+      Private.shareAdopt("x" + uid(), url, by);
       return url;
     });
   }
@@ -18936,22 +19360,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   function procImg(file, mx, onp) {
     return __async(this, null, function* () {
       if (file && /^video\//.test(file.type)) return procVideo(file, onp);
-      if (!cloudOK()) return procImgLocal(file, mx);
       let compressed;
       try {
         compressed = yield shrink(file, Math.max(mx || 0, 900), 0.82);
       } catch (e) {
       }
-      if (compressed) return yield cloudUp(compressed, compressed.type === "image/png" ? "png" : "jpg", onp);
+      if (compressed && window.Private) try {
+        const u = yield Private.add(compressed);
+        onp && onp(1);
+        return u;
+      } catch (e) {
+      }
       return procImgLocal(file, mx);
     });
   }
   function procVideo(file, onp) {
     return __async(this, null, function* () {
-      if (!cloudOK()) {
-        toast2("\u05DB\u05D3\u05D9 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD Google");
-        throw new Error("auth");
-      }
       if (file.size > VMAX) {
         toast2("\u05D4\u05E1\u05E8\u05D8\u05D5\u05DF \u05D2\u05D3\u05D5\u05DC \u05DE\u05BE100MB. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E7\u05E6\u05E8 \u05D0\u05D5\u05EA\u05D5, \u05D0\u05D5 \u05DC\u05D4\u05D3\u05D1\u05D9\u05E7 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1");
         throw new Error("big");
@@ -18986,39 +19410,23 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       } finally {
         URL.revokeObjectURL(url);
       }
-      const ext = ((file.name.match(/\.(\w{2,4})$/) || [])[1] || "mp4").toLowerCase();
-      const pu = poster ? yield cloudUp(poster, "jpg") : "";
-      let last = -1;
-      const vu = yield cloudUp(file, ext, (p) => {
-        onp && onp(p);
-        const k = Math.floor(p * 10);
-        if (!onp && k !== last) {
-          last = k;
-          toast2(`\u05DE\u05E2\u05DC\u05D4 \u05E1\u05E8\u05D8\u05D5\u05DF\u2026 ${Math.round(p * 100)}%`);
-        }
-      });
+      let pu = "", vu = "";
+      try {
+        pu = poster ? yield Private.add(poster) : "";
+        vu = yield Private.add(file.slice(0, file.size, file.type || "video/mp4"));
+      } catch (e) {
+        toast2("\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05E7\u05D5\u05DD \u05D1\u05DE\u05D7\u05E9\u05D1 \u05D4\u05D6\u05D4 \u05DC\u05E1\u05E8\u05D8\u05D5\u05DF");
+        throw e;
+      }
+      onp && onp(1);
       return (pu || ytThumb("00000000000")) + "#v=" + encodeURIComponent(vu);
     });
   }
   function cloudFree(src) {
     return __async(this, null, function* () {
-      if (!cloudOK() || typeof src !== "string" || !/^https:\/\/firebasestorage\.googleapis\.com\//.test(src)) return;
-      const base = src.split("#")[0];
-      if (JSON.stringify(META).includes(base)) return;
-      for (const g of games.values()) if (JSON.stringify(g).includes(base)) return;
-      for (const m of MEDIA.values()) if (m.img === src) return;
-      let freed = 0;
-      const v = videoOf(src);
-      for (const u of [base, v && v.vid].filter(Boolean)) {
-        try {
-          freed += yield window.FBX.st.delUrl(u);
-        } catch (e) {
-        }
-      }
-      if (freed) {
-        META.bytes = Math.max(0, (META.bytes || 0) - freed);
-        metaPut2();
-      }
+      if (typeof src !== "string") return;
+      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()]]);
+      for (const id of Private.ids(src + (v && v.vid || ""))) if (!all.includes(id)) yield Private.del(id);
     });
   }
   let twiceId = "", twiceAt = 0;
@@ -19141,7 +19549,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   window.addEventListener("resize", bindSettingsNavFade2);
-  let studentGroupFilter = "";
+  let studentPanel = "files", studentGroupFilter = "";
   const studentGroups = () => Array.isArray(META.studentGroups) ? META.studentGroups : [];
   function workspaceFile(r) {
     return __async(this, null, function* () {
@@ -19155,56 +19563,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return a.blob();
     });
   }
-  const CONSENT_V = "2026-12-24", consentNow = () => ({ v: CONSENT_V, at: Date.now() }), hasConsent = (n) => !!stuInfo(n).consent;
-  const fullName = (n) => String(n || "").trim().split(/\s+/).filter((w) => w.replace(/[^\u05d0-\u05eaA-Za-z\u0400-\u04ff\u0620-\u064a]/g, "").length > 1).length > 1;
   const ownPhoto = (i) => !!safeSrc(i.img) && !isSym(i.img);
-  const studentKept = (n) => {
-    const i = stuInfo(n);
-    return !!((i.notes || "").trim() || (i.resources || []).length);
-  };
-  function studentKeptSave(n) {
-    return __async(this, null, function* () {
-      const i = stuInfo(n), list = i.resources || [], links = list.filter((r) => r.kind === "link"), text = [(i.notes || "").trim(), ...links.map((r) => r.name + "\n" + r.url)].filter(Boolean).join("\n\n");
-      let bad = 0;
-      if (text) yield saveFile("\u05D4\u05E2\u05E8\u05D5\u05EA \u05E2\u05DC " + fname(n) + ".txt", new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" }));
-      for (const r of list) if (r.kind !== "link") try {
-        yield saveFile(r.name, yield workspaceFile(r));
-      } catch (e) {
-        bad++;
-      }
-      toast2(bad ? (bad === 1 ? "\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D7\u05D3 \u05DC\u05D0 \u05D9\u05E8\u05D3" : bad + " \u05E7\u05D1\u05E6\u05D9\u05DD \u05DC\u05D0 \u05D9\u05E8\u05D3\u05D5") + ". \u05D9\u05D9\u05EA\u05DB\u05DF \u05E9\u05D4\u05D5\u05D0 \u05E9\u05DE\u05D5\u05E8 \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D0\u05D7\u05E8, \u05D0\u05D5 \u05E9\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8" : "\u05D4\u05DB\u05D5\u05DC \u05D9\u05E8\u05D3");
-    });
-  }
-  document.addEventListener("change", (e) => {
-    var _a2, _b2;
-    const c = (_b2 = (_a2 = e.target).closest) == null ? void 0 : _b2.call(_a2, "[data-consent]");
-    if (!c) return;
-    const n = c.dataset.consent;
-    if (!(META.students || []).includes(n)) return;
-    if (c.checked) {
-      setStuInfo2(n, { consent: consentNow() });
-      return settingsModal2();
-    }
-    const i = stuInfo(n), has = ownPhoto(i);
-    const off = () => {
-      const old = stuInfo(n);
-      setStuInfo2(n, __spreadValues({ consent: null }, ownPhoto(old) ? { img: "" } : {}));
-      if (ownPhoto(old)) cloudFree(old.img);
-      settingsModal2();
-      if (fullName(n)) toast2("\u05D4\u05E9\u05DD \u05D4\u05DE\u05DC\u05D0 \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D5\u05E4\u05D9\u05E2. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D7\u05DC\u05D9\u05E3 \u05D0\u05D5\u05EA\u05D5 \u05DC\u05DB\u05D9\u05E0\u05D5\u05D9");
-    };
-    if (!has) return off();
-    c.checked = true;
-    ask2("\u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05D0\u05D9\u05E9\u05D5\u05E8? \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC " + n + " \u05EA\u05D9\u05DE\u05D7\u05E7.", "\u05DE\u05D7\u05D9\u05E7\u05D4", off, true, settingsModal2);
-  });
   function logsDrop(list) {
     return __async(this, null, function* () {
-      const r = yield Promise.allSettled(list.map((l) => __async(null, null, function* () {
-        if (DB && PRIV) yield race(DB.doc(PRIV + "/lists/logs/" + l.id).delete());
+      for (const l of list) {
         L.del("log", l.id);
         logs.delete(l.id);
-      })));
-      return r.filter((x) => x.status === "rejected").length;
+      }
+      return 0;
     });
   }
   function studentExport(n) {
@@ -19222,7 +19588,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       } catch (e) {
       }
       const row = (t, v) => v ? `<tr><th>${t}</th><td>${v}</td></tr>` : "", date = (t) => new Date(t).toLocaleDateString("he-IL");
-      saveFile("\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC " + fname(n) + ".html", `<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D0\u05EA\u05E8 \u05E2\u05DC ${esc(n)}</h1><p>\u05D4\u05D5\u05E4\u05E7 \u05D1\u05BE${date(Date.now())} \u05DE\u05D0\u05EA\u05E8 \u05D2\u05E9\u05E8 \u05E8\u05D5\u05E0\u05D4 \u05E8\u05DE\u05D5\u05DF.</p>${pic ? `<img src="${esc(pic)}" alt="\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(n)}">` : ""}<table>${row("\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9", esc(n))}${row("\u05E7\u05D1\u05D5\u05E6\u05D4", esc((g == null ? void 0 : g.name) || ""))}${row("\u05D0\u05D9\u05E9\u05D5\u05E8 \u05D4\u05D5\u05E8\u05D9\u05DD", i.consent ? "\u05E1\u05D5\u05DE\u05DF \u05D1\u05BE" + date(i.consent.at) : "\u05DC\u05D0 \u05E1\u05D5\u05DE\u05DF")}${row("\u05D4\u05E2\u05E8\u05D5\u05EA", esc(i.notes || ""))}${row("\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD", (i.resources || []).map((r) => esc(r.name) + (r.url ? "\n" + esc(r.url) : "")).join("\n"))}${row("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9", ((b == null ? void 0 : b.categories) || []).map((c) => "<b>" + esc(c.text) + "</b>: " + (c.items || []).map((x) => esc(x.text)).join(", ")).join("\n"))}</table><h2>\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h2>${mine.length ? `<table><tr><th>\u05EA\u05D0\u05E8\u05D9\u05DA</th><th>\u05DE\u05E9\u05D7\u05E7</th><th>\u05D8\u05E2\u05D5\u05D9\u05D5\u05EA</th><th>\u05E9\u05E0\u05D9\u05D5\u05EA</th><th>\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD</th></tr>${mine.map((l) => {
+      saveFile("\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC " + fname(n) + ".html", `<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D0\u05EA\u05E8 \u05E2\u05DC ${esc(n)}</h1><p>\u05D4\u05D5\u05E4\u05E7 \u05D1\u05BE${date(Date.now())} \u05DE\u05D0\u05EA\u05E8 \u05D2\u05E9\u05E8 \u05E8\u05D5\u05E0\u05D4 \u05E8\u05DE\u05D5\u05DF.</p>${pic ? `<img src="${esc(pic)}" alt="\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(n)}">` : ""}<table>${row("\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9", esc(n))}${row("\u05E7\u05D1\u05D5\u05E6\u05D4", esc((g == null ? void 0 : g.name) || ""))}${row("\u05D4\u05E2\u05E8\u05D5\u05EA", esc(i.notes || ""))}${row("\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD", (i.resources || []).map((r) => esc(r.name) + (r.url ? "\n" + esc(r.url) : "")).join("\n"))}${row("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9", ((b == null ? void 0 : b.categories) || []).map((c) => "<b>" + esc(c.text) + "</b>: " + (c.items || []).map((x) => esc(x.text)).join(", ")).join("\n"))}</table><h2>\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h2>${mine.length ? `<table><tr><th>\u05EA\u05D0\u05E8\u05D9\u05DA</th><th>\u05DE\u05E9\u05D7\u05E7</th><th>\u05D8\u05E2\u05D5\u05D9\u05D5\u05EA</th><th>\u05E9\u05E0\u05D9\u05D5\u05EA</th><th>\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD</th></tr>${mine.map((l) => {
         var _a3;
         return `<tr><td>${date(l.date)}</td><td>${esc(l.title || ((_a3 = T[l.type]) == null ? void 0 : _a3.n) || "")}</td><td>${+l.mist || 0}</td><td>${+l.secs || 0}</td><td>${+l.stars || 0}</td></tr>`;
       }).join("")}</table>` : "<p>\u05D0\u05D9\u05DF \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA.</p>"}</html>`);
@@ -19230,6 +19596,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function accountExport() {
     return __async(this, null, function* () {
+      try {
+        if (hasPersonal()) yield saveFile("\u05D2\u05E9\u05E8-\u05D4\u05E2\u05D1\u05E8\u05D4-" + generalStamp() + ".gesher", yield Private.pack(__spreadProps(__spreadValues({}, personalAll()), { at: Date.now() }), "", yield transferBlobs()));
+      } catch (e) {
+        toast2("\u05E7\u05D5\u05D1\u05E5 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D5\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05DC\u05D0 \u05E0\u05D5\u05E6\u05E8");
+      }
       toast2("\u05DE\u05DB\u05D9\u05DF \u05E7\u05D5\u05D1\u05E5\u2026");
       let decks = [];
       try {
@@ -19290,8 +19661,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       mailAdmin2({ subject: "\u05DE\u05E9\u05EA\u05DE\u05E9 \u05DE\u05D7\u05E7 \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05D5", message: mail + " \u05DE\u05D7\u05E7/\u05D4 \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D0\u05EA \u05DB\u05DC \u05D4\u05DE\u05D9\u05D3\u05E2." + (rest ? "\n\u05E0\u05E9\u05D0\u05E8 \u05DC\u05DE\u05D7\u05D5\u05E7 \u05D9\u05D3\u05E0\u05D9\u05EA \u05D1\u05E7\u05D5\u05E0\u05E1\u05D5\u05DC \u05E9\u05DC Firebase: " + rest + " (" + uid0 + ")" : ""), from_email: mail, reply_to: mail });
       for (const st of ["g", "log", "meta", "media", "studentFiles"]) for (const x of yield L.all(st)) L.del(st, x.id);
+      yield decksForget(uid0, true);
+      yield Private.wipe();
       try {
-        indexedDB.deleteDatabase("gesher-draw");
+        indexedDB.deleteDatabase(window.STAGING ? "gesher-draw-stg" : "gesher-draw");
       } catch (e) {
       }
       try {
@@ -20191,6 +20564,49 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let BAN = 0;
   let aacReady = "", aacReadyFrom = "", aacReadyQ = "";
   const generalStamp = () => (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
+  function exportGeneral(kind) {
+    return __async(this, null, function* () {
+      const list = yield inlineDev(clone(generalView2())), name = "\u05D2\u05E9\u05E8-\u05DC\u05D5\u05D7-\u05DB\u05DC\u05DC\u05D9-" + generalStamp();
+      if (kind === "json") return saveFile(name + ".json", JSON.stringify({ app: "gesher", type: "general-board", version: 1, created: (/* @__PURE__ */ new Date()).toISOString(), categories: list }));
+      if (kind === "csv") {
+        const cell = (v) => {
+          v = String(v != null ? v : "");
+          if (/^[=+\-@\t]/.test(v)) v = "'" + v;
+          return '"' + v.replaceAll('"', '""') + '"';
+        }, rows = [["\u05E0\u05D5\u05E9\u05D0", "\u05DC\u05D5\u05D7", "\u05DE\u05D9\u05DC\u05D4", "\u05D0\u05E0\u05D2\u05DC\u05D9\u05EA", "\u05E8\u05D5\u05E1\u05D9\u05EA", "\u05EA\u05DE\u05D5\u05E0\u05D4"]];
+        for (const c of list) for (const i of c.items) rows.push([topicOf2(c) === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : topicOf2(c), c.text, i.text, knownTranslation2(i.text, "en") || "", knownTranslation2(i.text, "ru") || "", i.img && i.img.startsWith("data:") ? "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8" : i.img || i.emoji || ""]);
+        return saveFile(name + ".csv", "\uFEFF" + rows.map((x) => x.map(cell).join(",")).join("\r\n"));
+      }
+      const enc = new TextEncoder(), paths = {}, files = [], topics = [...new Set(list.filter((c) => !c.parentId).map(topicOf2))].map((t, i) => ({ id: "topic-" + i, text: t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : t, topic: t }));
+      const board3 = (id, title, cards) => {
+        const columns = Math.max(1, Math.min(6, Math.ceil(Math.sqrt(cards.length)))), rows = Math.max(1, Math.ceil(cards.length / columns)), images = [], path = "boards/" + files.length + ".obf";
+        paths[id] = path;
+        const buttons = cards.map((c, i) => {
+          const b = { id: String(i + 1), label: c.text };
+          if (c.speech) b.vocalization = c.speech;
+          const m = /^data:([^;,]+);base64,(.*)$/.exec(c.img || "");
+          if (m || /^https:/.test(c.img || "")) {
+            b.image_id = "i" + (i + 1);
+            images.push(__spreadValues(__spreadValues({ id: b.image_id, width: 300, height: 300, content_type: m ? m[1] : "image/png" }, m ? { data: c.img } : { url: c.img }), isSym(c.img) ? { license: { type: "CC BY-NC-SA", author_name: "Sergio Palao / ARASAAC", author_url: "https://arasaac.org" } } : {}));
+          } else if (c.emoji) b.label = c.emoji + " " + c.text;
+          if (c.to) b.load_board = { id: c.to };
+          return b;
+        });
+        files.push([path, { format: "open-board-0.1", id, locale: "he", name: title, buttons, images, sounds: [], grid: { rows, columns, order: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_2, x) => {
+          var _a2;
+          return ((_a2 = buttons[y * columns + x]) == null ? void 0 : _a2.id) || null;
+        })) } }]);
+      };
+      board3("root", "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9", topics.map((t) => {
+        var _a2;
+        return { text: t.text, img: ((_a2 = AAC_TOPICS.find((x) => x.id === t.topic)) == null ? void 0 : _a2.img) || "", to: t.id };
+      }));
+      for (const t of topics) board3(t.id, t.text, list.filter((c) => !c.parentId && topicOf2(c) === t.topic).map((c) => ({ text: c.text, img: c.img, emoji: c.emoji, to: c.id })));
+      for (const c of list) board3(c.id, c.text, [...c.items.map((i) => __spreadProps(__spreadValues({}, i), { to: i.targetCategory && list.some((x) => x.id === i.targetCategory) ? i.targetCategory : "" })), ...list.filter((x) => x.parentId === c.id && !c.items.some((i) => i.targetCategory === x.id)).map((x) => ({ text: x.text, img: x.img, emoji: x.emoji, to: x.id }))]);
+      for (const [, b] of files) for (const x of b.buttons) if (x.load_board) x.load_board.path = paths[x.load_board.id];
+      return saveFile(name + ".obz", zipStorage2([["manifest.json", enc.encode(JSON.stringify({ format: "open-board-0.1", root: paths.root, paths: { boards: paths, images: {}, sounds: {} } }))], ...files.map(([path, b]) => [path, enc.encode(JSON.stringify(b))])]));
+    });
+  }
   const freshGeneral = () => {
     var _a2;
     return { version: 1, defaultsVersion: 3, language: ((_a2 = META.communicationBoard) == null ? void 0 : _a2.language) || SLANG, categories: clone(AAC_DEFAULTS) };
@@ -21858,14 +22274,44 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return false;
     });
   }
+  const asData = (b) => new Promise((r) => {
+    const f = new FileReader();
+    f.onload = () => r(f.result);
+    f.readAsDataURL(b);
+  });
+  function inlineDev(o) {
+    return __async(this, null, function* () {
+      const map = {};
+      for (const id of Private.ids(o)) {
+        const b = yield Private.get(id);
+        if (b) map[id] = /^video/.test(b.type) && b.size > 25 * 1024 * 1024 ? "" : yield asData(b);
+      }
+      return Private.walk(o, (v) => {
+        const at = v.indexOf("#v=");
+        const one = (x) => {
+          const m = /^\/_blob\/([\w-]+)(.*)$/.exec(x);
+          return m ? map[m[1]] ? map[m[1]] + m[2] : "" : x;
+        };
+        if (at < 0) return one(v);
+        let u = v.slice(at + 3);
+        try {
+          u = decodeURIComponent(u);
+        } catch (e) {
+        }
+        const p = one(v.slice(0, at));
+        u = one(u);
+        return u && p ? p + "#v=" + encodeURIComponent(u) : p;
+      });
+    });
+  }
   function inlineImgs(g) {
     return __async(this, null, function* () {
-      const c = cleanDoc(g);
+      const c = yield inlineDev(cleanDoc(g));
       const objs = [];
       c.items.forEach((it) => objs.push(it, it.b, ...it.opts || []));
       (c.cols || []).forEach((x) => objs.push(x));
       for (const o of objs) {
-        if (o && typeof o.img === "string" && (o.img.startsWith("/_blob/") || isSym(o.img) || o.img.startsWith(SCENE_AT))) {
+        if (o && typeof o.img === "string" && (isSym(o.img) || o.img.startsWith(SCENE_AT))) {
           try {
             const bl = yield (yield fetch(o.img)).blob();
             o.img = yield new Promise((r) => {
@@ -21909,8 +22355,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       let n = 0;
       for (const raw of list) {
         if (!raw || !T[raw.type]) continue;
-        const g = norm2(__spreadProps(__spreadValues({}, raw), { id: uid(), builtin: false, pub: false }));
+        const g = norm2(__spreadProps(__spreadValues({}, Private.out(raw)), { id: uid(), builtin: false, pub: false }));
         delete g._sp;
+        delete g.pubPics;
         if (ASSETS) {
           const objs = [];
           g.items.forEach((it) => objs.push(it, it.b, ...it.opts));
@@ -21984,6 +22431,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   };
   const seg = (p, cur, opts) => `<span class="seg">${opts.map(([v, l, no]) => `<button class="chip ${+cur === v ? "on" : ""} ${no ? "no" : ""}" aria-pressed="${+cur === v}" data-a="setv" data-p="${p}" data-v="${v}">${esc(l)}</button>`).join("")}</span>`;
   const settingContext = {
+    pubPics: "\u05D1\u05DC\u05D9 \u05D6\u05D4 \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05E8\u05E7 \u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9. \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DE\u05E6\u05E8\u05E4\u05D9\u05DD \u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05D0\u05EA\u05E8, \u05D5\u05DB\u05DC \u05DE\u05D9 \u05E9\u05D9\u05E9 \u05DC\u05D5 \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D9\u05E8\u05D0\u05D4 \u05D0\u05D5\u05EA\u05DF. \u05DC\u05D0 \u05DE\u05E6\u05E8\u05E4\u05D9\u05DD \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC \u05D9\u05DC\u05D3\u05D9\u05DD.",
     speak: "\u05D4\u05D8\u05E7\u05E1\u05D8 \u05D1\u05DE\u05E9\u05D7\u05E7 \u05D9\u05D5\u05E7\u05E8\u05D0 \u05D1\u05E7\u05D5\u05DC \u05D4\u05D6\u05DE\u05D9\u05DF \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8.",
     sound: "\u05E6\u05DC\u05D9\u05DC\u05D9 \u05EA\u05D2\u05D5\u05D1\u05D4 \u05DC\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05D5\u05DC\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA.",
     startScreen: "\u05E7\u05D5\u05D3\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E9\u05DD \u05D5\u05D4\u05D4\u05D5\u05E8\u05D0\u05D4, \u05D5\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05F4\u05DE\u05EA\u05D7\u05D9\u05DC\u05D9\u05DD\u05F4.",
@@ -22243,7 +22691,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const g = E, folders = [...new Set([...games.values()].map((x) => x.folder).filter(Boolean))], pr = problem2(g);
       return `<p class="coach"><b>${pr ? "\u05DC\u05E4\u05E0\u05D9 \u05D4\u05D4\u05E4\u05E2\u05DC\u05D4" : "\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D5\u05DB\u05DF \u05DC\u05D4\u05E4\u05E2\u05DC\u05D4"}</b> ${pr ? `${esc(pr)} <button class="btn w sm" data-tab="content">\u05D7\u05D6\u05E8\u05D4 \u05DC\u05EA\u05D5\u05DB\u05DF</button>` : ""}</p>
   <button class="btn g" data-a="play" ${pr ? "disabled" : ""}>${ic("play")}\u05D4\u05E4\u05E2\u05DC\u05D4 \u05D1\u05DB\u05D9\u05EA\u05D4</button>
-  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">\u{1F4F2}</em><span><b>\u05E9\u05DC\u05D9\u05D7\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b></span></h3><div class="sp-panel">${sec("delivery", "\u05E7\u05D9\u05E9\u05D5\u05E8, \u05E7\u05D5\u05D3 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4 \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5", `<h4>\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</h4>${AUTH ? `${tog("pub", "\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E4\u05EA\u05D5\u05D7 \u05DC\u05DE\u05E9\u05D7\u05E7: \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E0\u05DB\u05E0\u05E1\u05D9\u05DD \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD, \u05D1\u05DC\u05D9 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA")}${g.pub && !pr ? `<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">\u05D4\u05E2\u05EA\u05E7\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8</button></div><span class="hint" style="margin:0">\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DC\u05D5\u05D7 \u05D1\u05D5\u05D5\u05D8\u05E1\u05D0\u05E4, \u05D0\u05D5 \u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D3 \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D5\u05DC\u05E1\u05E8\u05D5\u05E7 \u05D1\u05D8\u05D0\u05D1\u05DC\u05D8. \u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7 \u05DE\u05EA\u05E2\u05D3\u05DB\u05E0\u05D9\u05DD \u05D2\u05DD \u05D1\u05E7\u05D9\u05E9\u05D5\u05E8.</span></div></div>` : ""}` : `<p class="hint">\u05DB\u05D3\u05D9 \u05DC\u05D9\u05E6\u05D5\u05E8 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD Google.</p><button class="btn w sm" data-login>\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E2\u05DD Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr ? "disabled" : ""}><b>\u05E7\u05D5\u05D1\u05E5 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b><span>\u05E7\u05D5\u05D1\u05E5 \u05DE\u05E9\u05D7\u05E7 \u05E9\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DC\u05D5\u05D7 \u05D5\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D1\u05D3\u05E4\u05D3\u05E4\u05DF</span></button></div>`)}</div></section>
+  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">\u{1F4F2}</em><span><b>\u05E9\u05DC\u05D9\u05D7\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b></span></h3><div class="sp-panel">${sec("delivery", "\u05E7\u05D9\u05E9\u05D5\u05E8, \u05E7\u05D5\u05D3 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4 \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5", `<h4>\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</h4>${AUTH ? `${tog("pub", "\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E4\u05EA\u05D5\u05D7 \u05DC\u05DE\u05E9\u05D7\u05E7: \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E0\u05DB\u05E0\u05E1\u05D9\u05DD \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD, \u05D1\u05DC\u05D9 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA")}${g.pub && myPics(g) ? tog("pubPics", "\u05DC\u05E6\u05E8\u05E3 \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9") : ""}${g.pub && !pr ? `<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">\u05D4\u05E2\u05EA\u05E7\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8</button></div><span class="hint" style="margin:0">\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DC\u05D5\u05D7 \u05D1\u05D5\u05D5\u05D8\u05E1\u05D0\u05E4, \u05D0\u05D5 \u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D3 \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7 \u05D5\u05DC\u05E1\u05E8\u05D5\u05E7 \u05D1\u05D8\u05D0\u05D1\u05DC\u05D8. \u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7 \u05DE\u05EA\u05E2\u05D3\u05DB\u05E0\u05D9\u05DD \u05D2\u05DD \u05D1\u05E7\u05D9\u05E9\u05D5\u05E8.</span></div></div>` : ""}` : `<p class="hint">\u05DB\u05D3\u05D9 \u05DC\u05D9\u05E6\u05D5\u05E8 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD Google.</p><button class="btn w sm" data-login>\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA \u05E2\u05DD Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr ? "disabled" : ""}><b>\u05E7\u05D5\u05D1\u05E5 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</b><span>\u05E7\u05D5\u05D1\u05E5 \u05DE\u05E9\u05D7\u05E7 \u05E9\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05DC\u05D5\u05D7 \u05D5\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D1\u05D3\u05E4\u05D3\u05E4\u05DF</span></button></div>`)}</div></section>
   ${FREEPLAY(g.type) ? "" : `<section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">\u{1F5A8}\uFE0F</em><span><b>\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05D3\u05E4\u05E1\u05D4</b></span></h3><div class="sp-panel"><div class="share-print"><button class="area-link" data-a="print" ${pr ? "disabled" : ""}><span><b>\u05D3\u05E3 \u05E2\u05D1\u05D5\u05D3\u05D4, \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D2\u05D6\u05D9\u05E8\u05D4 \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5 Word</b></span><span aria-hidden="true" class="area-chevron">${ic("back")}</span></button></div></div></section>`}
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">\u{1F30D}</em><span><b>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05DC\u05E7\u05D4\u05D9\u05DC\u05D4 \u05D5\u05E2\u05D5\u05D3</b><small>${NOCONV(g.type) ? "\u05E7\u05D4\u05D9\u05DC\u05D4 \u05D5\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA" : "\u05E7\u05D4\u05D9\u05DC\u05D4, \u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA, \u05DE\u05E9\u05D7\u05E7 \u05D0\u05D7\u05E8 \u05DE\u05D0\u05D5\u05EA\u05D5 \u05EA\u05D5\u05DB\u05DF"}</small></span></h3><div class="sp-panel"><div class="bigacts"><button class="bact" data-a="shortcut"><b>\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05DC\u05D2\u05E9\u05E8</b><span>\u05DB\u05E0\u05D9\u05E1\u05D4 \u05DC\u05DE\u05E9\u05D7\u05E7 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05DE\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4</span></button>${NOCONV(g.type) ? "" : `<button class="bact" data-a="conv" ${pr ? "disabled" : ""}><b>\u{1F504} \u05DE\u05E9\u05D7\u05E7 \u05D0\u05D7\u05E8 \u05DE\u05D0\u05D5\u05EA\u05D5 \u05EA\u05D5\u05DB\u05DF</b><span>\u05D0\u05D5\u05EA\u05DF \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05DE\u05D9\u05DC\u05D9\u05DD, \u05DC\u05DE\u05E9\u05DC \u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05E9\u05D4\u05D5\u05E4\u05DA \u05DC\u05D4\u05EA\u05D0\u05DE\u05D4</span></button>`}<button class="bact comm-only" data-a="comm" ${pr ? "disabled" : ""}><b>\u{1F30D} \u05E9\u05D9\u05EA\u05D5\u05E3 \u05DC\u05E7\u05D4\u05D9\u05DC\u05D4</b><span>\u05DB\u05DC \u05D4\u05DE\u05D5\u05E8\u05D9\u05DD \u05D1\u05D0\u05EA\u05E8 \u05D9\u05D5\u05DB\u05DC\u05D5 \u05DC\u05E9\u05D7\u05E7 \u05D5\u05DC\u05E7\u05D7\u05EA \u05E2\u05D5\u05EA\u05E7</span></button></div></div></section>
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">\u{1F4C1}</em><span><b>\u05E1\u05D9\u05D3\u05D5\u05E8 \u05D1\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4</b><small>${g.folder ? "\u05D1\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4: " + esc(g.folder) : "\u05DC\u05D0 \u05D1\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4"}</small></span></h3><div class="sp-panel"><div class="fld folder-field"><div class="h4r"><label for="game-folder">\u05EA\u05D9\u05E7\u05D9\u05D9\u05D4 ${g.kind === "template" ? "\u05DC\u05EA\u05D1\u05E0\u05D9\u05EA" : "\u05DC\u05DE\u05E9\u05D7\u05E7"} <small>(\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)</small></label><button class="hb" data-help="folder" aria-label="\u05DC\u05DE\u05D4 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05EA\u05D9\u05E7\u05D9\u05D9\u05D4?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
@@ -22440,7 +22888,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         all = yield L.all("meta");
       } catch (e) {
       }
-      for (const [id, key] of [["symfav", "symFav"], ["emofav", "emoFav"]]) {
+      for (const [id, key] of [["symfav", "symFav"], ["emofav", "emoFav"], ["mediafav", "mediaFav"]]) {
         const x = all.find((m) => m.id === id);
         if (x && Array.isArray(x.list) && (x.t || 0) > (((_a2 = META[key]) == null ? void 0 : _a2.t) || 0)) {
           META[key] = { t: x.t, list: x.list };
@@ -22519,35 +22967,50 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const mFolders = () => [.../* @__PURE__ */ new Set([...META.mfolders || [], ...lib2().map((m) => m.folder || "\u05DB\u05DC\u05DC\u05D9")])].sort((a, b) => a === "\u05DB\u05DC\u05DC\u05D9" ? -1 : b === "\u05DB\u05DC\u05DC\u05D9" ? 1 : a.localeCompare(b, "he"));
   function syncMedia(db) {
     return __async(this, null, function* () {
-      try {
-        const s = yield race(db.collection(PRIV + "/lists/media").get());
-        const ids = /* @__PURE__ */ new Set();
-        (s.docs || []).forEach((d) => {
-          const r = clone(d.data());
-          if (r && r.id) {
-            ids.add(r.id);
-            r._sp = PRIV;
+      const s = yield race(db.collection(PRIV + "/lists/media").get());
+      let n = 0;
+      (s.docs || []).forEach((d) => {
+        const r = clone(d.data());
+        if (r && r.id) {
+          n++;
+          if (!MEDIA.has(r.id)) {
             MEDIA.set(r.id, r);
             L.put("media", r);
           }
-        });
-        const cached = s.metadata && s.metadata.fromCache;
-        for (const m of [...MEDIA.values()]) {
-          if (!ids.has(m.id)) {
-            if (m._sp === PRIV) {
-              if (!cached) {
-                MEDIA.delete(m.id);
-                L.del("media", m.id);
-              }
-            } else mediaPut2(m);
-          }
         }
-      } catch (e) {
-      }
+      });
+      libMemo = null;
+      return n;
     });
   }
   let mFolder = "", mQuery = "";
   const storageFolderIcon = '<svg viewBox="0 0 72 58" fill="none" aria-hidden="true"><path d="M5 12a6 6 0 0 1 6-6h17l7 8h26a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6Z" fill="#e6b75e"/><rect x="5" y="19" width="62" height="36" rx="6" fill="#ffdda0"/></svg>';
+  const mediaFavIds = () => {
+    var _a2;
+    return Array.isArray((_a2 = META.mediaFav) == null ? void 0 : _a2.list) ? META.mediaFav.list : [];
+  }, isMediaFav = (id) => mediaFavIds().includes(id);
+  const mediaFavPut = (list) => {
+    META.mediaFav = { t: Date.now(), list };
+    metaPut2();
+  };
+  let mediaFavAll = false, mineMode = "", mineSel = null, mineHeld = () => false;
+  const mineTile = (m) => {
+    const sel = mineSel, on = isMediaFav(m.id), n = esc(m.name);
+    return `<div class="symw miw"><button class="mi ${sel && sel.has(m.id) ? "on" : ""} ${freshMedia.has(m.id) ? "fresh" : ""}" ${sel ? `aria-pressed="${sel.has(m.id)}"` : ""} data-mi="${m.id}" title="${n}"><span class="mimg"><img src="${esc(safeSrc(m.img))}" alt="" loading="lazy" draggable="false">${videoOf(m.img) ? '<i class="vbad">\u25B6</i>' : ""}</span><small>${n}</small></button>${mineMode === "manage" && storageSelecting ? "" : `<button class="symstar ${on ? "on" : ""}" data-mediafav="${m.id}" aria-pressed="${on}" aria-label="${n}, \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" title="${on ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"}">${SYMSTAR}</button>`}</div>`;
+  };
+  const mineFallback = () => {
+    for (const image of document.querySelectorAll(".storage-browser .mimg img")) {
+      const fallback = () => {
+        if (!image.isConnected) return;
+        const mark = document.createElement("span");
+        mark.className = "storage-image-fallback";
+        mark.innerHTML = videoOf(image.getAttribute("src")) ? ic("play") : ic("image");
+        image.replaceWith(mark);
+      };
+      image.onerror = fallback;
+      if (image.complete && !image.naturalWidth) fallback();
+    }
+  };
   const storageSelection = /* @__PURE__ */ new Set();
   let storageSelecting = false;
   let libRedraw = null, libraryDrop = null;
@@ -23157,7 +23620,7 @@ ${printCSS}</style>
     if ("clk" in t.dataset) t.value = clkIn(t.value) || getP(E, t.dataset.f);
     checkpoint2();
     if (t.type === "color") renderEd2();
-    if (t.dataset.f === "pub" && E) {
+    if ((t.dataset.f === "pub" || t.dataset.f === "pubPics") && E) {
       if (!E.pub) unpublish2(E.id);
       persist2(E);
       renderEd2();
@@ -23333,7 +23796,7 @@ ${printCSS}</style>
         E.items = [];
         addItems2(st.map((n) => {
           const i = stuInfo(n);
-          return { text: n, img: i.img || "", emoji: i.img ? "" : i.emoji || "" };
+          return { text: n, stu: 1, img: i.img || "", emoji: i.img ? "" : i.emoji || "" };
         }));
         if (!E.title || /גלגל/.test(E.title)) E.title = "\u05D2\u05DC\u05D2\u05DC \u05D4\u05EA\u05D5\u05E8\u05D5\u05EA \u05E9\u05DC \u05D4\u05DB\u05D9\u05EA\u05D4";
         change2();

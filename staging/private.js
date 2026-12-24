@@ -189,7 +189,7 @@
       }).then(function () { return m.data; });
     });
   }
-  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x)) s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; ups = {}; have = {}; }); }
+  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; have = {}; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
 
   /* ---------- showing a file when the service worker is not there yet, and a quiet sign when the file is on another computer ---------- */
   var AWAY = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#eef4f8"/><g fill="none" stroke="#6d8594" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="30" width="68" height="46" rx="6"/><path d="M50 90h20M60 76v14M38 66l14-14 10 10 6-6 12 12"/></g></svg>'), urls = {};
