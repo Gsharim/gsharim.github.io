@@ -5318,13 +5318,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (t) t.textContent = g.title || "\u05DE\u05E9\u05D7\u05E7";
     return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
   }, pvBars2 = function() {
-    return `<div class="pvhead"><b class="pvtitle">\u{1F441}\uFE0F \u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4</b><div class="devsw" role="radiogroup" aria-label="\u05E2\u05DC \u05D0\u05D9\u05D6\u05D4 \u05DE\u05E1\u05DA">${[["desk", "\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DC\u05D5\u05D7"], ["tab", "\u05D8\u05D0\u05D1\u05DC\u05D8"], ["phone", "\u05D8\u05DC\u05E4\u05D5\u05DF"]].map(([v, l]) => `<button class="dv ${pvDev === v ? "on" : ""}" data-pvd="${v}" role="radio" aria-checked="${pvDev === v}" title="${l}" aria-label="${l}"><svg class="i" viewBox="0 0 24 24"><path d="${IC[v]}"/></svg></button>`).join("")}</div></div>
+    return `<div class="pvhead"><b class="pvtitle">${ic("eye")}\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4</b><button class="pvq" data-pvs aria-pressed="${pvSound}" title="${pvSound ? "\u05D4\u05E7\u05D5\u05DC \u05D3\u05D5\u05DC\u05E7 \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4" : "\u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9 \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4"}" aria-label="\u05E7\u05D5\u05DC \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05DE\u05E7\u05D3\u05D9\u05DE\u05D4">${ic(pvSound ? "snd" : "mute")}</button><div class="devsw" role="radiogroup" aria-label="\u05E2\u05DC \u05D0\u05D9\u05D6\u05D4 \u05DE\u05E1\u05DA">${[["desk", "\u05DE\u05D7\u05E9\u05D1 \u05D0\u05D5 \u05DC\u05D5\u05D7"], ["tab", "\u05D8\u05D0\u05D1\u05DC\u05D8"], ["phone", "\u05D8\u05DC\u05E4\u05D5\u05DF"]].map(([v, l]) => `<button class="dv ${pvDev === v ? "on" : ""}" data-pvd="${v}" role="radio" aria-checked="${pvDev === v}" title="${l}" aria-label="${l}"><svg class="i" viewBox="0 0 24 24"><path d="${IC[v]}"/></svg></button>`).join("")}</div></div>
  <div class="pvtabs" role="tablist" aria-label="\u05D0\u05D9\u05D6\u05D4 \u05DE\u05E1\u05DA \u05DC\u05D4\u05E6\u05D9\u05D2">${[["start", "\u05DE\u05E1\u05DA \u05E4\u05EA\u05D9\u05D7\u05D4"], ["game", "\u05D4\u05DE\u05E9\u05D7\u05E7"], ["win", "\u05DE\u05E1\u05DA \u05E1\u05D9\u05D5\u05DD"]].filter(([v]) => v !== "win" || !FREEPLAY(E.type)).map(([v, l]) => `<button class="pvt ${pvMode === v ? "on" : ""}" data-pvm="${v}" role="tab" aria-selected="${pvMode === v}">${l}</button>`).join("")}<button class="pvre" data-pvr title="\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05D0\u05EA \u05D4\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4">${ic("rst")}\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4</button></div>`;
   }, buildPreview2 = function() {
     pvReady = false;
     const w = $("#pvw");
     if (!w) return;
-    w.innerHTML = `<div id="pvbars">${pvBars2()}</div><div class="pvf"><div class="pvs dev-${pvDev}" id="pvs"><iframe id="pvi" title="\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05E9\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7"></iframe></div></div><label class="tg pvsnd"><input type="checkbox" data-pvsnd ${pvSound ? "checked" : ""}><i></i><span>\u05E7\u05D5\u05DC \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05DE\u05E7\u05D3\u05D9\u05DE\u05D4<small>\u05E8\u05E7 \u05DB\u05D0\u05DF, \u05D1\u05D6\u05DE\u05DF \u05D4\u05E2\u05E8\u05D9\u05DB\u05D4. \u05DC\u05D0 \u05DE\u05E9\u05E0\u05D4 \u05D0\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E2\u05E6\u05DE\u05D5.</small></span></label>`;
+    w.innerHTML = `<div id="pvbars">${pvBars2()}</div><div class="pvf"><div class="pvs dev-${pvDev}" id="pvs"><iframe id="pvi" title="\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05E9\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7"></iframe></div></div>`;
     const f = $("#pvi");
     f.onload = () => {
       pvReady = true;
@@ -5371,14 +5371,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, setPv2 = function(k, v) {
     var _a2;
     const focused = document.activeElement;
-    const barKey = (focused == null ? void 0 : focused.hasAttribute("data-pvd")) ? "pvd" : (focused == null ? void 0 : focused.hasAttribute("data-pvm")) ? "pvm" : null;
+    const barKey = (focused == null ? void 0 : focused.hasAttribute("data-pvd")) ? "pvd" : (focused == null ? void 0 : focused.hasAttribute("data-pvm")) ? "pvm" : (focused == null ? void 0 : focused.hasAttribute("data-pvs")) ? "pvs" : null;
     if (k === "mode") pvMode = v;
     if (k === "dev") {
       const ps = $("#pvs");
       ps && (ps.className = "pvs dev-" + v);
     }
-    const sn = document.querySelector("[data-pvsnd]");
-    if (k === "sound" && sn) sn.checked = v;
     if (k === "dev") {
       pvDev = v;
       fitPv2();
@@ -5475,6 +5473,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!n && g.type !== "snakes" && g.type !== "sort" && g.type !== "meal") {
       h += `<div class="emptyc drop"><b>\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF ${TI[1]}</b><div class="ewys one"><button class="ew" data-a="bulklib">${ic("image")}<b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05DE\u05DC\u05D9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9</b><small>\u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05DC\u05DB\u05D0\u05DF \u05E7\u05D1\u05E6\u05D9\u05DD</small></button></div></div>`;
     }
+    const qrow = (it, i, pics, max) => {
+      const open = qOpen(g) === it.id, ans = it.opts[it.ans], bad = it.opts.filter(hasFace).length < 2 || !hasFace(ans), vis = (o) => safeSrc(o == null ? void 0 : o.img) ? `<img src="${esc(safeSrc(o.img))}" alt="">` : (o == null ? void 0 : o.emoji) ? `<span>${esc(o.emoji)}</span>` : "";
+      if (!open) return `<div class="it qline" data-rid="${it.id}"><button class="qz-o" data-a="qopen" data-p="${it.id}" aria-expanded="false">${vis(it) ? `<span class="qz-p">${vis(it)}</span>` : `<span class="num">${i + 1}</span>`}<span class="qz-t"><b>${esc(it.text || "\u05E9\u05D0\u05DC\u05D4 " + (i + 1))}</b><small class="${bad ? "bad" : ""}">${bad ? "\u05E2\u05D3\u05D9\u05D9\u05DF \u05D7\u05E1\u05E8\u05D4 \u05EA\u05E9\u05D5\u05D1\u05D4" : `${ic("chk")}${esc(ans.text || "")}${ans.text ? "" : vis(ans)}`}</small></span>${ic("dn")}</button>${tools(P_ + i, i, n)}</div>`;
+      return `<div class="qc" data-rid="${it.id}"><div class="qh">${thumb(P_ + i, it)}<textarea class="inp" data-f="items.${i}.text" placeholder="${pics ? "\u05D4\u05E9\u05D0\u05DC\u05D4 \u05D0\u05D5 \u05D4\u05DE\u05E9\u05E4\u05D8" : "\u05D4\u05E9\u05D0\u05DC\u05D4"}" aria-label="\u05E9\u05D0\u05DC\u05D4 ${i + 1}">${esc(it.text)}</textarea>${tools(P_ + i, i, n)}</div><div class="ol">${it.opts.map((o, j) => `<div class="or ${it.ans === j ? "on" : ""}"><input type="radio" name="ans${i}" data-f="items.${i}.ans" data-num value="${j}" ${it.ans === j ? "checked" : ""} aria-label="\u05D6\u05D5 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4" title="\u05D6\u05D5 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4">${pics ? thumb(`items.${i}.opts.${j}`, o, true) : ""}${inp(`items.${i}.opts.${j}.text`, o.text, j === it.ans ? "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4" : "\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D4")}${it.opts.length > 2 ? `<button class="tb del" data-a="delopt" data-p="items.${i}.opts.${j}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05EA\u05E9\u05D5\u05D1\u05D4">${ic("x")}</button>` : ""}</div>`).join("")}<div class="qz-f">${it.opts.length < max ? `<button class="btn w sm" data-a="addopt" data-p="items.${i}">${ic("plus")}\u05EA\u05E9\u05D5\u05D1\u05D4</button>` : ""}${n > 1 ? `<button class="qz-c" data-a="qopen" data-p="" aria-expanded="true">${ic("dn")}\u05E1\u05D2\u05D9\u05E8\u05D4</button>` : ""}</div></div></div>`;
+    };
     const rows = (f) => `<div class="its">${g.items.map((it, i) => f(it, i).replace(/^<div class="(it|qc)"/, `<div data-rid="${it.id}" class="$1"`)).join("")}</div><!--ADDROW-->`;
     const P_ = "items.";
     if (g.type === "memory") {
@@ -5491,13 +5494,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       h += `<p class="hint">\u05D4\u05E1\u05D3\u05E8 \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4 \u05D4\u05D5\u05D0 \u05D4\u05E1\u05D3\u05E8 \u05D4\u05E0\u05DB\u05D5\u05DF. \u05D1\u05DE\u05E9\u05D7\u05E7 \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05DE\u05E2\u05D5\u05E8\u05D1\u05D1\u05D9\u05DD. \u05DC\u05D1\u05E0\u05D9\u05D9\u05EA \u05DE\u05E9\u05E4\u05D8: \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05EA \u05D1\u05DB\u05DC \u05E9\u05D5\u05E8\u05D4.</p>` + rows((it, i) => `<div class="it"><span class="num">${i + 1}</span>${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05D4\u05E9\u05DC\u05D1 \u05D0\u05D5 \u05D4\u05DE\u05D9\u05DC\u05D4")}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "match") {
-      h += `<p class="hint">\u05DE\u05D9\u05DE\u05D9\u05DF: \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D4\u05DE\u05E9\u05E4\u05D8 \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7. \u05DE\u05E9\u05DE\u05D0\u05DC: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05E9\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D2\u05D5\u05E8\u05E8 \u05D0\u05DC\u05D9\u05D4\u05DD.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05DE\u05E9\u05E4\u05D8 / \u05EA\u05D9\u05D0\u05D5\u05E8 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}<span class="arw">\u2190</span>${inp(`items.${i}.b.text`, it.b.text, "\u05D4\u05DE\u05D9\u05DC\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4")}${tools(P_ + i, i, n)}</div>`);
+      h += `<p class="hint">\u05DE\u05D9\u05DE\u05D9\u05DF: \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D5 \u05D4\u05DE\u05E9\u05E4\u05D8 \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05DE\u05E9\u05D7\u05E7. \u05DE\u05E9\u05DE\u05D0\u05DC: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05E9\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D2\u05D5\u05E8\u05E8 \u05D0\u05DC\u05D9\u05D4\u05DD.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05EA\u05D9\u05D0\u05D5\u05E8 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}<span class="arw">\u2190</span>${inp(`items.${i}.b.text`, it.b.text, "\u05D4\u05DE\u05D9\u05DC\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4")}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "quiz") {
-      h += `<p class="hint">\u05DB\u05EA\u05D1\u05D5 ___ (\u05E9\u05DC\u05D5\u05E9\u05D4 \u05E7\u05D5\u05D5\u05D9\u05DD \u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD) \u05D1\u05DE\u05E7\u05D5\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D7\u05E1\u05E8\u05D4, \u05D5\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05EA\u05D9\u05DB\u05E0\u05E1 \u05DC\u05E9\u05DD. \u05E1\u05DE\u05E0\u05D5 \u05D0\u05EA \u05D4\u05E2\u05D9\u05D2\u05D5\u05DC \u05DC\u05D9\u05D3 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05E2\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4.</p><div class="its">${g.items.map((it, i) => `<div class="qc" data-rid="${it.id}"><div class="qh">${thumb(P_ + i, it)}<textarea class="inp" data-f="items.${i}.text" placeholder="\u05D4\u05E9\u05D0\u05DC\u05D4 \u05D0\u05D5 \u05D4\u05DE\u05E9\u05E4\u05D8" aria-label="\u05E9\u05D0\u05DC\u05D4 ${i + 1}">${esc(it.text)}</textarea>${tools(P_ + i, i, n)}</div><div class="ol">${it.opts.map((o, j) => `<div class="or ${it.ans === j ? "on" : ""}"><input type="radio" name="ans${i}" data-f="items.${i}.ans" data-num value="${j}" ${it.ans === j ? "checked" : ""} aria-label="\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4">${thumb(`items.${i}.opts.${j}`, o, true)}${inp(`items.${i}.opts.${j}.text`, o.text, j === it.ans ? "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4" : "\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D4")}${it.opts.length > 2 ? `<button class="tb del" data-a="delopt" data-p="items.${i}.opts.${j}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05EA\u05E9\u05D5\u05D1\u05D4">${ic("x")}</button>` : ""}</div>`).join("")}${it.opts.length < 6 ? `<div><button class="btn w sm" data-a="addopt" data-p="items.${i}">${ic("plus")}\u05EA\u05E9\u05D5\u05D1\u05D4</button></div>` : ""}</div></div>`).join("")}</div>`;
+      h += `<p class="hint">\u05DB\u05EA\u05D1\u05D5 ___ (\u05E9\u05DC\u05D5\u05E9\u05D4 \u05E7\u05D5\u05D5\u05D9\u05DD \u05EA\u05D7\u05EA\u05D5\u05E0\u05D9\u05DD) \u05D1\u05DE\u05E7\u05D5\u05DD \u05DE\u05D9\u05DC\u05D4 \u05D7\u05E1\u05E8\u05D4, \u05D5\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05EA\u05D9\u05DB\u05E0\u05E1 \u05DC\u05E9\u05DD. \u05E1\u05DE\u05E0\u05D5 \u05D0\u05EA \u05D4\u05E2\u05D9\u05D2\u05D5\u05DC \u05DC\u05D9\u05D3 \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05E2\u05DD \u05EA\u05DE\u05D5\u05E0\u05D4.</p><div class="its">${g.items.map((it, i) => qrow(it, i, 1, 6)).join("")}</div>`;
     }
     if (g.type === "tf") {
-      h += `<p class="hint">\u05DB\u05EA\u05D1\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05D5\u05D1\u05D7\u05E8\u05D5 \u05D0\u05DD \u05D4\u05D5\u05D0 \u05E0\u05DB\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF. \u05DB\u05D3\u05D0\u05D9 \u05DC\u05E9\u05DC\u05D1 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD \u05E0\u05DB\u05D5\u05E0\u05D9\u05DD \u05D5\u05DC\u05D0 \u05E0\u05DB\u05D5\u05E0\u05D9\u05DD.</p>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05D4\u05DE\u05E9\u05E4\u05D8")}${seg(`items.${i}.ans`, it.ans, [[1, "\u05E0\u05DB\u05D5\u05DF"], [0, "\u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF", 1]])}${tools(P_ + i, i, n)}</div>`);
+      h += `<p class="hint">\u05DB\u05EA\u05D1\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05D5\u05D1\u05D7\u05E8\u05D5 \u05D0\u05DD \u05D4\u05D5\u05D0 \u05E0\u05DB\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF. \u05DB\u05D3\u05D0\u05D9 \u05DC\u05E9\u05DC\u05D1 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD \u05E0\u05DB\u05D5\u05E0\u05D9\u05DD \u05D5\u05DC\u05D0 \u05E0\u05DB\u05D5\u05E0\u05D9\u05DD.</p>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}${txa(`items.${i}.text`, it.text, "\u05D4\u05DE\u05E9\u05E4\u05D8")}${seg(`items.${i}.ans`, it.ans, [[1, "\u05E0\u05DB\u05D5\u05DF"], [0, "\u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF", 1]])}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "find") {
       h += `<p class="hint">\u05E1\u05DE\u05E0\u05D5 "\u05DC\u05DE\u05E6\u05D5\u05D0" \u05DC\u05D9\u05D3 \u05DE\u05D4 \u05E9\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05E6\u05E8\u05D9\u05DA \u05DC\u05DC\u05D7\u05D5\u05E5 \u05E2\u05DC\u05D9\u05D5. \u05D4\u05E9\u05D0\u05E8 \u05D4\u05DD \u05DE\u05E1\u05D9\u05D7\u05D9\u05DD. \u05DB\u05EA\u05D1\u05D5 \u05D1\u05D4\u05D5\u05E8\u05D0\u05D4 \u05DE\u05D4 \u05DE\u05D7\u05E4\u05E9\u05D9\u05DD.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05E9\u05DD (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${seg(`items.${i}.ok`, it.ok, [[1, "\u05DC\u05DE\u05E6\u05D5\u05D0"], [0, "\u05DE\u05E1\u05D9\u05D7", 1]])}${tools(P_ + i, i, n)}</div>`);
@@ -5509,7 +5512,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       h += `<p class="hint">\u05D1\u05D7\u05E8\u05D5 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9 \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4, \u05D5\u05DB\u05DE\u05D4 \u05E4\u05E2\u05DE\u05D9\u05DD \u05DC\u05D4\u05E6\u05D9\u05D2 \u05D0\u05D5\u05EA\u05D5 (\u05E2\u05D3 20).</p>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}<input class="inp" type="number" min="1" max="20" style="flex:0 0 90px" data-f="items.${i}.n" data-num value="${it.n}" aria-label="\u05DB\u05DE\u05D5\u05EA">${inp(`items.${i}.text`, it.text, "\u05D4\u05E9\u05D0\u05DC\u05D4, \u05DC\u05DE\u05E9\u05DC: \u05DB\u05DE\u05D4 \u05EA\u05E4\u05D5\u05D7\u05D9\u05DD?")}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "flash") {
-      h += `<p class="hint">\u05D1\u05E6\u05D3 \u05D0\u05D7\u05D3 \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4, \u05D1\u05E6\u05D3 \u05D4\u05E9\u05E0\u05D9 \u05D4\u05DE\u05D9\u05DC\u05D4. \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05D1\u05E6\u05D3 \u05D0\u05D7\u05D3 \u05D5\u05D4\u05D4\u05E1\u05D1\u05E8 \u05D1\u05E6\u05D3 \u05D4\u05E9\u05E0\u05D9.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05D4\u05DE\u05D9\u05DC\u05D4")}${inp(`items.${i}.b.text`, it.b.text, "\u05D4\u05E1\u05D1\u05E8 \u05D1\u05E6\u05D3 \u05D4\u05E9\u05E0\u05D9 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
+      h += `<p class="hint">\u05D1\u05E6\u05D3 \u05D0\u05D7\u05D3 \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4, \u05D1\u05E6\u05D3 \u05D4\u05E9\u05E0\u05D9 \u05D4\u05DE\u05D9\u05DC\u05D4. \u05D1\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4: \u05D4\u05DE\u05D9\u05DC\u05D4 \u05D1\u05E6\u05D3 \u05D0\u05D7\u05D3 \u05D5\u05D4\u05D4\u05E1\u05D1\u05E8 \u05D1\u05E6\u05D3 \u05D4\u05E9\u05E0\u05D9.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05D4\u05DE\u05D9\u05DC\u05D4")}${txa(`items.${i}.b.text`, it.b.text, "\u05D4\u05E1\u05D1\u05E8 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
     }
     if (g.type === "wheel") {
       h += `<p class="hint">\u05DB\u05DC \u05E9\u05D5\u05E8\u05D4 \u05D4\u05D9\u05D0 \u05E4\u05DC\u05D7 \u05D1\u05D2\u05DC\u05D2\u05DC: \u05E9\u05DE\u05D5\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05EA\u05D5\u05E8\u05D5\u05EA, \u05E4\u05E2\u05D9\u05DC\u05D5\u05D9\u05D5\u05EA \u05D0\u05D5 \u05E0\u05D5\u05E9\u05D0\u05D9\u05DD.</p>` + rows((it, i) => `<div class="it">${dot(P_ + i, it, i)}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05D0\u05E4\u05E9\u05E8\u05D5\u05EA")}${tools(P_ + i, i, n)}</div>`);
@@ -5522,7 +5525,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       h += `<h4>\u05D0\u05D9\u05D6\u05D5 \u05D7\u05E0\u05D5\u05EA?</h4>${shopWz()}<h4>\u05D4\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05E2\u05DC \u05D4\u05DE\u05D3\u05E3</h4>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, "\u05E9\u05DD \u05D4\u05DE\u05D5\u05E6\u05E8")}<label style="display:flex;align-items:center;gap:6px;font-weight:700"><input class="inp" type="number" min="1" max="99" style="width:90px" data-f="items.${i}.price" data-num value="${it.price}" aria-label="\u05DE\u05D7\u05D9\u05E8">\u20AA</label>${tools(P_ + i, i, n)}</div>`) + `<h4>\u05DB\u05DE\u05D4 \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4</h4>${chipSet("listN", WZC.listN[1])}<h4>\u05DE\u05D4 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4?</h4>${chipSet("shopList", WZC.shopList[1])}<h4>\u05DE\u05E9\u05DC\u05DE\u05D9\u05DD \u05D1\u05E7\u05D5\u05E4\u05D4?</h4>${chipSet("shopPay", WZC.shopPay[1])}`;
     }
     if (g.type === "clock") {
-      h += `<p class="hint">\u05DB\u05DC \u05E9\u05D5\u05E8\u05D4 \u05D4\u05D9\u05D0 \u05E9\u05E2\u05D4 \u05D1\u05E9\u05E2\u05D5\u05DF, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD \u05D1\u05E9\u05E2\u05D4 \u05D4\u05D6\u05D0\u05EA.</p>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}<input class="inp" type="time" style="flex:0 0 130px" data-f="items.${i}.time" value="${esc(it.time)}" aria-label="\u05E9\u05E2\u05D4">${inp(`items.${i}.text`, it.text, "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
+      h += `<p class="hint">\u05DB\u05DC \u05E9\u05D5\u05E8\u05D4 \u05D4\u05D9\u05D0 \u05E9\u05E2\u05D4 \u05D1\u05E9\u05E2\u05D5\u05DF, \u05D5\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD \u05D1\u05E9\u05E2\u05D4 \u05D4\u05D6\u05D0\u05EA.</p>` + rows((it, i) => `<div class="it">${thumb(P_ + i, it)}<input class="inp" type="text" inputmode="numeric" data-clk dir="ltr" maxlength="5" autocomplete="off" data-f="items.${i}.time" value="${esc(it.time)}" aria-label="\u05E9\u05E2\u05D4, \u05DC\u05DE\u05E9\u05DC 7:30">${inp(`items.${i}.text`, it.text, "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
       h += `<div class="add"><span class="hint" style="margin:0;align-self:center">\u05D4\u05D5\u05E1\u05E4\u05EA 4 \u05E9\u05E2\u05D5\u05EA \u05D0\u05E7\u05E8\u05D0\u05D9\u05D5\u05EA:</span><button class="btn w sm" data-a="clkgen" data-v="0">\u05E2\u05D2\u05D5\u05DC\u05D5\u05EA</button><button class="btn w sm" data-a="clkgen" data-v="30">\u05D5\u05D7\u05E6\u05D9</button><button class="btn w sm" data-a="clkgen" data-v="15">\u05D5\u05E8\u05D1\u05E2</button></div>`;
     }
     if (g.type === "puzzle") {
@@ -5530,7 +5533,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     if (g.type === "snakes") {
       h += `${sec("board", "\u05D4\u05DC\u05D5\u05D7 \u05D5\u05D4\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD", `<h4 style="margin-top:0">\u05D2\u05D5\u05D3\u05DC \u05D4\u05DC\u05D5\u05D7</h4>${chipSet("board", [[20, "20 \u05DE\u05E9\u05D1\u05E6\u05D5\u05EA"], [30, "30"], [40, "40"]])}${H4("\u05E1\u05D5\u05DC\u05DE\u05D5\u05EA \u05D5\u05E0\u05D7\u05E9\u05D9\u05DD", "ladders")}${chipSet("ladders", [["both", "\u05D2\u05DD \u05D5\u05D2\u05DD"], ["ladders", "\u05E8\u05E7 \u05E1\u05D5\u05DC\u05DE\u05D5\u05EA"], ["none", "\u05D1\u05DC\u05D9"]])}${H4("\u05E7\u05D5\u05D1\u05D9\u05D9\u05D4", "dice")}${chipSet("dice", [[3, "1 \u05E2\u05D3 3"], [6, "1 \u05E2\u05D3 6"]])}<h4>\u05DB\u05DE\u05D4 \u05E9\u05D7\u05E7\u05E0\u05D9\u05DD</h4>${chipSet("players", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]])}<label class="fld" style="margin:10px 0 0"><span>\u05E9\u05DE\u05D5\u05EA \u05D4\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD (\u05DE\u05D5\u05E4\u05E8\u05D3\u05D9\u05DD \u05D1\u05E4\u05E1\u05D9\u05E7, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)</span>${inp("pnames", g.pnames, "\u05DC\u05DE\u05E9\u05DC: \u05E0\u05D5\u05E2\u05D4, \u05D0\u05D9\u05EA\u05D9")}</label>`, "\u05D2\u05D5\u05D3\u05DC, \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D9 \u05DE\u05E9\u05D7\u05E7")}${H4("\u05E9\u05D0\u05DC\u05D5\u05EA \u05E2\u05DC \u05D4\u05DC\u05D5\u05D7 (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)", "qcells")}`;
-      h += `<div class="its">${g.items.map((it, i) => `<div class="qc" data-rid="${it.id}"><div class="qh">${thumb(P_ + i, it)}<textarea class="inp" data-f="items.${i}.text" placeholder="\u05D4\u05E9\u05D0\u05DC\u05D4" aria-label="\u05E9\u05D0\u05DC\u05D4 ${i + 1}">${esc(it.text)}</textarea>${tools(P_ + i, i, n)}</div><div class="ol">${it.opts.map((o, j) => `<div class="or ${it.ans === j ? "on" : ""}"><input type="radio" name="ans${i}" data-f="items.${i}.ans" data-num value="${j}" ${it.ans === j ? "checked" : ""} aria-label="\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4">${inp(`items.${i}.opts.${j}.text`, o.text, j === it.ans ? "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4" : "\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D4")}${it.opts.length > 2 ? `<button class="tb del" data-a="delopt" data-p="items.${i}.opts.${j}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05EA\u05E9\u05D5\u05D1\u05D4">${ic("x")}</button>` : ""}</div>`).join("")}${it.opts.length < 4 ? `<div><button class="btn w sm" data-a="addopt" data-p="items.${i}">${ic("plus")}\u05EA\u05E9\u05D5\u05D1\u05D4</button></div>` : ""}</div></div>`).join("")}</div>`;
+      h += `<div class="its">${g.items.map((it, i) => qrow(it, i, 0, 4)).join("")}</div>`;
     }
     if (["shadow", "listen", "vanish"].includes(g.type)) h += rows((it, i) => `<div class="it">${g.type === "shadow" ? dot(P_ + i, it, i) : ""}${thumb(P_ + i, it)}${inp(`items.${i}.text`, it.text, g.type === "listen" ? "\u05DE\u05D4 \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D0\u05D5\u05DE\u05E8 (\u05DC\u05DE\u05E9\u05DC: \u05DB\u05DC\u05D1)" : "\u05E9\u05DD (\u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4)")}${tools(P_ + i, i, n)}</div>`);
     if (g.type === "shadow") h += `${H4("\u05DB\u05DE\u05D4 \u05E1\u05D9\u05D1\u05D5\u05D1\u05D9\u05DD", "stages")}${chipSet("stages", WZC.stages[1])}${stageNote(g, "p")}`;
@@ -5553,6 +5556,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const addL = { quiz: "\u05E9\u05D0\u05DC\u05D4", snakes: "\u05E9\u05D0\u05DC\u05D4", shadow: "\u05EA\u05DE\u05D5\u05E0\u05D4", listen: "\u05DE\u05D9\u05DC\u05D4", pattern: "\u05E1\u05DE\u05DC", vanish: "\u05EA\u05DE\u05D5\u05E0\u05D4", money: "\u05DE\u05D5\u05E6\u05E8", shop: "\u05DE\u05D5\u05E6\u05E8", clock: "\u05E9\u05E2\u05D4", puzzle: "\u05EA\u05DE\u05D5\u05E0\u05D4", count: "\u05E1\u05D9\u05D1\u05D5\u05D1", memory: "\u05D6\u05D5\u05D2", tf: "\u05DE\u05E9\u05E4\u05D8", spell: "\u05DE\u05D9\u05DC\u05D4", flash: "\u05DB\u05E8\u05D8\u05D9\u05E1", wheel: "\u05D0\u05E4\u05E9\u05E8\u05D5\u05EA" }[g.type] || "\u05E4\u05E8\u05D9\u05D8";
     {
       const AB = n || g.type === "snakes" || g.type === "sort" || g.type === "meal" ? `<button class="addrow" data-a="add">${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05EA ${addL}</button>${n && ["quiz", "spell", "tf", "money"].includes(g.type) ? `<button class="addrow" data-a="bulklib">${ic("image")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05DE\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D9\u05D7\u05D3</button>` : ""}` : "";
+      if (n) h = h.replace(new RegExp('(<details class="content-how">.*?)<\\/details><p class="hint">(.*?)<\\/p>', "s"), "$1<p>$2</p></details>");
       h = h.includes("<!--ADDROW-->") ? h.replace("<!--ADDROW-->", AB) : h + AB;
     }
     return h;
@@ -5614,7 +5618,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   <button class="btn g" data-a="play">${ic("play")}\u05E9\u05D7\u05E7</button>
  </div></div>`;
     const page = edTab === "pv" ? previewFrom : edTab;
-    $("#edl").innerHTML = `${editorNav2(page)}<button class="pvfab" data-tab="${edTab === "pv" ? previewFrom : "pv"}">${edTab === "pv" ? `${ic("edit")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E2\u05E8\u05D9\u05DB\u05D4` : `${ic("eye")}\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4`}</button><section class="box ${lastTab !== edTab ? "enter" : ""}">${editorHeading2(page)}${page === "content" ? `<button class="edplay" data-a="play" ${problem2(E) ? "disabled" : ""}><span class="edplay-i">${ic("play")}</span><span><b>\u05E9\u05D7\u05E7 \u05E2\u05DB\u05E9\u05D9\u05D5</b><small>${problem2(E) ? esc(problem2(E)) : "\u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D5\u05DB\u05DF. \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D3\u05D9 \u05DC\u05E9\u05D7\u05E7 \u05E2\u05DC \u05DB\u05DC \u05D4\u05DE\u05E1\u05DA"}</small></span></button>` : ""}${TAB[page]()}</section>`;
+    $("#edl").innerHTML = `${editorNav2(page)}<button class="pvfab" data-tab="${edTab === "pv" ? previewFrom : "pv"}">${edTab === "pv" ? `${ic("edit")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E2\u05E8\u05D9\u05DB\u05D4` : `${ic("eye")}\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4`}</button><section class="box ${lastTab !== edTab ? "enter" : ""}">${editorHeading2(page)}${TAB[page]()}</section>`;
     lastTab = edTab;
     $("#editor").classList.toggle("show-pv", edTab === "pv");
     if (focusKey) {
@@ -7426,7 +7430,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
   }, playFocus2 = function(el) {
-    if (!el) return;
+    if (!el || document.body.classList.contains("pv")) return;
     if (!el.matches("button,a[href],input,select,textarea,[tabindex]")) el.tabIndex = -1;
     try {
       el.focus({ preventScroll: true });
@@ -8040,7 +8044,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return `<div class="n4-map" data-n4map><img src="${esc(c.img)}" alt="" draggable="false">${its.map((i, k) => `<button class="n4-dot" data-n4dot="${i.id}" style="left:${i.x}%;top:${i.y}%;width:${2 * i.r}%;aspect-ratio:1;margin:-${i.r}% 0 0 -${i.r}%" aria-label="\u05DE\u05E7\u05D5\u05DD ${k + 1}: ${esc(i.text || "")}"><b>${k + 1}</b></button>`).join("")}${its.length ? "" : '<div class="n4-none">\u05DC\u05D7\u05E6\u05D5 \u05D1\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E2\u05DC \u05DE\u05E7\u05D5\u05DD, \u05D5\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D4 \u05D9\u05E9 \u05E9\u05DD</div>'}</div>
  ${its.map((i, k) => {
       const x = g.items.indexOf(i);
-      return `<div class="n4-row" data-rid="${i.id}"><b>${k + 1}</b>${n4in(x, "text", i.text, "\u05DE\u05D4 \u05D9\u05E9 \u05DB\u05D0\u05DF? \u05DC\u05DE\u05E9\u05DC: \u05D4\u05DB\u05D9\u05D5\u05E8")}${n4in(x, "b.text", i.b.text, `\u05D4\u05E9\u05D0\u05DC\u05D4: \u05D0\u05D9\u05E4\u05D4 ${i.text || "\u05D4\u05DB\u05D9\u05D5\u05E8"}?`, "q")}<span class="n4-sz" role="group" aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05E2\u05D9\u05D2\u05D5\u05DC">${[[5, 10], [8, 16], [12, 24]].map(([r, px]) => `<button data-n4="size" data-i="${x}" data-v="${r}" class="${i.r === r ? "on" : ""}" aria-label="\u05D2\u05D5\u05D3\u05DC ${r}"><i style="width:${px}px;height:${px}px"></i></button>`).join("")}</span><button class="n4-x" data-n4="del" data-i="${x}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05DE\u05E7\u05D5\u05DD ${k + 1}">${n4i(N4_TRASH)}</button></div>`;
+      return `<div class="n4-row ${SPO === i.id ? "op" : ""}" data-rid="${i.id}"><b>${k + 1}</b>${n4in(x, "text", i.text, "\u05DE\u05D4 \u05D9\u05E9 \u05DB\u05D0\u05DF? \u05DC\u05DE\u05E9\u05DC: \u05D4\u05DB\u05D9\u05D5\u05E8")}<button class="n4-x n4-op" data-n4="open" data-v="${i.id}" aria-expanded="${SPO === i.id}" aria-label="\u05E9\u05D0\u05DC\u05D4 \u05D5\u05D2\u05D5\u05D3\u05DC \u05DC\u05DE\u05E7\u05D5\u05DD ${k + 1}" title="\u05E9\u05D0\u05DC\u05D4 \u05D5\u05D2\u05D5\u05D3\u05DC">${ic("dn")}</button>${n4in(x, "b.text", i.b.text, g.spotMode === "free" ? "\u05DE\u05D4 \u05E9\u05D5\u05DE\u05E2\u05D9\u05DD \u05DB\u05E9\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD?" : `\u05D4\u05E9\u05D0\u05DC\u05D4: \u05D0\u05D9\u05E4\u05D4 ${i.text || "\u05D4\u05DB\u05D9\u05D5\u05E8"}?`, "q")}<span class="n4-sz" role="group" aria-label="\u05D2\u05D5\u05D3\u05DC \u05D4\u05E2\u05D9\u05D2\u05D5\u05DC"><small>\u05D2\u05D5\u05D3\u05DC \u05D4\u05E2\u05D9\u05D2\u05D5\u05DC</small>${[[5, 10, "\u05E7\u05D8\u05DF"], [8, 16, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9"], [12, 24, "\u05D2\u05D3\u05D5\u05DC"]].map(([r, px, l]) => `<button data-n4="size" data-i="${x}" data-v="${r}" class="${i.r === r ? "on" : ""}" aria-pressed="${i.r === r}" aria-label="${l}"><i style="width:${px}px;height:${px}px"></i></button>`).join("")}<button class="n4-x" data-n4="del" data-i="${x}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05DE\u05E7\u05D5\u05DD ${k + 1}">${n4i(N4_TRASH)}</button></span></div>`;
     }).join("")}
  ${its.length ? '<p class="hint">\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D2\u05E8\u05D5\u05E8 \u05E2\u05D9\u05D2\u05D5\u05DC \u05DC\u05DE\u05E7\u05D5\u05DD \u05D0\u05D7\u05E8, \u05D5\u05DC\u05DC\u05D7\u05D5\u05E5 \u05D1\u05EA\u05DE\u05D5\u05E0\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05E2\u05D5\u05D3 \u05DE\u05E7\u05D5\u05DD. \u05D1\u05DC\u05D9 \u05E9\u05D0\u05DC\u05D4 \u05DE\u05E9\u05DC\u05DB\u05DD, \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D0\u05DC \u05DC\u05D1\u05D3.</p>' : ""}`;
   }, spotTabs2 = function() {
@@ -8049,7 +8053,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, spotContent2 = function() {
     if (SPC >= E.cols.length) SPC = 0;
     const has = safeSrc(E.cols[SPC].img);
-    return `<p class="hint">\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05EA, \u05D5\u05D4\u05D9\u05DC\u05D3 \u05E0\u05D5\u05D2\u05E2 \u05D1\u05DE\u05E7\u05D5\u05DD \u05D4\u05E0\u05DB\u05D5\u05DF. \u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D4, \u05DC\u05D7\u05E6\u05E8, \u05DC\u05D2\u05D5\u05E3, \u05DC\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA, \u05D5\u05DC\u05DB\u05DC \u05E6\u05D9\u05DC\u05D5\u05DD \u05E9\u05DC\u05DB\u05DD.</p>${spotTabs2()}${has ? spotPlaces2() + sec("spotpic", "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4", spotPicks2(), "\u05E6\u05D9\u05DC\u05D5\u05DD \u05E9\u05DC\u05DB\u05DD \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D5\u05DB\u05E0\u05D4") : spotPicks2()}
+    return `${has ? "" : '<p class="hint">\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D0\u05D7\u05EA, \u05D5\u05D4\u05D9\u05DC\u05D3 \u05E0\u05D5\u05D2\u05E2 \u05D1\u05DE\u05E7\u05D5\u05DD \u05D4\u05E0\u05DB\u05D5\u05DF. \u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05DB\u05D9\u05EA\u05D4, \u05DC\u05D7\u05E6\u05E8, \u05DC\u05D2\u05D5\u05E3, \u05DC\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA, \u05D5\u05DC\u05DB\u05DC \u05E6\u05D9\u05DC\u05D5\u05DD \u05E9\u05DC\u05DB\u05DD.</p>'}${spotTabs2()}${has ? spotPlaces2() + sec("spotpic", "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4", spotPicks2(), "\u05E6\u05D9\u05DC\u05D5\u05DD \u05E9\u05DC\u05DB\u05DD \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05DE\u05D5\u05DB\u05E0\u05D4") : spotPicks2()}
  <h4>\u05D0\u05D9\u05DA \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD?</h4>${chipSet("spotMode", WZC.spotMode[1])}<p class="hint">${WZH.spotMode}</p>${E.spotMode === "ask" ? `<h4>\u05DC\u05E1\u05DE\u05DF \u05D0\u05EA \u05D4\u05DE\u05E7\u05D5\u05DE\u05D5\u05EA \u05D1\u05EA\u05DE\u05D5\u05E0\u05D4?</h4>${chipSet("spotDots", WZC.spotDots[1])}` : ""}`;
   }, spotSetPic2 = function(img) {
     const c = E.cols[SPC];
@@ -8096,6 +8100,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         change2();
       });
     }
+    if (k === "open") {
+      SPO = SPO === v ? "" : v;
+      document.querySelectorAll(".n4-row").forEach((w) => {
+        var _a2;
+        const o = w.dataset.rid === SPO;
+        w.classList.toggle("op", o);
+        (_a2 = w.querySelector(".n4-op")) == null ? void 0 : _a2.setAttribute("aria-expanded", o);
+      });
+      return;
+    }
     if (k === "size") {
       E.items[i].r = +v;
       return change2();
@@ -8129,8 +8143,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, whatifContent2 = function() {
     const chip = WZ ? "wz-chip" : "chip";
-    return `${E.items.map((it, i) => `<div class="n4-st" data-rid="${it.id}"><div class="n4-sh">${n4th("items." + i, it)}${n4in(i, "text", it.text, "\u05DE\u05D4 \u05E7\u05E8\u05D4? \u05DC\u05DE\u05E9\u05DC: \u05D7\u05D1\u05E8 \u05D1\u05D5\u05E0\u05D4 \u05DE\u05D2\u05D3\u05DC, \u05D5\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 \u05D2\u05DD")}${E.items.length > 1 ? `<button class="n4-x" data-n4="del" data-i="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E1\u05D9\u05E4\u05D5\u05E8">${n4i(N4_TRASH)}</button>` : ""}</div>
- ${it.opts.filter((o, j) => j % 2 === 0).map((a, j) => `<div class="n4-ch"><div>${n4th(`items.${i}.opts.${2 * j}`, a)}${n4in(i, `opts.${2 * j}.text`, a.text, "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD? \u05DC\u05DE\u05E9\u05DC: \u05DE\u05D1\u05E7\u05E9\u05D9\u05DD \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3")}</div>${n4i(N4_ARROW)}<div>${n4th(`items.${i}.opts.${2 * j + 1}`, it.opts[2 * j + 1])}${n4in(i, `opts.${2 * j + 1}.text`, it.opts[2 * j + 1].text, "\u05D5\u05DE\u05D4 \u05E7\u05D5\u05E8\u05D4 \u05D0\u05D6?")}</div>
+    return `${E.items.map((it, i) => `<div class="n4-st" data-rid="${it.id}"><div class="n4-sh">${n4th("items." + i, it)}${n4in(i, "text", it.text, "\u05DE\u05D4 \u05E7\u05E8\u05D4? \u05DC\u05DE\u05E9\u05DC: \u05D7\u05D1\u05E8 \u05D1\u05D5\u05E0\u05D4 \u05DE\u05D2\u05D3\u05DC, \u05D5\u05D0\u05E0\u05D9 \u05E8\u05D5\u05E6\u05D4 \u05D2\u05DD", "ta")}${E.items.length > 1 ? `<button class="n4-x" data-n4="del" data-i="${i}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E1\u05D9\u05E4\u05D5\u05E8">${n4i(N4_TRASH)}</button>` : ""}</div>
+ ${it.opts.filter((o, j) => j % 2 === 0).map((a, j) => `<div class="n4-ch"><div>${n4th(`items.${i}.opts.${2 * j}`, a)}${n4in(i, `opts.${2 * j}.text`, a.text, "\u05DE\u05D4 \u05E2\u05D5\u05E9\u05D9\u05DD? \u05DC\u05DE\u05E9\u05DC: \u05DE\u05D1\u05E7\u05E9\u05D9\u05DD \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3", "ta")}</div>${n4i(N4_ARROW)}<div>${n4th(`items.${i}.opts.${2 * j + 1}`, it.opts[2 * j + 1])}${n4in(i, `opts.${2 * j + 1}.text`, it.opts[2 * j + 1].text, "\u05D5\u05DE\u05D4 \u05E7\u05D5\u05E8\u05D4 \u05D0\u05D6?", "ta")}</div>
  <div class="n4-cf"><span class="chs">${[[1, "\u05D3\u05E8\u05DA \u05D8\u05D5\u05D1\u05D4"], [0, "\u05DB\u05D3\u05D0\u05D9 \u05DC\u05E0\u05E1\u05D5\u05EA \u05D0\u05D7\u05E8\u05EA"]].map(([v, l]) => `<button class="${chip} ${+a.ok === v ? "on" : ""}" style="--cc:${v ? "#58cc02" : "#ffb400"}" data-n4="good" data-p="items.${i}.opts.${2 * j}" data-v="${v}" aria-pressed="${+a.ok === v}">${l}</button>`).join("")}</span>${it.opts.length > 4 ? `<button class="n4-x" data-n4="delch" data-i="${i}" data-v="${j}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4">${n4i(N4_TRASH)}</button>` : ""}</div></div>`).join("")}
  ${it.opts.length < 8 ? `<button class="btn w sm" data-n4="addch" data-i="${i}">${ic("plus")} \u05E2\u05D5\u05D3 \u05D1\u05D7\u05D9\u05E8\u05D4</button>` : ""}</div>`).join("")}<button class="btn w" data-n4="addst">${ic("plus")} \u05E2\u05D5\u05D3 \u05E1\u05D9\u05E4\u05D5\u05E8</button>`;
   }, shopWorld2 = function(g, st) {
@@ -9112,7 +9126,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const hasFace = (o) => !!(o && (safeSrc(o.img) || o.emoji || o.text && String(o.text).trim()));
   const hasVis = (o) => !!(o && (safeSrc(o.img) || o.emoji));
   const race = (p) => Promise.race([Promise.resolve(p), new Promise((_, r) => setTimeout(() => r("timeout"), 1e4))]);
-  const IC = { dl: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", turn: "M4 9h13l-4-4M20 15H7l4 4", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
+  const IC = { mute: "M4 10v4h4l5 4V6L8 10zM17 9.5l5 5M22 9.5l-5 5", dl: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", turn: "M4 9h13l-4-4M20 15H7l4 4", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
   const ic = (k, ex = "") => `<svg class="i" viewBox="0 0 24 24" ${k === "play" ? 'style="fill:currentColor"' : ""} ${k === "more" ? 'style="stroke-width:4.5"' : ""}><path d="${IC[k]}"/></svg>${ex}`;
   IC.mute = "M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6";
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -13151,10 +13165,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const tools = (path, i, n) => {
     const id = menuId("actions", path);
     const action = (key, icon, label, disabled = false) => `<button class="tb${key === "del" ? " del" : ""}" data-a="${key}" data-p="${path}" ${disabled ? "disabled" : ""}>${ic(icon)}${label}</button>`;
-    return `<div class="item-actions"><button class="row-trigger" popovertarget="${id}" aria-expanded="false" aria-label="\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05E4\u05E8\u05D9\u05D8 ${i + 1}">\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA ${ic("dn")}</button><div class="row-pop tools" popover id="${id}" role="group" aria-label="\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05E4\u05E8\u05D9\u05D8 ${i + 1}">${action("up", "up", "\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05DE\u05E2\u05DC\u05D4", i === 0)}${action("dn", "dn", "\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05DE\u05D8\u05D4", i === n - 1)}${action("dupi", "copy", "\u05E9\u05DB\u05E4\u05D5\u05DC")}${action("del", "del", "\u05DE\u05D7\u05D9\u05E7\u05D4")}<button class="tb grip" data-p="${path}" title="\u05D2\u05E8\u05E8\u05D5 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D6\u05D9\u05D6">\u283F \u05D2\u05E8\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D4\u05E1\u05D3\u05E8</button></div></div>`;
+    return `<div class="item-actions">${n > 1 ? `<span class="tb grip rgrip" data-p="${path}" title="\u05D2\u05E8\u05E8\u05D5 \u05DB\u05D3\u05D9 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05EA \u05D4\u05E1\u05D3\u05E8" aria-hidden="true"><i></i></span>` : ""}<button class="row-trigger" popovertarget="${id}" aria-expanded="false" aria-label="\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05E4\u05E8\u05D9\u05D8 ${i + 1}" title="\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA">${ic("more")}</button><div class="row-pop tools" popover id="${id}" role="group" aria-label="\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05E4\u05E8\u05D9\u05D8 ${i + 1}">${action("up", "up", "\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05DE\u05E2\u05DC\u05D4", i === 0)}${action("dn", "dn", "\u05D4\u05E2\u05D1\u05E8\u05D4 \u05DC\u05DE\u05D8\u05D4", i === n - 1)}${action("dupi", "copy", "\u05E9\u05DB\u05E4\u05D5\u05DC")}${action("del", "del", "\u05DE\u05D7\u05D9\u05E7\u05D4")}</div></div>`;
   };
   const dot = (p, o, i) => E.colorMode === "item" ? colorMenu2(p, o.color || P[i % P.length], "\u05E6\u05D1\u05E2 \u05D4\u05E4\u05E8\u05D9\u05D8") : "";
   const inp = (p, v, ph, ex = "") => `<input class="inp" data-f="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(p === "tryMsg" ? "\u05DE\u05E9\u05E4\u05D8 \u05E2\u05D9\u05D3\u05D5\u05D3 \u05D0\u05D7\u05E8\u05D9 \u05D8\u05E2\u05D5\u05EA" : ph || "\u05D8\u05E7\u05E1\u05D8")}" ${ex}>`;
+  const txa = (p, v, ph) => `<textarea class="inp ta" rows="1" data-f="${p}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v)}</textarea>`;
   const chipSet = (k, opts) => {
     var _a2;
     const lim = WZL[k], N = E.items.filter(hasFace).length, needs = lim && lim[1] === "N", lo = lim ? lim[0] : 0, hi = lim ? needs ? Math.max(N, lo) : lim[1] : 0, cur = (_a2 = E[k]) != null ? _a2 : DEF[k], known = opts.some(([v]) => String(v) === String(cur));
@@ -13219,6 +13234,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     balloon: ["\u05E4\u05E8\u05D9\u05D8", "\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD", '\u05D1\u05DC\u05D5\u05E0\u05D9\u05DD \u05E2\u05D5\u05DC\u05D9\u05DD \u05E2\u05DD \u05D4\u05E4\u05E8\u05D9\u05D8\u05D9\u05DD. \u05D4\u05D9\u05DC\u05D3 \u05DE\u05E4\u05D5\u05E6\u05E5 \u05E8\u05E7 \u05D0\u05EA \u05D0\u05DC\u05D4 \u05E9\u05E1\u05D9\u05DE\u05E0\u05EA\u05DD "\u05DC\u05E4\u05D5\u05E6\u05E5".', (n) => `${n} \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD`]
   };
   const PAIR_CHOICES = [["same", "\u05D0\u05D5\u05EA\u05D5 \u05E7\u05DC\u05E3 \u05E4\u05E2\u05DE\u05D9\u05D9\u05DD", "<i>\u{1F34E}</i><i>\u{1F34E}</i>"], ["split", "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05DE\u05D9\u05DC\u05D4", '<i>\u{1F34E}</i><i class="t">\u05EA\u05E4\u05D5\u05D7</i>'], ["custom", "\u05D6\u05D5\u05D2 \u05E9\u05D1\u05D5\u05E0\u05D9\u05DD \u05DC\u05D1\u05D3", '<i class="t">3</i><i class="t">\u25CF\u25CF\u25CF</i>']];
+  let QO = null;
+  const qOpen = (g) => {
+    var _a2;
+    return g.items.length === 1 ? g.items[0].id : QO === "" ? "" : g.items.some((x) => x.id === QO) ? QO : (_a2 = g.items[0]) == null ? void 0 : _a2.id;
+  };
   const STK = "\u2B50\u{1F3C6}\u{1F981}\u{1F436}\u{1F984}\u{1F680}\u{1F308}\u{1F389}\u{1F451}\u{1F48E}\u{1F36D}\u{1F42C}".match(/(?:[\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF])/g);
   const SWB = ["#ffffff", "#fff2c2", "#dff3ff", "#e4f2dc", "#ffe1f0", "#f2eee5", "#1d2340", "#0b5f87", "#000000"];
   const SWI = ["#26323a", "#000000", "#0b3550", "#4a3b00", "#5a2346", "#ffffff"];
@@ -14134,10 +14154,21 @@ ${printCSS}</style>
       renderEd2();
     }
   });
+  const clkIn = (x) => {
+    const m = String(x).trim().match(/^(\d{1,2})(?:[:.\s]?(\d{2}))?$/);
+    return m && +m[1] < 24 && +(m[2] || 0) < 60 ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : "";
+  };
+  ed.addEventListener("focusin", (e) => {
+    if ("clk" in e.target.dataset) e.target.select();
+  });
   ed.addEventListener("input", (e) => {
     const t = e.target, f = t.dataset.f;
     if (!f) return;
     let v = t.type === "checkbox" ? t.checked : t.value;
+    if ("clk" in t.dataset) {
+      v = clkIn(v);
+      if (!v) return;
+    }
     if ("num" in t.dataset) v = Math.max(t.min ? +t.min : -1e9, Math.min(t.max ? +t.max : 1e9, +v || 0));
     if (E.type === "memory" && E.memPair === "custom") {
       const m = f.match(/^items\.(\d+)\.(b\.)?text$/);
@@ -14178,8 +14209,8 @@ ${printCSS}</style>
   });
   ed.addEventListener("change", (e) => {
     const t = e.target;
-    if ("pvsnd" in t.dataset) return setPv2("sound", t.checked);
     if (!t.dataset.f) return;
+    if ("clk" in t.dataset) t.value = clkIn(t.value) || getP(E, t.dataset.f);
     checkpoint2();
     if (t.type === "color") renderEd2();
     if (t.dataset.f === "pub" && E) {
@@ -14189,7 +14220,7 @@ ${printCSS}</style>
     }
   });
   ed.addEventListener("click", (e) => {
-    var _a2, _b2, _c2, _d2;
+    var _a2, _b2, _c2, _d2, _e2;
     if (!E) return;
     const acc = e.target.closest("[data-acc]");
     if (acc) {
@@ -14387,12 +14418,22 @@ ${printCSS}</style>
       }
       flip2(() => {
         addItems2([{}]);
+        if (QUIZLIKE(E.type)) QO = E.items[E.items.length - 1].id;
         change2();
       });
       setTimeout(() => {
-        const ins = ed.querySelectorAll(".its .inp");
-        ins.length && ins[ins.length - 1].focus();
+        var _a3;
+        const l = E && ed.querySelector(`[data-rid="${(_a3 = E.items[E.items.length - 1]) == null ? void 0 : _a3.id}"]`), ins = l ? l.querySelectorAll(".inp") : [];
+        ins.length && ins[QUIZLIKE(E.type) ? 0 : ins.length - 1].focus();
       }, 30);
+      return;
+    }
+    if (a === "qopen") {
+      QO = p;
+      flip2(() => renderEd2());
+      const t = p && ed.querySelector(`[data-rid="${p}"] textarea`);
+      t && t.focus({ preventScroll: true });
+      (_d2 = ed.querySelector(`[data-rid="${p}"]`)) == null ? void 0 : _d2.scrollIntoView({ block: "nearest" });
       return;
     }
     if (a === "quick") return quickAdd2();
@@ -14541,7 +14582,7 @@ ${printCSS}</style>
     if (a === "rowcolor") {
       getP(E, p).color = b.dataset.v;
       change2();
-      (_d2 = ed.querySelector('[popovertarget="' + menuId("colors", p) + '"]')) == null ? void 0 : _d2.focus({ preventScroll: true });
+      (_e2 = ed.querySelector('[popovertarget="' + menuId("colors", p) + '"]')) == null ? void 0 : _e2.focus({ preventScroll: true });
       return;
     }
     if (a === "col") {
@@ -16488,12 +16529,13 @@ ${printCSS}</style>
   const SCENES = [["classroom", "\u05DB\u05D9\u05EA\u05D4"], ["yard", "\u05D7\u05E6\u05E8"], ["kitchen", "\u05DE\u05D8\u05D1\u05D7"], ["bathroom", "\u05D7\u05D3\u05E8 \u05D0\u05DE\u05D1\u05D8\u05D9\u05D4"], ["body", "\u05D2\u05D5\u05E3"]];
   const n4i = (d) => `<svg class="n4-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const N4_ARROW = "M19 12H5M11 6l-6 6 6 6", N4_TRASH = "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", N4_HAND = "M9 11V4.7a1.7 1.7 0 0 1 3.4 0V10l5 1.1a2.2 2.2 0 0 1 1.7 2.5l-.7 4A3.6 3.6 0 0 1 14.9 20.6h-2.7a3.8 3.8 0 0 1-3-1.5L5.3 14.3a1.5 1.5 0 0 1 2.3-2L9 13.6Z";
-  const n4in = (i, p, v, ph, cls = "") => WZ ? `<input class="inp wz-tin ${cls}" data-wzi="${i}" data-wzf="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">` : inp(`items.${i}.${p}`, v, ph).replace('class="inp"', `class="inp ${cls}"`);
+  const n4in = (i, p, v, ph, cls = "") => !WZ && cls === "ta" ? txa(`items.${i}.${p}`, v, ph) : WZ ? `<input class="inp wz-tin ${cls}" data-wzi="${i}" data-wzf="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">` : inp(`items.${i}.${p}`, v, ph).replace('class="inp"', `class="inp ${cls}"`);
   const n4th = (p, o) => thumb(p, o, true).replace('data-a="media"', 'data-n4="pic"');
   let SPC = 0;
   const spotScenes = (g) => (g.cols || []).filter((c) => safeSrc(c.img));
   const spotAsk = (g, i) => (i.b.text || "").trim() || (g._contentLang && g._contentLang !== "he" ? i.text : `\u05D0\u05D9\u05E4\u05D4 ${i.text}?`);
   const spotIts = (g, c) => g.items.filter((i) => i.col === c.id && ((i.text || "").trim() || (i.b.text || "").trim()));
+  let SPO = "";
   document.addEventListener("click", n4Click2, true);
   document.addEventListener("pointerdown", (e) => {
     const m = e.target.closest && e.target.closest("[data-n4map]");
