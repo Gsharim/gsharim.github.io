@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מצגות · גשר רונה רמון</title>
+<title>מצגות · גשרים</title>
 <link rel="icon" type="image/svg+xml" href="../logo.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="../logo-192.png?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7360,7 +7360,7 @@ const SITE_NAV = "<a href=\"../#site-home\" aria-label=\"בית\" title=\"בית
 function siteHeader(){
   /* the very same header as the rest of the site: same markup, icons and sizes */
   const h = document.createElement('header'); h.className = 'shead';
-  h.innerHTML = '<div class="swrap"><a class="slogo" href="../" aria-label="גשר רונה רמון, לדף הבית"><img class="lgmark" src="../logo.svg" alt="" width="40" height="40">גשר<small class="brsub">רונה רמון</small></a>' +
+  h.innerHTML = '<div class="swrap"><a class="slogo" href="../" aria-label="גשרים, לדף הבית"><img class="lgmark" src="../logo.svg" alt="" width="40" height="40">גשרים</a>' +
     '<nav class="snav site-nav" id="site-nav" aria-label="ניווט ראשי">' + SITE_NAV + '</nav><div class="tact"></div></div>';
   /* the shared top menu; SITE_NAV above stays only as a fallback when the file is missing */
   if (window.SiteMenu) SiteMenu.mount(h.querySelector('.snav'), { root: '../', current: () => 'slides' });

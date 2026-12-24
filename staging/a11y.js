@@ -5,7 +5,7 @@
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
   var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
-  var LEGAL = 'https://gesher-ronaramon.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
+  var LEGAL = 'https://gsharim.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; try { INNER = window.parent !== window && !!window.parent.document; } catch (e) {}
