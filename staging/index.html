@@ -11809,6 +11809,8 @@ html body #play .wi.wph img{min-width:calc(var(--s)*.5)!important;min-height:cal
 .srt .dr.lift{opacity:0!important}
 .srt .dr.shake,.srt .dr.popin{animation:none!important}
 #play .ghost.wghost{position:fixed!important;pointer-events:none!important;z-index:80;opacity:1;box-shadow:none;background:none;border:0}
+/* the paper note keeps its colour while it is dragged */
+#play .ghost.wghost.cknote{display:flex;align-items:center;justify-content:center;padding:2px 3px;background:var(--n);border-radius:4px 4px 12px 4px;box-shadow:0 14px 18px rgba(50,25,5,.32),inset 0 7px 0 rgba(255,255,255,.35)}
 .ghost.wghost .wv{filter:drop-shadow(0 16px 10px rgba(50,30,10,.28))}
 .wghost.wfly{transition:none}
 .bks{margin-top:auto;display:grid;justify-content:center;gap:24px var(--gap);width:100%;padding:0 0 var(--foot)}
