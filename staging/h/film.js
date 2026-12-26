@@ -1,9 +1,10 @@
-/* The film at the top of the home page. A press plays it right where it is, with sound. The files are one video for each language (film/he-1080.mp4 ...);
+/* The player of the explaining films: at the top of the home page, and in the window "איך זה עובד?" of the app (app/howfilm.js).
+   filmPlayer(box, T, start) - box = the .film element, T = times and subtitles, start = the beginning of the files' names. A press plays it right where it is, with sound.
+   The files are one video for each language (film/he-1080.mp4, film/games-he-1080.mp4 ...);
    when the language changes, the other film waits ready at the same moment of the story and only then takes its place, so nothing flashes.
-   FILM_T (film/times.js) = where every scene starts in each language, and the subtitles */
-(() => {
-const box = document.querySelector('.film'); if (!box) return;
-const T = window.FILM_T, LG = { he: 'עברית', en: 'English', ru: 'Русский' }, SP = [.75, 1, 1.25, 1.5], KEY = 'gs-film', $ = q => box.querySelector(q);
+   T (film/times.js, film/games.js) = where every scene starts in each language, and the subtitles */
+window.filmPlayer = (box, T, dir) => {
+const LG = { he: 'עברית', en: 'English', ru: 'Русский' }, SP = [.75, 1, 1.25, 1.5], KEY = 'gs-film', $ = q => box.querySelector(q);
 const save = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })(), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const S = { l: LG[save.l] ? save.l : 'he', v: save.v >= 0 && save.v <= 1 ? save.v : 1, cc: !!save.cc, sp: 1 };
 const I = { play: '<path d="M8 5.500v13a1 1 0 0 0 1.500.86l11-6.500a1 1 0 0 0 0-1.720l-11-6.500A1 1 0 0 0 8 5.500Z" fill="currentColor" stroke="none"/>', pause: '<rect x="6.500" y="5" width="4" height="14" rx="1.300" fill="currentColor" stroke="none"/><rect x="13.500" y="5" width="4" height="14" rx="1.300" fill="currentColor" stroke="none"/>', again: '<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4.500 4.500v4.200h4.200"/>',
@@ -14,30 +15,30 @@ box.insertAdjacentHTML('beforeend', `<div class="f-w" role="status" aria-label="
 <div class="f-bar" dir="ltr"><input class="f-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="מקום בסרטון"><div class="f-row"><button data-f="play"></button><span class="f-vol"><button data-f="mute"></button><input type="range" min="0" max="100" step="5" aria-label="עוצמת קול"></span><span class="f-t"></span><i></i><button data-f="cc" aria-label="כתוביות">${ic('cc')}</button><span class="f-m"><button data-f="speed" aria-haspopup="true" aria-expanded="false" aria-label="מהירות">${ic('speed')}</button><span class="f-menu" role="menu" hidden></span></span><span class="f-m"><button data-f="lang" aria-haspopup="true" aria-expanded="false" aria-label="שפת הסרטון">${ic('lang')}<em></em></button><span class="f-menu" role="menu" hidden></span></span><button data-f="full"></button></div></div>`);
 const big = $('.f-big'), seek = $('.f-seek'), vol = $('.f-vol input'), ccp = $('.f-cc'), wait = $('.f-w'), no = $('.f-no'), bar = $('.f-bar'), pic = $('.f-pic');
 let on = false, hold = false, idle = 0, swap = 0, lastCC = '';
-const wide = () => innerWidth * Math.min(devicePixelRatio || 1, 2) > 1100 && !navigator.connection?.saveData, src = l => `film/${l}-${wide() ? 1080 : 720}.mp4?v=${T.v}`;
+const wide = () => innerWidth * Math.min(devicePixelRatio || 1, 2) > 1100 && !navigator.connection?.saveData, src = l => `${dir}${l}-${wide() ? 1080 : 720}.mp4?v=${T.v}`;
 const make = (l, pre = 'auto') => { const v = document.createElement('video'); v.playsInline = true; v.preload = pre; v.src = src(l); v._l = l; v.volume = S.v; v.muted = S.v === 0; v.playbackRate = v.defaultPlaybackRate = S.sp; pic.after(v); return v; };
 let V = null;
-const wire = v => { v.addEventListener('play', draw); v.addEventListener('pause', draw); v.addEventListener('timeupdate', tick); v.addEventListener('waiting', () => v === V && busy(true)); v.addEventListener('playing', () => v === V && box.classList.add('rdy')); for (const k of ['playing', 'seeked', 'canplay']) v.addEventListener(k, () => v === V && busy(false)); v.addEventListener('ended', () => { if (v !== V) return; if (document.fullscreenElement === box) document.exitFullscreen(); box.classList.add('end'); wake(); draw(); }); v.addEventListener('error', () => { if (v !== V && v !== next) return; fail(v); }); };
+const wire = v => { v.addEventListener('play', draw); v.addEventListener('pause', draw); v.addEventListener('timeupdate', tick); v.addEventListener('waiting', () => v === V && busy(true)); v.addEventListener('playing', () => v === V && box.classList.add('f-rdy')); for (const k of ['playing', 'seeked', 'canplay']) v.addEventListener(k, () => v === V && busy(false)); v.addEventListener('ended', () => { if (v !== V) return; if (document.fullscreenElement === box) document.exitFullscreen(); box.classList.add('f-end'); wake(); draw(); }); v.addEventListener('error', () => { if (v !== V && v !== next) return; fail(v); }); };
 let next = null, wt = 0; const busy = b => { clearTimeout(wt); if (b) wt = setTimeout(() => wait.hidden = false, 350); else wait.hidden = true; };
-const fail = v => { busy(false); const was = v === V; v.remove(); if (was) { V = null; on = false; box.classList.remove('on', 'end', 'rdy'); } else next = null; no.textContent = 'הסרטון לא נטען. בודקים את החיבור לאינטרנט ולוחצים שוב.'; no.hidden = false; draw(); };
+const fail = v => { busy(false); const was = v === V; v.remove(); if (was) { V = null; on = false; box.classList.remove('f-on', 'f-end', 'f-rdy'); } else next = null; no.textContent = 'הסרטון לא נטען. בודקים את החיבור לאינטרנט ולוחצים שוב.'; no.hidden = false; draw(); };
 /* the films tell the same story at a slightly different pace: a moment in one is the same moment in the other */
 const same = (a, b, t) => { const A = T[a].t, B = T[b].t; let i = 0; while (i < A.length - 2 && t >= A[i + 1]) i++; return B[i] + (t - A[i]) / (A[i + 1] - A[i]) * (B[i + 1] - B[i]); };
 const warm = () => { if (V) return; V = make(S.l, 'metadata'); wire(V); };
-const start = () => { no.hidden = true; warm(); if (!on) { on = true; box.classList.add('on'); busy(true); } if (V.ended || box.classList.contains('end')) V.currentTime = 0; box.classList.remove('end'); V.play().catch(e => { if (e.name === 'NotAllowedError') draw(); }); wake(); };
+const start = () => { no.hidden = true; warm(); if (!on) { on = true; box.classList.add('f-on'); busy(true); } if (V.ended || box.classList.contains('f-end')) V.currentTime = 0; box.classList.remove('f-end'); V.play().catch(e => { if (e.name === 'NotAllowedError') draw(); }); wake(); };
 const stop = () => V && V.pause(), flip = () => !on || V.paused ? start() : stop();
-const lang = l => { if (l === S.l && !next) return; S.l = l; keep(); lastCC = ''; if (next) { next.remove(); next = null; } if (!V || !on) { if (V) { V.remove(); V = null; } draw(); return; } if (V._l === l) return draw(); const my = ++swap, n = next = make(l); wire(n); n.classList.add('nxv'); busy(true);
-  const go = async () => { if (my !== swap) return; const play = !V.paused, at = () => Math.min(n.duration - .05, same(V._l, l, V.currentTime)); n.currentTime = at(); await new Promise(r => n.addEventListener('seeked', r, { once: true })); if (my !== swap) return; const old = V; V = n; next = null; if (play) await n.play().catch(() => {}); n.classList.remove('nxv'); old.pause(); busy(false); setTimeout(() => old.remove(), 60); draw(); };
+const lang = l => { if (l === S.l && !next) return; S.l = l; keep(); lastCC = ''; if (next) { next.remove(); next = null; } if (!V || !on) { if (V) { V.remove(); V = null; } draw(); return; } if (V._l === l) return draw(); const my = ++swap, n = next = make(l); wire(n); n.classList.add('f-nxv'); busy(true);
+  const go = async () => { if (my !== swap) return; const play = !V.paused, at = () => Math.min(n.duration - .05, same(V._l, l, V.currentTime)); n.currentTime = at(); await new Promise(r => n.addEventListener('seeked', r, { once: true })); if (my !== swap) return; const old = V; V = n; next = null; if (play) await n.play().catch(() => {}); n.classList.remove('f-nxv'); old.pause(); busy(false); setTimeout(() => old.remove(), 60); draw(); };
   n.readyState > 2 ? go() : n.addEventListener('canplay', go, { once: true }); draw(); };
 const setVol = v => { S.v = Math.max(0, Math.min(1, v)); if (S.v > 0) S.last = S.v; if (V) { V.volume = S.v; V.muted = S.v === 0; } keep(); draw(); };
 const tick = () => { if (!V || hold) return; const d = V.duration || T[V._l].end, t = V.currentTime; seek.value = t / d * 1000; seek.style.setProperty('--p', t / d * 100 + '%'); seek.setAttribute('aria-valuetext', `${clock(t)} מתוך ${clock(d)}`); $('.f-t').textContent = `${clock(t)} / ${clock(d)}`; sub(t); };
-const sub = t => { const c = S.cc && on && !box.classList.contains('end') ? T[V._l].cc.find(c => t >= c[0] && t < c[1]) : null, s = c ? c[2] : ''; if (s === lastCC) return; lastCC = s; ccp.hidden = !s; ccp.firstChild.textContent = s; ccp.dir = V._l === 'he' ? 'rtl' : 'ltr'; ccp.lang = V._l; };
+const sub = t => { const c = S.cc && on && !box.classList.contains('f-end') ? T[V._l].cc.find(c => t >= c[0] && t < c[1]) : null, s = c ? c[2] : ''; if (s === lastCC) return; lastCC = s; ccp.hidden = !s; ccp.firstChild.textContent = s; ccp.dir = V._l === 'he' ? 'rtl' : 'ltr'; ccp.lang = V._l; };
 const loop = () => { if (V && !V.paused) { tick(); requestAnimationFrame(loop); } };
-function draw() { const p = on && V && !V.paused, end = box.classList.contains('end'), b = $('[data-f=play]'); box.classList.toggle('pl', !!p); b.innerHTML = ic(end ? 'again' : p ? 'pause' : 'play'); b.setAttribute('aria-label', end ? 'להתחיל מחדש' : p ? 'עצירה' : 'להמשיך'); big.innerHTML = ic(end ? 'again' : 'play'); big.setAttribute('aria-label', end ? 'לראות שוב' : on ? 'להמשיך' : 'להפעיל את הסרטון');
+function draw() { const p = on && V && !V.paused, end = box.classList.contains('f-end'), b = $('[data-f=play]'); box.classList.toggle('f-pl', !!p); b.innerHTML = ic(end ? 'again' : p ? 'pause' : 'play'); b.setAttribute('aria-label', end ? 'להתחיל מחדש' : p ? 'עצירה' : 'להמשיך'); big.innerHTML = ic(end ? 'again' : 'play'); big.setAttribute('aria-label', end ? 'לראות שוב' : on ? 'להמשיך' : 'להפעיל את הסרטון');
   const m = $('[data-f=mute]'); m.innerHTML = ic(S.v ? 'vol' : 'mute'); m.setAttribute('aria-label', S.v ? 'השתקה' : 'להחזיר את הקול'); vol.value = S.v * 100; vol.style.setProperty('--p', S.v * 100 + '%'); $('[data-f=cc]').setAttribute('aria-pressed', S.cc); $('[data-f=lang] em').textContent = LG[S.l]; const f = !!document.fullscreenElement; $('[data-f=full]').innerHTML = ic(f ? 'small' : 'full'); $('[data-f=full]').setAttribute('aria-label', f ? 'יציאה ממסך מלא' : 'מסך מלא');
   if (p) requestAnimationFrame(loop); if (V) { lastCC = ' '; tick(); } }
 const menus = [...box.querySelectorAll('.f-menu')], shut = back => { for (const m of menus) if (!m.hidden) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); if (back) m.previousElementSibling.focus(); } };
 const open = (m, list) => { const was = m.hidden; shut(); if (!was) return; m.innerHTML = list; m.hidden = false; m.previousElementSibling.setAttribute('aria-expanded', 'true'); (m.querySelector('[aria-checked=true]') || m.firstChild).focus({ preventScroll: true }); };
-const wake = () => { box.classList.add('aw'); clearTimeout(idle); idle = setTimeout(() => { if (menus.every(m => m.hidden) && !bar.querySelector(':focus-visible') && !hold) box.classList.remove('aw'); else wake(); }, 2600); };
+const wake = () => { box.classList.add('f-aw'); clearTimeout(idle); idle = setTimeout(() => { if (menus.every(m => m.hidden) && !bar.querySelector(':focus-visible') && !hold) box.classList.remove('f-aw'); else wake(); }, 2600); };
 const full = () => { if (document.fullscreenElement) return document.exitFullscreen(); if (box.requestFullscreen) box.requestFullscreen().catch(() => V?.webkitEnterFullscreen?.()); else V?.webkitEnterFullscreen?.(); };
 box.addEventListener('click', e => { const l = e.target.closest('[data-l]'), s = e.target.closest('[data-s]'), k = e.target.closest('[data-f]')?.dataset.f; wake();
   if (l) { lang(l.dataset.l); return shut(true); } if (s) { S.sp = +s.dataset.s; if (V) V.playbackRate = V.defaultPlaybackRate = S.sp; return shut(true); }
@@ -46,18 +47,20 @@ box.addEventListener('click', e => { const l = e.target.closest('[data-l]'), s =
   if (e.target.closest('.f-bar')) return; if (menus.some(m => !m.hidden)) return shut();
   /* on a touch screen the first touch brings the buttons back, and the next one stops */
   if (on && V && !V.paused && box._t && !box._aw) return; flip(); });
-box.addEventListener('pointerdown', e => { box._t = e.pointerType !== 'mouse'; box._aw = box.classList.contains('aw'); wake(); }, true); box.addEventListener('pointermove', e => e.pointerType === 'mouse' && wake()); box.addEventListener('focusin', wake);
+box.addEventListener('pointerdown', e => { box._t = e.pointerType !== 'mouse'; box._aw = box.classList.contains('f-aw'); wake(); }, true); box.addEventListener('pointermove', e => e.pointerType === 'mouse' && wake()); box.addEventListener('focusin', wake);
 box.addEventListener('dblclick', e => { if (on && !e.target.closest('.f-bar')) full(); });
-seek.addEventListener('input', () => { if (!V) return; hold = true; box.classList.remove('end'); const d = V.duration || T[V._l].end; V.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); $('.f-t').textContent = `${clock(V.currentTime)} / ${clock(d)}`; sub(V.currentTime); }); seek.addEventListener('change', () => { hold = false; draw(); });
+seek.addEventListener('input', () => { if (!V) return; hold = true; box.classList.remove('f-end'); const d = V.duration || T[V._l].end; V.currentTime = seek.value / 1000 * d; seek.style.setProperty('--p', seek.value / 10 + '%'); $('.f-t').textContent = `${clock(V.currentTime)} / ${clock(d)}`; sub(V.currentTime); }); seek.addEventListener('change', () => { hold = false; draw(); });
 vol.addEventListener('input', () => setVol(vol.value / 100));
-box.addEventListener('keydown', e => { if (e.target.closest('.f-menu')) { const b = [...e.target.closest('.f-menu').children], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } if (e.key === 'Escape') { e.stopPropagation(); shut(true); } return; }
+box.addEventListener('keydown', e => { if (e.target.closest('.f-menu')) { const b = [...e.target.closest('.f-menu').children], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); shut(true); } return; }
   if (!on || e.ctrlKey || e.metaKey || e.altKey) return; const rg = e.target.matches('input'), k = e.key; const go = { ArrowRight: () => V.currentTime = Math.min(V.duration || 1e9, V.currentTime + 5), ArrowLeft: () => V.currentTime = Math.max(0, V.currentTime - 5), ArrowUp: () => setVol(S.v + .1), ArrowDown: () => setVol(S.v - .1), ' ': e.target.matches('button') ? null : flip }[k]; if (go && !(rg && k.startsWith('Arrow'))) { e.preventDefault(); wake(); go(); setTimeout(draw, 60); } });
-document.addEventListener('fullscreenchange', () => { box.classList.toggle('fs', document.fullscreenElement === box); draw(); });
+document.addEventListener('fullscreenchange', () => { box.classList.toggle('f-fs', document.fullscreenElement === box); draw(); });
 /* it never goes on talking where nobody sees it */
 new IntersectionObserver(([e]) => { if (!e.isIntersecting && V && !V.paused && !document.fullscreenElement) stop(); }, { threshold: .1 }).observe(box);
 for (const k of ['pointerenter', 'touchstart', 'focusin']) box.addEventListener(k, warm, { once: true, passive: true });
 /* iPhone and iPad leave the volume to the buttons on their side */
-{ const v = document.createElement('video'); v.volume = .5; if (v.volume !== .5) box.classList.add('nov'); }
+{ const v = document.createElement('video'); v.volume = .5; if (v.volume !== .5) box.classList.add('f-nov'); }
 $('.f-lab').textContent = clock(T[S.l].end);
 draw();
-})();
+return { start, stop };
+};
+{ const b = document.querySelector('.film'); if (b && window.FILM_T) filmPlayer(b, FILM_T, 'film/'); }

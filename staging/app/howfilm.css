@@ -1,0 +1,5 @@
+/* the window of a film that explains an area (howfilm.js). The player's own look is in h/film.css */
+#hfm{width:min(1240px,calc(100*var(--vw)) - 28px,(calc(100*var(--vh)) - 72px)*1.778);padding:10px;border-radius:40px;overflow:hidden}#hfm .film{border:0;border-radius:30px;box-shadow:none}#hfm .film.f-fs{border-radius:0}#hfm .dx{top:22px;left:22px;z-index:6}
+#hfm h2{display:none;position:absolute;top:18px;right:22px;font-size:23px;font-weight:800;line-height:32px}
+.lks{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:16px}.lks .lk{white-space:nowrap;margin:0}
+@media(max-width:1000px){.lks{justify-content:center}}@media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}.lks{flex-direction:column;align-items:center}}

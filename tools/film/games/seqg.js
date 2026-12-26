@@ -1,0 +1,17 @@
+// the real game, 60 frames a second: node seqg.js name world size speed pop(frame) n [word] [rate before the pop]
+// one step of the page's clock is 16 ms, exactly one drawing of the game, so every picture moves by the same amount
+const {start}=require('./gw'),fs=require('fs'),DOG=fs.readFileSync('/tmp/w/gv/boni.png'),[,,name,world,size,speed,popAt,n,who='בוני',R0='1']=process.argv;(async()=>{
+const db=JSON.parse(fs.readFileSync('Dg.json')).map(([k,v])=>{if(!/"type":"balloon"/.test(v)||!/של בוני/.test(v))return[k,v];const g=JSON.parse(v);if(world!='-'){g.bgArt=world=='sun'?'':world}g.size=+size;g.bspeed=speed;g.shuffle=false;if(/^sky[08]/.test(name))g.items=g.items.filter(i=>i.text!='בוני');g.updated=Date.now();return[k,JSON.stringify(g)]});
+const x=await start({db0:db,h:900,dpr:1.3334,clock:1}),{p}=x;await p.route('**/_blob/**',r=>r.fulfill({contentType:'image/png',body:DOG}));const dir='/tmp/w/gv/seq/'+name;fs.mkdirSync(dir,{recursive:true});
+await p.evaluate(()=>document.querySelector('.last').click());await p.waitForTimeout(3000);
+for(const f of p.frames())await f.evaluate(()=>{Math.random=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);const b=[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&/^מתחילים/.test(b.textContent.trim()));if(b){window.__me=1;window.__R=1;{const o=window.requestAnimationFrame.bind(window);let L=0,V=0;window.requestAnimationFrame=cb=>o(ts=>{if(!L)L=V=ts;if(ts!==L){V+=(ts-L)*window.__R;L=ts}cb(V)})}b.click()}}).catch(()=>0);await p.waitForTimeout(3300);
+const tick=(ms,first)=>Promise.all(p.frames().map(f=>f.evaluate(([ms,first])=>{if(!window.__me)return;const now=document.getAnimations();for(const a of now){if(!a.__h){a.__h=1;a.__t=first?+(a.currentTime||0):0;a.pause()}const e=a.effect?.getComputedTiming().endTime;a.__t+=ms*(a.playbackRate||1);if(e<Infinity&&a.__t>=e){try{a.finish()}catch{a.currentTime=a.__t}}else a.currentTime=a.__t}},[ms,first]).catch(()=>0)));
+await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now())+900));await tick(0,true);const pos=[];
+for(let i=0;i<+n;i++){if(i==+popAt)for(const f of p.frames())await f.evaluate(w=>{if(!window.__me)return;const b=[...document.querySelectorAll('.skbb')].find(b=>b.getAttribute('aria-label')==w||b.textContent.includes(w));if(b)b.click()},who).catch(()=>0);
+{const R=(1000/60/16)*(i<+popAt?+R0:Math.min(1,+R0+(1-R0)*(i-popAt)/30));for(const f of p.frames())await f.evaluate(R=>{if(window.__me)window.__R=R},R).catch(()=>0)}await p.clock.runFor(16);await tick(1000/60);if(i>=+(process.env.SKIP||0))await p.screenshot({path:`${dir}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92});
+if(i<=+popAt||i%20==0)for(const f of p.frames()){const r=await f.evaluate(w=>{if(!window.__me)return;const b=[...document.querySelectorAll('.skbb')].find(b=>b.getAttribute('aria-label')==w||b.textContent.includes(w));if(!b)return;const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*.4]},who).catch(()=>0);if(r)pos[i]=r.map(v=>+v.toFixed(1))}}
+fs.writeFileSync(dir+'.json',JSON.stringify(pos));console.log(name,fs.readdirSync(dir).length,'at pop',pos[+popAt]);await x.b.close()})()
+
+/* the recordings of the film:
+ sky8 sky 2 slow 999 360 בוני .8 | SKIP=140 sky sky 2 slow 800 975 בוני .25 | skys sky 2 slow 999 215 | skym sky 2 mid 999 200 | skyb sky 3 mid 999 260
+ sea sea 3 mid 999 130 | space space 3 mid 999 130 | party0 party 3 mid 999 420 | party party 3 mid 270 580 בוני .44444 */

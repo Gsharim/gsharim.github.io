@@ -1,0 +1,9 @@
+// the dog of the story, drawn in the film's own style. The same drawing is the photo he holds and the picture inside the game
+exports.dog=`<rect width="400" height="400" fill="#bfe6ff"/><circle cx="330" cy="70" r="34" fill="#ffe07a"/><path d="M0 250q90-50 200-18t200-14v182H0Z" fill="#8edb7d"/><path d="M0 330q130-40 400-6v76H0Z" fill="#74c964"/>
+<path d="M284 318q52-14 46-66" fill="none" stroke="#c98a4b" stroke-width="24" stroke-linecap="round"/><path d="M122 400c-8-96 24-142 78-142s86 46 78 142Z" fill="#d99a58"/><path d="M160 400c-4-66 14-100 40-100s44 34 40 100Z" fill="#fff3e2"/>
+<path d="M112 116c-44 2-58 62-46 112 6 26 38 22 46-6l22-84Z" fill="#a8662f"/><path d="M288 116c44 2 58 62 46 112-6 26-38 22-46-6l-22-84Z" fill="#a8662f"/>
+<path d="M200 66c-62 0-94 40-94 98 0 66 44 104 94 104s94-38 94-104c0-58-32-98-94-98Z" fill="#dfa263"/><path d="M200 66c-16 0-22 30-20 62-26 16-50 44-50 78 0 40 34 62 70 62s70-22 70-62c0-34-24-62-50-78 2-32-4-62-20-62Z" fill="#fff3e2"/>
+<circle cx="158" cy="160" r="14" fill="#33221a"/><circle cx="242" cy="160" r="14" fill="#33221a"/><circle cx="163" cy="155" r="4.500" fill="#fff"/><circle cx="247" cy="155" r="4.500" fill="#fff"/>
+<path d="M178 186q22-14 44 0c4 14-14 26-22 26s-26-12-22-26Z" fill="#33221a"/><path d="M184 232q16 40 32 0Z" fill="#ff7b8a"/><path d="M200 210v14m0 0q-16 20-36 4m36-4q16 20 36 4" fill="none" stroke="#33221a" stroke-width="6" stroke-linecap="round"/>
+<path d="M134 272q66 34 132 0" fill="none" stroke="#e2473c" stroke-width="20" stroke-linecap="round"/><circle cx="200" cy="300" r="15" fill="#ffc93c" stroke="#d99a1a" stroke-width="4"/>`;
+if(require.main===module)(async()=>{const b=await require('playwright').chromium.launch(),p=await b.newPage({viewport:{width:400,height:400},deviceScaleFactor:2});await p.setContent(`<body style="margin:0"><svg width="400" height="400" viewBox="0 0 400 400">${exports.dog}</svg>`);await p.screenshot({path:'boni.png'});await b.close()})()
