@@ -4,7 +4,7 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 4;
+var VERSION = 5;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
