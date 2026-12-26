@@ -3180,8 +3180,9 @@ async function metaWrite(db,path,doc){
 function metaPut(){usageSync();if(window.Sync)Sync.touch();if(window.Private&&!KIOSK&&Private.names(META.students))setTimeout(nameSweep,300);META.updated=Date.now();L.put('meta',META);if(DB&&PRIV){if(metaPend&&(metaPend.db!==DB||metaPend.path!==PRIV))metaFlush();metaPend={db:DB,path:PRIV};clearTimeout(metaT);metaT=setTimeout(metaFlush,1200)}}
 addEventListener('pagehide',()=>{if(metaPend)metaFlush()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&metaPend)metaFlush()});
 function addLog(l){logs.set(l.id,l);L.put('log',l);if(window.Sync)Sync.touch()}
+let syncN=0,syncW=0;
 async function syncAll(db){
- DB=db;setSync(navigator.onLine===false?'off':'busy');
+ DB=db;clearTimeout(syncW);syncW=0;setSync(navigator.onLine===false?'off':'busy');
  if(!PRIV){if(view==='home')renderHome();return}
  try{localStorage.setItem('mk_path',PRIV)}catch(e){}
  for(const [id,g] of [...games])if(g._sp&&g._sp!==PRIV)games.delete(id);
@@ -3192,13 +3193,14 @@ async function syncAll(db){
   (snap.docs||[]).forEach(d=>{const g=Private.show(clone(d.data()));if(g&&g.id&&g.type)R.set(g.id,g)});
   for(const [id,r] of R){const c=games.get(id);if(!c||(r.updated||0)>=(c.updated||0)){r._sp=PRIV;games.set(id,r);L.put('g',r)}}
   for(const [id,c] of [...games]){if(!R.has(id)){if(c._sp===PRIV){if(!cached){games.delete(id);L.del('g',id)}}else dbPut(c)}else if((R.get(id).updated||0)<(c.updated||0))dbPut(c)}
- }catch(e){}
+ }catch(e){left.failed=1}
  try{const m=await race(db.doc(PRIV+'/lists/meta/main').get());if(m.exists){const r=clone(m.data());if(Private.keys.some(k=>r[k]&&Object.keys(r[k]).length)||(r.shortcuts||[]).some(x=>!Private.general(x))){left.people=1;await unshardMeta(db,PRIV,r);personalMerge({...personalOf(r)},(r.updated||0)>(META.updated||0))}
   if((r.updated||0)>(META.updated||0)){await unshardMeta(db,PRIV,r);META={...META,...Private.meta(r),shortcuts:[...(r.shortcuts||[]).filter(Private.general),...(META.shortcuts||[]).filter(x=>!Private.general(x))],id:'main'};L.put('meta',META)}else if((META.updated||0)>(r.updated||0))metaPut()}else if(META.updated)metaPut()}catch(e){left.failed=1}
  try{left.media=await syncMedia(db)}catch(e){left.failed=1}
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){left.logs=(left.logs||0)+1;if(!logs.has(r.id)){logs.set(r.id,r);L.put('log',r)}}})}catch(e){left.failed=1}
  await moveHome(db,left);nameSweep();
- setSync(navigator.onLine===false?'off':'ok');
+ setSync(navigator.onLine===false?'off':left.failed?'err':'ok');
+ if(!left.failed)syncN=0;else if(navigator.onLine!==false)syncW=setTimeout(()=>{syncW=0;if(DB&&PRIV)syncAll(DB)},waitFor(syncN++));
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
 let loginAttempt=0,loginAuthResolve=null;
@@ -3267,7 +3269,7 @@ function syncStart(){if(!window.Sync||!AUTH||KIOSK||EMBED||META.owner!==AUTH.uid
   names:()=>{for(const [id,g] of [...games]){const x=Private.show(g);if(JSON.stringify(x)!==JSON.stringify(g)){games.set(id,x);L.put('g',x)}}},
   bytes:(n,full)=>{if(META.bytes!==n){META.bytes=n;L.put('meta',META);usageSync()}syncFull=full},
   state:()=>{const e=$('#sync-line');if(e)e.textContent=syncLine()},redraw:syncDraw}).catch(()=>{})}
-const syncLine=()=>!window.Sync||!Sync.on()?'':syncFull?'חלק מהקבצים נשמרים רק במכשיר הזה, כי המקום בחשבון התמלא.':{ok:'הכול שמור בחשבון.',busy:'שומרים בחשבון…',off:'אין חיבור לאינטרנט. מה שעוד לא נשמר יעלה כשהחיבור יחזור.',fail:'עוד לא הכול נשמר בחשבון. ננסה שוב לבד.'}[Sync.state()]||'';
+const syncLine=()=>SYNC==='err'?'העבודה שמורה במכשיר הזה. ננסה שוב להעלות אותה\u00a0לחשבון.':!window.Sync||!Sync.on()?'':syncFull?'חלק מהקבצים נשמרים רק במכשיר הזה, כי המקום בחשבון התמלא.':{ok:'הכול שמור בחשבון.',busy:'שומרים בחשבון…',off:'אין חיבור לאינטרנט. מה שעוד לא נשמר יעלה כשהחיבור יחזור.',fail:'עוד לא הכול נשמר בחשבון. ננסה שוב לבד.'}[Sync.state()]||'';
 /* a quiet refresh: never over an open window or a game */
 function syncDraw(){const free=$('#modal').hidden,typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');if(free&&!typing){if(view==='home')renderHome();if(view==='aac'){if(aacScope!=='general'&&!(META.students||[]).includes(aacScope))aacScope='general';renderBoard()}}
  else if(!free&&!typing&&$('#modal .setsheet')&&setTabK==='stu'&&stuEdit===null)settingsModal()}
@@ -3541,16 +3543,21 @@ function isAdmin(){return isAdminU(AUTH)}
 function canCreate(){if(!window.FBX)return true;return isAdmin()||MEMBER==='approved'}
 /* the agreement to the terms comes before anything is written. A game that opens inside a slide or for a pupil is never stopped by it */
 function legalFirst(F,u){return !window.SiteLegal||EMBED||KIOSK||/^#play-/.test(location.hash)?Promise.resolve(true):SiteLegal.check(F,u,logout)}
+/* never all at the same moment: when the server is full, every device waits a little longer each time, and a different while */
+const waitFor=n=>Math.min(900000,30000*2**n)*(.7+Math.random()*.6);
+let memberN=0,memberW=0;function memberAgain(F,u){clearTimeout(memberW);memberW=setTimeout(()=>{if(AUTH?.uid===u.uid)memberCheck(F,u).then(ok=>{if(ok&&!syncW&&SYNC!=='ok'&&SYNC!=='busy'&&localCacheReady)syncAll(F.db)}).catch(()=>{})},waitFor(memberN++))}
 async function memberCheck(F,u){
  const adm=isAdminU(u),p='members/'+u.uid,now=Date.now();let m=null,read=false;
  if(location.hash==='#admin'&&adm)setTimeout(()=>navigateSite('admin',{history:false}),200);
  try{const r=await race(F.db.doc(p).getFresh());m=r.exists?r.data():null;read=true}catch(e){try{const r=await race(F.db.doc(p).get());m=r.exists?r.data():null;read=true}catch(e2){}}
- if(AUTH?.uid!==u.uid)return false;if(!read){MEMBER=adm?'approved':'checking';refreshGate();renderAcct();toast('בדיקת הרשאות החשבון לא הושלמה. נסו לרענן כשהחיבור יחזור.');return adm}
+ if(AUTH?.uid!==u.uid)return false;if(!read){/* the server did not answer. Whoever was already approved on this device goes on working here, and the account is tried again by itself */
+  let was=false;try{was=localStorage.getItem('mk_ok')===u.uid}catch(e){}if(was&&!adm){MEMBER='approved';refreshGate();renderAcct();memberAgain(F,u);return true}
+  MEMBER=adm?'approved':'checking';refreshGate();renderAcct();if(!adm)memberAgain(F,u);toast('בדיקת הרשאות החשבון לא הושלמה. נסו לרענן כשהחיבור יחזור.');return adm}
  const base={email:u.email||'',name:u.displayName||'',photo:u.photoURL||'',lastSeen:now};
  if(!m){m={uid:u.uid,...base,status:adm?'approved':'pending',created:now};try{await race(F.db.doc(p).set(m));if(!adm)notifyAdmin(m)}catch(e){}}
  else{try{await race(F.db.doc(p).merge(base))}catch(e){}}
  if(window.SiteLegal&&SiteLegal.ok(u.uid)&&m.terms?.v!==SiteLegal.V)F.db.doc(p).merge({terms:{v:SiteLegal.V,at:now}}).catch(()=>{});
- if(AUTH?.uid!==u.uid)return false;MEMBER=adm?'approved':(m.status||'pending');refreshGate();renderAcct();if(typeof view!=='undefined'&&view==='home')renderHome();
+ if(AUTH?.uid!==u.uid)return false;MEMBER=adm?'approved':(m.status||'pending');try{MEMBER==='approved'?localStorage.setItem('mk_ok',u.uid):localStorage.removeItem('mk_ok')}catch(e){}refreshGate();renderAcct();if(typeof view!=='undefined'&&view==='home')renderHome();
  if(MEMBER==='pending'&&!sessionStorage.getItem('mk_pend')){try{sessionStorage.setItem('mk_pend','1')}catch(e){}setTimeout(needAccess,600)}
  return MEMBER==='approved'}
 function fbDoneModal(f){const first=(f.name||'').split(' ')[0],kind=f.type==='bug'?'התקלה':'הבקשה';
@@ -3879,7 +3886,7 @@ let SYNC='idle',SYNCT=0,LOGGING=false;
 const avHTML=(cls='av')=>{const nm=(ME&&ME.name)||'';return ME&&ME.photo?`<img class="${cls} pic" src="${esc(ME.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${cls}',textContent:'${esc((nm.trim()[0]||'✓').replace(/'/g,''))}'}))">`:`<span class="${cls}">${esc(nm.trim()[0]||'✓')}</span>`};
 const firstName=()=>((ME&&ME.name)||'').trim().split(/\s+/)[0]||'';
 function ago(t){if(!t)return'';const s=(Date.now()-t)/1000;if(s<45)return'עכשיו';if(s<3600)return`לפני ${Math.round(s/60)} דק׳`;if(s<86400)return`לפני ${Math.round(s/3600)} שע׳`;return new Date(t).toLocaleDateString('he-IL')}
-function setSync(st){SYNC=st;if(st==='ok')SYNCT=Date.now();renderAcct()}
+function setSync(st){if(st==='ok'&&syncW)st='err';/* another try is still ahead */SYNC=st;if(st==='ok')SYNCT=Date.now();renderAcct()}
 function renderAcct(){
  document.documentElement.classList.toggle('signed',!!AUTH);
  const a=$('#acct');if(!a)return;

@@ -62,6 +62,26 @@ if(!on())return;H.classList.add('app');
 const m=document.querySelector('meta[name=viewport]');if(m&&!/user-scalable/.test(m.content))m.content+=',maximum-scale=1,user-scalable=no';
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})})();
+/* guard */
+/* While a window or a menu is open, what is behind it rests: it cannot be pressed, does not light up under the mouse and does not scroll.
+   A press outside only closes. In the bar at the top only the buttons that open a window stay alive, so it is one press to go from one window to another */
+const GUARD=(()=>{
+ let shield=null,held=[],end=0;const menus=new Map(),calm=e=>e.preventDefault();
+ const mk=z=>{const v=document.createElement('i');v.className='gveil';v.setAttribute('aria-hidden','true');v.style.zIndex=z;v.addEventListener('wheel',calm,{passive:false});v.addEventListener('touchmove',calm,{passive:false});return v};
+ /* the last press is still on its way when the window closes: the shield waits for it */
+ const off=v=>setTimeout(()=>v.remove(),160);
+ const page=(on,all,press)=>{clearTimeout(end);
+  if(!on){end=setTimeout(()=>{held.forEach(e=>e.inert=false);held=[];if(shield){shield.remove();shield=null}},160);return}
+  held.forEach(e=>e.inert=false);held=[...document.querySelectorAll('.top :is(a,button),.low button')].filter(e=>!e.inert&&(all||!e.hasAttribute('popovertarget')));held.forEach(e=>e.inert=true);
+  if(!shield)document.body.append(shield=mk(19));shield.style.zIndex=all?21:19;shield.onclick=press||null};
+ const lay=()=>{for(const m of document.querySelectorAll('.mnu:not([hidden],[popover]),.mnu[popover]:popover-open,#bo')){if(menus.has(m))continue;const v=mk(getComputedStyle(m).zIndex);m.before(v);
+   const gone=()=>m.isConnected&&!m.hidden&&m.id!=''&&(!m.popover||m.matches(':popover-open'))||m.isConnected&&!m.hidden&&!m.id&&m.classList.contains('mnu'),w=new MutationObserver(()=>{if(gone()&&v.nextElementSibling==m)return;w.disconnect();menus.delete(m);off(v);if(gone())setTimeout(lay)});
+   menus.set(m,v);w.observe(m,{attributes:true,attributeFilter:['hidden','id','class']});w.observe(m.parentNode,{childList:true})}};
+ for(const k of['click','keyup'])addEventListener(k,()=>setTimeout(lay),true);
+ /* behind a full window the page keeps its place and its width, and does not scroll */
+ const lock=()=>document.documentElement.classList.toggle('glock',!!document.querySelector('dialog[open]'));
+ const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);lock()};addEventListener('close',()=>setTimeout(lock),true);
+ return{page,lay}})();
 /* data */
 /* between the pages and what is really saved. The account, the storage and the sync are in core.html (window.CORE). Here every saved thing gets the shape the pages know, and goes back.
    CORE tells when something changed (also from another device), and then only what is on the screen is drawn again */
@@ -3125,11 +3145,11 @@ function startShell(){const $=q=>document.querySelector(q),A=A11y,say=t=>{const 
  /* a window opens from the button that called it, and stays whole on the screen. On a phone it comes up from the bottom */
  let from=null;const place=(p,b)=>{if(!p.matches(':popover-open'))return;const W=innerWidth/AZ,H=innerHeight/AZ,foot=A.S.scan?92:0,s=p.style;p.classList.toggle('sheet',W<641&&p.id!='tk');if(W<641&&p.id!='tk'){s.left=s.top='';s.setProperty('--mh',H-foot-70+'px');s.setProperty('--ft',foot+'px');return}
   const r=b?.isConnected?b.box():{x:W/2,width:0,y:20,bottom:80,top:80,height:0},w=p.offsetWidth,mid=r.x+r.width/2;s.setProperty('--ft','0px');
-  if(p.id=='hp'){const l=mid<W/2;s.left=(l?16:W-w-16-sb())+'px';s.setProperty('--mh',H-foot-120+'px');s.top=Math.max(12,r.y-14-p.offsetHeight)+'px';return}
+  if(p.id=='hp'){const l=mid<W/2;s.left=(l?16:W-w-16-sb())+'px';s.setProperty('--mh',H-foot-120+'px');s.top=Math.max(12,r.y-14-p.offsetHeight)+'px';s.setProperty('--ox',mid-(l?16:W-w-16-sb())+'px');return}
   const x=p.id=='mn'?(W-w)/2:mid-w/2,l=Math.max(14,Math.min(x,W-w-14-sb()));s.left=l+'px';const t=p.id=='tk'?(r.y+r.height+16+p.offsetHeight>H-foot?Math.max(12,r.y-8-p.offsetHeight):r.y+r.height+8):Math.max(r.y+r.height,70)+14;s.top=t+'px';s.setProperty('--mh',H-t-foot-14+'px');s.setProperty('--ox',mid-l+'px')};
  const sb=()=>{const f=$('#home:not([hidden]) iframe');try{return f?f.contentWindow.innerWidth-f.contentDocument.documentElement.clientWidth:0}catch{return 0}};
  document.addEventListener('click',e=>{const b=e.target.closest('[popovertarget]');if(b)from=b;if(e.target.closest('.px'))shut()},true);
- pops.forEach(p=>{p.addEventListener('beforetoggle',e=>{if(e.newState=='open'){DRAW[p.id]?.()}});p.addEventListener('toggle',e=>{const on=e.newState=='open';if(p.id=='mn')requestAnimationFrame(()=>navM());document.querySelectorAll(`[popovertarget=${p.id}]`).forEach(b=>{b.setAttribute('aria-expanded',on);b.classList.toggle('open',on)});if(on){place(p,from);p._b=from;p.classList.add('opn');if(p.id=='axw')axSeg(0)}else{p.classList.remove('opn');if(p.id=='tk')document.body.append(p)}});
+ pops.forEach(p=>{p.addEventListener('beforetoggle',e=>{if(e.newState=='open'){DRAW[p.id]?.();if(p.id!='tk'&&!document.querySelector('dialog[open]'))GUARD.page(true)}});p.addEventListener('toggle',e=>{const on=e.newState=='open';if(p.id=='mn')requestAnimationFrame(()=>navM());document.querySelectorAll(`[popovertarget=${p.id}]`).forEach(b=>{b.setAttribute('aria-expanded',on);b.classList.toggle('open',on)});if(on){place(p,from);p._b=from;p.querySelectorAll('.ql button,section:not([hidden]) .ao').forEach((b,i)=>b.style.setProperty('--n',i));void p.offsetWidth;p.classList.add('opn','arr');clearTimeout(p._ar);p._ar=setTimeout(()=>p.classList.remove('arr'),1000);if(p.id=='axw')axSeg(0)}else{p.classList.remove('opn','arr');if(!pops.some(x=>x.matches(':popover-open')))GUARD.page(false);if(p.id=='tk')document.body.append(p)}});
   new ResizeObserver(()=>place(p,p._b)).observe(p)});addEventListener('resize',()=>pops.forEach(p=>place(p,p._b)));
 
  /* ---------- my words: a small board that is always there ---------- */
@@ -3204,7 +3224,7 @@ function startShell(){const $=q=>document.querySelector(q),A=A11y,say=t=>{const 
  /* ---------- home lives in a frame of its own, and its buttons lead here ---------- */
  const hm=document.createElement('iframe');hm.title='דף הבית';hm.allow='autoplay';hm.src='h/index.html';$('#home').append(hm);const axTell=()=>hm.contentWindow?.postMessage({axset:{...A.S}},'*');hm.addEventListener('load',axTell);A.on(axTell);addEventListener('message',e=>{const o=e.source==hm.contentWindow&&e.data&&e.data.fromHome;if(!o)return;if(o.shut)shut();if(o.home)SITE.home(o.home)});const TP={'פירות וירקות':'b-mem','חיות בחווה':'b-sounds','אות ראשונה':'b-letters','סופרים עד עשר':'b-count'},BDH={'איך אני מרגיש':'emotions','ארוחת עשר':'snack','משחקים בחצר':'recess'},SL={'סדר היום':'מפגש בוקר','מזג האוויר':'מפגש בוקר','שיר הבוקר':'מפגש בוקר'};
  const kindW=k=>{const l=TPL.filter(t=>t.k==k).slice(0,3),look=$('#look');look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${world(k)}<div class="db"><h2 id="lt">${NAME[k]}</h2><p>${l.length?'משחקים עכשיו, או מתחילים ממשחק מוכן':''}</p><ul class="kl">${l.map(tcard).join('')}</ul><div class="bt"><button class="go" data-play="${l[0]?.id||''}" data-n="${NAME[k]}">${playIcon}לשחק</button><button class="go wt" style="background:#eef4fb" data-wz="type" data-v="${k}">${addIc}ליצור משחק כזה</button><button class="lk" data-kind="${k}">${ic('tpl')}כל התבניות</button></div></div>`;look.showModal();look.scrollTop=0;const s=look.querySelector('.sn');s._on=true;play(s);watch(look.querySelector('.kl'));wake()};
- SITE={help(){shut();hk='bug';from=$('#hb');$('#hp').showPopover()},signIn:()=>LV.login(),inn(t){shut();$('#ac').showPopover();say(t)},gate:LV.gate,acct:acc,report:c=>openRep(c),shut,go:goTo,kindW,playG,playB,playD,say,wake,info:'',home(o){shut();
+ window.HOMEVEIL=(on,f)=>GUARD.page(on,true,f);SITE={help(){shut();hk='bug';from=$('#hb');$('#hp').showPopover()},signIn:()=>LV.login(),inn(t){shut();$('#ac').showPopover();say(t)},gate:LV.gate,acct:acc,report:c=>openRep(c),shut,go:goTo,kindW,playG,playB,playD,say,wake,info:'',home(o){shut();
   if(o.g!=null)return kindW(o.g);if(o.open=='lessons')return fresh('lessons');if(o.open){const p=o.open=='people'?'community':o.open=='looks'?'':o.open;if(!p){from=$('.ta');return $('#axw').showPopover()}if(o.all&&p=='games'){goTo(p);return setTimeout(()=>$('#types').scrollIntoView({behavior:'instant'}),50)}return goTo(p)}
   const t=o.go;if(TP[t])return openT(TP[t]);if(BDH[t])return openB(BDH[t]);if(t=='יום הולדת לילדי הכיתה'||SL[t]){const d=SL[t]?DECKS[0]:DECKS.find(x=>x.n.startsWith('יום הולדת')),i=Math.max(0,DTY[d.id].indexOf({'מזג האוויר':'outside','שיר הבוקר':'music','סדר היום':'day'}[t]));return openS(d,undefined,{},i)}if(t=='חמש דקות לסיום'){TM.set(300);return goTo('timer')}
   if(t=='יצירת קשר'){hk='other';from=$('#hb');return $('#hp').showPopover()}SITE.info=t;goTo('info')},
