@@ -3296,7 +3296,7 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
    len: the length that is written on the picture, at: step of the making window -> the number of the scene in tools/film/<area>/tl.js that explains it ('ed' = the editor, '*' = every other step).
    filmB(area) = the film inside a page, in place of a card. howB(area) = the small button that opens the same film in a window, from any place.
    Both give nothing while an area has no line here, so they can already wait in the pages */
-const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:2,len:'2:11',at:{k0:7,m:9,g:11,l:12,f:13,ed:17,'*':8}},
+const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:3,len:'2:11',at:{k0:7,m:9,g:11,l:12,f:13,ed:17,'*':8}},
  timer:{n:'איך עובד הטיימר',f:'timer',v:1,len:'1:56'},
  community:{n:'איך עובד אזור הקהילה',f:'community',v:1,len:'1:55',at:{1:12,2:13,3:14,'*':11}}};
 const HOWA={templates:'games'},howOf=()=>{const k=location.hash.slice(1).split('/')[0],a=HOWA[k]||k;return HOWF[a]?a:''};
