@@ -1,0 +1,32 @@
+// all the real screens of the presentations film: node sh.js part
+const {start}=require('./gw'),fs=require('fs'),W=process.argv[2],O='/tmp/w/gv/st/';const RC={},DP=+(process.env.DP||2.5);
+const LATE='cdefg';
+(async()=>{const x=await start({hash:'slides',dpr:DP,db0:JSON.parse(fs.readFileSync(LATE.includes(W)?'Dn.json':'Ds.json')),kv:LATE.includes(W)&&JSON.parse(fs.readFileSync('Dkv.json'))}),{p,cl}=x;
+await p.context().route('**/_blob/**',r=>r.fulfill({contentType:'image/png',body:fs.readFileSync('/tmp/w/gv/a/'+(r.request().url().match(/kid\d/)||['kid4'])[0]+'.png')}));
+await p.addStyleTag({content:':focus,:focus-visible{outline:0!important}#hb,#ht{display:none!important}'});
+const rects=()=>p.evaluate(()=>[...document.querySelectorAll('button,[role=tab],[role=switch],input,iframe,.card,.wz-fr,.dw-gap,#mkr,#tray,.mnu')].filter(b=>b.offsetWidth&&getComputedStyle(b).visibility!='hidden').map(b=>{const r=b.getBoundingClientRect();const n=b.tagName=='IFRAME'?'IFRAME':b.id=='tray'?'TRAY':b.id=='mkr'?'MKR':b.matches('.mnu')?'MENU':b.className=='dw-gap'?'GAP':b.matches('.wz-fr')?'FR':b.textContent.trim()||b.getAttribute('aria-label')||b.value||'-';return[n.replace(/\s+/g,' ').slice(0,24),...[r.x,r.y,r.width,r.height].map(v=>+v.toFixed(1))]}));
+const shot=async(n,o={})=>{await p.mouse.move(...(o.at||[2,2]));delete o.at;await p.waitForTimeout(250);await p.screenshot({path:O+n+'.jpg',type:'jpeg',quality:92,...o});RC[n]=(await rects()).filter(r=>o.fullPage||r[2]<810&&r[2]+r[4]>0)};
+const dl=async(s,w=900)=>{const r=await p.evaluate(s=>{const e=[...document.querySelectorAll(s)].filter(b=>b.offsetWidth)[0];if(e)e.click();return !!e},s);if(!r)console.log('no',s);await p.waitForTimeout(w)};
+const tp=async(re,w=900)=>{const r=await p.evaluate(re=>{const e=[...document.querySelectorAll('button,[role=tab],[role=button]')].filter(b=>b.offsetWidth).filter(b=>new RegExp(re).test(b.textContent.trim()||b.getAttribute('aria-label')||'')).at(-1);if(e)e.click();return !!e},re);if(!r)console.log('no',re);await p.waitForTimeout(w)};
+const blur=()=>p.evaluate(()=>document.activeElement.blur()),esc=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(700)};
+const menu=async()=>{await dl('[data-mm]',700);await blur()};
+await p.waitForTimeout(W=='c'?7000:1200);
+if(W=='a'){await p.evaluate(()=>{const P=DD.SMP.kidsin.people;[1,3,2,0,-1,5].forEach((k,i)=>{if(k>=0)P[i].e='/_blob/kid'+k+'x'})});
+ await cl('^מצגת חדשה',1500);await shot('n1');await cl('^מפגש בוקר',2500);await shot('b0');
+ for(const [n,k] of [['farm','b1'],['sand','b2'],['class','b3']]){await dl(`[data-z=th][data-v=${n}]`,2200);await p.evaluate(()=>{document.querySelector('#dw .wz-bd').scrollTop=0});await shot(k)}
+ await cl('^הבא',2000);await shot('g0');const i=p.locator('#dw input[data-p=sub]');await i.fill('');await p.waitForTimeout(900);await blur();await shot('g1');await i.fill('כיתה א׳');await p.waitForTimeout(1500);await blur();await shot('g2');
+ await dl('[data-z=sl][data-n="4"]',2500);await shot('k0');await dl('[data-p="people.4.e"]',1300);await shot('k1');
+ await tp('האחסון שלי');await shot('k2');const f=await p.$$('input[type=file]');await blur();await f[0].setInputFiles('/tmp/w/gv/a/kid4.png');await p.waitForTimeout(3000);await shot('k3');
+ await tp('בלי שם|kid4',1500);await shot('k4');await tp('^שמירה$|^לבחור|^בחירה',1800);await shot('k5');
+ if(process.argv[3]!='1'){await shot('k6',{at:[314,542]});
+ await dl('.dw-ix[data-at="4"]',1500);await shot('p0');await p.evaluate(()=>{const b=document.querySelectorAll('[data-z=pc]')[3];b.click()});await p.waitForTimeout(1200);await shot('p1');await tp('^משחק שלי',1500);await shot('p2');
+ await dl('[data-z=pg]',2500);await shot('p3');await dl('[data-z=sl][data-n="0"]',1200);await dl('[data-z=go][data-v="3"]',1800);await shot('f0');await p.locator('#dw input[data-p=n]').fill('הבוקר של כיתה א׳');await p.waitForTimeout(400);await blur();await shot('f1');
+ await dl('[data-z=save]',500);await shot('s0');await p.waitForTimeout(4500);await shot('s1');await p.waitForTimeout(2500);fs.writeFileSync('Dn.json',JSON.stringify([...x.D]));fs.writeFileSync('Dkv.json',JSON.stringify(await p.evaluate(()=>new Promise(k=>{const q=indexedDB.open('gesher-private');q.onsuccess=()=>{const r=q.result.transaction('kv').objectStore('kv').getAll();r.onsuccess=()=>k(r.result)}}))))}}
+if(W=='b'){await p.evaluate(()=>document.querySelector('#mkr').scrollIntoView());await p.waitForTimeout(1200);await shot('y0');for(const i of [0,2,4]){await p.evaluate(i=>document.querySelectorAll('#typ .card')[i].click(),i);await p.waitForTimeout(1300);await shot('y'+(i/2+1))}await tp('^להציג',2500);await shot('y4')}
+if(W=='B'){const k=+process.argv[3];await p.evaluate(()=>document.querySelector('#mkr').scrollIntoView());await p.waitForTimeout(900);const off=await p.evaluate(()=>{const a=document.querySelector('#mkr').getBoundingClientRect(),b=document.querySelector('#tray').getBoundingClientRect();return[b.top-a.top,b.left,b.width]});console.log(off);
+ for(let i=0;i<=3;i++){if(i){await p.evaluate(i=>document.querySelectorAll('#typ .card')[[0,2,4][i-1]].click(),i);await p.waitForTimeout(1300)}await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(500);await p.evaluate(o=>{const m=document.querySelector('#mkr'),t=document.querySelector('#tray');m.style.position='relative';t.style.cssText+=`;position:absolute;margin:0;bottom:auto;top:${o[0]}px;left:${o[1]-m.getBoundingClientRect().left}px;width:${o[2]}px`},off);await shot('full'+i,{fullPage:true})}}
+if(W=='c'){await shot('s2');await menu();await shot('m0');await tp('^לשכפל',900);await shot('c0');await p.waitForTimeout(3500);await shot('c1')}
+if(W=='d'){await menu();await tp('^לשנות',3500);await shot('e0');await dl('#dw [data-z=sl][data-n="3"]',2500);await shot('e1');await tp('^הוספות|^הוספותהוספות',1500);await shot('e2');await tp('^🎒$',1500);await blur();await shot('e3')}
+if(W=='e'){await menu();await tp('^להדפיס',6500);await blur();await shot('q0');await esc();await menu();await tp('^לשתף',1300);await blur();await shot('q2')}
+if(W=='f'){await p.evaluate(()=>document.querySelector('#rd').scrollIntoView());await p.waitForTimeout(1500);await shot('a0');await tp('בוקר וסוף יום',1500);await shot('a1');await p.evaluate(()=>[...document.querySelectorAll('#sgr .card')][0].click());await p.waitForTimeout(3500);await blur();await shot('a2')}
+fs.writeFileSync(O+'rc-'+W+'.json',JSON.stringify(RC));console.log(W,x.errs);await x.b.close()})()

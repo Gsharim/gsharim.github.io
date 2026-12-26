@@ -4,6 +4,7 @@
    filmB(area) = the film inside a page, in place of a card. howB(area) = the small button that opens the same film in a window, from any place.
    Both give nothing while an area has no line here, so they can already wait in the pages */
 const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:3,len:'2:11',at:{k0:7,m:9,g:11,l:12,f:13,ed:17,'*':8}},
+ slides:{n:'איך עובד אזור המצגות',f:'slides',v:1,len:'2:17',at:{k0:7,b:8,s:9,p:11,f:12,ed:18,'*':7}},
  timer:{n:'איך עובד הטיימר',f:'timer',v:1,len:'1:56'},
  lessons:{n:'איך עובד אזור השיעורים',f:'lessons',v:1,len:'2:18',at:{k0:6,t:7,v:8,w:9,g:11,f:12,p:13,'*':6}},
  community:{n:'איך עובד אזור הקהילה',f:'community',v:1,len:'1:55',at:{1:12,2:13,3:14,'*':11}}};
