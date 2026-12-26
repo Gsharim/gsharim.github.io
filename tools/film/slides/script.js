@@ -1,0 +1,26 @@
+// [scene, he, en, ru, who] who=1: the presentation's own voice. "|" = where a new thing happens on the screen
+exports.L=[
+['girl','הילדה הזאת מחכה למפגש הבוקר.| הכי היא אוהבת ללחוץ בעצמה.| בואו ניצור מצגת שהיא משתתפת בה.','This girl can’t wait for the morning meeting.| What she loves most is pressing things herself.| Let’s make a presentation she takes part in.','Эта девочка ждёт утреннего круга.| Больше всего она любит нажимать сама.| Давайте создадим презентацию, в которой она участвует.'],
+['page','זה דף המצגות.| ויש בו שלוש דרכים להתחיל.','This is the presentations page.| It gives you three ways to start.','Это страница презентаций.| Начать здесь можно тремя способами.'],
+['w1','הראשונה, מצגת חדשה.| בונים אותה לבד, צעד אחרי צעד.','The first one, a new presentation.| You build it yourself, step by step.','Первый способ, новая презентация.| Вы собираете её сами, шаг за шагом.'],
+['w2','השנייה, מצגות מוכנות.| בוחרים נושא, והכול כבר בפנים.','The second, ready presentations.| You pick a topic, and it’s all there.','Второй способ, готовые презентации.| Вы выбираете тему, и всё уже внутри.'],
+['w3','והשלישית, למטה.| לוחצים על שקופיות, והן מצטרפות למצגת.','And the third is further down.| You press slides, and they join your presentation.','А третий способ, ниже.| Нажимаете на слайды, и они попадают в презентацию.'],
+['mine','ומה שכבר יצרתם| מחכה תמיד כאן, במצגות שלי.','And whatever you’ve made| is always waiting here, in My presentations.','А всё, что вы уже создали,| всегда ждёт вас здесь, в моих презентациях.'],
+['new','אז לוחצים על מצגת חדשה.| לפנינו ארבעה צעדים קצרים.','So, press New presentation.| There are four short steps.','Итак, нажимаем на новую презентацию.| Впереди четыре коротких шага.'],
+['topic','צעד ראשון, הנושא.| בוחרים מפגש בוקר, ומקבלים שש שקופיות מוכנות.','Step one, the topic.| We pick a morning meeting, and get six ready slides.','Первый шаг, тема.| Выбираем утренний круг и получаем шесть готовых слайдов.'],
+['bg','צעד שני, הרקע.| רקע אחד לכל השקופיות.| בחווה,| בחוף,| או בכיתה.','Step two, the background.| One background for all the slides.| A farm,| a beach,| or a classroom.','Второй шаг, фон.| Один фон для всех слайдов.| Ферма,| пляж| или класс.'],
+['slides','צעד שלישי, השקופיות.| משנים את המילים,| ורואים מיד איך זה נראה.','Step three, the slides.| Change the words,| and see how it looks right away.','Третий шаг, слайды.| Меняете слова| и сразу видите, как это выглядит.'],
+['kids','כאן שואלים מי הגיע היום,| ושמים תמונות של הילדים שלכם.| הנה נועה.','This one asks who’s here today,| and you add photos of your own children.| Here’s Noa.','Здесь спрашивают, кто сегодня пришёл,| и вы добавляете фотографии своих детей.| А вот и Ноа.'],
+['add','חסר משהו?| בין כל שתי שקופיות יש פלוס.| מוסיפים עוד שקופית,| או משחק שכבר יצרתם.','Something missing?| There’s a plus between every two slides.| Add another slide,| or a game you’ve already made.','Чего-то не хватает?| Между слайдами есть плюс.| Добавьте ещё один слайд| или игру, которую вы уже создали.'],
+['done','וצעד רביעי, נותנים שם,| ולוחצים להציג עכשיו.','And step four, give it a name,| and press Present now.','И четвёртый шаг, даём название| и нажимаем кнопку показать.'],
+['rain','בחוץ יורד גשם.| אז היא לוחצת על הגשם.','It’s raining outside.| So she presses the rain.','На улице идёт дождь.| И она нажимает на дождь.'],
+['rain','גשם','Rain','Дождь',1],
+['here','ועכשיו היא מוצאת את עצמה,| ומסמנת שהיא כאן.','And now she finds herself,| and shows that she’s here.','А теперь она находит себя| и отмечает, что она здесь.'],
+['here','נועה','Noa','Ноа',1],
+['saved','המצגת נשמרת לבד, במצגות שלי.| ובשלוש הנקודות| מחליטים מה לעשות איתה.','The presentation saves itself, in My presentations.| And with the three dots| you choose what to do with it.','Презентация сама сохраняется в моих презентациях.| А под тремя точками| вы решаете, что с ней делать.'],
+['edit','לשנות.| כאן פותחים כל שקופית,| ומוסיפים כיתוב, תמונה או סרטון.','Change.| This opens every slide,| and you can add text, a picture or a video.','Изменить.| Здесь открывается каждый слайд,| и можно добавить текст, картинку или видео.'],
+['copy','לשכפל.| עותק נוסף, לכיתה אחרת.','Duplicate.| Another copy, for another class.','Копировать.| Ещё одна копия, для другого класса.'],
+['send','אפשר גם להדפיס,| או לשתף עם מורים אחרים.','You can also print it,| or share it with other teachers.','Ещё её можно распечатать| или поделиться с другими учителями.'],
+['tpl','ואם אין זמן,| נכנסים למצגות המוכנות.| בוחרים נושא,| ומציגים מיד,| או מתאימים לכיתה שלכם.','And if you’re short on time,| go to the ready presentations.| Choose a topic,| and present right away,| or adapt it to your class.','А если времени нет,| откройте готовые презентации.| Выберите тему| и сразу показывайте,| или подстройте под свой класс.'],
+['end','מצגת חדשה,| מצגת מוכנה,| או שקופיות שבחרתם.| מאיפה מתחילים?','A new presentation,| a ready one,| or slides you’ve picked.| Where will you start?','Новая презентация,| готовая| или слайды, которые вы выбрали.| С чего начнёте?']];
+exports.say=(l,t)=>(t=t.replace(/\|/g,''),l=='en'?t.replace(/’/g,"'").replace(/Noa/g,'Noah').replace(/^Noah$/,'Noah!'):l=='ru'?t:t.replace(/נועה/g,'נוֹעָה').replace(/לשכפל/g,'לְשַכְפֵּל'));

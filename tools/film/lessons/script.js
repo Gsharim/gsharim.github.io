@@ -1,0 +1,26 @@
+// [scene, he, en, ru, who] who=1: the game's own voice. "|" = where a new thing happens on the screen
+exports.L=[
+['girl','הילדה הזאת אוהבת מנגו.| ומחר, כל הכיתה לומדת על פירות.| בואו נבנה להם שיעור.','This girl loves mango.| And tomorrow, the whole class is learning about fruit.| Let’s build them a lesson.','Эта девочка любит манго.| А завтра весь класс учит фрукты.| Давайте соберём для них урок.'],
+['page','זה דף השיעורים.| שיעור אחד מחבר הכול.| מצגת שמסבירה,| ומשחקים שמתרגלים.','This is the lessons page.| One lesson brings it all together.| Slides that explain,| and games that practise.','Это страница уроков.| Один урок соединяет всё.| Слайды, которые объясняют,| и игры, чтобы закрепить.'],
+['w1','אפשר להתחיל בשלוש דרכים.| הראשונה, נושא מוכן.| בוחרים תחום, ואז נושא.','There are three ways to start.| The first, a ready topic.| Pick an area, and then a topic.','Начать можно тремя способами.| Первый, готовая тема.| Выбираем раздел, а потом тему.'],
+['w2','השנייה, נושא שלכם.| כותבים על מה השיעור.','The second, your own topic.| Just write what the lesson is about.','Второй, ваша собственная тема.| Просто напишите, о чём урок.'],
+['w3','והשלישית, לשלב.| עד שלושה נושאים, בשיעור אחד.','And the third, combine.| Up to three topics, in one lesson.','И третий, объединить.| До трёх тем в одном уроке.'],
+['new','לוחצים על שיעור חדש.| ועונים על כמה שאלות קצרות.','Press New lesson,| and answer a few short questions.','Нажимаем на новый урок| и отвечаем на несколько коротких вопросов.'],
+['topic','על מה השיעור?| אנחנו בוחרים פירות.','What is the lesson about?| We pick fruit.','О чём урок?| Мы выбираем фрукты.'],
+['time','כמה זמן יש לנו?| ארבעים וחמש דקות,| או רק עשרים.| השיעור מתאים את עצמו.','How much time do we have?| Forty-five minutes,| or just twenty.| The lesson adjusts itself.','Сколько у нас времени?| Сорок пять минут| или всего двадцать.| Урок подстроится сам.'],
+['kids','הילדים כבר קוראים?| עוד לא,| קוראים מילים,| או גם משפטים.','Can the children read yet?| Not yet,| single words,| or full sentences.','Дети уже читают?| Ещё нет,| отдельные слова| или целые предложения.'],
+['words','אילו מילים לומדים?| מסמנים מה שרוצים,| ומוסיפים מילה משלכם.| מנגו, והתמונה כבר כאן.','Which words are we learning?| Mark the ones you want,| and add a word of your own.| Mango, and the picture is already here.','Какие слова учим?| Отмечаем нужные| и добавляем своё слово.| Манго, и картинка уже здесь.'],
+['live','ובצד, השיעור נבנה מול העיניים.| והמנגו כבר בפנים.','And on the side, you can see the lesson being built.| Mango is already in it.','А сбоку видно, как собирается урок.| Манго уже внутри.'],
+['games','מה יהיה בשיעור?| שקופיות ומשחקים,| או רק אחד מהם.| ובוחרים אילו משחקים.','What will be in the lesson?| Slides and games,| or just one of them.| And you choose which games.','Что будет в уроке?| Слайды и игры| или что-то одно.| И вы выбираете, какие игры.'],
+['ready','והשיעור מוכן.| פותחים,| לומדים,| מתרגלים,| ומסיימים.','And the lesson is ready.| Open,| learn,| practise,| and finish.','И урок готов.| Начинаем,| учим,| тренируемся| и завершаем.'],
+['fix','ועדיין אפשר לשנות כל חלק.| להחליף משחק.','And you can still change every part.| Swap a game.','И каждую часть ещё можно изменить.| Заменить игру.'],
+['move','להזיז אותו קדימה.','Move it earlier.','Передвинуть её вперёд.'],
+['add','להוסיף עוד שקופית.','Add another slide.','Добавить ещё один слайд.'],
+['del','או להסיר.| ואם טעיתם, מחזירים.','Or remove one.| And if it was a mistake, bring it back.','Или убрать.| А если ошиблись, вернуть обратно.'],
+['show','לוחצים להציג.| שקופית אחרי שקופית,| והמשחק מגיע בדיוק במקום.','Press Show.| Slide after slide,| and the game comes in just the right place.','Нажимаем на показ.| Слайд за слайдом,| и игра появляется как раз вовремя.'],
+['play','היא הופכת קלף,| ועוד קלף.','She turns over a card,| and another one.','Она открывает карточку| и ещё одну.'],
+['play','מנגו!','Mango!','Манго!',1],
+['saved','השיעור נשמר, בשיעורים שלי.| ובשלוש הנקודות| מחליטים מה לעשות איתו.','The lesson is saved, in My lessons.| And with the three dots| you choose what to do with it.','Урок сохраняется в моих уроках.| А под тремя точками| вы решаете, что с ним делать.'],
+['edit','פותחים שוב, ומשנים.| משכפלים, לקבוצה אחרת.| מדפיסים.| או משתפים עם מורים אחרים.','Change it again.| Duplicate it, for another group.| Print it.| Or share it with other teachers.','Снова изменить.| Скопировать, для другой группы.| Распечатать.| Или поделиться с другими учителями.'],
+['end','נושא מוכן,| נושא שלכם,| או כמה נושאים יחד.| על מה השיעור הבא?','A ready topic,| your own topic,| or a few topics together.| What’s your next lesson about?','Готовая тема,| ваша тема| или несколько тем вместе.| О чём будет следующий урок?']];
+exports.say=(l,t)=>(t=t.replace(/\|/g,''),l=='en'?t.replace(/’/g,"'"):l=='he'?t.replace(/מסמנים/g,'מְסַמְּנִים').replace('קלף, ועוד קלף','קְלָף, ועוד קְלָף').replace('הופכת','הוֹפֶכֶת').replace('על מה השיעור','על מה הַשיעור'):t);
