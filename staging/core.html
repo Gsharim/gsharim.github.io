@@ -11519,7 +11519,7 @@ if(SHELL){
  const changed=k=>{what.add(k);clearTimeout(wait);wait=setTimeout(()=>{const l=[...what];what.clear();for(const x of l)tell(x)},60)};
  const quiet=()=>changed('data');
  document.documentElement.classList.add('in-shell');welcomeShown=true;
- renderHome=renderPortal=renderFiles=renderProg=renderBoard=syncDraw=quiet;commRender=()=>changed('comm');drawAdmin=()=>changed('admin');admBadge=()=>changed('admin');
+ renderHome=renderPortal=renderFiles=renderProg=renderBoard=quiet;syncDraw=()=>{DK.names();quiet()};commRender=()=>changed('comm');drawAdmin=()=>changed('admin');admBadge=()=>changed('admin');
  renderAcct=()=>changed('acct');show=playBehind=linkWin=offKeepOpen=()=>{};navigateSite=setTab=()=>{};
  toast=(m,act)=>tell('say',{t:m,act:act?{t:act[0],f:act[1]}:null});
  loginModal=why=>tell('login',typeof why==='string'?why:'');needAccess=()=>tell('gate',CORE.me().state);
@@ -11543,6 +11543,8 @@ if(SHELL){
    this.l=[...m.values()]},
   keep(){const js=JSON.stringify(this.l);try{localStorage.setItem(DECKK,js)}catch(e){try{localStorage.setItem(DECKK,JSON.stringify(noPics(this.l)))}catch(x){}}
    const db=this.db;if(db)try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(js,DECKK);t.onerror=t.onabort=()=>tell('full')}catch(e){}},
+  /* the pupils came to this device after the decks: their names go back into the decks */
+  names(){let ch=false;(this.l||[]).forEach((d,i)=>{if(AUTH&&d._own&&d._own!==AUTH.uid)return;const s=Private.show(d);if(JSON.stringify(s)!==JSON.stringify(d)){this.l[i]=s;ch=true}});if(ch)this.keep()},
   path:()=>PRIV+'/lists/decks/',
   push(d){if(!AUTH||window.STAGING||!DB||!PRIV||d._own&&d._own!==AUTH.uid)return;const js=JSON.stringify(tidyD({id:d.id,name:d.name,theme:d.theme,style:d.style||null,kind:d.kind||null,slides:d.slides,updated:d.updated}));
    if(JSON.stringify(Private.deck(JSON.parse(js))).length>900000)return toast('המצגת גדולה מדי לשמירה בחשבון. היא נשמרת במחשב הזה.');DB.doc(this.path()+d.id).set({id:d.id,updated:d.updated||Date.now(),name:d.name||'',deck:js}).catch(cloudFail)},
@@ -11592,6 +11594,7 @@ if(SHELL){
   safe:u=>safeSrc(u),isSym,videoOf,
   async pic(blob,mx){return procImg(blob instanceof File?blob:new File([blob],'pic',{type:blob.type}),mx)},
   media:()=>lib().map(m=>({id:m.id,name:m.name||'',img:m.img,folder:m.folder||'כללי',created:m.created||0,video:!!videoOf(m.img)})),
+  shortcuts:()=>clone(META.shortcuts||[]),setShortcuts:l=>{META.shortcuts=clone(l);metaPut()},
   folders:mFolders,setFolders:l=>{META.mfolders=l;metaPut()},
   addMedia:(img,name,folder)=>addToLib(img,name,folder),
   setMedia:(id,o)=>{const m=MEDIA.get(id);if(m)mediaPut({...m,...o})},

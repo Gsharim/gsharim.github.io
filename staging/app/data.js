@@ -98,4 +98,4 @@ const DM={s:new Map,
  keep(){const now=new Set;for(const m of MYD){if(!m.id){m.id=RC.uid();delete m.raw}m.pv??=PV.of(m);now.add(m.id);const j=DM.js(m);if(DM.s.get(m.id)==j)continue;const d=RC.saveDeck(DM.out(m));m.updated=d.updated;DM.s.set(m.id,j);PV.put(m)}for(const id of[...DM.s.keys()])if(!now.has(id)){RC.dropDeck(id);DM.s.delete(id);PV.drop(id)}}};
 
 /* ---------- when something was saved, here or on another device: the lists that are on the screen follow ---------- */
-const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.()};
+const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();QK.fresh()};

@@ -18,8 +18,8 @@ if(m)try{history.replaceState(null,'','#'+m)}catch(e){}})();</script>
 <link rel="icon" type="image/svg+xml" href="logo.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="גשרים"><meta name="theme-color" content="#cfeaff">
 <link rel="preload" href="heebo-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=7641a401">
-<link rel="preload" href="app.js?v=7641a401" as="script">
+<link rel="stylesheet" href="app.css?v=df67ed74">
+<link rel="preload" href="app.js?v=df67ed74" as="script">
 <script>if(!window.MOVED){
 /* The first thing on the screen: the bridge of the logo builds itself while the site loads. It shows only when loading is really felt, and says so when something went wrong.
    Written for old browsers too, because it is what they get when the rest does not run */
@@ -52,7 +52,7 @@ window.BOOT={fail:function(k){if(done)return;slow.forEach(clearTimeout);fail(k==
 /* first the engine with the account and the saved things (core.html, hidden), and when what is saved here is ready, the pages */
 var H=document.documentElement,f=document.createElement('iframe'),t,went=0;f.id='core';f.title='גשרים';f.src='core.html?shell=1';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.setAttribute('popover','manual');
 function bad(k){if(!went){went=1;clearTimeout(t);BOOT.fail(k)}}
-function app(){if(went)return;went=1;clearTimeout(t);var s=document.createElement('script');s.src='app.js?v=7641a401';s.onerror=function(){BOOT.fail('net')};s.onload=function(){if(!window.APP_UP)BOOT.fail('old')};document.body.appendChild(s)}
+function app(){if(went)return;went=1;clearTimeout(t);var s=document.createElement('script');s.src='app.js?v=df67ed74';s.onerror=function(){BOOT.fail('net')};s.onload=function(){if(!window.APP_UP)BOOT.fail('old')};document.body.appendChild(s)}
 window.CORE_UP=function(C){window.CORE=C;C.ready.then(app)};f.onload=function(){if(!window.CORE)bad(navigator.onLine===false?'net':'old')};
 t=setTimeout(function(){bad('net')},45000);H.appendChild(f);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})})();</script>
