@@ -56,6 +56,7 @@
   - **קובצי הווידאו קיימים במקום אחד בלבד:** `staging/h/film/<f>-{he,en,ru}-{1080,720}.mp4`, וגם האתר החי מנגן אותם משם, כי אתר ב-GitHub Pages מוגבל ל-1GB. `promote.sh` מוחק אותם מ-`h/film/`. לכן סרטון שכבר באתר החי ומופק מחדש מקבל שם חדש (`f:'games2'`), והישן נמחק רק אחרי הפרסום. ליד הווידאו: `<f>.webp` ו-`<f>.js` (`window.FILM_<אזור>`, הזמנים והכתוביות, מ-`times.js <גרסה> <אזור>`).
   - הנגן הוא זה של דף הבית: `h/film.js` נותן `filmPlayer(box, T, name)` ונטען רק כשמתקרבים לסרטון. העיצוב שלו ב-`h/film.css`: מה שמעל "home page only" נכנס גם ל-`app.css`. המחלקות מתחילות ב-`f-`.
   - ההפקה: `tools/film/games/`, יחד עם `eng.js`, `kit.js`, `still.js`, `render.js`, `ev.js`, `jump.py` מ-`tools/film/`. `st.js` = מה שמשותף לכל הסצנות: מסך אמיתי שמחליף מצבים (`film`), אור על מקום אחד (`spot`), תווית בשפת הצופה (`chipEl`), המשחק החי בתוך האשף (`live`), מצלמה (`poses`, `on`). `shots.js` מצלם את המסכים, `seqg.js` מקליט את המשחק עצמו 60 פעמים בשנייה. ההקלטות: `/mnt/project-files/home-premium/games-film`.
+  - סרטון הלוחות: `tools/film/boards/`, אותו מבנה. `teddy.js` = הדובי (תמונה וצעצוע), `shots.js` = צילומי המסך (`z` כיתה לדוגמה, `a` יצירת הלוח, ואז השאר). ההקלטות: `/mnt/project-files/home-premium/boards-film`.
 
 ## מבנה (שמות חשובים בקוד)
 (מכאן והלאה, `index.html` ומסכי המשחקים, הלוחות והקהילה שמתוארים הם אלה של `core.html`.)
