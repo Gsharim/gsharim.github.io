@@ -1,0 +1,1 @@
+const {open}=require('./still'),fs=require('fs'),{tl}=require('./tl');(async()=>{const o={};for(const l of ['he','en','ru']){const {b,p}=await open(l,.25);o[l]={tl:tl(l),ev:await p.evaluate(()=>EV)};await b.close()}fs.writeFileSync('ev.json',JSON.stringify(o));console.log(o.he.ev.length)})()
