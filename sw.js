@@ -4,13 +4,14 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 3;
+var VERSION = 4;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
-var FIRST = ['./', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+/* the new pages, the engine with the account (core.html), the player of games and the player of presentations. The pictures around them are kept when they are first seen */
+var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/deck.html', 'm/th.webp', 'heebo-he.woff2', 'heebo-la.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -41,6 +42,13 @@ function fresh(e, key) {
     net.then(function (r) { clearTimeout(t); ok(r); }, function (err) {
       clearTimeout(t); saved.then(function (r) { if (r) ok(r); else no(err); }, no);
     });
+  });
+}
+/* the drawings and sounds of the pages: the saved copy at once, and a newer one is fetched quietly for the next time */
+function soon(e, key) {
+  return caches.open(PAGES).then(function (c) { return c.match(key); }).then(function (hit) {
+    var net = fetch(e.request).then(function (res) { if (res.ok && res.type === 'basic') return keep(PAGES, key, res).then(function () { return res; }); return res; });
+    if (!hit) return net; e.waitUntil(net.catch(function () {})); return hit;
   });
 }
 /* files that never change at their address */
@@ -74,7 +82,19 @@ function upic(e, url) {
 
 /* files that stay on this computer (private.js keeps them). Nothing here goes to the network. A video is read in pieces */
 var PRIVATE = 'gesher-private' + (TEST ? '-stg' : '');
-function own(id, range) {
+var AWAY = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#eef4f8"/><g fill="none" stroke="#6d8594" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="30" width="68" height="46" rx="6"/><path d="M50 90h20M60 76v14M38 66l14-14 10 10 6-6 12 12"/></g></svg>';
+/* a file that is still on another device of the teacher: the page with the account brings it (sync.js) and answers */
+var asked = {};
+function ask(id) {
+  return asked[id] = asked[id] || self.clients.matchAll({ includeUncontrolled: true }).then(function (l) {
+    l = l.filter(function (c) { return /\/(core|presentations\/(index)?)(\.html)?([?#]|$)/.test(c.url); }); if (!l.length) return false;
+    return new Promise(function (ok) {
+      var t = setTimeout(function () { ok(false); }, 25000), left = l.length;
+      l.forEach(function (c) { var ch = new MessageChannel(); ch.port1.onmessage = function (m) { if (m.data) { clearTimeout(t); ok(true); } else if (!--left) { clearTimeout(t); ok(false); } }; c.postMessage({ blob: id }, [ch.port2]); });
+    });
+  }).then(function (r) { delete asked[id]; return r; }, function () { delete asked[id]; return false; });
+}
+function own(id, range, again, raw) {
   return new Promise(function (ok) {
     var q = indexedDB.open(PRIVATE);
     q.onupgradeneeded = function () { q.transaction.abort(); };
@@ -84,8 +104,9 @@ function own(id, range) {
       try { g = d.transaction('files').objectStore('files').get(id); } catch (e) { d.close(); return ok(null); }
       g.onsuccess = function () { d.close(); ok(g.result ? g.result.blob : null); }; g.onerror = function () { d.close(); ok(null); };
     };
-  }).then(function (b) {
-    if (!b) return new Response('', { status: 404 });
+  }).then(function (b) { return b || (again ? null : ask(id).then(function (ok) { return ok ? own(id, 0, 1, 1) : null; })); }).then(function (b) {
+    if (raw) return b;
+    if (!b) return range ? new Response('', { status: 404 }) : new Response(AWAY, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store', 'X-Away': '1' } });
     var h = { 'Content-Type': b.type || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" }, m = /bytes=(\d*)-(\d*)/.exec(range || '');
     if (!m) { h['Content-Length'] = b.size; return new Response(b, { headers: h }); }
     var from = m[1] ? +m[1] : Math.max(0, b.size - +m[2]), to = m[1] && m[2] ? Math.min(+m[2], b.size - 1) : b.size - 1;
@@ -102,7 +123,7 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(r.url);
   if (u.origin === self.location.origin) {
     if (!TEST && /\/staging\//.test(u.pathname)) return;
-    e.respondWith(fresh(e, u.origin + u.pathname)); return;
+    e.respondWith((/\/(m|h\/m|h\/y)\/.*\.(webp|png|jpg|svg|mp3|woff2)$/.test(u.pathname) ? soon : fresh)(e, u.origin + u.pathname)); return;
   }
   if (u.hostname === 'static.arasaac.org') { e.respondWith(once(e, PICS, r.url)); return; }
   if (u.hostname === 'firebasestorage.googleapis.com' && r.destination === 'image') { e.respondWith(upic(e, r.url)); return; }

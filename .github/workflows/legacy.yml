@@ -1,9 +1,9 @@
 name: Rebuild legacy.js
-# legacy.js is the app script converted for old iPads (Safari before 13.4). Generated from index.html.
+# legacy.js is the app script converted for old iPads (Safari before 13.4). Generated from core.html.
 on:
   push:
     branches: [main]
-    paths: [index.html, staging/index.html, tools/build-legacy.js]
+    paths: [core.html, staging/core.html, tools/build-legacy.js]
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
           node-version: 20
       - run: npm i --no-save esbuild
       - run: node tools/build-legacy.js
-      - run: if [ -f staging/index.html ]; then node tools/build-legacy.js staging; fi
+      - run: if [ -f staging/core.html ]; then node tools/build-legacy.js staging; fi
       - name: Commit legacy.js if it changed
         run: |
           if [ -n "$(git status --porcelain legacy.js staging)" ]; then

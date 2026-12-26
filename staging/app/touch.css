@@ -1,0 +1,15 @@
+/* what can be marked, the colour of the mark, and no zoom by mistake. The same rules go into the two engines (tests/touch.py) */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,dialog,[popover]{-webkit-user-select:none;user-select:none}
+body{-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable]:not([contenteditable=false]),[contenteditable]:not([contenteditable=false]) *{-webkit-user-select:text!important;user-select:text!important}
+input:is([type=button],[type=checkbox],[type=radio],[type=range]){-webkit-user-select:none!important;user-select:none!important}
+.mark,.mark *{-webkit-user-select:text;user-select:text}
+.mark :is(button,button *,summary,summary *,svg,svg *,h2,h3){-webkit-user-select:none;user-select:none}
+img,a,button,svg,canvas,video{-webkit-touch-callout:none}.mark a{-webkit-touch-callout:default}
+img,a{-webkit-user-drag:none}
+::selection{background:#ffd84d;color:#1b2452;text-shadow:none;-webkit-text-fill-color:#1b2452}
+.ax-contrast ::selection{background:#000;color:#ffdf3d;-webkit-text-fill-color:#ffdf3d}
+html.app{touch-action:pan-x pan-y;overscroll-behavior-y:none}
+.if-h *{-webkit-user-select:none!important;user-select:none!important}
+.mark u{-webkit-user-select:none;user-select:none}.mark .one{-webkit-user-select:all;user-select:all}

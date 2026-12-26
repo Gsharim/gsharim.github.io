@@ -89,7 +89,7 @@
     function read() { return D.get ? Promise.race([D.get(), new Promise(function (r) { setTimeout(r, 5000); })]).then(function (s) { var m = s && s.exists && s.data(); return !!(m && m.terms && m.terms.v === V); }, function () { return false; }) : Promise.resolve(false); }
     return read().then(function (was) {
       if (was) { put('mk_terms:' + u.uid, V); return true; }
-      return new Promise(function (res) { gate('', function () { save(); res(true); }, function () { res(false); if (signOut) signOut(); }); });
+      return new Promise(function (res) { (SiteLegal.ask || gate)('', function () { save(); res(true); }, function () { res(false); if (signOut) signOut(); }); });
     });
   }
 

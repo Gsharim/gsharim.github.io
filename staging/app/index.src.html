@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script>/* core.html is the engine that keeps the data, and also the whole earlier site. It opens by itself for a game that was sent to a pupil, for a game inside a slide of the earlier presentations, and for a browser that cannot show the new pages */
+(function(){var h=location.hash,q=location.search,ok=false;
+try{ok='popover' in HTMLElement.prototype&&'showModal' in document.createElement('dialog')&&CSS.supports('selector(:has(a))')&&CSS.supports('color','color-mix(in srgb,red,blue)')&&'inert' in HTMLElement.prototype&&!![].findLast&&!!Object.hasOwn}catch(e){}
+if(!ok||/^#play-/.test(h)||/[?&](embed|fordeck|classic|signin)=1/.test(q)){window.MOVED=1;location.replace('core.html'+q+h);return}
+try{sessionStorage.removeItem('gs-classic')}catch(e){}
+/* addresses of the earlier site */
+var m={'#site-home':'home','#portal':'home','#deck-new':'slides','#community-deck':'community','#help':'home'}[h]||(/^#games/.test(h)&&h!='#games'?'games':/^#community-/.test(h)?'community':/^#(aac|boards?-)/.test(h)?'boards':'');
+if(m)try{history.replaceState(null,'','#'+m)}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>גשרים</title>
+<meta name="description" content="גשרים: בונים משחקים לכיתה בכמה דקות, עם לוחות תקשורת, מצגות וטיימר לכיתה. זיכרון, מיון, התאמה, בחירה, בניית מילה, קניות בשקלים, שעון, פאזל ועוד.">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="גשרים"><meta name="theme-color" content="#cfeaff">
+<link rel="preload" href="heebo-he.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=V">
+<link rel="preload" href="app.js?v=V" as="script">
+<script>if(!window.MOVED){
+/*BOOT*/
+}</script>
+</head>
+<body>
+<script>if(!window.MOVED)(function(){
+/* first the engine with the account and the saved things (core.html, hidden), and when what is saved here is ready, the pages */
+var H=document.documentElement,f=document.createElement('iframe'),t,went=0;f.id='core';f.title='גשרים';f.src='core.html?shell=1';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.setAttribute('popover','manual');
+function bad(k){if(!went){went=1;clearTimeout(t);BOOT.fail(k)}}
+function app(){if(went)return;went=1;clearTimeout(t);var s=document.createElement('script');s.src='app.js?v=V';s.onerror=function(){BOOT.fail('net')};s.onload=function(){if(!window.APP_UP)BOOT.fail('old')};document.body.appendChild(s)}
+window.CORE_UP=function(C){window.CORE=C;C.ready.then(app)};f.onload=function(){if(!window.CORE)bad(navigator.onLine===false?'net':'old')};
+t=setTimeout(function(){bad('net')},45000);H.appendChild(f);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})})();</script>
+<noscript><p style="font:20px Arial;padding:40px;text-align:center">כדי לפתוח את גשרים צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</body>
+</html>
