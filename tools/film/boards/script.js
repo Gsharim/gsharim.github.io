@@ -1,0 +1,28 @@
+// [scene, he, en, ru, who] who=1: the board's own voice. "|" = where a new thing happens on the screen
+exports.L=[
+['boy','הילד הזה יודע בדיוק מה הוא רוצה.| רק שקשה לו להגיד את זה.| בואו ניצור לו לוח שמדבר.','This boy knows exactly what he wants.| It’s just hard for him to say it.| Let’s make him a board that talks.','Этот мальчик точно знает, чего он хочет.| Просто ему трудно это сказать.| Давайте сделаем ему доску, которая говорит.'],
+['page','זה הדף של הלוחות.| ויש בו שלוש דרכים להתחיל.','This is the boards page.| It gives you three ways to start.','Это страница досок.| Начать здесь можно тремя способами.'],
+['w1','הראשונה, לוח חדש.| בוחרים תמונות, ובונים אותו לבד.','The first one, a new board.| You choose pictures, and build it yourself.','Первый способ, новая доска.| Вы выбираете картинки и собираете её сами.'],
+['w2','השנייה, הלוחות של התלמידים.| לכל תלמיד יש כאן מקום משלו.','The second, your students’ boards.| Each student has a place of their own here.','Второй способ, доски учеников.| У каждого ученика здесь своё место.'],
+['w3','והשלישית, למטה.| לוחות מוכנים, לפי נושא.','And the third is further down.| Ready boards, by topic.','А третий способ, ниже.| Готовые доски, по темам.'],
+['mine','ומה שכבר יצרתם| מחכה תמיד כאן, בלוחות שלי.','And whatever you’ve made| is always waiting here, in My boards.','А всё, что вы уже создали,| всегда ждёт вас здесь, в моих досках.'],
+['new','אז, לוח חדש.| לפנינו ארבעה צעדים קצרים.','So, press New board.| There are four short steps.','Итак, нажимаем на новую доску.| Впереди четыре коротких шага.'],
+['pics','צעד ראשון, התמונות.| לוחצים על תמונה,| והיא קופצת אל הלוח.','Step one, the pictures.| Press a picture,| and it jumps onto the board.','Первый шаг, картинки.| Нажимаете на картинку,| и она прыгает на доску.'],
+['find','מחפשים משהו מסוים?| כותבים מילה,| ומקבלים תמונות ואימוג׳י.','Looking for something special?| Type a word,| and you get pictures and emoji.','Ищете что-то особенное?| Напишите слово,| и появятся картинки и эмодзи.'],
+['own','ואפשר להוסיף גם תמונה משלכם.| הנה הדובי שלו.','And you can add a picture of your own.| Here’s his teddy bear.','И можно добавить свою фотографию.| Вот и его мишка.'],
+['words','צעד שני, המילים.| לוחצים על המילה,| וכותבים אותה כמו שהילד מכיר.','Step two, the words.| Press the word,| and write it the way the child knows it.','Второй шаг, слова.| Нажимаете на слово| и пишете так, как привык ребёнок.'],
+['look','צעד שלישי, שם| ורקע.','Step three, a name| and a background.','Третий шаг, название| и фон.'],
+['who','וצעד רביעי, למי הלוח.| לכולם,| או רק לו.| ושומרים.','And step four, who it’s for.| Everyone,| or just him.| And save.','И четвёртый шаг, для кого доска.| Для всех| или только для него.| И сохраняем.'],
+['open','הלוח מחכה לו כאן, אצלו.| לוחצים לפתוח,| והוא ממלא את המסך.','The board is waiting here, in his place.| Press Open,| and it fills the screen.','Доска ждёт его здесь.| Нажимаем открыть,| и она на весь экран.'],
+['play','הוא לוחץ על תמונה,| והלוח מדבר.','He presses a picture,| and the board speaks.','Он нажимает на картинку,| и доска говорит.'],
+['play','אני רוצה.','I want.','Я хочу.',1],
+['play','דובי!','Teddy!','Мишка!',1],
+['got','ועכשיו, כולם מבינים אותו.','And now, everyone understands him.','И теперь его понимают все.'],
+['opt','באפשרויות, מתאימים את הלוח לילד.| כרטיסים גדולים יותר,| שפה אחרת,| או שורת משפט, שמחברת כמה מילים.','In Options, you fit the board to the child.| Bigger cards,| another language,| or a sentence line, that joins a few words.','В настройках доску подстраивают под ребёнка.| Карточки покрупнее,| другой язык| или строка предложения, где слова соединяются.'],
+['opt','אני רוצה. עוד. דובי.','I want. More. Teddy.','Я хочу. Ещё. Мишка.',1],
+['menu','ומה עוד עושים עם לוח?| בעריכה, משנים בו כל דבר.','What else can you do with a board?| With Edit, you change anything in it.','Что ещё можно сделать с доской?| В редакторе в ней меняют что угодно.'],
+['give','לתלמיד.| נותנים עותק לתלמיד נוסף,| ומתאימים אותו במיוחד בשבילו.','To a student.| Give a copy to another student,| and fit it just for them.','Ученику.| Дайте копию другому ученику| и подстройте только под него.'],
+['dots','ובשלוש הנקודות, מדפיסים,| שומרים לשימוש בלי אינטרנט,| או משתפים עם מורים אחרים.','And with the three dots, you print it,| save it for use without internet,| or share it with other teachers.','А под тремя точками её можно распечатать,| сохранить для работы без интернета| или поделиться с другими учителями.'],
+['tpl','ואם אין זמן,| בוחרים לוח מוכן.| מחפשים מילה,| ופותחים מיד,| או משנים לפי הילד.','And if you’re short on time,| pick a ready board.| Search for a word,| and open it right away,| or change it to fit the child.','А если времени нет,| выберите готовую доску.| Найдите слово| и сразу открывайте,| или измените под ребёнка.'],
+['end','לוח חדש,| לוח של תלמיד,| או לוח מוכן.| מה הילד שלכם רוצה להגיד?','A new board,| a student’s board,| or a ready one.| What does your child want to say?','Новая доска,| доска ученика| или готовая.| Что хочет сказать ваш ребёнок?']];
+exports.say=(l,t)=>(t=t.replace(/\|/g,''),l=='en'?t.replace(/’/g,"'"):l=='ru'?t:t.replace(/אימוג׳י/g,'אֵימוֹגִ\'י'));
