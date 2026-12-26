@@ -3109,6 +3109,8 @@ const L={db:null,
 };
 let DB=null,ASSETS=null,TTS=null,DL=null,U=null,ME=null,PRIV=null,OWNER=false,warned=false,KIOSK=null,ACST='checking',AUTH=null,bigWarn=false;
 /* the new site (index.html) keeps this page hidden inside it and shows everything itself: see window.CORE at the end */
+/* the earlier site, opened on its own: its links to the presentations and to the timer stay in the earlier pages */
+if(window.parent===window&&!/[?&]signin=1/.test(location.search))try{sessionStorage.setItem('gs-classic','1')}catch(e){}
 const SHELL=/[?&]shell=1(&|$)/.test(location.search)&&window.parent!==window,TOPWIN=SHELL?window.parent:window;
 /* the presentations area plays a game inside a slide (?embed=1#play-<id>) and asks for a new one (?fordeck=1#games-new) */
 const EMBED=/[?&]embed=1(&|$)/.test(location.search)&&window.parent!==window;let FORDECK=/[?&]fordeck=1(&|$)/.test(location.search),deckNewWait=false;
@@ -11686,8 +11688,12 @@ if(SHELL){
   async openNote(id){const f=ADM.f.find(x=>x.id===id),u={status:'',doneAt:0,reply:''};await window.FBX.db.doc('feedback/'+id).merge(u);if(f)Object.assign(f,u)},
   async dropNote(id){await window.FBX.db.doc('feedback/'+id).delete();ADM.f=ADM.f.filter(f=>f.id!==id)},
   fmt:fmtB,
-  /* ----- the phone as a remote: two small notes in the account, read again and again (staging: nothing is written) ----- */
-  room:()=>AUTH&&PRIV&&window.FBX?{put:(k,v)=>DB.doc(PRIV+'/lists/remote/'+k).set(v),get:async k=>{const s=await (DB.doc(PRIV+'/lists/remote/'+k).getFresh)();return s.exists?s.data():null}}:null,
+  /* ----- the phone as a remote: how two devices of the same teacher find each other. Every note is closed with the key of the account (private.js, wire) ----- */
+  wire:{on:()=>!!(AUTH&&canCreate()&&window.FBX&&FBX.listen&&window.Sync&&Sync.on()&&!window.STAGING),
+   at:n=>'data/users/'+AUTH.uid+'/lists/remote/'+n,
+   async put(n,o){const p=this.at(n),K=await Sync.key();await FBX.db.doc(p).set(await Private.wire(K,JSON.stringify(o),p))},
+   listen(n,cb){const p=this.at(n);let off=null,dead=0,job=Promise.resolve();Sync.key().then(K=>{if(!dead)off=FBX.listen(p,d=>{if(d&&d.d)job=job.then(()=>Private.unlock(K,d.d,p)).then(t=>{if(!dead)cb(JSON.parse(t))}).catch(()=>{})})}).catch(()=>{});return()=>{dead=1;off&&off()}},
+   drop(n){return FBX.db.doc(this.at(n)).delete().catch(()=>{})}},
   ready:null};
  CORE.ready=new Promise(ok=>{CORE._ok=ok});route=()=>CORE._ok(true);
  try{TOPWIN.CORE_UP&&TOPWIN.CORE_UP(CORE)}catch(e){}
@@ -11706,7 +11712,7 @@ window.__appReady=1;
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,browserLocalPersistence,setPersistence,deleteUser} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getStorage,ref as sref,uploadBytesResumable,getDownloadURL,getMetadata,deleteObject,listAll} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import {initializeFirestore,persistentLocalCache,doc,collection,getDoc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,doc,collection,getDoc,getDocs,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg=window.FB_CONFIG;
 if(cfg&&cfg.apiKey){
  const app=initializeApp(cfg),auth=getAuth(app);
@@ -11728,7 +11734,7 @@ if(cfg&&cfg.apiKey){
  const prov=()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
  let st=null;try{st=getStorage(app)}catch(e){}
  const ST=st&&{read:async path=>{const r=await fetch(await getDownloadURL(sref(st,path)));if(!r.ok)throw Error('file '+r.status);return r.blob()},upload:(path,blob,onp)=>new Promise((res,rej)=>{const tk=uploadBytesResumable(sref(st,path),blob,{contentType:blob.type||undefined,cacheControl:'public,max-age=31536000'});tk.on('state_changed',s=>onp&&s.totalBytes&&onp(s.bytesTransferred/s.totalBytes),rej,async()=>{try{res(await getDownloadURL(tk.snapshot.ref))}catch(e){rej(e)}})}),delUrl:async u=>{if(window.STAGING&&!/^users\/[^/]+\/vs\//.test(u))return 0;const r=sref(st,u);let n=0;try{n=(await getMetadata(r)).size||0}catch(e){}await deleteObject(r);return n},sweep:async(path,keep)=>{if(window.STAGING)return 0;const l=await listAll(sref(st,path));let left=0;for(const r of l.items)if(keep(r.name))left+=(await getMetadata(r).catch(()=>({}))).size||0;else await deleteObject(r);return left},wipe:async path=>{if(window.STAGING)return;const l=await listAll(sref(st,path));for(const r of l.items)await deleteObject(r)}};
- window.FBX=(window.Private?Private.wrap:F=>{const d=F.db.doc,no=()=>Promise.reject(Error('private.js'));F.db.doc=p=>({...d(p),set:no,merge:no});F.st=null;return F})({st:ST,db:A,login:()=>signInWithPopup(auth,prov()),loginRedirect:()=>signInWithRedirect(auth,prov()),redirectResult:()=>getRedirectResult(auth),logout:()=>signOut(auth),dropUser:()=>window.STAGING?Promise.resolve():deleteUser(auth.currentUser),onUser:cb=>onAuthStateChanged(auth,cb)});
+ window.FBX=(window.Private?Private.wrap:F=>{const d=F.db.doc,no=()=>Promise.reject(Error('private.js'));F.db.doc=p=>({...d(p),set:no,merge:no});F.st=null;return F})({st:ST,db:A,listen:(p,cb)=>onSnapshot(doc(db,p),s=>cb(s.exists()?s.data():null),()=>cb(null)),login:()=>signInWithPopup(auth,prov()),loginRedirect:()=>signInWithRedirect(auth,prov()),redirectResult:()=>getRedirectResult(auth),logout:()=>signOut(auth),dropUser:()=>window.STAGING?Promise.resolve():deleteUser(auth.currentUser),onUser:cb=>onAuthStateChanged(auth,cb)});
  window.dispatchEvent(new Event('fbready'));
 }
 </script>

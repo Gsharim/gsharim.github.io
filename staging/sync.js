@@ -173,7 +173,7 @@
   document.addEventListener('visibilitychange', function () { if (!app) return; if (document.visibilityState === 'hidden') { if (timer) go().catch(function () {}); } else if (Date.now() - last > 20000) touch(300); });
   window.addEventListener('online', function () { touch(1500); });
 
-  window.Sync = { start: start, stop: stop, touch: touch, now: go, file: file, state: function () { return state; }, on: function () { return !!(app && uid); }, waiting: function () { return full || !!timer || !!running || state !== 'ok'; },
+  window.Sync = { key: function () { return ready() ? getKey() : Promise.reject(Error('off')); }, start: start, stop: stop, touch: touch, now: go, file: file, state: function () { return state; }, on: function () { return !!(app && uid); }, waiting: function () { return full || !!timer || !!running || state !== 'ok'; },
     /* the account is being deleted: everything of this kind goes, on the server */
     wipe: function (fbx, user) { var L = 'data/users/' + user + '/lists/'; stop();
       return chain(['safe', 'safestg', 'safekey'], function (c) { return fbx.db.collection(L + c).get().then(function (s) { return chain(s.docs || [], function (d) { return fbx.db.doc(L + c + '/' + d.id)['delete'](); }); }); }).then(function () { return fbx.st && fbx.st.wipe ? fbx.st.wipe('users/' + user + '/v').then(function () { return fbx.st.wipe('users/' + user + '/vs'); }) : 0; }); } };

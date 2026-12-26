@@ -149,7 +149,7 @@
       if (p[4] === 'meta') return V(meta(o));
       if (p[4] === 'boardparts') return typeof o.data === 'string' ? { board: o.board, order: o.order, data: JSON.stringify(V(dataOut(JSON.parse(o.data)))) } : null;
       if (p[4] === 'decks') { if (o.deleted) return o; var raw = JSON.parse(o.deck), who = peopleOf(raw); return { id: o.id, updated: o.updated, name: V(o.name, who), deck: JSON.stringify(V(deck(raw), who)) }; }
-      if (p[4] === 'remote') return V(dataOut(o));
+      if (p[4] === 'remote') { var seen = sealed.indexOf(o); if (seen >= 0) { sealed.splice(seen, 1); return o; } return p[5] === 'state' || p[5] === 'cmd' ? V(dataOut(o)) : null; } /* the new remote sends only closed notes, the one of the old presentations page has these two */
       return null; /* pupils' progress, the storage list, and whatever is added one day */
     }
     /* what the teacher chose to share, the member's own record and messages to the site: never an address of a file on this computer */
@@ -204,6 +204,8 @@
   function long64(a) { var s = '', i; for (i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
   function lock(K, text, name) { return shut(K, new TextEncoder().encode(text), name).then(function (a) { closed = long64(a); return closed; }); }
   function unlock(K, s, name) { return unshut(K, un64(s), name).then(function (x) { return new TextDecoder().decode(x); }); }
+  /* a closed note between two devices of the same teacher (the phone as a remote) */
+  function wire(K, text, name) { return shut(K, new TextEncoder().encode(text), name).then(function (a) { var o = { d: long64(a) }; sealed.push(o); return o; }); }
   /* a packet may go up only if its letters came out of lock() */
   var closed = '';
   function packet(s) { if (!s || closed.indexOf(s) < 0) throw Error('open'); var o = { d: s }; sealed.push(o); return o; }
@@ -262,5 +264,5 @@
   window.Private = { names: names, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
     kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut,
     wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe,
-    hash: hash, rnd: rnd, arrive: arrive, drop: drop, list: list, ungone: ungone, hidden: hidden, adopt: adopt, keysOf: keysOf, newKey: newKey, openKey: openKey, lock: lock, unlock: unlock, packet: packet, packetHead: packetHead, tag: tag, lockFile: lockFile, unlockFile: unlockFile, retry: retry, nameList: function () { return byUser[user] || []; }, onchange: null };
+    hash: hash, rnd: rnd, arrive: arrive, drop: drop, list: list, ungone: ungone, hidden: hidden, adopt: adopt, keysOf: keysOf, newKey: newKey, openKey: openKey, lock: lock, unlock: unlock, wire: wire, packet: packet, packetHead: packetHead, tag: tag, lockFile: lockFile, unlockFile: unlockFile, retry: retry, nameList: function () { return byUser[user] || []; }, onchange: null };
 })();

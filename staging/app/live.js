@@ -13,7 +13,7 @@ const LV={uid:'',
  /* the first time that an account waits */
  sent(){openM('sml mwt',`<div class="mw-c" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#fff1c4"/><path d="M42 34h36M42 86h36M46 34c0 16 28 16 28 26S46 70 46 86M74 34c0 16-28 16-28 26s28 10 28 26" fill="none" stroke="#c98500" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="mot">הבקשה נשלחה</h2><p class="mo-p">נאשר את החשבון בקרוב.<br>בינתיים אפשר לשחק בכל התבניות.</p><button class="go" data-mx>מעולה</button>`,null)},
  out(){let w=false,busy=false;const d=openM('sml mot2',`<h2 id="mot">להתנתק?</h2><p class="mo-p">הכול שמור בחשבון, ויחזור כשתתחברו שוב.</p>${RC.hasPersonal()?mSw('w','זה מחשב משותף','למחוק מכאן את פרטי התלמידים',0):''}<p class="mo-st" role="status"></p><div class="su-b"><button class="go" data-m="y">להתנתק</button><button class="go wt" data-mx>ביטול</button></div>`,async(m,v,b)=>{if(busy)return;const st=d.querySelector('.mo-st');if(m=='w'){w=!w;b.setAttribute('aria-checked',w);st.textContent=''}if(m!='y')return;busy=true;b.disabled=true;st.textContent=w?'שומרים בחשבון לפני שמוחקים…':'מתנתקים…';const uid=RC.me().uid,r=await RC.leave(w);busy=false;
-   if(r=='ok'){drStow(uid,w);d.close();return location.reload()}b.disabled=false;if(r=='fail'){d.close();return STM.win('noout',0,()=>LV.out())}
+   if(r=='ok'){drStow(uid,w);d.close();if(w)PV.wipe();return location.reload()}b.disabled=false;if(r=='fail'){d.close();return STM.win('noout',0,()=>LV.out())}
    /* nothing is deleted here before it is safe in the account */
    st.textContent=r=='full'?'חלק מהקבצים שמורים רק כאן, ולכן לא מחקנו. אפשר להתנתק בלי למחוק.':'עוד לא הכול נשמר בחשבון, ולכן לא מחקנו. אפשר לנסות שוב כשיש אינטרנט, או להתנתק בלי למחוק.'})},
  /* a window that only the engine has: it comes up above everything, alone */
@@ -24,7 +24,7 @@ const picBack=id=>{const re=new RegExp('(/_blob/'+(id||'[\\w-]+')+')(?![\\w-])(\
 function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>picBack(),{once:true});const busy=()=>!!document.querySelector('#nb[open],#np[open],#wz[open],#dw[open],#ln[open],#cs[open]')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&document.activeElement.closest('main,dialog[open]');let late=0;
  const all=()=>{if(busy()){late=1;clearTimeout(all.t);all.t=setTimeout(all,1500);return}late=0;refill();window.PFS?.fresh()};
  RC.on((k,v)=>{if(k=='data')all();if(k=='logs')window.PFS?.fresh();if(k=='comm')window.recom?.();if(k=='pic')picBack(v);
-  if(k=='acct'){const m=RC.me();if(m.uid&&m.uid!=LV.uid)drBack(m.uid);LV.uid=m.uid;SITE.acct();window.PFS?.fresh()}
+  if(k=='acct'){const m=RC.me();if(m.uid&&m.uid!=LV.uid)drBack(m.uid);LV.uid=m.uid;SITE.acct();window.PFS?.fresh();LINK.init()}
   if(k=='admin')window.ADM?.fresh();
   if(k=='say'){const t=v.t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim();v.act?undoT(escT(t),v.act.f):SITE.say(t)}
   if(k=='login')STM.win('login');if(k=='gate')v=='pending'?LV.sent():LV.gate(v);if(k=='terms')LV.terms(v);if(k=='win')LV.win(v);if(k=='full')STM.win('dev');

@@ -58,8 +58,6 @@ const SW={
  full:['full',()=>`האחסון ${pill('מלא')}`,'כדי להוסיף קבצים, מוחקים מה שכבר לא צריך.',[['לאחסון שלי','store',1],['לא עכשיו','x']]],
  dev:['dev',()=>`אין מקום ${pill('במכשיר הזה')}`,'השינוי האחרון לא נשמר כאן. מפנים מקום במכשיר, ושומרים שוב.',[['לשמור שוב','saved',1],['להוריד עותק','copy']]],
  share:['big',()=>`${pill('גדול מדי')} לשיתוף`,'מורידים כמה תמונות מהמשחק, ומנסים שוב.',[['הבנתי','x',1]]],
- upq:['up',()=>`הקבצים ${pill('עוד עולים')}`,'אם יוצאים עכשיו, מה שלא הספיק לעלות לא יישמר.',[['להישאר','x',1],['לצאת','x']]],
- upbad:['up!',()=>`2 קבצים ${pill('לא עלו')}`,'השלושה האחרים כבר באחסון.',[['לנסות שוב','upgo',1],['לוותר עליהם','x']]],
  big:['big',f=>`הקובץ ${pill('גדול מדי')}`,f=>`<bdi>${f?.n||'טיול שנתי.mp4'}</bdi> שוקל ${f?.s||'140MB'}. אפשר עד ${f?.max||'100MB'}.`,[['לבחור קובץ אחר','pick',1],['ביטול','x']]],
  type:['type',f=>`הקובץ ${pill('לא מתאים')} כאן`,f=>`<bdi>${f?.n||'תמונות.zip'}</bdi> הוא לא ${f?.want||'תמונה'}. ${f?.ok||'אפשר להוסיף JPG, PNG, WEBP או GIF.'}`,[['לבחור קובץ אחר','pick',1],['ביטול','x']]],
  torn:['torn',f=>`הקובץ ${pill('לא נפתח')}`,f=>`אולי <bdi>${f?.n||'גיבוי.gesher'}</bdi> לא ירד עד הסוף, או שהוא לא גיבוי של גשרים. שום דבר לא השתנה.`,[['לבחור קובץ אחר','pick',1],['ביטול','x']]],
@@ -69,7 +67,7 @@ const SW={
 };
 /* the slim line at the head of the page: it tells, and does not stop the work */
 const SBI={warn:'M12 5v9M12 18.500v.5',ok:'m5 12.500 4.500 4.500L19 7.500',re:'M19.500 9A8 8 0 1 0 20 13.500M20 4.500V9.500h-5',up:'M12 19V6M6.500 11 12 5.500l5.500 5.500',clk:'M12 6.500V12l3.500 2',net:'M3.500 9.500Q12 2.500 20.500 9.500M7 13.500Q12 9.500 17 13.500M12 18v.1M4 4l16 16'};
-const SB={off:['net','y','אין אינטרנט. אפשר להמשיך, והכול נשמר במכשיר הזה'],on:['ok','g','האינטרנט חזר',null,3800],save:['re','y','השמירה בחשבון מתעכבת. בינתיים הכול במכשיר הזה',['לשמור שוב','saved']],saved:['ok','g','הכול נשמר',null,3200],full:['warn','r','האחסון כמעט מלא',['לאחסון שלי','store']],fresh:['re','b','יש גרסה חדשה של גשרים',['לרענן','re']],wait:['clk','y','החשבון מחכה לאישור. בינתיים אפשר לשחק בתבניות',['לתבניות','go:templates']],err:['warn','r','משהו השתבש. אם זה חוזר, כדאי לרענן',['לרענן','re']]};
+const SB={off:['net','y','אין אינטרנט. אפשר להמשיך, והכול נשמר במכשיר הזה'],on:['ok','g','האינטרנט חזר',null,3800],full:['warn','r','האחסון כמעט מלא',['לאחסון שלי','store']],fresh:['re','b','יש גרסה חדשה של גשרים',['לרענן','re']],wait:['clk','y','החשבון מחכה לאישור. בינתיים אפשר לשחק בתבניות',['לתבניות','go:templates']],err:['warn','r','משהו השתבש. אם זה חוזר, כדאי לרענן',['לרענן','re']]};
 const stPages=()=>`<main id="lost" hidden><div class="stlo"></div></main>`;
 const stBody=(k,f)=>{const [a,t,x,b]=SW[k];return`${stArt(a)}<h2 id="stt">${typeof t=='function'?t(f):t}</h2><p>${typeof x=='function'?x(f):x}</p><div class="su-b">${b.map(([n,d,m])=>`<button class="go${m?'':' wt'}" data-sd="${d}">${n}</button>`).join('')}</div>`};
 const STM={
@@ -78,14 +76,12 @@ const STM={
   d._b=document.activeElement;d._ok=ok;d.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>`+stBody(k,f);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('.su-b .go').focus({preventScroll:true})},
  act(d,ok){const[a,v]=d.split(':');if(a=='x')return;if(ok&&['ok','pick','saved','in'].includes(a))return ok();if(a=='go')return goTo(v);
   if(a=='help'){SITE.help();return}if(a=='store'){goTo('prefs');setTimeout(()=>document.querySelector('[data-pf=store],[data-pf=files],[data-pf=sto]')?.click(),60);return}
-  if(a=='in')return LV.login();if(a=='saved')return this.bar('saved');if(a=='upgo')return this.ups();
+  if(a=='in')return LV.login();
   if(a=='re')return location.reload();
   if(a=='copy')return RC.pack('',{g:1,d:1,k:1,b:1}).then(f=>RC.save(f.name,f.blob)).catch(()=>SITE.say('הקובץ לא נוצר. אולי אין מספיק מקום פנוי'))},
  bar(k,o={}){const[i,c,t,b,ms]=o.t?o.t:SB[k];let e=document.getElementById('stb');if(!e){e=document.createElement('div');e.id='stb';e.setAttribute('role','status');document.body.append(e);e.addEventListener('click',x=>{const g=x.target.closest('[data-sd]');if(x.target.closest('.sbx'))this.off();else if(g){const w=e._act;this.off();w?w():this.act(g.dataset.sd)}})}
   clearTimeout(this.t);clearInterval(this.u);e._k=k;e._act=o.act;e.className='c-'+c;e.innerHTML=`<i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${SBI[i]}"/></svg></i><span>${t}</span>${b?`<button class="sbg" data-sd="${b[1]}">${b[0]}</button>`:''}<button class="sbx" aria-label="סגירה">${cross}</button><u hidden></u>`;e.offsetWidth;e.classList.add('on');if(ms)this.t=setTimeout(()=>this.off(k),ms);return e},
  off(k){const e=document.getElementById('stb');if(!e||k&&e._k!=k)return;clearInterval(this.u);e.classList.remove('on')},
- /* files on their way: how many, how far, and a way to stop */
- ups(n=5){let p=0;const e=this.bar('up',{t:['up','b',`מעלים קובץ 1 מתוך ${n}`,['עצירה','x']],act:()=>SITE.say('ההעלאה נעצרה')}),u=e.querySelector('u'),s=e.querySelector('span');u.hidden=false;this.u=setInterval(()=>{p+=2;u.style.setProperty('--p',p+'%');const at=Math.min(n,1+Math.floor(p/100*n)),w=`מעלים קובץ ${at} מתוך ${n}`;if(s.textContent!=w)s.textContent=w;if(p>=100){clearInterval(this.u);this.bar('done',{t:['ok','g',`${n} קבצים עלו`,null,3200]})}},70)},
  /* inside a page or a frame, in the place of what did not come */
  put(box,k,ok){const d=document.createElement('div');d.className='sti';d.setAttribute('role','alert');d.innerHTML=stBody(k);d.addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(!b)return;e.stopPropagation();d.remove();ok&&b.dataset.sd=='ok'?ok():this.act(b.dataset.sd)});box.append(d);return d},
  lost(){document.querySelector('#lost .stlo').innerHTML=`${stArt('lost')}<h1>הדף הזה ${pill('לא כאן')}</h1><p>אולי הקישור ישן, או שחסרה בו אות.</p><div class="su-b"><button class="go" data-go="home">${ic('home')}לדף הבית</button><button class="go wt" popovertarget="mn">${burger}לתפריט</button></div>`},

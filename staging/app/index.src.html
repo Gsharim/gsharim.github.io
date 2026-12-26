@@ -6,6 +6,7 @@
 (function(){var h=location.hash,q=location.search,ok=false;
 try{ok='popover' in HTMLElement.prototype&&'showModal' in document.createElement('dialog')&&CSS.supports('selector(:has(a))')&&CSS.supports('color','color-mix(in srgb,red,blue)')&&'inert' in HTMLElement.prototype&&!![].findLast&&!!Object.hasOwn}catch(e){}
 if(!ok||/^#play-/.test(h)||/[?&](embed|fordeck|classic|signin)=1/.test(q)){window.MOVED=1;location.replace('core.html'+q+h);return}
+try{sessionStorage.removeItem('gs-classic')}catch(e){}
 /* addresses of the earlier site */
 var m={'#site-home':'home','#portal':'home','#deck-new':'slides','#community-deck':'community','#help':'home'}[h]||(/^#games/.test(h)&&h!='#games'?'games':/^#community-/.test(h)?'community':/^#(aac|boards?-)/.test(h)?'boards':'');
 if(m)try{history.replaceState(null,'','#'+m)}catch(e){}})();</script>
