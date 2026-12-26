@@ -21,7 +21,7 @@ scene('wizard',PI2.t-.02,OP.t+.55,p=>{p.style.zIndex=3;const T=PI2.t,am=air(p,'b
  return t=>{const v=C(t);sway(v,t,1-P(t,sv+.2,.6));am(t,v[0]*.4,v[1]*.4);cam(w,v);s.tick(t);sp(t);
   // after the saving, the window folds away into the boy's own place on the page
   const q=P(t,sv+.3,.75,'late');put(s,0,q*120,{s:mix(1,.05,q),r:q*-7,z:0,o:1-P(t,sv+.86,.18,'io')});
-  fly.forEach((e,i)=>{const k=(t-tp[i]-.04)/(FL-.02);if(k<=0||t>=ld[i]+.12)return show(e,0);const u=EZ.soft(cl(k)),a=mid(TILE[i]),b=mid(SLOT[i]),z=mix(.5,1,u)+S1(u*PI)*.12;show(e,cl((ld[i]+.12-t)/.12)*cl(k*14));css(e,'transform',`translate(-50%,-50%) translate3d(${mix(a[0],b[0],u).toFixed(2)}px,${(mix(a[1],b[1],u)-S1(u*PI)*130).toFixed(2)}px,${(70*S1(u*PI)+3).toFixed(1)}px) rotate(${(S1(u*PI)*-9).toFixed(2)}deg) scale(${z.toFixed(4)})`)});
+  fly.forEach((e,i)=>{const k=(t-tp[i]-.04)/(FL-.02);if(k<=0||t>=ld[i]+.36)return show(e,0);const u=EZ.soft(cl(k)),a=mid(TILE[i]),b=mid(SLOT[i]),z=mix(.5,1,u)+S1(u*PI)*.12;show(e,cl((ld[i]+.36-t)/.15)*cl(k*14));css(e,'transform',`translate(-50%,-50%) translate3d(${mix(a[0],b[0],u).toFixed(2)}px,${(mix(a[1],b[1],u)-S1(u*PI)*130).toFixed(2)}px,${(70*S1(u*PI)+3).toFixed(1)}px) rotate(${(S1(u*PI)*-9).toFixed(2)}deg) scale(${z.toFixed(4)})`)});
   // his own photo comes from outside into the storage
   const f=P(t,upl-.1,.8,'soft'),st0=mid(TILE[7]);if(t<upl-.1||t>upl+.86)show(ph,0);else put(ph,mix(st0[0]+1050,st0[0],f),mix(st0[1]+780,st0[1]-12,f)-S1(f*PI)*230,{z:80*(1-f)+4,r:mix(26,0,f),s:mix(1,.27,P(t,upl+.05,.62,'soft')),o:1-P(t,upl+.68,.16,'io')});
   handAt(hd,t,K,tap);css(hd.hd,'width',(92/Math.max(.55,Math.min(1.1,v[2]))).toFixed(1)+'px');show(hd,t>T+.7&&t<sv+.35?1:0);css(p,'opacity',(1-P(t,E-.3,.4,'io')).toFixed(3))}});
