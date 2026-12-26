@@ -1,0 +1,27 @@
+// all the real screens of the games film: node ch.js part
+const {start}=require('./gw'),fs=require('fs'),W=process.argv[2],O='/tmp/w/gv/st/',DOG=fs.readFileSync('/tmp/w/gv/boni.png');const RC={};
+(async()=>{const x=await start({dpr:2.5,...(W=='a'||W=='Z'||W=='T'?{}:{db0:JSON.parse(fs.readFileSync('Dg.json'))})}),{p,cl}=x;
+await p.route('**/_blob/**',r=>r.fulfill({contentType:'image/png',body:DOG}));
+const shot=async n=>{await p.mouse.move(2,2);await p.screenshot({path:O+n+'.jpg',type:'jpeg',quality:92});RC[n]=await p.evaluate(()=>[...document.querySelectorAll('button,[role=tab],[role=switch],[role=radio],input,iframe,.card')].filter(b=>b.offsetWidth&&getComputedStyle(b).visibility!='hidden').map(b=>{const r=b.getBoundingClientRect();return[(b.tagName=='IFRAME'?'IFRAME':(b.textContent.trim()||b.getAttribute('aria-label')||b.value||'-')).replace(/\s+/g,' ').slice(0,24),...[r.x,r.y,r.width,r.height].map(v=>+v.toFixed(1))]}).filter(r=>r[2]<810&&r[2]+r[4]>0))};
+const tp=async(re,w=900)=>{const r=await p.evaluate(re=>{const e=[...document.querySelectorAll('button,[role=tab]')].filter(b=>b.offsetWidth).filter(b=>new RegExp(re).test(b.textContent.trim()||b.getAttribute('aria-label')||'')).at(-1);e&&e.click();return e?1:0},re);if(!r)console.log('no',re);await p.waitForTimeout(w)};
+const less=async w=>{const r=await p.evaluate(w=>{const c=[...document.querySelectorAll('dialog[open] input')].find(i=>i.value==w);let e=c;while(e&&!e.querySelector('.wz-rm'))e=e.parentElement;e?.querySelector('.wz-rm').click();return !!e},w);if(!r)console.log('not there',w);await p.waitForTimeout(600)};
+const menu=async()=>{await p.evaluate(()=>[...document.querySelectorAll('button[aria-label]')].filter(b=>b.offsetWidth&&/^עוד פעולות/.test(b.getAttribute('aria-label')))[0].click());await p.waitForTimeout(700)};
+const sw0=async()=>{await p.evaluate(()=>[...document.querySelectorAll('dialog[open] [role=switch]')][0].click());await p.waitForTimeout(700)};
+if(W=='a'){await shot('p0');await cl('^משחק חדש');await shot('n1');await cl('^כיף ותנועה');await shot('n2');await cl('בלונים');await less('צפרדע');await less('כדור');await shot('n3');
+ await cl('^עוד תמונות');await tp('^האחסון שלי');await shot('k2');const f=await p.$$('input[type=file]');await f[0].setInputFiles('/tmp/w/gv/boni.png');await p.waitForTimeout(3000);await shot('k3');
+ await p.evaluate(()=>{const t=[...document.querySelectorAll('button,[role=button]')].filter(b=>b.offsetWidth&&/בלי שם/.test(b.textContent));t.at(-1)?.click()});await p.waitForTimeout(1200);await shot('k4');await p.keyboard.type('בוני');await p.waitForTimeout(400);await shot('k5');await tp('^שמירה$',1500);await shot('n4');
+ await cl('^הבא',1200);await shot('r0');await p.evaluate(()=>{const b=[...document.querySelectorAll('dialog[open] button')].filter(b=>/בוני/.test(b.textContent));b[0]?.click()});await p.waitForTimeout(700);await shot('r1');
+ await cl('^הבא',1200);await shot('h0');await cl('^בינוני',900);await shot('h1');await cl('^גדול',900);await shot('h2');await sw0();await shot('h3');await sw0();await shot('h4');
+ await cl('^הבא',1200);await shot('b0');for(const [n,k] of [['^ים','b1'],['^חלל','b2'],['^מסיבה','b3']]){await cl(n,1600);await shot(k)}
+ await cl('^הבא',1200);await shot('f9');await p.locator('dialog[open] input:visible').first().fill('הבלונים של בוני',{timeout:4000}).catch(e=>console.log(e.message.slice(0,200)));await p.waitForTimeout(500);await shot('f0');await cl('^שמירה',2200);await shot('s0');
+ fs.writeFileSync('Dg.json',JSON.stringify([...x.D]))}
+if(W=='b'){await shot('s1');await menu();await shot('m0');await cl('^לשנות',3000);await shot('e0');for(const [r,n] of [['^איך משחקים','e1'],['^המראה','e2'],['^קול ומילים','e3'],['^אחרי תשובה','e4'],['^פתיחה וסיום','e5']]){await cl(r,1300);await shot(n)}}
+if(W=='c'){await menu();await cl('^אותו תוכן',1300);await shot('t0');await cl('זיכרון',2500);await shot('t1')}
+if(W=='d'){await menu();await cl('^לשכפל',1000);await shot('c0');await p.waitForTimeout(3500);await shot('c1');await menu();await cl('^להדפיס',2500);await shot('q0')}
+if(W=='e'){await menu();await cl('^לשלוח',1300);await shot('q1');await p.keyboard.press('Escape');await p.waitForTimeout(700);await menu();await cl('^לשתף',1300);await shot('q2')}
+if(W=='f'){await p.evaluate(()=>document.querySelector('#types').scrollIntoView({block:'start'}));await p.waitForTimeout(900);await p.evaluate(()=>scrollBy(0,-70));await p.waitForTimeout(700);await shot('y0');for(const [r,n] of [['^זיכרון וח','y1'],['^חשבון','y2'],['^כישורי','y3'],['^כיף','y4']]){await cl(r,1200);await shot(n)}await p.evaluate(()=>document.querySelectorAll('#panel .card')[1].click());await p.waitForTimeout(1600);await shot('y5')}
+if(W=='g'){await cl('^תבניות מוכנות',2200);await shot('a0');await tp('בעלי חיים',1500);await shot('a1');await p.evaluate(()=>[...document.querySelectorAll('.card')].filter(b=>b.offsetWidth)[0].click());await p.waitForTimeout(1800);await shot('a2')}
+if(W=='Z'){await p.screenshot({path:O+'full0.jpg',type:'jpeg',quality:90,fullPage:true})}
+if(W=='T'){for(const [r,n] of [['^זיכרון וח','full1'],['^חשבון','full2'],['^כישורי','full3'],['^כיף','full4']]){await cl(r,1300);await p.screenshot({path:O+n+'.jpg',type:'jpeg',quality:90,fullPage:true})}}
+if(W=='P'){await p.screenshot({path:O+'full.jpg',type:'jpeg',quality:90,fullPage:true})}
+fs.writeFileSync(O+'rc-'+W+'.json',JSON.stringify(RC));console.log(W,x.errs);await x.b.close()})()

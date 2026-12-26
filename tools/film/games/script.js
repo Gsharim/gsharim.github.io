@@ -1,0 +1,26 @@
+// [scene, he, en, ru, who] who=1: the game's own voice. "|" = where a new thing happens on the screen
+exports.L=[
+['boy','הילד הזה אוהב לזוז.| ועוד יותר, הוא אוהב את בוני, הכלב שלו.| בואו ניצור לו משחק.','This boy loves to move.| And even more, he loves Bonnie, his dog.| Let’s make him a game.','Этот мальчик любит двигаться.| А ещё больше он любит Бони, свою собаку.| Давайте сделаем ему игру.'],
+['page','זה דף המשחקים.| ויש בו שלוש דרכים להתחיל.','This is the games page.| It gives you three ways to start.','Это страница игр.| Начать здесь можно тремя способами.'],
+['w1','הראשונה, משחק חדש.| בונים אותו לבד, צעד אחרי צעד.','The first one, a new game.| You build it yourself, step by step.','Первый способ, новая игра.| Вы собираете её сами, шаг за шагом.'],
+['w2','השנייה, תבניות מוכנות.| בוחרים משחק שכבר מוכן.','The second, ready templates.| You pick a game that’s already made.','Второй способ, готовые шаблоны.| Вы выбираете уже готовую игру.'],
+['w3','והשלישית, למטה.| כל סוגי המשחקים, לפי מה שרוצים ללמד.','And the third is further down.| Every type of game, by what you want to teach.','А третий способ, ниже.| Все виды игр, по тому, чему вы хотите научить.'],
+['mine','ומה שכבר יצרתם| מחכה תמיד כאן, במשחקים שלי.','And whatever you’ve made| is always waiting here, in My games.','А всё, что вы уже создали,| всегда ждёт вас здесь, в моих играх.'],
+['new','אז לוחצים על משחק חדש.| לפנינו שישה צעדים קצרים.','So, press New game.| There are six short steps.','Итак, нажимаем на новую игру.| Впереди шесть коротких шагов.'],
+['type','צעד ראשון, סוג המשחק.| הילד שלנו אוהב לזוז, אז בוחרים בלונים.','Step one, the type of game.| Our boy loves to move, so we pick balloons.','Первый шаг, вид игры.| Наш мальчик любит двигаться, поэтому выбираем шарики.'],
+['pics','צעד שני, התמונות.| יש כבר אוסף מוכן,| ואפשר להוסיף גם תמונות משלכם.| הנה בוני.','Step two, the pictures.| There’s a ready set,| and you can add pictures of your own.| Here’s Bonnie.','Второй шаг, картинки.| Есть готовый набор,| и можно добавить свои фотографии.| Вот и Бони.'],
+['right','צעד שלישי, מסמנים מה נכון.| כאן, רק את החיות.','Step three, mark what’s right.| Here, only the animals.','Третий шаг, отмечаем, что верно.| Здесь, только животных.'],
+['live','ובצד, המשחק כבר עובד.| אפשר לנסות אותו בכל רגע.','And on the side, the game already works.| You can try it at any moment.','А сбоку игра уже работает.| Её можно попробовать в любой момент.'],
+['how','צעד רביעי, איך משחקים.| כמה מהר,| כמה גדול,| ועם קול או בלי.','Step four, how it’s played.| How fast,| how big,| and with sound or without.','Четвёртый шаг, как играть.| Как быстро,| как крупно,| и со звуком или без.'],
+['bg','צעד חמישי, הרקע.| בים,| בחלל,| או במסיבה.','Step five, the background.| The sea,| space,| or a party.','Пятый шаг, фон.| Море,| космос| или праздник.'],
+['done','וצעד שישי, נותנים שם,| ולוחצים לשחק עכשיו.','And step six, give it a name,| and press Play now.','И шестой шаг, даём название| и нажимаем кнопку играть.'],
+['play','הוא נוגע בבלון הנכון,| והמשחק עונה לו מיד.','He touches the right balloon,| and the game answers right away.','Он касается нужного шарика,| и игра сразу отвечает.'],
+['play','בוני!','Bonnie!','Бони!',1],
+['saved','המשחק נשמר לבד, במשחקים שלי.| ובשלוש הנקודות| מחליטים מה לעשות איתו.','The game saves itself, in My games.| And with the three dots| you choose what to do with it.','Игра сама сохраняется в моих играх.| А под тремя точками| вы решаете, что с ней делать.'],
+['edit','לשנות.| כאן פותחים שוב את המשחק,| ומשנים בו כל דבר.','Change.| This opens the game again,| and you can change anything in it.','Изменить.| Игра снова открывается,| и в ней можно поменять что угодно.'],
+['same','אותו תוכן, משחק אחר.| אותן תמונות,| והפעם במשחק זיכרון.','Same content, another game.| The same pictures,| this time as a memory game.','То же содержание, другая игра.| Те же картинки,| но теперь это игра на память.'],
+['copy','לשכפל.| עותק נוסף, לתלמיד אחר.','Duplicate.| Another copy, for another student.','Копировать.| Ещё одна копия, для другого ученика.'],
+['send','אפשר גם להדפיס,| לשלוח לתלמידים,| או לשתף עם מורים אחרים.','You can also print it,| send it to your students,| or share it with other teachers.','Ещё её можно распечатать,| отправить ученикам| или поделиться с другими учителями.'],
+['tpl','ואם אין זמן,| נכנסים לתבניות המוכנות.| בוחרים נושא,| ומשחקים מיד,| או מתאימים לכיתה שלכם.','And if you’re short on time,| go to the ready templates.| Choose a topic,| and play right away,| or adapt it to your class.','А если времени нет,| откройте готовые шаблоны.| Выберите тему| и сразу играйте,| или подстройте под свой класс.'],
+['end','משחק חדש,| תבנית מוכנה,| או סוג משחק שאהבתם.| מאיפה מתחילים?','A new game,| a ready template,| or a type you like.| Where will you start?','Новая игра,| готовый шаблон| или вид игры, который вам понравился.| С чего начнёте?']];
+exports.say=(l,t)=>(t=t.replace(/\|/g,''),l=='en'?t.replace(/’/g,"'").replace(/Bonnie/g,'Bonny'):l=='ru'?t:t.replace(/בוני/g,'בּוֹנִי'));
