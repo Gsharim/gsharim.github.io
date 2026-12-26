@@ -17868,7 +17868,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         play2(KIOSK, "kiosk");
       } else if (g) {
         if (!S.g || S.base.id !== g.id) play2(g, "hash");
-      } else openPub(m[1]);
+      } else if (!(S.g && S.base && S.base.id === m[1])) openPub(m[1]);
     } else if (S.g && !$("#play").hidden) exitPlay2();
   }, linkWin2 = function(what) {
     let o = $("#langload");
