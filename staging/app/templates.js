@@ -1,0 +1,50 @@
+/* the ready templates page: pick a topic, or search, or narrow by kind and level. A picture opens a window with what is inside */
+const LVN={e:'קל',m:'בינוני',h:'קשה'},STEP=12,FIRST=innerWidth>640&&innerWidth<=1000?9:8;
+const cross='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',down='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+/* the holidays come nearest first, counted from today on the Hebrew calendar */
+const HOL=[['tubishvat','ט״ו בשבט','Shevat',15],['purim','פורים','Adar',14],['pesach','פסח','Nisan',15],['memorial','יום הזיכרון','Iyar',4],['independence','יום העצמאות','Iyar',5],['shavuot','שבועות','Sivan',6],['rosh','ראש השנה','Tishri',1],['sukkot','סוכות','Tishri',15],['hanukkah','חנוכה','Kislev',25]];
+const holNext=(()=>{const f=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'}),far={},d=new Date;d.setHours(12);for(let i=0;i<390;i++){const p=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));for(const h of HOL)if(!(h[0] in far)&&(p.month==h[2]||h[2]=='Adar'&&p.month=='Adar II')&&+p.day==h[3])far[h[0]]=i;d.setDate(d.getDate()+1)}return far})();
+const hk=g=>g.id.split('-')[2],soon=g=>holNext[hk(g)]??500;
+const mix=(()=>{const q=TOPIC.map(t=>[...t.t]),out=[],kinds=[];for(let r=0;out.length<TPL.length;r++)for(const l of q){let i=l.findIndex(x=>!out.includes(x)&&!kinds.slice(-7).includes(TBY[x].k));if(i<0)i=l.findIndex(x=>!out.includes(x));if(i>=0){const[x]=l.splice(i,1);out.push(x);kinds.push(TBY[x].k)}}return out.map(x=>TBY[x])})();
+const st={t:'',k:'',l:'',q:'',n:FIRST};
+const clean=s=>s.replace(/[\u0591-\u05c7״"'׳?.,]/g,'').trim();
+/* a search looks in the name, the kind of game, the topic and in the words inside the template */
+const HAY=Object.fromEntries(TPL.map(g=>[g.id,clean([g.n,NAME[g.k],...TOPIC.filter(t=>t.t.includes(g.id)).map(t=>t.n),...g.i.map(x=>x[1])].join(' '))]));
+const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?T.t.map(i=>TBY[i]):mix;if(st.t=='holiday')l=[...l].sort((a,b)=>soon(a)-soon(b));const q=clean(st.q).split(/\s+/).filter(Boolean);if(q.length){l=l.filter(g=>q.every(w=>HAY[g.id].includes(w)));l=[...l].sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))}return l.filter(g=>(!st.k||g.k==st.k)&&(!st.l||g.lv.includes(st.l)))};
+const tcard=g=>`<li><button class="card" data-tpl="${g.id}">${tworld(g)}<b>${g.n}</b></button></li>`;
+const dd=(id,t)=>`<details class="dd" id="${id}"><summary><span>${t}</span>${down}</summary><div></div></details>`;
+const credit=`<button class="lk cr" data-say="הסמלים: ARASAAC, ממשלת אראגון, יוצר: Sergio Palao, רישיון CC BY-NC-SA">קרדיטים</button>`;
+const tplPage=()=>`<main id="templates" hidden><div class="tpl"><div class="th"><div><h1><span class="sg" style="background:#a65cf2;box-shadow:inset 0 -6px 0 #7f38cc"><svg viewBox="0 0 24 24" aria-hidden="true" style="margin-top:-5px"><path d="M4.500 4.500h6v6h-6ZM13.500 4.500h6v6h-6ZM4.500 13.500h6v6h-6ZM13.500 13.500h6v6h-6Z"/></svg></span>תבניות מוכנות</h1><p class="say">הכול מוכן, רק ${pill('לבחור')}</p></div>
+<label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4"/></svg><input type="search" id="tq" placeholder="מה מלמדים היום?" aria-label="חיפוש תבנית" autocomplete="off"><button type="button" id="tqx" aria-label="ניקוי החיפוש" hidden>${cross}</button></label></div>
+<ul class="tps" role="tablist" aria-label="נושאים">${[{id:'',e:'🎮',n:'הכול'},...TOPIC].map(t=>`<li role="none"><button role="tab" data-t="${t.id}" aria-selected="${!t.id}" tabindex="${t.id?-1:0}" aria-controls="tg"><i aria-hidden="true">${t.e}</i>${t.n}</button></li>`).join('')}</ul>
+<div class="bar"><h2 id="th"></h2><p id="tn" role="status"></p>${dd('dk','כל המשחקים')}${dd('dl','כל הרמות')}</div><ul class="tg" id="tg"></ul><div class="mr0"><button class="go wt" id="more">עוד תבניות</button>${lessB("tless")}</div><div class="end">${credit}</div></div></main><dialog id="look" aria-labelledby="lt"></dialog>`;
+function startTemplates(){
+ const $=q=>document.querySelector(q),g=$('#tg');
+ const draw=(add,dir)=>{const l=listOf(),from=add?g.children.length:0,T=TOPIC.find(t=>t.id==st.t);
+  if(!add)drop(g);const html=l.slice(from,st.n).map(tcard).join('');
+  if(add)g.insertAdjacentHTML('beforeend',html);else g.innerHTML=html||`<li class="none">לא מצאנו תבנית כזאת<br><button class="go" id="all">לכל התבניות</button></li>`;
+  const fresh=[...g.children].slice(from);fresh.forEach(watch);if(!calm.matches&&dir!==0)fresh.slice(0,12).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
+  $('#more').hidden=l.length<=st.n;$('#tless').hidden=!($('#tless').parentNode._l=l.length>0&&g.children.length>(st.b||99));$('#th').textContent=T?T.n:'כל התבניות';
+  const near=st.t=='holiday'&&!st.q&&HOL.filter(h=>h[0] in holNext).sort((a,b)=>holNext[a[0]]-holNext[b[0]])[0];$('#tn').textContent=near?`החג הקרוב: ${near[1]}`:l.length==1?'תבנית אחת':`${l.length} תבניות`;
+  $('#tqx').hidden=!st.q;
+  const set=(id,cur,name,html)=>{const d=$(id);d.classList.toggle('on',!!cur);d.querySelector('summary span').textContent=name;d.querySelector('div').innerHTML=html};
+  const b=(a,v,n,cur)=>`<button data-${a}="${v}" aria-pressed="${v==cur}">${n}</button>`;
+  set('#dk',st.k,st.k?NAME[st.k]:'כל המשחקים',b('k','','כל המשחקים',st.k)+CAT.map(c=>`<small>${c[0]}</small>`+c[1].map(k=>b('k',k,NAME[k],st.k)).join('')).join(''));
+  set('#dl',st.l,st.l?LVN[st.l]:'כל הרמות',b('l','','כל הרמות',st.l)+Object.entries(LVN).map(([v,n])=>b('l',v,n,st.l)).join(''))};
+ const go=(o,d)=>{Object.assign(st,{n:FIRST},o);if(st.t||st.q||st.k)st.n=Math.max(st.n,12);st.b=st.n;document.querySelectorAll('#templates .tps button').forEach(b=>{const on=b.dataset.t==st.t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,d))};
+ document.querySelector('.tps').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!=st.t){go({t:b.dataset.t});b.parentNode.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest',inline:'center'})}});
+ document.querySelector('.tps').addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const b=[...document.querySelectorAll('#templates .tps button')],n=b[(b.findIndex(x=>x.dataset.t==st.t)+d+b.length)%b.length];n.focus();n.click()});
+ let wait;$('#tq').addEventListener('input',e=>{clearTimeout(wait);wait=setTimeout(()=>go({q:e.target.value,t:e.target.value?'':st.t}),160)});$('#tqx').onclick=()=>{$('#tq').value='';go({q:''});$('#tq').focus()};
+ $('.bar').addEventListener('click',e=>{const b=e.target.closest('div button');if(!b)return;const d=b.closest('details');d.open=false;d.querySelector('summary').focus();go('k' in b.dataset?{k:b.dataset.k}:{l:b.dataset.l})});
+ document.addEventListener('click',e=>document.querySelectorAll('.dd[open]').forEach(d=>d.contains(e.target)||(d.open=false)));document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.dd[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
+ $('#tless').onclick=()=>fold(g,st.b,$('#templates .bar'),()=>{st.n=st.b;$('#tless').hidden=true;$('#more').hidden=false;$('#more').focus({preventScroll:true})});
+ $('#more').onclick=()=>{const n=g.children.length;st.n+=STEP;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};
+ const look=$('#look');
+ g.addEventListener('click',e=>{if(e.target.id=='all'){$('#tq').value='';return go({q:'',t:'',k:'',l:''})}const c=e.target.closest('[data-tpl]');if(c)openT(c.dataset.tpl)});
+ window.showK=k=>{$('#tq').value='';go({t:'',q:'',l:'',k})};
+ window.openT=id=>{const t=TBY[id];
+  look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in">${t.i.slice(0,7).map(([p,w])=>`<li><span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>${w}</li>`).join('')}</ul>`:'<div style="height:20px"></div>'}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}להתאים לכיתה שלי</button></div></div>`;
+  look.showModal();SITE.wake();const s=look.querySelector('.sn');s._on=true;play(s)};
+ look.addEventListener('click',e=>{if(e.target==look||e.target.closest('.dx'))look.close()});look.addEventListener('close',()=>{const s=look.querySelector('.sn');if(s){s._on=false;(s._p||[]).forEach(a=>a.cancel())}gone(look,()=>{drop(look);look.innerHTML=''})});
+ go({},0)}
+const playIcon='<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500Z" fill="currentColor" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/></svg>',editIcon='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16ZM13 7l4 4"/></svg>';

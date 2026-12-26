@@ -47,7 +47,7 @@
 
   /* ---------- files ---------- */
   function put(id, blob) { return arrive(id, blob).then(function (r) { hint(); return r; }); }
-  function arrive(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { return '/_blob/' + id; }, function (e) { delete have[id]; throw e; }); }
+  function arrive(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { if (window.Private && Private.onarrive) Private.onarrive(id); return '/_blob/' + id; }, function (e) { delete have[id]; throw e; }); }
   function add(blob) { return put(rnd(), blob); }
   function get(id) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { return r ? r.blob : null; }, function () { return null; }); }
   /* deleted by the teacher: sync.js takes it off the account and the other devices too */
