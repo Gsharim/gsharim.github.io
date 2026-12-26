@@ -724,6 +724,7 @@ details.quick summary svg.i{width:18px;height:18px;margin-inline-end:6px}
 <div id="gatebar" class="gatebar" hidden></div>
 <main id="editor" hidden></main>
 <style>
+body.kiosk:not(.embed) #play.pre #p-x{visibility:hidden}
 .pb.plang{font-weight:800;font-size:15px;letter-spacing:.5px}
 #lmenu{position:fixed;z-index:300;background:#fff;border:2px solid #e3e8ef;border-radius:13px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:140px}
 #lmenu button{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;font-weight:700;font-size:16px;color:#26323a}
@@ -3686,7 +3687,7 @@ function ask(text,ok,fn,danger,back=null){modal(`<h3>${esc(text)}</h3><div class
 let AC,MUTE=false;
 /* the accessibility window can silence every game at once: QUIET = sounds and music. Reading is checked in say(): with the voice off nothing is read by itself, only a press on a speaker (ASKED) is */
 const QUIET=()=>MUTE||A11Y.sounds===false;
-let ASKED=false;document.addEventListener('click',e=>{ASKED=!!(e.target.closest&&e.target.closest('#p-s,[data-si],[data-sw],[data-sy],.optsay,[data-a="sayi"],[data-qwf]'));if(ASKED)setTimeout(()=>ASKED=false,0)},true);
+let ASKED=false;document.addEventListener('click',e=>{ASKED=!!(e.target.closest&&e.target.closest('#p-s,[data-si],[data-sw],[data-sy],.optsay,[data-a="sayi"],[data-qwf]'));if(ASKED){askedAt=Date.now();setTimeout(()=>ASKED=false,0)}},true);
 function sfx(k){
  const g=S.g;if(QUIET()||(g&&g.sound===false))return;
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -3715,23 +3716,26 @@ function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
 try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
 function pickVoice(lang){const L=lang.toLowerCase(),m=VOICES.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L)||(L==='he'&&/^iw/i.test(v.lang||'')));
  return m.sort((a,b)=>sc(b)-sc(a))[0]||null;function sc(v){return(/natural|online|neural/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0)+(v.localService?0:1)}}
-let lastSpeechToast=0;
-function speechFail(msg){const n=Date.now();if(n-lastSpeechToast<8000)return;lastSpeechToast=n;try{toast(msg)}catch(e){}try{const o=document.querySelector('.aac-spoken');if(o&&view==='aac')o.dataset.note=msg}catch(e){}}
+let lastSpeechToast=0,askedAt=0;
+/* inside a game a message about the voice would cover the answers of a child who cannot do anything about it: it shows only after a press on a speaker. In the listening game the word itself is shown, or there is no way to answer */
+function speechFail(msg,word){const n=Date.now(),pl=document.getElementById('play');if(S.g&&pl&&!pl.hidden){if(S.g.type==='listen'&&word&&S.g.items.some(i=>i.text===word))return captionShow2(word);if(n-askedAt>4000)return}if(n-lastSpeechToast<8000)return;lastSpeechToast=n;try{toast(msg)}catch(e){}try{const o=document.querySelector('.aac-spoken');if(o&&view==='aac')o.dataset.note=msg}catch(e){}}
 function webSay(t,lang='he',retry){try{
- if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){speechFail('הדפדפן הזה לא יודע להקריא. נסו Chrome, Edge או Safari עדכניים');return}
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){speechFail('הדפדפן הזה לא יודע להקריא. נסו Chrome, Edge או Safari עדכניים',t);return}
  if(!VOICES.length)loadVoices();
  if(!VOICES.length&&!retry){setTimeout(()=>{loadVoices();webSay(t,lang,true)},450);return}
  const v=pickVoice(lang);
- if(!v){if(!noVoiceTold||retry){noVoiceTold=true}speechFail(VOICES.length?(lang==='he'?'במכשיר הזה אין קול בעברית. אפשר להתקין קול עברי בהגדרות המכשיר, או לנסות בדפדפן Edge':'במכשיר הזה אין קול בשפה הזו'):'ההקראה לא זמינה כרגע. בדקו שהקול של המכשיר לא מושתק ושיש חיבור לאינטרנט');return}
+ if(!v){if(!noVoiceTold||retry){noVoiceTold=true}speechFail(VOICES.length?(lang==='he'?'במכשיר הזה אין קול בעברית. אפשר להתקין קול עברי בהגדרות המכשיר, או לנסות בדפדפן Edge':'במכשיר הזה אין קול בשפה הזו'):'ההקראה לא זמינה כרגע. בדקו שהקול של המכשיר לא מושתק ושיש חיבור לאינטרנט',t);return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang={he:'he-IL',en:'en-US',ru:'ru-RU',ar:'ar-SA'}[lang]||lang;u.voice=v;u.rate=.9*rate();
- u.onerror=e=>{if(e&&e.error&&!/interrupted|canceled/.test(e.error))speechFail('ההקראה נכשלה ('+e.error+'). נסו שוב, או בדקו את עוצמת הקול')};
+ u.onerror=e=>{if(e&&e.error&&!/interrupted|canceled/.test(e.error))speechFail('ההקראה נכשלה ('+e.error+'). נסו שוב, או בדקו את עוצמת הקול',t)};
  speechSynthesis.speak(u);
  setTimeout(()=>{try{if(!speechSynthesis.speaking&&!speechSynthesis.pending)speechSynthesis.resume()}catch(e){}},300)
-}catch(e){speechFail('ההקראה לא עובדת כרגע')}}
+}catch(e){speechFail('ההקראה לא עובדת כרגע',t)}}
 /* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
 const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
 const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'}};
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
+/* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
+const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
 let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
 async function trText(t,to){if(window.Private&&Private.named(t))return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
@@ -3756,7 +3760,7 @@ async function voiceSave(t,lang,rt){if(window.Private&&Private.named(t))return t
 const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
 function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
 async function cloudSay(t,raw){CPEND++;try{return await cloudSay0(t,raw)}finally{CPEND=Math.max(0,CPEND-1)}}
-async function cloudSay0(t,raw){const my=++CSEQ,lang=raw?'he':SLANG,rt=Math.max(.7,Math.min(1.4,.95*rate()));
+async function cloudSay0(t,raw){const my=++CSEQ,lang=raw?'he':nowLang(),rt=Math.max(.7,Math.min(1.4,.95*rate()));
  let spoken=t;
  try{spoken=raw?t:(lang==='he'?heFix(t):await translateContent(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(spoken,raw?'he':lang,+rt.toFixed(2),()=>my===CSEQ);if(my!==CSEQ)return;
   if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(spoken,/[\u0590-\u05ff]/.test(spoken)?'he':lang)}}
@@ -3766,12 +3770,6 @@ function setSlang(l){
  document.querySelectorAll('.plang').forEach(b=>b.textContent=LANGS[l].s);
  writeBoard({...aacBoard(),categories:aacBoard()?.categories||clone(AAC_DEFAULTS),language:l});
  if(view==='aac'){aacLast='';renderBoard()}
- if(S.g&&!$('#play').hidden){
-  const drawing=S.g.type==='draw'&&DW;if(drawing)DW.keep=true;
-  const source=S.original||S.base,from=S.from,active=!$('#pinw').hidden,level=S.level,student=S.student,team=S.team;
-  const result=play(source,from),request=gameLanguageRequest;
-  Promise.resolve(result).then(()=>{if(request!==gameLanguageRequest||SLANG!==l||$('#play').hidden)return;if(active&&S.base.startScreen!==false)begin(level,student,team);toast(drawing?'השפה הוחלפה':'השפה הוחלפה. המשחק מתחיל מחדש בשפה שנבחרה.');refreshGameLabels()});
- }
 }
 function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.createElement('div');m.id='lmenu';
  m.innerHTML=Object.entries(LANGS).map(([k,L])=>`<button data-l="${k}" class="${SLANG===k?'on':''}">${L.n}</button>`).join('');
@@ -3784,8 +3782,8 @@ function say(t,force,raw){
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
  if(A11Y.voice===false&&!ASKED)return;
  if(CLOUD)return cloudSay(t,raw);
- if(!raw&&SLANG!=='he'){
-  const sequence=++CSEQ,language=SLANG;translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
+ if(!raw&&nowLang()!=='he'){
+  const sequence=++CSEQ,language=nowLang();translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
  }
  if(TTS){TTS.speak(t,{language:'he',rate:Math.max(.7,Math.min(1.5,.95*rate()))}).catch(e=>{if(!e||e.code!=='viewer_stopped')webSay(t)});return}
  webSay(t);
@@ -3794,7 +3792,7 @@ function say(t,force,raw){
 function sayName(n,rest=''){n=String(n||'').trim();if(!n||MUTE)return;if(!VOICES.length)loadVoices();
  if(CLOUD&&(!window.speechSynthesis||!pickVoice('he'))){try{captionShow(n+rest)}catch(e){}if(rest)say(rest.replace(/^, /,'').trim());return}
  hush();try{captionShow(n+rest)}catch(e){}if(A11Y.voice===false&&!ASKED)return;
- const web=t=>webSay(t);if(rest&&SLANG!=='he'){const q=CSEQ;translateContent(rest.replace(/^, /,''),SLANG).then(t=>{if(q===CSEQ)web(n+', '+t)}).catch(()=>web(n+rest));return}web(n+rest)}
+ const web=t=>webSay(t);if(rest&&nowLang()!=='he'){const q=CSEQ;translateContent(rest.replace(/^, /,''),nowLang()).then(t=>{if(q===CSEQ)web(n+', '+t)}).catch(()=>web(n+rest));return}web(n+rest)}
 function hush(){CSEQ++;try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- images ---------- */
@@ -4229,7 +4227,7 @@ document.addEventListener('click',e=>{const op=e.target.closest('[data-qwopen]')
  const fc=e.target.closest('[data-qwface]');if(fc){const id=fc.dataset.qwface,tv=$('#qw-t')?.value||'';if(id!=='new'&&!QW[+id])return;const it=id==='new'?QWD:{emoji:QW[+id].e||'',img:QW[+id].img||'',text:QW[+id].t};const draft={...it};mediaModal('items.0',{game:{type:'flash',items:[draft],folder:'מילים קבועות'},onChange:()=>{if(id==='new'){QWD={emoji:draft.emoji||'🙂',img:draft.img||'',text:''}}else{QW[+id].e=draft.img?'':(draft.emoji||QW[+id].e||'🙂');QW[+id].img=draft.img||'';a11ySave();if(view==='aac')renderBoard()}qwSheet();const t=$('#qw-t');if(t&&tv)t.value=tv}});return}
  const dl=e.target.closest('[data-qwdel]');if(dl){qwRemove(+dl.dataset.qwdel,()=>{if($('#qwsheet:not(.out)'))qwSheet()});return}
  if(e.target.closest('[data-qwadd]')){const tx=($('#qw-t').value||'').trim();if(!tx)return toast('כתבו מילה להוספה');if(QW.length>=36)return toast('אפשר עד 36 מילים');QW.push({e:QWD.img?'':QWD.emoji,img:QWD.img||'',t:tx});QWD={emoji:'🙂',img:'',text:''};a11ySave();qwSheet();if(view==='aac')renderBoard();return}
- const q=e.target.closest('[data-qwf]');if(q){const w=QW[+q.dataset.qwf];if(w){captionShow2(w.t);if(A11Y.qwSound){try{hush();say(w.t,true,SLANG!=='he')}catch(er){}}}}});
+ const q=e.target.closest('[data-qwf]');if(q){const w=QW[+q.dataset.qwf];if(w){captionShow2(w.t);if(A11Y.qwSound){try{hush();say(w.t,true,nowLang()!=='he')}catch(er){}}}}});
 function captionShow2(t){let c=$('#qwsay');if(!c){c=document.createElement('div');c.id='qwsay';document.body.append(c)}c.textContent=t;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),3000)}
 qwFab();if(!$('.tact .hpill'))$('.tact').insertAdjacentHTML('beforeend',HPILL());
 
@@ -4454,10 +4452,10 @@ async function translatedGame(source,language){
 function langLoading(on,name){let o=$('#langload');if(!on){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='langload';o.setAttribute('role','status');document.body.append(o)}o.innerHTML=`<div class="ll-card"><div class="ll-sp"><i></i><i></i><i></i></div><b>מכינים את המשחק ב${esc(name||'שפה אחרת')}…</b><small>מתרגמים משפטים שלמים, כדי שהכול יישמע טבעי</small></div>`}
 function play(source,from){
  if(!source)return;
- const request=++gameLanguageRequest,language=SLANG,original=clone(source);
+ const request=++gameLanguageRequest,language='he',original=clone(source);
  const launch=game=>{
   if(request!==gameLanguageRequest)return;
-  launchGame(game,from);S.original=original;refreshGameLabels();
+  linkWin();launchGame(game,from);S.original=original;refreshGameLabels();
  };
  if(language==='he'||source._pv)return launch(norm({...clone(source),_contentLang:'he'}));
  langLoading(true,LANGS[language].n);
@@ -4471,7 +4469,7 @@ let gameLabelFrame=0;
 function refreshGameLabels(){
  cancelAnimationFrame(gameLabelFrame);
  gameLabelFrame=requestAnimationFrame(async()=>{
-  const root=$('#play'),language=SLANG;if(root.hidden||language==='he')return;
+  const root=$('#play'),language='he';if(root.hidden||language==='he')return;
   root.lang=LANGS[language].v;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),work=[];
   while(walker.nextNode()){
@@ -7690,7 +7688,7 @@ function launchGame(g,from){
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false,leave:null});
  const pl=$('#play');pl.lang=LANGS[g._contentLang||'he'].v;
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button><button class="pb plang" id="p-l" aria-label="שפת המשחק" title="שפת המשחק">${LANGS[SLANG].s}</button>${HPILL()}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${HPILL()}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
  <div id="stage"></div>`;
@@ -7853,7 +7851,6 @@ $('#play').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!S.g)return;
  if(b.id==='p-x'){if(!S.g.lockExit)exitPlay();else if(!b.dataset.done)bubble('החזיקו לחוץ כדי לצאת');return}
  if(b.id==='p-r'){hush();$('.win')&&$('.win').remove();return begin(S.level,S.student,S.team)}
- if(b.id==='p-l')return langMenu(b);
  if(b.id==='p-f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('מסך מלא לא זמין כאן'))}catch(er){toast('מסך מלא לא זמין כאן')}return}
  if(b.id==='p-s')return say(S.g.instr,true);
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
@@ -11439,12 +11436,21 @@ function route(){
  else if(S.g&&!$('#play').hidden)exitPlay();
 }
 let pubTry='';
+/* whoever opens a link to a game sees only the game: a quiet waiting screen while it loads, and a clear one when it cannot open, never the site behind it */
+function linkWin(what){
+ let o=$('#langload');if(!what){o&&o.remove();playBehind(false);return}
+ if(!o){o=document.createElement('div');o.id='langload';o.className='lk';document.body.append(o)}
+ playBehind(true);const [h,p]={load:['פותחים את המשחק…',''],gone:['המשחק הזה כבר לא פעיל','אפשר לבקש מהמורה קישור חדש.'],net:['המשחק לא נפתח','כדאי לבדוק שיש אינטרנט, ולנסות שוב.']}[what];
+ o.setAttribute('role',what==='load'?'status':'alert');
+ o.innerHTML=`<div class="ll-card">${what==='load'?'<div class="ll-sp"><i></i><i></i><i></i></div>':''}<b>${h}</b>${p?`<small>${p}</small>`:''}${what==='net'?'<button class="btn g">לנסות שוב</button>':''}${what==='gone'?'<a class="btn w" href="#site-home">לאתר גשרים</a>':''}</div>`;
+ const b=o.querySelector('button'),a=o.querySelector('a');if(b){b.onclick=()=>{pubTry='';route()};b.focus()}if(a){a.onclick=()=>linkWin();a.focus()}
+}
 async function openPub(id){
  if(pubTry===id)return;pubTry=id;
- const wait=()=>new Promise(r=>{if(window.FBX)return r();window.addEventListener('fbready',r,{once:true});setTimeout(r,8000)});
- await wait();const F=window.FBX;if(!F)return toast('לא הצלחנו לפתוח את המשחק');
- try{const d=await F.db.doc('pub/'+id).get();if(!d.exists)return toast('המשחק לא נמצא, או שהקישור כבר לא פעיל');
-  const g=norm(clone(d.data()));delete g.uid;KIOSK=g;document.body.classList.add('kiosk');play(g,'kiosk')}catch(e){toast('לא הצלחנו לפתוח את המשחק')}
+ linkWin('load');const wait=()=>new Promise(r=>{if(window.FBX)return r();window.addEventListener('fbready',r,{once:true});setTimeout(r,8000)});
+ await wait();const F=window.FBX;if(!F)return linkWin('net');
+ try{const d=await F.db.doc('pub/'+id).get();if(!d.exists)return linkWin('gone');
+  const g=norm(clone(d.data()));delete g.uid;KIOSK=g;document.body.classList.add('kiosk');linkWin();play(g,'kiosk')}catch(e){linkWin('net')}
 }
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 function pvMsg(e){
@@ -11477,6 +11483,7 @@ async function start(hot){
  const emb=document.getElementById('emb');
  if(emb){try{const d=JSON.parse(emb.textContent);KIOSK=norm(d);document.body.classList.add('kiosk');if(d._pv){document.body.classList.add('pv');MUTE=true;window.addEventListener('message',pvMsg)}play(KIOSK,'kiosk');return}catch(e){}}
  renderAcct();startAccount();
+ if(/^#play-/.test(location.hash)&&!EMBED&&!(hot&&hot.v))linkWin('load');
  if(!location.hash&&hot?.v!=='editor'){try{renderPortal()}catch(e){}show('portal')}
  await L.open();
  for(const g of await L.all('g'))if(g&&g.id&&g.type&&(!g._sp||!lastPath||g._sp===lastPath))games.set(g.id,g);
@@ -13860,7 +13867,7 @@ html body .wz-ty .art svg{width:auto;height:72px;fill:#fff}
 .wzp-stage.hasv{height:auto;background:#000;line-height:0}.wzp-vid{width:100%;height:auto;display:block;border-radius:16px}
 #wzpop{z-index:130}
 
-#langload{position:fixed;inset:0;z-index:300;background:rgba(240,248,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;animation:fadein .2s}
+#langload.lk{background:linear-gradient(#cfeafd,#f0f9ff)}#langload.lk .ll-card small{font-size:17px;color:#52616c}#langload.lk .btn{margin-top:10px}#langload{position:fixed;inset:0;z-index:300;background:rgba(240,248,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;animation:fadein .2s}
 .ll-card{background:#fff;border-radius:22px;border:2px solid #e3edf3;border-bottom-width:6px;padding:26px 34px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:calc(90vw / var(--az,1))}
 .ll-card b{font-size:22px}.ll-card small{color:#6b7b87}
 .ll-sp{display:flex;gap:8px;margin-bottom:6px}.ll-sp i{width:16px;height:16px;border-radius:50%;background:#1cb0f6;animation:llb .9s infinite ease-in-out}.ll-sp i:nth-child(2){background:#58cc02;animation-delay:.15s}.ll-sp i:nth-child(3){background:#ff9600;animation-delay:.3s}
