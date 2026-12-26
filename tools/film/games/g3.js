@@ -12,12 +12,12 @@ scene('play',PL.t,Tp('saved').t+.4,p=>{p.style.zIndex=2;const T=PL.t,[c0,c1]=PL.
   html(md,`<ellipse cx="${kx}" cy="742" rx="170" ry="20" fill="#7a5230" opacity=".15"/>`+kidL(3,{x:kx,y:ky,z,col:B,arms:[[1,eR,aR],[-1,eL,aL]],joy:t>pop0-.1?1:0,look:mix(-6,0,dn)+q*6,ex:-2.6*(1-dn),ey:-.6,bl:blink(t,.9)})+`<path d="M${kx-64*z} ${ky+190*z}h${128*z}v260h-${128*z}Z" fill="#33406e"/>`);
   confetti(cf,t,GV.t+.25,{x:760,y:330,n:80,sp:1})}});
 /* 6 back on the page: it is saved, and what can be done with it now */
-const MN=[1038,240,206,341],MI={edit:246,same:292,print:338,send:384,copy:430,share:476},SVD=Tp('saved'),ED6=Tp('edit'),SA=Tp('same'),CO=Tp('copy'),SE=Tp('send'),TP=Tp('tpl');
+const MN=[1038,221.2,206,341],MI={edit:227.2,same:273.2,print:319.2,send:365.2,copy:411.2,share:457.2},SVD=Tp('saved'),ED6=Tp('edit'),SA=Tp('same'),CO=Tp('copy'),SE=Tp('send'),TP=Tp('tpl');
 const AC={edit:{he:'לשנות',en:'Change',ru:'Изменить'},same:{he:'אותו תוכן, משחק אחר',en:'Same content, another game',ru:'То же содержание, другая игра'},copy:{he:'לשכפל',en:'Duplicate',ru:'Копировать'},print:{he:'להדפיס',en:'Print',ru:'Распечатать'},send:{he:'לשלוח לתלמידים',en:'Send to students',ru:'Отправить ученикам'},share:{he:'לשתף עם מורים',en:'Share with teachers',ru:'Поделиться с учителями'},dots:{he:'שלוש הנקודות',en:'The three dots',ru:'Три точки'}};
 const WT0=[274,17,892,776],WQ0=[315,19,809,773],WQ1=[415,111,610,588],WQ2=[295,32,850,752];
-scene('saved',SVD.t,TP.t+.3,p=>{const T=SVD.t,[c0,c1,c2]=SVD.c,am=air(p,'games'),w=world(p),R1=[1028,583.2,272,208],DT=[1036,591.2,44,44],tD=c1+.62,mvT=ED6.t-.1;
- const s=film(w,FULL,[['s0',0],['s1',T+1.9],['m0',tD+.06]]),sp=spot(s,[[c0+.5,c1-.05,[1020,575,288,235],26],[c1,tD+.1,DT,24]],.36),hd=handEl(w),ch=chipEl(p,NMS.mine[LG],{z:38}),cd=chipEl(p,AC.dots[LG],{z:36});
- const C=poses([...s.mid([140,110,520,380]),1.05,0,0,0],[[T+.45,1.9,on(s,[0,0,1440,810],.56,[4,-6,.6]),'long'],[c0+.75,1.8,on(s,[700,500,640,310],.92,[3,5,-.5])],[tD-.1,1.6,on(s,[900,420,420,380],1.02,[2,-3,.3]),'soft'],[c2+.15,1.6,on(s,[930,250,420,350],1.12,[2,3,-.3])]]);
+scene('saved',SVD.t,TP.t+.3,p=>{const T=SVD.t,[c0,c1,c2]=SVD.c,am=air(p,'games'),w=world(p),R1=[1028,564.4,272,208],DT=[1036,572.4,44,44],tD=c1+.62,mvT=ED6.t-.1;
+ const s=film(w,FULL,[['s0',0],['s1',T+1.9],['m0',tD+.06]]),sp=spot(s,[[c0+.5,c1-.05,[1020,556,288,235],26],[c1,tD+.1,DT,24]],.36),hd=handEl(w),ch=chipEl(p,NMS.mine[LG],{z:38}),cd=chipEl(p,AC.dots[LG],{z:36});
+ const C=poses([...s.mid([140,110,641,360]),1.05,0,0,0],[[T+.45,1.9,on(s,[0,0,1440,810],.56,[4,-6,.6]),'long'],[c0+.75,1.8,on(s,[700,490,640,310],.92,[3,5,-.5])],[tD-.1,1.6,on(s,[900,401,420,380],1.02,[2,-3,.3]),'soft'],[c2+.15,1.6,on(s,[930,231,420,350],1.12,[2,3,-.3])]]);
  // the menu itself stays on the side, and every line of it opens its own screen
  const MW=330,mb=el(p,'','position:absolute;left:0;top:0;width:0;height:0;z-index:30'),mk=MW/MN[2],mc=shot(mb,'m1',MW*2,MN,{r:62,b:0,base:1440}),hl=el(mc,'','position:absolute;border-radius:28px;box-shadow:0 0 0 9px #ffd23c;z-index:3');
  const items=[['edit',ED6.c[0]+.3,SA.t],['same',SA.c[0]+.35,CO.t],['copy',CO.c[0]+.25,SE.t],['print',SE.c[0]+.55,SE.c[1]-.12],['send',SE.c[1]+.3,SE.c[2]-.12],['share',SE.c[2]+.3,TP.t-.02]];
@@ -26,12 +26,12 @@ scene('saved',SVD.t,TP.t+.3,p=>{const T=SVD.t,[c0,c1,c2]=SVD.c,am=air(p,'games')
  const mkW=(k,crop,st,W)=>{const f=film(w2,crop,st,{w:W,r:Math.round(36*W/crop[2]),b:14});f.key=k;return f},[e0,e1,e2]=ED6.c,eS=(ED6.e-e2-.3)/3,tMem=Math.max(SA.c[1]+.6,SA.c[2]-.2);
  const RS=[mkW('edit',ED,[['e0',0],['e1',e2+.1],['e2',e2+.1+eS],['e3',e2+.1+2*eS]],SW),mkW('same',WT0,[['t0',0]],1500),mkW('same2',ED,[['t1',0]],SW),mkW('copy',FULL,[['c0',0]],SW),mkW('print',WQ0,[['q0',0]],1400),mkW('send',WQ1,[['q1',0]],1300),mkW('share',WQ2,[['q2',0]],1400)];
  const tm=[[items[0][1]+.15,items[1][1]+.42],[items[1][1]+.15,tMem+.5],[tMem+.08,items[2][1]+.42],[items[2][1]+.15,items[3][1]+.42],[items[3][1]+.12,items[4][1]+.4],[items[4][1]+.12,items[5][1]+.4],[items[5][1]+.12,TP.t+.5]];
- const zf=[.4,.46,.4,.4,.47,.52,.465].map((z,i)=>z),se=spot(RS[0],[[e1+.5,e2-.05,[600,118,555,520],22],[e2+.02,ED6.e+.2,[1164,118,226,376],24]],.3),st=spot(RS[1],[[SA.c[1]-.1,tMem+.1,[940,154.7,196,160],20]],.3),sm=spot(RS[2],[[tMem+.7,SA.e+.2,PE,20]],.3),scp=spot(RS[3],[[CO.c[1]-.05,CO.e+.2,[724,575,288,235],26]],.3),SP=[se,st,sm,scp];
+ const zf=[.4,.46,.4,.4,.47,.52,.465].map((z,i)=>z),se=spot(RS[0],[[e1+.5,e2-.05,[600,118,555,520],22],[e2+.02,ED6.e+.2,[1164,118,226,376],24]],.3),st=spot(RS[1],[[SA.c[1]-.1,tMem+.1,[940,154.7,196,160],20]],.3),sm=spot(RS[2],[[tMem+.7,SA.e+.2,PE,20]],.3),scp=spot(RS[3],[[CO.c[1]-.05,CO.e+.2,[724,556,288,235],26]],.3),SP=[se,st,sm,scp];
  const lb=items.map(q=>chipEl(p,AC[q[0]][LG],{z:he?38:33,bg:'#8b46e0'})),h2=handEl(p);h2.style.zIndex=41;
  const mxy=[1090,372],ln=k=>[mxy[0]-MW/2+(1140-MN[0])*mk,mxy[1]-MN[3]*mk/2+(MI[k]+23-MN[1])*mk],mem=(()=>{const m=RS[1].mid([940,154.7,196,160]);return[X0+m[0]*zf[1],Y0c+m[1]*zf[1]]})();
  snd('whoosh',T+.45,mvT+.1);snd('settle',T+.2);snd('tap',tD,...items.map(q=>q[1]),tMem);snd('card',...tm.map(q=>q[0]));snd('pop',c0+.6,c1+.05);
  return t=>{const v=C(t);sway(v,t);am(t,v[0]*.3,v[1]*.3);const back=P(t,mvT,.6,'soft');cam(w,v);s.tick(t);sp(t);put(s,0,0,{});css(w.box,'opacity',(1-back).toFixed(3));css(w.box,'display',back>=1?'none':'');
-  ch.go(t,c0+.45,c1-.15,...(q=>[q[0],q[1]])(prj(v,s.at(1164,562))));cd.go(t,c1+.05,tD+.3,...(q=>[q[0]-(he?205:220),q[1]])(prj(v,s.mid(DT))));
+  ch.go(t,c0+.45,c1-.15,...(q=>[q[0],q[1]])(prj(v,s.at(1164,543))));cd.go(t,c1+.05,tD+.3,...(q=>[q[0]-(he?205:220),q[1]])(prj(v,s.mid(DT))));
   const o1=s.mid(DT);handAt(hd,t,[[c0,o1[0]-500,o1[1]+420],[tD-.04,o1[0]+10,o1[1]+8,.8],[c2+.35,o1[0]+150,o1[1]+60,.6]],[tD]);show(hd,(t>c0+.7&&t<mvT?1:0));css(hd.hd,'width','84px');
   // the menu leaves the page and grows into the side
   if(t<mvT-.02)show(mb,0);else{const pm=prj(v,s.mid([MN[0],MN[1],MN[2],MN[3]])),k=P(t,mvT,.8,'soft'),z0=MN[2]*s.k*v[2]/(MW*2),q=P(t,TP.t-.3,.45,'late');show(mb,1);css(mb,'transform',`translate(${(mix(pm[0],mxy[0],k)+q*420).toFixed(2)}px,${mix(pm[1],mxy[1],k).toFixed(2)}px) scale(${mix(z0,.5,k).toFixed(4)})`);put(mc,0,0)}
