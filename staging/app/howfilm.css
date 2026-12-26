@@ -1,5 +1,14 @@
-/* the window of a film that explains an area (howfilm.js). The player's own look is in h/film.css */
+/* the films that explain the areas (howfilm.js). The look of the player itself is h/film.css, which is built into app.css */
 #hfm{width:min(1240px,calc(100*var(--vw)) - 28px,(calc(100*var(--vh)) - 72px)*1.778);padding:10px;border-radius:40px;overflow:hidden}#hfm .film{border:0;border-radius:30px;box-shadow:none}#hfm .film.f-fs{border-radius:0}#hfm .dx{top:22px;left:22px;z-index:6}
 #hfm h2{display:none;position:absolute;top:18px;right:22px;font-size:23px;font-weight:800;line-height:32px}
-.lks{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:16px}.lks .lk{white-space:nowrap;margin:0}
-@media(max-width:1000px){.lks{justify-content:center}}@media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}.lks{flex-direction:column;align-items:center}}
+/* in a page: it stands where the card stood */
+main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film){grid-template-columns:1fr clamp(430px,(calc(100*var(--vh)) - 450px)*1.78,720px)}main .film.f-fs{border-radius:0}
+/* in a making window: small, beside the closing button */
+.hw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:#eef4fb;color:var(--link);font-size:17px;font-weight:700;white-space:nowrap}.hw .i{width:24px;height:24px;flex:none}.hw:hover{background:#e0ebf7}
+.wz-hd:has(>.hw){padding-left:270px}.wz-hd>.hw{position:absolute;top:26px;left:88px;z-index:2}
+.hp-f{display:flex;width:100%;margin:0 0 14px;justify-content:center;min-height:52px;border-radius:20px}
+/* in an editor the row is full, so only the sign stays */
+.ed .wz-hd>.hw{top:24px;left:84px;width:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.ed .wz-hd>.hw span{display:none}.ed .wz-hd:has(>.hw){padding-left:150px}
+@media(max-width:1180px){.wz-hd:has(>.hw){padding-left:246px}.wz-hd>.hw{top:22px;left:80px}}
+@media(max-width:1000px){main .first:has(>.film){grid-template-columns:1fr}main .first>.film{max-width:660px;margin:auto}}
+@media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}main .first>.film{border-radius:28px}.wz-hd:has(>.hw){padding-left:220px}.wz-hd>.hw{top:11px;left:66px;min-height:44px;font-size:16px;padding:0 12px 0 11px}.ed .wz-hd>.hw{top:9px;left:62px;width:44px;min-height:44px}.ed .wz-hd:has(>.hw){padding-left:110px}}
