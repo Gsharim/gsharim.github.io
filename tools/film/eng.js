@@ -32,7 +32,7 @@ const scene=(id,a,b,build)=>SC.push({id,a,b,build});
 const handEl=p=>{const e=el(p,`<div class="rp"></div><div class="hd">${A.hand}</div>`,'position:absolute;width:0;height:0');e.rp=e.children[0];e.hd=e.children[1];return e};
 const handAt=(e,t,keys,taps,z=70)=>{ // keys [[t,x,y,d?],...]
  let x=keys[0][1],y=keys[0][2];for(let i=1;i<keys.length;i++){const [tp,X,Y,d=.6]=keys[i],k=P(t,tp-d,d,'soft');x=mix(x,X,k);y=mix(y,Y,k)}
- let dn=0,rp=-1;for(const q of taps){dn=Math.max(dn,P(t,q-.13,.13,'io')*(1-P(t,q+.03,.22,'io')));if(t>=q&&t<q+.6)rp=(t-q)/.6}
+ let dn=0,rp=-1;for(let i=0;i<taps.length;i++){const q=taps[i],D=Math.min(.6,(taps[i+1]??1e9)-q);dn=Math.max(dn,P(t,q-.13,.13,'io')*(1-P(t,q+.03,.22,'io')));if(t>=q&&t<q+D)rp=(t-q)/D}
  css(e,'transform',`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z}px)`);css(e.hd,'transform',`rotate(-16deg) scale(${(1-.13*dn).toFixed(4)})`);css(e.rp,'display',rp<0?'none':'');if(rp>=0){css(e.rp,'transform',`translate(-50%,-50%) scale(${(.25+EZ.out(rp)*1).toFixed(3)})`);css(e.rp,'opacity',(1-rp).toFixed(3))}return[x,y]};
 const show=(e,o)=>{css(e,'display',o<=.003?'none':'');css(e,'opacity',o>=1?'1':o.toFixed(3))};
 const EV=[],snd=(k,...T)=>T.forEach(t=>EV.push({k,t:+t.toFixed(3)}));
