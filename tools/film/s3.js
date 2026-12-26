@@ -6,7 +6,7 @@ const HAIR=['#5b3a22','#2b1c14','#f0b93a','#231a18','#c8502a','#1d1410'],backKid
 const YL=['#ffc94d','#e0a527'],PU=['#a97bf0','#8654d6'];
 const WORLDS=['sky','space','sea','party','city','farm','night'];
 scene('deck',TLS.decks.t,TLS.timer.t,p=>{const T=TLS.decks.t,[c0,c1]=TLS.decks.c,WX=TLS.weather.t,[w0,w1,w2]=TLS.weather.c,LK=TLS.look.t,[l0,l1]=TLS.look.c,E=TLS.timer.t;
- const am=air(p,'slides'),w=world(p),W1=900,H1=506.25,s=shot(w,null,W1,[0,0,1600,900],{r:30,b:10,base:1600}),A1=el(s,'','position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%'),A2=el(s,'','position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%'),A3=WORLDS.map(k=>{const e=el(s,'',`position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%`);pic(e,`a/w-${k}.jpg`);return e});
+ const am=air(p,'slides'),w=world(p),W1=900,H1=506.25,s=shot(w,null,W1,[0,0,1600,900],{r:30,b:10,base:1600}),A1=el(s,'','position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%'),A2=el(s,'','position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%'),AO=el(s,'','position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%'),A3=WORLDS.map(k=>{const e=el(s,'',`position:absolute;inset:0;background-size:101.4% 101.4%;background-position:50% 50%`);pic(e,`a/w-${k}.jpg`);return e});
  const nb=[['forest',-1,-1],['sand',0,-1],['class',1,-1],['farm',-1,0],['party',1,0],['sea',-1,1],['space',0,1],['city',1,1]].map(([n,x,y])=>{const e=shot(w,null,W1,[0,0,1600,900],{r:30,b:10,base:1600});e.lay('w-'+n);return[e,x,y]});
  const kids=svgEl(p),drops=svgEl(p),hd=handEl(w),pi=pill(p,TX({he:'בדיוק <mark>כמו שרוצים</mark>',en:'Exactly <mark>your way</mark>',ru:'Именно так, <mark>как хочется</mark>'}),360,84);
  const F=1280/W1,spin=c0+.1,rate=(WX-.62-spin)>3?1.12:Math.max(1.15,105/30/(WX-.75-spin)),land=spin+92/30/rate;
@@ -18,7 +18,7 @@ scene('deck',TLS.decks.t,TLS.timer.t,p=>{const T=TLS.decks.t,[c0,c1]=TLS.decks.c
  return t=>{const v=C(t);const dr=1-P(t,WX-.3,.7,'io')*(1-P(t,LK,.8,'io'));v[4]+=S1(t*.8)*1.6*dr;am(t,v[0],v[1]);cam(w,v);put(s,0,0,{});css(s,'border-radius',mix(30,0,P(t,WX-.1,.5,'io')*(1-P(t,LK-.3,.5,'io'))).toFixed(1)+'px');
   // what is on the screen: the wheel, then the weather, then the wheel again in one world after another
   const q1=P(t,WX-.34,.6,'soft'),q2=P(t,LK-.38,.62,'soft');show(A1,q1<1?1:0);if(q1<1){sq(A1,'wheel',8+Math.max(0,t-spin)*30*rate);css(A1,'transform',`translateX(${(q1*100).toFixed(2)}%)`)}
-  show(A2,q1>0&&q2<1?1:0);if(q1>0&&q2<1){const f=t<tr?5:t<tc?12+(t-tr)*30:t<ts?66+(t-tc)*30:118+(t-ts)*30;sq(A2,'weather',t<tc?Math.min(f,65):t<ts?Math.min(f,117):f);css(A2,'transform',`translateX(${(-(1-q1)*100+q2*100).toFixed(2)}%)`)}
+  show(A2,q1>0&&q2<1?1:0);if(q1>0&&q2<1){const f=t<tr?5:t<tc?12+(t-tr)*30:t<ts?66+(t-tc)*30:118+(t-ts)*30;sq(A2,'weather',t<tc?Math.min(f,65):t<ts?Math.min(f,117):f);css(A2,'transform',`translateX(${(-(1-q1)*100+q2*100).toFixed(2)}%)`);const ch=t>=ts?ts:t>=tc?tc:t>=tr?tr:1e9,ov=1-EZ.io(cl((t-ch)/.3));show(AO,t>=ch?ov:0);if(t>=ch&&ov>0){sq(AO,'weather',ch==ts?117:ch==tc?65:5);css(AO,'transform',`translateX(${(-(1-q1)*100+q2*100).toFixed(2)}%)`)}}else show(AO,0)
   A3.forEach((e,i)=>{if(!i){show(e,q2>0?1:0);css(e,'transform',`translateX(${(-(1-q2)*100).toFixed(2)}%)`);return}const k=P(t,IR(i),Math.min(.55,st*1.25),'soft');show(e,k>0?1:0);css(e,'clip-path',k>=1?'none':`circle(${(mix(132,560,k)).toFixed(1)}px at 50% 49.300%)`)});
   nb.forEach(([e,x,y],i)=>{const q=P(t,end-.25+i*.02,.9,'long');put(e,x*(W1+46),y*(H1+46),{o:t>end-.3?1:0,s:mix(.7,1,q)})});pi(t,end+.42);
   // the class
@@ -32,16 +32,21 @@ scene('timer',TLS.timer.t,TLS.share.t,p=>{const T=TLS.timer.t,[c0,c1,c2]=TLS.tim
  const ring=c2-.42,thr=c2+.3,fall=thr+.62,beat=.5;
  const C=layers([-560,-20,.8,8,-34,-3],[[T+.5,1.7,{0:560,1:-6,2:.16,4:42,3:-6,5:3},'long'],[c1+.1,1.8,{0:14,1:0,2:.06,4:-6,3:-1,5:-.9}],[ring+.06,1.4,{0:-24,1:4,2:.07,4:6,5:1.6}],[thr+.3,1.8,{0:44,1:4,2:-.04,4:-8,5:-.6}]],{});
  const floor=636,bx=850,sd=1;
- snd('ring',ring);for(let b=T+beat*2;b<thr-.36;b+=beat)snd('ball',b);for(let i=0;i<12;i++)snd('tick',T+.6+i*(ring-T-.7)/12);snd('whoosh',T+.5,thr+.12);snd('drop',fall);
+ snd('ring',ring);for(let b=T+beat*2;b<thr-.62;b+=beat)snd('ball',b);for(let i=0;i<12;i++)snd('tick',T+.6+i*(ring-T-.7)/12);snd('whoosh',T+.5,thr+.12);snd('drop',fall);
  return t=>{const v=C(t),rg=t>ring;v[4]+=S1(t*.8)*1.2;const sh=rg?S1(t*70)*4*Math.exp(-(t-ring)*2.6):0;am(t,v[0],v[1]);cam(w,v);put(s,-285+sh,62,{r:sh*.25});
-  if(!rg)sq(a,'timer',mix(0,117,cl((t-T-.55)/(ring-T-.55))));else sq(a,'ring',10+(t-ring)*30);
+  if(!rg)sq(a,'timer',mix(0,112,cl((t-T-.55)/(ring-T-.55))));else sq(a,'ring',(t-ring)*30);
   // the ball falls and comes back once every beat, and the hand goes with it
   const inn=P(t,T+.25,.95,'long'),ox=(1-inn)*560,ph=((t-T)/beat)%1,h1=1-(2*ph-1)**2,top=392,by=mix(floor-46,top,h1),sq2=ph<.08||ph>.92?.86:1,ln=P(t,thr-.1,.3,'io'),boxX=1172,x0=bx+132;
-  let X=bx+132,Y=by,rr=t*230,bsy=sq2;const hold=t>=thr-.35;if(hold){const q=cl((t-thr)/(fall-thr)),y0=top+66;const cat=P(t,thr-.35,.25,'soft');if(t<thr){X=x0;Y=mix(by,y0,cat);bsy=1}else{X=mix(x0,boxX,q);Y=mix(y0,560,q)-S1(q*PI)*235;bsy=1;rr=t*230+q*200}}
-  const hy=hold?(t<thr?Y+4:mix(Y0(top),250,P(t,thr,.3))):Math.min(Y-34,mix(470,top-30,h1));const joy=t>ring+.05?1:0,hopK=t>fall?Math.abs(S1((t-fall)*7))*Math.exp(-(t-fall)*1.2)*22:0,up=P(t,fall-.05,.4,'long');
-  const z=1.42,kx=bx,ky=440-hopK,Lh=[(X-kx)/z,(hy-ky)/z],aB=t>thr?[mix((x0-kx)/z,104,P(t,thr,.3)),(hy-ky)/z]:Lh,aL=[mix(aB[0],108,up),mix(aB[1],-150,up)];
+  let X=bx+132,Y=by,rr=t*230,bsy=sq2;const hold=t>=thr-.62;if(hold){const q=cl((t-thr)/(fall-thr)),y0=490,xh=bx+58;const cat=P(t,thr-.62,.3,'soft');if(t<thr){X=mix(x0,xh,cat);Y=mix(by,y0,cat);bsy=1}else{X=mix(xh,boxX,q);Y=mix(y0,560,q)-S1(q*PI)*235;bsy=1;rr=t*230+q*200}}
+const hy=Math.min(Y-34,mix(470,top-30,h1));const joy=t>ring+.05?1:0,hopK=t>fall?Math.abs(S1((t-fall)*7))*Math.exp(-(t-fall)*1.2)*22:0,up=P(t,fall-.05,.4,'long');
+  const z=1.42,kx=bx,ky=440-hopK,kl=(a,b)=>[(a-kx)/z,(b-ky)/z],m2=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k)],
+   // both hands take the ball at his chest, throw it together, and go up when it lands
+   cat=hold?P(t,thr-.62,.3,'soft'):0,go=P(t,thr,.26,'out'),hR=kl(X+57,Y+6),hL=kl(X-57,Y+6),rel=[kl(bx+58+50,496),kl(bx+58-50,496)],
+   aR=t<thr?m2(kl(X,hy),hR,cat):m2(m2(rel[0],[112,-52],go),[112,-150],up),aLf=t<thr?m2([-74,112],hL,cat):m2(m2(rel[1],[6,14],go),[-112,-150],up).map((v,i)=>v+S1(up*PI)*[-34,16][i]),
+   eR=m2(m2([mix(118,aR[0]+14,.55),mix(46,aR[1],.55)],[128,86],cat*(1-go)),[118,-52],up),eL=m2(m2([-134,74],[-128,104],cat*(1-go)),[-122,-52],up);
+  const fg=t<thr&&cat>.8?grip(X+55,Y+4,1,1.12,SK[3],DK[3])+grip(X-55,Y+4,-1,1.12,SK[3],DK[3]):'';
   const bl=`<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${(2-bsy).toFixed(3)} ${bsy}) rotate(${(rr%360).toFixed(1)})">${ball(0,0,50)}</g>`,inBox=t>=fall,jol=t>fall?S1(cl((t-fall)/.3)*PI)*9:0;
   const box=`<g transform="translate(0 ${jol.toFixed(1)})"><rect x="1078" y="560" width="184" height="124" rx="10" fill="#e9b26a"/><path d="M1078 604h184M1078 644h184" stroke="#d1954a" stroke-width="5"/><rect x="1138" y="580" width="64" height="17" rx="8" fill="#a86d2c"/><rect x="1068" y="548" width="204" height="25" rx="11" fill="#f6cb8c"/></g>`;
-  html(md,`<g transform="translate(${ox.toFixed(1)} 0)"><rect x="560" y="640" width="1500" height="200" fill="#f0b93a" opacity=".32"/><ellipse cx="${kx}" cy="664" rx="150" ry="16" fill="#7a5230" opacity=".16"/><ellipse cx="${X.toFixed(1)}" cy="650" rx="${mix(52,26,h1).toFixed(1)}" ry="8" fill="#7a5230" opacity="${t<thr?.22:0}"/>${legs(kx,ky,z)}${kidL(3,{x:kx,y:ky,z,col:B,arms:[[1,[mix(118,aL[0]+14,.55),mix(46,aL[1],.55)],aL],[-1,[-134,mix(74,-20,up)],[mix(-74,-112,up),mix(112,-150,up)]]],joy,look:mix(4,3,up)+S1(t*6)*1.2,ex:mix(2.4,1,up),ey:up?0:1,bl:blink(t,.7)})}${inBox?'':t>thr?'':bl}${t>=thr&&!inBox?bl:''}${inBox?`<g transform="translate(0 ${(jol).toFixed(1)})">${ball(boxX,540,46)}</g>`:''}${box}</g>`);
+  html(md,`<g transform="translate(${ox.toFixed(1)} 0)"><rect x="560" y="640" width="1500" height="200" fill="#f0b93a" opacity=".32"/><ellipse cx="${kx}" cy="664" rx="150" ry="16" fill="#7a5230" opacity=".16"/><ellipse cx="${X.toFixed(1)}" cy="650" rx="${mix(52,26,h1).toFixed(1)}" ry="8" fill="#7a5230" opacity="${t<thr?.22:0}"/>${legs(kx,ky,z)}${kidL(3,{x:kx,y:ky,z,col:B,arms:[[1,eR,aR],[-1,eL,aLf]],joy,look:mix(4,3,up)+S1(t*6)*1.2,ex:mix(2.4,1,up),ey:up?0:1,bl:blink(t,.7)})}${inBox?'':t>=thr?'':bl+fg}${t>=thr&&!inBox?bl:''}${inBox?`<g transform="translate(0 ${(jol).toFixed(1)})">${ball(boxX,540,46)}</g>`:''}${box}</g>`);
   confetti(cf,t,ring+.02,{x:360,y:330,n:120,sp:1.25})}});
 const Y0=y=>y+12,legs=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M-64 120H64V${(660-y)/z-6}H12V150H-12V${(660-y)/z-6}H-64Z" fill="#33406e"/><rect x="-74" y="${(660-y)/z-18}" width="68" height="20" rx="9" fill="#ff5a4f"/><rect x="6" y="${(660-y)/z-18}" width="68" height="20" rx="9" fill="#ff5a4f"/></g>`;

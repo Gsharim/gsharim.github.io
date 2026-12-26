@@ -214,7 +214,7 @@ for x in ev('drop'):F(x,tom(48)[:int(.2*R)],.35,.5);[F(x+.1+j*.07,bell(m,1.),.04
 r0=T(1.15);br=(np.sin(2*np.pi*2093*r0)+.7*np.sin(2*np.pi*2637*r0)+.35*np.sin(2*np.pi*4186*r0))*(.55+.45*np.sign(np.sin(2*np.pi*15*r0)))*np.exp(-r0*1.9)*np.minimum(1,r0/.003);F(rg,lp(br,5200),.06,-.3,.5)
 fx=fx+ss.fftconvolve(fw,ir,axes=1)[:,:N]*.8
 # ---- the narrator
-rate={'he':1.06,'en':1,'ru':1.1}[l];v=np.zeros(N)
+rate=1;v=np.zeros(N)
 for s in S:
   who='Leda' if s['who'] else 'Aoede';x=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',f"/tmp/w/fv/vo/{l}-{s['i']}-{who}.mp3",'-af',f'atempo={rate}','-ac','1','-ar',str(R),'-f','f32le','-']),'f4').astype(float)
   m=pn.Meter(R,block_size=.2);g=10**((-17.5-m.integrated_loudness(np.pad(x,(0,max(0,R-len(x))))))/20);x=hp(x,75)*g;i=int(s['off']*R);j=max(0,-i);i=max(0,i);n=min(len(x)-j,N-i);v[i:i+n]+=x[j:j+n]
