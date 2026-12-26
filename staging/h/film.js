@@ -1,6 +1,7 @@
 /* The player of the explaining films: at the top of the home page, and in the window "איך זה עובד?" of the app (app/howfilm.js).
-   filmPlayer(box, T, start) - box = the .film element, T = times and subtitles, start = the beginning of the files' names. A press plays it right where it is, with sound.
-   The files are one video for each language (film/he-1080.mp4, film/games-he-1080.mp4 ...);
+   filmPlayer(box, T, name) - box = the .film element, T = times and subtitles, name = the beginning of the files' names ('' for the home page, 'games-' for the games).
+   The videos have ONE copy, in /staging/h/film/, for the test site and for the live site together, because all the films together are heavy. A press plays it right where it is, with sound.
+   The files are one video for each language (he-1080.mp4, games-he-1080.mp4 ...);
    when the language changes, the other film waits ready at the same moment of the story and only then takes its place, so nothing flashes.
    T (film/times.js, film/games.js) = where every scene starts in each language, and the subtitles */
 window.filmPlayer = (box, T, dir) => {
@@ -15,7 +16,7 @@ box.insertAdjacentHTML('beforeend', `<div class="f-w" role="status" aria-label="
 <div class="f-bar" dir="ltr"><input class="f-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="מקום בסרטון"><div class="f-row"><button data-f="play"></button><span class="f-vol"><button data-f="mute"></button><input type="range" min="0" max="100" step="5" aria-label="עוצמת קול"></span><span class="f-t"></span><i></i><button data-f="cc" aria-label="כתוביות">${ic('cc')}</button><span class="f-m"><button data-f="speed" aria-haspopup="true" aria-expanded="false" aria-label="מהירות">${ic('speed')}</button><span class="f-menu" role="menu" hidden></span></span><span class="f-m"><button data-f="lang" aria-haspopup="true" aria-expanded="false" aria-label="שפת הסרטון">${ic('lang')}<em></em></button><span class="f-menu" role="menu" hidden></span></span><button data-f="full"></button></div></div>`);
 const big = $('.f-big'), seek = $('.f-seek'), vol = $('.f-vol input'), ccp = $('.f-cc'), wait = $('.f-w'), no = $('.f-no'), bar = $('.f-bar'), pic = $('.f-pic');
 let on = false, hold = false, idle = 0, swap = 0, lastCC = '';
-const wide = () => innerWidth * Math.min(devicePixelRatio || 1, 2) > 1100 && !navigator.connection?.saveData, src = l => `${dir}${l}-${wide() ? 1080 : 720}.mp4?v=${T.v}`;
+const wide = () => innerWidth * Math.min(devicePixelRatio || 1, 2) > 1100 && !navigator.connection?.saveData, src = l => `/staging/h/film/${dir}${l}-${wide() ? 1080 : 720}.mp4?v=${T.v}`;
 const make = (l, pre = 'auto') => { const v = document.createElement('video'); v.playsInline = true; v.preload = pre; v.src = src(l); v._l = l; v.volume = S.v; v.muted = S.v === 0; v.playbackRate = v.defaultPlaybackRate = S.sp; pic.after(v); return v; };
 let V = null;
 const wire = v => { v.addEventListener('play', draw); v.addEventListener('pause', draw); v.addEventListener('timeupdate', tick); v.addEventListener('waiting', () => v === V && busy(true)); v.addEventListener('playing', () => v === V && box.classList.add('f-rdy')); for (const k of ['playing', 'seeked', 'canplay']) v.addEventListener(k, () => v === V && busy(false)); v.addEventListener('ended', () => { if (v !== V) return; if (document.fullscreenElement === box) document.exitFullscreen(); box.classList.add('f-end'); wake(); draw(); }); v.addEventListener('error', () => { if (v !== V && v !== next) return; fail(v); }); };
@@ -24,13 +25,14 @@ const fail = v => { busy(false); const was = v === V; v.remove(); if (was) { V =
 /* the films tell the same story at a slightly different pace: a moment in one is the same moment in the other */
 const same = (a, b, t) => { const A = T[a].t, B = T[b].t; let i = 0; while (i < A.length - 2 && t >= A[i + 1]) i++; return B[i] + (t - A[i]) / (A[i + 1] - A[i]) * (B[i + 1] - B[i]); };
 const warm = () => { if (V) return; V = make(S.l, 'metadata'); wire(V); };
-const start = () => { no.hidden = true; warm(); if (!on) { on = true; box.classList.add('f-on'); busy(true); } if (V.ended || box.classList.contains('f-end')) V.currentTime = 0; box.classList.remove('f-end'); V.play().catch(e => { if (e.name === 'NotAllowedError') draw(); }); wake(); };
+/* at = the number of a scene to begin from: the part of the film that belongs to what is on the screen now */
+const start = at => { no.hidden = true; warm(); if (at >= 0) { const v = V, go = () => { v.currentTime = T[v._l].t[at] + .05; }; box.classList.remove('f-end'); v.readyState ? go() : v.addEventListener('loadedmetadata', go, { once: true }); } if (!on) { on = true; box.classList.add('f-on'); busy(true); } if (V.ended || box.classList.contains('f-end')) V.currentTime = 0; box.classList.remove('f-end'); V.play().catch(e => { if (e.name === 'NotAllowedError') draw(); }); wake(); };
 const stop = () => V && V.pause(), flip = () => !on || V.paused ? start() : stop();
 const lang = l => { if (l === S.l && !next) return; S.l = l; keep(); lastCC = ''; if (next) { next.remove(); next = null; } if (!V || !on) { if (V) { V.remove(); V = null; } draw(); return; } if (V._l === l) return draw(); const my = ++swap, n = next = make(l); wire(n); n.classList.add('f-nxv'); busy(true);
   const go = async () => { if (my !== swap) return; const play = !V.paused, at = () => Math.min(n.duration - .05, same(V._l, l, V.currentTime)); n.currentTime = at(); await new Promise(r => n.addEventListener('seeked', r, { once: true })); if (my !== swap) return; const old = V; V = n; next = null; if (play) await n.play().catch(() => {}); n.classList.remove('f-nxv'); old.pause(); busy(false); setTimeout(() => old.remove(), 60); draw(); };
   n.readyState > 2 ? go() : n.addEventListener('canplay', go, { once: true }); draw(); };
 const setVol = v => { S.v = Math.max(0, Math.min(1, v)); if (S.v > 0) S.last = S.v; if (V) { V.volume = S.v; V.muted = S.v === 0; } keep(); draw(); };
-const tick = () => { if (!V || hold) return; const d = V.duration || T[V._l].end, t = V.currentTime; seek.value = t / d * 1000; seek.style.setProperty('--p', t / d * 100 + '%'); seek.setAttribute('aria-valuetext', `${clock(t)} מתוך ${clock(d)}`); $('.f-t').textContent = `${clock(t)} / ${clock(d)}`; sub(t); };
+const tick = () => { if (!V || hold) return; if (!V.paused && !document.fullscreenElement) { const w = [...document.querySelectorAll('dialog[open]')].pop(); if (w && !w.contains(box)) stop(); } const d = V.duration || T[V._l].end, t = V.currentTime; seek.value = t / d * 1000; seek.style.setProperty('--p', t / d * 100 + '%'); seek.setAttribute('aria-valuetext', `${clock(t)} מתוך ${clock(d)}`); $('.f-t').textContent = `${clock(t)} / ${clock(d)}`; sub(t); };
 const sub = t => { const c = S.cc && on && !box.classList.contains('f-end') ? T[V._l].cc.find(c => t >= c[0] && t < c[1]) : null, s = c ? c[2] : ''; if (s === lastCC) return; lastCC = s; ccp.hidden = !s; ccp.firstChild.textContent = s; ccp.dir = V._l === 'he' ? 'rtl' : 'ltr'; ccp.lang = V._l; };
 const loop = () => { if (V && !V.paused) { tick(); requestAnimationFrame(loop); } };
 function draw() { const p = on && V && !V.paused, end = box.classList.contains('f-end'), b = $('[data-f=play]'); box.classList.toggle('f-pl', !!p); b.innerHTML = ic(end ? 'again' : p ? 'pause' : 'play'); b.setAttribute('aria-label', end ? 'להתחיל מחדש' : p ? 'עצירה' : 'להמשיך'); big.innerHTML = ic(end ? 'again' : 'play'); big.setAttribute('aria-label', end ? 'לראות שוב' : on ? 'להמשיך' : 'להפעיל את הסרטון');
@@ -63,4 +65,4 @@ $('.f-lab').textContent = clock(T[S.l].end);
 draw();
 return { start, stop };
 };
-{ const b = document.querySelector('.film'); if (b && window.FILM_T) filmPlayer(b, FILM_T, 'film/'); }
+{ const b = document.querySelector('.film'); if (b && window.FILM_T) filmPlayer(b, FILM_T, ''); }
