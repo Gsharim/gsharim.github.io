@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="he" dir="rtl" data-az-own>
 <head>
+<script>/* the new pages of the site took the place of this one. It stays for the earlier site (core.html), for old browsers, and for a phone that holds the earlier remote */
+(function(){var q=location.search,ok=false;try{if(/[?&](classic|remote)=/.test(q)||sessionStorage.getItem('gs-classic'))return;ok='popover' in HTMLElement.prototype&&'showModal' in document.createElement('dialog')&&CSS.supports('selector(:has(a))')&&CSS.supports('color','color-mix(in srgb,red,blue)')&&'inert' in HTMLElement.prototype&&!![].findLast&&!!Object.hasOwn}catch(e){}
+if(ok)location.replace('../#timer')})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>טיימר · גשרים</title>
@@ -22,22 +25,6 @@ button:focus{outline:none}button:focus-visible{outline:3px solid #1686b5;outline
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* header: the same as the presentations area, keep identical */
-.shead{flex:none;display:block;height:66px;background:#fff;border-bottom:2px solid #e1e7eb;box-shadow:0 1px 0 #e1e7eb;position:relative;z-index:30}
-.shead .swrap{max-width:1440px;margin:0 auto;height:64px;padding:0 56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
-.shead .slogo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#2f3a40;text-decoration:none;justify-self:start}
-.shead .slogo img{width:40px;height:40px;flex:none}
-.shead .slogo small{font-size:13.64px;font-weight:700}
-.shead .snav{display:flex;gap:4px;justify-self:center}
-.shead .snav a{display:flex;align-items:center;gap:8px;height:45px;padding:10px 14px;border-radius:12px;color:#55707e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
-.shead .snav a:hover{background:#f2f7fa;color:#3f5a68}
-.shead .snav a.on{background:#e7f4fc;color:#146c96}
-.shead .site-nav-icon{display:grid;width:25px;height:25px}
-.shead .site-nav-icon svg{width:25px;height:25px;grid-area:1/1;transition:transform .2s}
-.shead .snav a .site-icon-filled{display:none}
-.shead .snav a.on .site-icon-filled{display:block}.shead .snav a.on .site-nav-icon svg:not(.site-icon-filled){display:none}
-.shead .snav a:hover .site-nav-icon svg{transform:translateY(-2px)}
-@media(max-width:1100px){.shead .site-nav-label{display:none}}
-@media(max-width:700px){.shead .swrap{padding:0 16px;gap:8px}.shead .slogo{font-size:0;gap:0}.shead .slogo small{display:none}}
 
 /* the page: clock on top, what you can press under it */
 main{overflow:hidden;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 16px 26px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
@@ -160,7 +147,6 @@ body[data-s=pause] #num{opacity:.5}
 html.a11y-contrast main,html.a11y-contrast{background:#fff}html.a11y-contrast button{border-color:#111}html.a11y-contrast .step span{color:#111}html.a11y-contrast .desk{background:#fff;border-top-color:#111;box-shadow:none}html.a11y-contrast .prop,html.a11y-contrast .desk i{display:none}html.a11y-contrast #arc{stroke:#003f5c}
 html.a11y-font .clock text{font-family:Arial,"Segoe UI",sans-serif}
 /* larger letters: the words and buttons around the clock grow. The clock already fills its place */
-@media(min-width:1000px){html .shead .snav a{font-size:calc(14px*var(--az,1))}}
 .step span,.quick button,.acts button{zoom:var(--az,1)}
 /* on a narrow screen the ready times stand three in a row, none cut and none alone */
 @media(max-width:1000px){html:is([data-az="130"],[data-az="150"]) .quick{display:grid;grid-template-columns:repeat(3,auto);justify-content:center}html:is([data-az="130"],[data-az="150"]) .quick button:last-child{display:block}}
@@ -171,11 +157,7 @@ html.tight .clock{height:calc(100% - 78px)}html.tight .quick{display:flex!import
 @media(min-width:601px) and (max-height:520px){html.tight .quick{display:none!important}html.tight main{padding:6px 16px 8px}html.tight .step span{zoom:1;margin:3px 0;font-size:16px}html.tight .step button{height:48px!important;min-height:48px!important}html.tight .acts{margin-top:18px}html.tight .acts button{zoom:1;height:48px;min-height:48px!important}}
 @media(min-width:601px) and (max-width:740px) and (max-height:520px){html.tight .corner{left:4px}html.tight .corner button{margin:0}html.tight .step{width:60px;margin:0 2px}html.tight .step button{width:60px}}
 @media(max-width:600px){html.tight #go svg{flex:none;width:20px;height:20px;margin-left:6px}html.tight body:not([data-s=set]) #go{padding:0 6px;font-size:18px}}
-.corner [data-a11y]{display:none}html body .corner [data-a11y]{background:none;border-color:transparent;box-shadow:none}
-@media(max-width:700px){.shead .hpill{display:none!important}.corner [data-a11y]{display:grid;margin-right:auto}}
-.hpill{grid-column:3;grid-row:1;display:inline-flex;height:48px;border:2px solid #e1e7eb;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e1e7eb;justify-self:end}
-.hpill button{display:grid;place-items:center;width:48px;padding:0;border:0;border-radius:13px;background:none;color:#3f6a80}.hpill svg{width:25px;height:25px}.hpill button.open{background:#1cb0f6;color:#fff}
-@media(hover:hover){.hpill button:not(.open):hover{background:#eaf6fd}}
+@media(max-width:700px){}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* button weight: mute and full screen are helper actions, so they are plain icons */
@@ -185,7 +167,7 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
 </head>
 <body data-s="set">
 <header class="shead"><div class="swrap"><a class="slogo" href="../" aria-label="גשרים, לדף הבית"><img src="../logo.svg" alt="" width="40" height="40">גשרים</a>
-<nav class="snav site-nav" aria-label="ניווט ראשי"><!-- shown only when ../site-menu.js is missing --><a href="../#site-home" aria-label="בית" title="בית" data-site="home"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2h-3.5v-6h-5v6H6a2 2 0 0 1-2-2Z"></path></svg></span><span class="site-nav-label">בית</span></a><a href="../#games" aria-label="משחקים" title="משחקים" data-site="games"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="currentColor" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="currentColor" stroke="none"></circle></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M7.5 6h9a5.5 5.5 0 0 1 5.4 6.5l-.8 4.3a2.5 2.5 0 0 1-4.3 1.2l-2.3-2.5h-5L7.2 18a2.5 2.5 0 0 1-4.3-1.2l-.8-4.3A5.5 5.5 0 0 1 7.5 6Z"></path><path stroke="#fff" d="M8 9.5v4M6 11.5h4"></path><circle cx="15.5" cy="10.3" r="1.1" fill="#fff" stroke="none"></circle><circle cx="17.7" cy="12.7" r="1.1" fill="#fff" stroke="none"></circle></svg></span><span class="site-nav-label">משחקים</span></a><a href="../#boards" aria-label="לוחות תקשורת" title="לוחות תקשורת" data-site="boards"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path d="M8 9h8M8 13h5"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"></path><path stroke="#fff" d="M8 9h8M8 13h5"></path></svg></span><span class="site-nav-label">לוחות תקשורת</span></a><a href="../#updates" aria-label="עדכונים" title="עדכונים" data-site="updates"><span class="site-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg><svg class="site-icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15Z"></path><path fill="currentColor" d="M9.5 20.5a2.5 2.5 0 0 0 5 0Z"></path></svg></span><span class="site-nav-label">עדכונים</span></a></nav><span></span></div></header>
+<nav id="site-nav" class="snav site-nav" aria-label="ניווט ראשי"><a href="../#site-home">בית</a></nav></div></header>
 <main>
   <h1 class="vh">טיימר</h1>
   <div class="corner">
@@ -242,14 +224,11 @@ html body #snd:hover,html body #full:hover{background:rgba(255,255,255,.6)}
   function put(k, v) { try { localStorage.setItem(P + k, v); } catch (e) {} }
 
   if (window.SiteMenu) SiteMenu.mount(document.querySelector('.snav'), { root: '../', current: function () { return 'timer'; } });
+  if (window.SiteMenu) SiteMenu.tools(document.querySelector('.swrap'), '../');
   /* accessibility is shared with the whole site: ../a11y.js. The button for it stands in the header, as everywhere */
   var KIT = window.A11yKit;
   if (KIT) {
     KIT.host.root = function () { return null; };
-    var A11 = '<button type="button" data-a11y aria-label="נגישות" title="נגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0l-3.5 5.5M12 15l3.5 5.5"/></svg></button>';
-    document.querySelector('.swrap').insertAdjacentHTML('beforeend', '<div class="hpill">' + A11 + '</div>');
-    /* a phone's header is full: there the button joins the small icons above the clock */
-    $('full').insertAdjacentHTML('beforebegin', A11);
   }
   function CALM() { return KIT ? KIT.calm() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
 
