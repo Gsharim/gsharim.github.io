@@ -83,12 +83,12 @@ const PV={m:new Map,db:null,n:'gesher-pv'+(window.STAGING?'-stg':''),q:[],E:null
  drop(id){PV.m.delete(id);try{PV.db?.transaction('p','readwrite').objectStore('p').delete(id)}catch{}},
  wipe(){PV.m.clear();try{PV.db?.transaction('p','readwrite').objectStore('p').clear()}catch{}},
  /* n: how many slides of each are needed. done: when all of one deck are here */
- make(l,n,done){for(const d of l){const at=d.sl.map((_,i)=>i).slice(0,n).filter(i=>!d.pv[i]);if(at.length&&!PV.q.some(x=>x.d==d&&x.at.length>=at.length))PV.q.push({d,at,done})}PV.go()},
+ make(l,n,done){for(const d of l){d.pv??=PV.of(d);const at=d.sl.map((_,i)=>i).slice(0,n).filter(i=>!d.pv[i]);if(at.length&&!PV.q.some(x=>x.d==d&&x.at.length>=at.length))PV.q.push({d,at,done});else if(done&&at.length){const y=PV.q.find(x=>x.d==d);y.done??=done}}PV.go()},
  go(){const x=PV.x??=PV.q.shift();if(!x){clearTimeout(PV.t);PV.t=setTimeout(()=>{if(!PV.x){PV.E?.remove();PV.E=null;PV.up=false}},4000);return}
   if(!PV.E){const f=PV.E=document.createElement('iframe');f.src='m/deck.html';f.title='';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-2000px;top:0;width:960px;height:540px;border:0;visibility:hidden';document.body.append(f)}if(!PV.up||x.on)return;x.on=x.at.length;PV.E.contentWindow.postMessage({deckIn:{snap:x.at.map(i=>({id:i+1,s:x.d.sl[i]})),theme:x.d.th,st:x.d.st,big:x.big}},'*')},
  /* large ones, for paper. r gets them one after another */
  paper(d,r,step){PV.stop();PV.q.unshift({d,at:d.sl.map((_,i)=>i),big:1,r,step});PV.go()},stop(){PV.q=PV.q.filter(x=>!x.big);if(PV.x?.big)PV.x.r=null},
- on(e){if(!PV.E||e.source!=PV.E.contentWindow)return;const m=e.data?.deck,x=PV.x;if(!m)return;if(m.ready){PV.up=true;PV.go()}if(m.snap&&x){const i=m.snap.id-1;if(x.big){if(x.r){x.r[i]=m.snap.u||x.d.pv[i]||'';x.step(i)}if(!--x.on){PV.x=null;PV.go()}return}if(x.d.sl[i])x.d.pv[i]=m.snap.u||`m/t-${x.d.sl[i].type}.webp`;if(!--x.on){PV.x=null;PV.put(x.d);x.done?.(x.d);PV.go()}}}};
+ on(e){if(!PV.E||e.source!=PV.E.contentWindow)return;const m=e.data?.deck,x=PV.x;if(!m)return;if(m.ready){PV.up=true;PV.go()}if(m.snap&&x){const i=m.snap.id-1;if(x.big){if(x.r){x.r[i]=m.snap.u||x.d.pv[i]||'';x.step(i)}if(!--x.on){PV.x=null;PV.go()}return}if(x.d.sl[i])x.d.pv[i]=m.snap.u||`m/t-${x.d.sl[i].type}.webp`;if(!--x.on){PV.x=null;PV.put(x.d);x.done?.(x.d);if(x.d.id)document.querySelectorAll('[data-pv0]').forEach(e=>{if(e.dataset.pv0!=x.d.id)return;const p=e.parentElement;drop(p);e.outerHTML=sworld(x.d);watch(p)});PV.go()}}}};
 addEventListener('message',e=>PV.on(e));
 const DM={s:new Map,
  out:m=>({...(m.raw||{}),id:m.id,name:m.n,theme:m.th||'sky',style:{...outSl(m.st||{}),...(m.ls?{ls:m.ls}:{})},kind:m.kind||null,slides:outSl(m.sl)}),

@@ -13,7 +13,7 @@ const fworld=(e,n='')=>{const[c,a,b]=FX[e]||FX[/^(jpe?g|webp|gif|mp4|webm)$/.tes
  return`<span class="sn fw" data-w="file"><svg class="wsv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${own(bg('fx',a,b)+Z('pg',R(98,20,124,160,14,'#0d1b4a','opacity=".10"')+R(98,16,124,160,14,'#fff')+R(116,32,58,9,4.500,'#dbe4ee')+R(116,47,36,7,3.500,'#e9eff6')+pic)+Z('tg',R(180,136,66,32,16,c)+`<text x="213" y="158" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${e.toUpperCase()}</text>`))}</svg></span>`};
 LONG.file=3200;const MFI=[['.pg',tr([0,X0,IO],[.3,'rotate(-3deg) scale(1.030)',IO],[.65,'rotate(2deg)',IO],[1,X0])],['.tg',tr([0,X0],[.3,X0,IO],[.45,'scale(1.180)',SP],[.6,X0],[1,X0])]];
 const cpic=c=>c.k=='game'?gworld(c.g):c.k=='board'?bworld(c.b):c.k=='deck'?mworld(c.m):fworld(c.r);
-const mface=(w,c='')=>`<i class="mte ${c}" style="background:${w=='אתם'?'#232a45':MATE[[...w].reduce((a,x)=>a+x.charCodeAt(0),0)%8]}" aria-hidden="true">${escC([...w][0]||'?')}</i>`;
+const mface=(w,c='')=>`<i class="mte ${c}" style="background:${w=='אתם'?'#232a45':MATE[[...w].reduce((a,x)=>a+x.charCodeAt(0),0)%8]}" aria-hidden="true">${escC([...w=='אתם'?(RC.me().name||RC.me().mail||'א').trim():w][0]||'?')}</i>`;
 const okI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 5 5L19.500 7"/></svg>';
 const ccard=c=>`<li><button class="card cc" data-com="${escC(c.id)}">${cpic(c)}${CGOT.has(c.id)?`<i class="gt" title="שמור אצלכם">${okI}</i>`:''}<b>${escC(c.n)}</b><span class="by">${mface(c.me?'אתם':c.w)}${c.me?'אתם':escC(c.w)}</span></button></li>`;
 const escC=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -67,7 +67,7 @@ function startCommunity(){const $=q=>document.querySelector(q),g=$('#cg'),s={k:'
  /* ---- sharing: what, which one, and a name. Three short steps ---- */
  const share=window.shareC=(c0,pre)=>{if(!mayMake())return;if(CMST=='wait')load();let st=c0||pre?3:1,d=c0?{...c0}:pre?{t:'',x:'',...pre}:{k:'',r:null,n:'',t:'',x:''},ok=!!c0,pics=0,pn=0,busy=0;cs.className='shr';
   /* what is already in the community gets a newer version, with the same topic and words. n: how many pictures of the teacher's own are inside */
-  const look=()=>{const c=!c0&&byId(d.k=='game'?d.r:d.k=='deck'?'deck-'+d.m.id:'');d.up=!!(c&&c.me);if(d.up&&!d.t){d.t=c.t;d.x=c.x}pics=0;pn=d.k=='game'?RC.myPics(gameOf(d.r))?1+RC.onlyPics(gameOf(d.r)):0:d.k=='deck'&&!c0?/"(data:image|\/_blob\/|https:\/\/firebasestorage)/.test(JSON.stringify(d.m.sl))?1:0:0};if(st==3)look();
+  const look=()=>{const c=!c0&&byId(d.k=='game'?d.r:d.k=='deck'?'deck-'+d.m.id:'');d.up=!!(c&&c.me);if(d.up&&!d.t){d.t=c.t;d.x=c.x}pics=0;pn=c0?0:d.k=='game'?RC.myPics(gameOf(d.r))?1+RC.onlyPics(gameOf(d.r)):0:d.k=='deck'&&!c0?/"(data:image|\/_blob\/|https:\/\/firebasestorage)/.test(JSON.stringify(d.m.sl))?1:0:0};if(st==3)look();
   const have={game:()=>GO.slice(0,120).map(k=>({r:k,n:MYG[k].title,p:gworld(gameOf(k))})),
    board:()=>[...new Set([...MINE_B,...KIDS.flatMap(o=>(o.bs||[]).map(i=>BBY[i]))])].filter(Boolean).slice(0,120).map(b=>({r:b.id,n:b.n,p:bworld(b)})),deck:()=>MYD.slice(0,120).map(m=>({m,n:m.n,p:mworld(m)}))},NONE={game:['עוד אין משחקים משלכם','new1','משחק ראשון'],board:['עוד אין לוחות משלכם','','ללוחות'],deck:['עוד אין מצגות משלכם','','למצגות']};
   const TT=['','מה משתפים?','','פרטים'],back=`<button class="bk" data-cz="b" aria-label="לשלב הקודם">${ic('back').replace('<path','<path transform="rotate(180 12 12)"')}</button>`;
@@ -85,5 +85,5 @@ function startCommunity(){const $=q=>document.querySelector(q),g=$('#cg'),s={k:'
     (c0?RC.editPost(c0.id,o):d.k=='game'?RC.shareGame(d.r,o):d.k=='board'?RC.shareBoard(BD.tree(BBY[d.r]),o):d.k=='deck'?RC.shareDeck((({style:{ls,...style},...x})=>({...x,style}))(DM.out(d.m)),o):RC.shareFile(d.f,o)).then(()=>{busy=0;recom(1);if(c0){cs.close();return say('השינוי נשמר')}if(!cs.open)return say('זה בקהילה');
      cs.innerHTML=`<div class="thx">${mface('אתם','xl')}<h2 id="cst">תודה! זה בקהילה</h2><p>עכשיו כל מורה יכול לקחת את ״${escC(d.n)}״ לכיתה.</p><div class="bt"><button class="go" data-cz="x">מעולה</button></div></div>`;cs.querySelector('.go').focus();TM.party()}).catch(er=>{busy=0;b.disabled=false;b.textContent=was;if(/big|גדול/.test(er?.message||''))return STM.win('share');st.textContent=navigator.onLine===false?'אין אינטרנט. מה שכתבתם נשאר כאן.':'השיתוף לא הצליח. מה שכתבתם נשאר כאן, ואפשר לנסות שוב.'})}
    else if(z=='x')cs.close()};paint(0)};
- cs.addEventListener('close',()=>{cs.onclick=cs.oninput=null;gone(cs,()=>{drop(cs);cs.innerHTML=''})});
+ cs.addEventListener('close',()=>{if(cs.open)return;cs.onclick=cs.oninput=null;gone(cs,()=>{drop(cs);cs.innerHTML=''})});
  comFill();CMST='wait';go({},0);top();mine()}
