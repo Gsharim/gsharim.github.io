@@ -1,5 +1,5 @@
 /* the presentations page: the last one is live and can be pressed, 22 ready ones by topic or search, and a new one is built by pressing slides */
-const SG=[['','🖥️','הכול'],['morning','☀️','בוקר וסוף יום'],['routine','🧼','צעד אחר צעד'],['learn','🍎','לומדים'],['quiz','❓','חידונים'],['road','🚸','זהירות בדרכים'],['social','😊','רגשות וחברים'],['fest','🎉','חגים ועונות']];
+const SG=[['','🖥️','הכול'],['morning','☀️','בוקר וסוף יום'],['routine','🧼','צעד אחר צעד'],['learn','🍎','לומדים'],['quiz','❓','חידונים'],['road','🚸','זהירות בדרכים'],['lang','💬','שפה ומילים'],['social','😊','רגשות וחברים'],['fest','🎉','חגים ועונות']];
 const TK=SCAT.flatMap(c=>c[1]),slideBg=(d,i)=>`background:url(m/d-${d.id}.webp) 0 ${d.k>1?i*100/(d.k-1):0}%/100% auto`;
 /* a deck in small: the slide being shown, the next one on its left and the last one on its right */
 const dworld=d=>{const[a,b]=d.c.split(' ');return`<span class="sn dw" data-w="deck" style="background:linear-gradient(${a},${b})">${d.p.map((s,i)=>`<i class="sl s${i}" style="${slideBg(d,s)}"></i>`).join('')}</span>`};
@@ -53,7 +53,7 @@ function playType(sn,done){if(!tyE||!tyE.up){done&&setTimeout(done,300);return}
  tyE.on.done=()=>{if(over)return;sn._on?tyE.show(DECKS.length+TK.indexOf(sn.dataset.k),0,true):end()};
  tyE.show(DECKS.length+TK.indexOf(sn.dataset.k),0,true)}
 function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ראש השנה':'rosh','סוכות':'sukkot','חנוכה':'hanukkah','ט״ו בשבט':'tubishvat','פורים':'purim','פסח':'pesach','יום העצמאות':'independence','שבועות':'shavuot'},far=d=>HID[d.n]?holNext[HID[d.n]]:d.n=='עונות השנה'?-1:400;
- const tabs=[...document.querySelectorAll('#slides .tps button')],s={g:'',q:'',n:8},first=[0,22,2,8,24,5,9,13],mixd=[...first.map(i=>DECKS[i]),...DECKS.filter(d=>!first.includes(d.id))];
+ const tabs=[...document.querySelectorAll('#slides .tps button')],s={g:'',q:'',n:8},first=[0,22,2,35,8,24,39,5],mixd=[...first.map(i=>DECKS[i]),...DECKS.filter(d=>!first.includes(d.id))];
  const list=()=>{let l=s.g?DECKS.filter(d=>d.g==s.g):mixd;if(s.g=='fest')l=[...l].sort((a,b)=>far(a)-far(b));const q=clean(s.q).split(/\s+/).filter(Boolean);if(q.length){const hay=d=>' '+clean(d.n+' '+SG.find(x=>x[0]==d.g)[2]+' '+d.w+' '+DTY[d.id].map(k=>STN[k]+' '+(QT[k]||'')).join(' '));l=l.filter(d=>q.every(w=>hay(d).includes(w.length<3?' '+w:w))).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))}return l};
  const draw=(add,anim=1)=>{const l=list(),from=add?g.children.length:0;if(!add)drop(g);const h=l.slice(from,s.n).map(d=>dcard(d)).join('');if(add)g.insertAdjacentHTML('beforeend',h);else g.innerHTML=h||'<li class="none">לא מצאנו מצגת כזאת<br><button class="go" id="sall">לכל המצגות</button></li>';const f=[...g.children].slice(from);f.forEach(watch);
   if(!calm.matches&&anim)f.slice(0,14).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));

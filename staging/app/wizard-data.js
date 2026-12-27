@@ -129,3 +129,5 @@ const WG={"b-mem":{"id":"b-mem","type":"memory","title":"זיכרון פירות
 "b-shop-toys":{"id":"b-shop-toys","type":"shop","title":"קונים מתנה לחבר","place":"toys","listN":2,"items":[{"text":"כדור","emoji":"⚽"},{"text":"דובי","emoji":"🧸","price":7},{"text":"מכונית","emoji":"🚗","price":6},{"text":"בלון","emoji":"🎈","price":1},{"text":"צבעים","emoji":"🎨","price":4},{"text":"גיטרה","emoji":"🎸","price":9},{"text":"רכבת","emoji":"🚂","price":8},{"text":"קובייה","emoji":"🎲","price":2}]}};
 /* the ready games of road safety are written once, in m/road.js */
 if(window.ROAD)for(const g of ROAD.G)WG[g.id]=g;
+/* and those of language in m/lang.js */
+if(window.LANG)for(const{lv,...g}of LANG.G)WG[g.id]=g;

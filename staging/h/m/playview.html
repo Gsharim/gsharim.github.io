@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="1702ade68f"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="25adb08f46"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -2870,6 +2870,10 @@ html body #play .ckf .fc .em{font-size:calc(var(--fh)*.66)!important;line-height
 html body #play .ckf .fc .em:not(:only-child){font-size:calc(var(--fh)*.52)!important}
 html body #play .ckf .fc .tx{font-size:calc(clamp(15px,calc(var(--s)*.17),32px)*var(--wt,1))!important;font-weight:800;line-height:1.12;text-align:center;margin:0;overflow-wrap:break-word;max-width:100%}
 html body #play .ckf .fc.only .tx{font-size:calc(clamp(14px,calc(var(--s)*.17),30px)*var(--wt,1))!important}
+/* one letter alone is what the pupil looks at, so it is as big as a picture */
+html body #play .ckf .fc.lt1 .tx{font-size:calc(var(--fh)*.62)!important}html body #play .trcg .fc.lt1 .tx{font-size:clamp(28px,calc(var(--s)*.42),64px)!important}html body #play .sgn .fc.lt1 .tx{font-size:1.7em}
+/* a quiz whose answers are our own wide pictures, with no words: the picture fills the card */
+.qswide .qsface{padding:calc(var(--pad)*.4)}html body #play .qswide .qsa .fc img{width:calc(var(--ai)*1.9);max-height:none;aspect-ratio:1.6}
 .ckslot{height:var(--nh);margin-top:6px;border-radius:6px;box-sizing:border-box;border:2px dashed rgba(125,95,62,.45);background:#f5efe4}
 .ckslot:has(.dr){border-color:transparent;background:none}
 .ckpin{position:absolute;top:-8px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;z-index:2;background:radial-gradient(circle at 35% 32%,#fff 0 9%,var(--pin) 34%,color-mix(in srgb,var(--pin) 66%,#000) 100%);box-shadow:0 4px 5px rgba(50,25,5,.42);pointer-events:none}
