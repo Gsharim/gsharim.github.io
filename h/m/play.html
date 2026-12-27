@@ -5594,6 +5594,12 @@ html body #play.on-art .qz>.qt,html body #play.on-art .qz>.clab{width:fit-conten
 html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25em}html body #play .mq .blank{min-width:2em}
 /* strong contrast over a drawn wallpaper: the plain icons of the bar take the colour of the title beside them */
 html body #play.t-hc .ph .pb:not(#p-x,#p-r),html body #play.t-hc .ph .hpill button{color:inherit}
+/* space is dark: the title and the small icons above it are light */
+html body #play.bg-dk .ph,html body #play.bg-dk .ph :not(button,button *,.hpill,.hpill *),html body #play.bg-dk .ph .pb:not(#p-x,#p-r),html body #play.bg-dk .ph .hpill button{color:#eaf2fb!important}
+/* a choice with words only leaves room for its speaker */
+@media(min-height:431px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:min(calc(440px*var(--im,1)),100%);height:auto;aspect-ratio:3/2;max-height:min(38vh,340px);padding:8px}@media(max-height:700px) and (max-width:640px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:84%}}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(clamp(112px,16vh,158px)*var(--im,1))!important;height:auto!important;aspect-ratio:3/2;border-radius:12px}}
+@media(min-width:641px) and (max-width:1000px) and (min-height:700px){html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"]){flex-direction:column;gap:6px}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(min(200px,100%)*var(--im,1))!important}html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"])>.tx{text-align:center;flex:none}}
+html body #play#play #stage>.wi .opts .optw:has(.optsay)>.opt{padding-inline:58px 14px;min-height:64px}html body #play#play #stage>.wi .opt .fc{gap:18px}html body #play#play #stage>.wi .opt .fc>.em{width:auto;min-width:1.3em;max-width:none;flex:none;text-align:center}
 html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
 /* the whole picture beside the puzzle. It is something to look at, so it has no button look */
 html body #stage .pzrow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);max-width:100%;margin-inline:auto}html body #stage .pzrow>.pzb{flex:none}
@@ -10668,7 +10674,7 @@ const dark=c=>{const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(c||'').trim(
 function applyLook(pl,g){
  const strong=A11Y.contrast&&g.theme!=='hc';if(strong)g={...g,cBg:'',cCard:'',cInk:'',cGood:'',bgArt:'',bgImg:'',pattern:''};if(g.type==='touch')g={...g,bgArt:'',bgImg:'',pattern:''};
  const th=strong?STRONG:THEMES[g.theme]||THEMES.fun;
- pl.className=`t-${g.theme} f-${g.font||'rubik'}${g.pattern?' pat-'+g.pattern:''}${g.showTitle===false?' no-title':''}${g.showBar===false?' no-bar':''}${document.body.classList.contains('pv')?' in-pv':''}`;
+ pl.className=`t-${g.theme} f-${g.font||'rubik'}${g.pattern?' pat-'+g.pattern:''}${g.showTitle===false?' no-title':''}${g.showBar===false?' no-bar':''}${document.body.classList.contains('pv')?' in-pv':''}`;pl.classList.toggle('bg-dk',g.bgArt==='space');
  const art=BGART[g.bgArt];if((art||safeSrc(g.bgImg))&&!dark(g.cBg||(art?art.bg:th.bg))&&g.theme!=='hc')pl.classList.add('on-art');const bg=g.cBg||(art?art.bg:th.bg),pc=g.cCard||th.pc;
  const ink=g.cInk||(dark(pc)?(dark(th.pc)?th.ink:'#ffffff'):(dark(th.ink)?th.ink:'#26323a'));
  const hink=dark(bg)?(!g.cBg&&th.hink?th.hink:'#ffffff'):(g.cInk&&dark(g.cInk)?g.cInk:(dark(th.ink)?th.ink:'#26323a'));
@@ -11271,17 +11277,17 @@ function orderWorld(g,st){
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
   const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:1,room=Math.min(W,1240);
   const maxS=Math.min(small?118:words?140:176,H*(low?.3:.24))*scale,minS=low?40:small?52:62,chkH=check?60:0,side=small?70:124,vpad=low?7:20;
-  const geo=(s,r)=>{const iw=s*wf,ih=s*hf,p=Math.max(4,s*.07),cw=iw+p*2,gap=Math.max(7,s*.11),ew=s*1.15,per=Math.ceil((n+1)/r),carH=ih+p*2+s*(g.showNums?.5:.38),
-    cols=Math.max(1,Math.floor((room-side+8)/(iw+10))),all=Math.ceil(n/cols),tr=Math.min(2,all),pfH=tr*ih+(tr-1)*14+vpad*2+(all>2?18:0);
+  const geo=(s,r,tm=2)=>{const iw=s*wf,ih=s*hf,p=Math.max(4,s*.07),cw=iw+p*2,gap=Math.max(7,s*.11),ew=s*1.15,per=Math.ceil((n+1)/r),carH=ih+p*2+s*(g.showNums?.5:.38),
+    cols=Math.max(1,Math.floor((room-side+8)/(iw+10))),all=Math.ceil(n/cols),tr=Math.min(tm,all),pfH=tr*ih+(tr-1)*14+vpad*2+(all>tm?18:0);
     return{iw,ih,p,cw,gap,ew,per,carH,all,pfH,rowW:Math.max(Math.min(n,per-1)*(cw+gap)+ew,Math.min(per,n-per+1)*(cw+gap)),need:r*(carH+20)+pfH+chkH+(low?4:44)}};
-  /* first without any scrolling on the platform, then with a third platform row that scrolls */
-  let best=null;for(const lim of [2,3,99]){for(let r=1;r<=Math.min(5,n);r++)for(let s=Math.floor(maxS);s>=minS;s-=2){const q=geo(s,r);if(q.rowW<=W-14&&q.need<=H&&q.all<=lim){if(!best||s>best.s*1.25)best={s,r};break}}if(best)break}
+  /* first without any scrolling on the platform: two rows, or three when there is room; then a third row that scrolls */
+  let best=null;for(const [lim,tm] of [[2,2],[3,3],[3,2],[99,2]]){for(let r=1;r<=Math.min(5,n);r++)for(let s=Math.floor(maxS);s>=minS;s-=2){const q=geo(s,r,tm);if(q.rowW<=W-14&&q.need<=H&&q.all<=lim){if(!best||s>best.s*1.25)best={s,r,tm};break}}if(best)break}
   if(!best){const q=geo(minS,1),per=Math.max(2,Math.floor((W-14)/(q.cw+q.gap)));best={s:minS,r:Math.ceil((n+1)/per)}}
-  const q=geo(best.s,best.r),vars={'--s':best.s+'px','--iw':q.iw.toFixed(1)+'px','--ih':q.ih.toFixed(1)+'px','--p':q.p.toFixed(1)+'px','--gap':q.gap.toFixed(1)+'px','--ew':q.ew.toFixed(1)+'px','--wt':((S.g.scale||[1,1,1.22,1.5][+S.g.size]||1.22)/1.22).toFixed(2)};
+  const q=geo(best.s,best.r,best.tm),vars={'--s':best.s+'px','--iw':q.iw.toFixed(1)+'px','--ih':q.ih.toFixed(1)+'px','--p':q.p.toFixed(1)+'px','--gap':q.gap.toFixed(1)+'px','--ew':q.ew.toFixed(1)+'px','--wt':((S.g.scale||[1,1,1.22,1.5][+S.g.size]||1.22)/1.22).toFixed(2)};
   for(const k in vars){root.style.setProperty(k,vars[k]);$('#play').style.setProperty(k,vars[k])}
   /* the engine takes one place on the first track */
   set.textContent='';for(let r=0;r<best.r;r++){const a=r?r*q.per-1:0,b=(r+1)*q.per-1;if(a>=n)break;const row=document.createElement('div');row.className='trrow';if(!r)row.append(engine);row.append(...cars.slice(a,b));set.append(row)}
-  pf.style.minHeight=Math.ceil(q.pfH)+'px';pf.style.maxHeight=q.all>2?Math.ceil(q.pfH)+'px':'';pf.style.setProperty('--vp',vpad+'px');
+  pf.style.minHeight=Math.ceil(q.pfH)+'px';pf.style.maxHeight=q.all>(best.tm||2)?Math.ceil(q.pfH)+'px':'';pf.style.setProperty('--vp',vpad+'px');
   $('#play').style.setProperty('--bubt',Math.round(pf.getBoundingClientRect().top-30)+'px');wfit(root,'.trcd .tx','.trcd');worldSettle(pf)};
  fit();if(window.ResizeObserver){let w0=st.clientWidth,h0=st.clientHeight;const ro=new ResizeObserver(()=>{if(st.clientWidth===w0&&st.clientHeight===h0)return;w0=st.clientWidth;h0=st.clientHeight;fit()});ro.observe(st);S.ro=ro}
  const react=(c,cls,ms)=>{c.classList.remove('land','nope','hop');void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)};
@@ -12444,7 +12450,7 @@ function findWorld(g,st){
   const gridW=Math.min(q.iw,q.c*q.cw),mapW=q.row?q.mw:Math.min(q.mw,Math.max(gridW+q.pad*2+(q.small?0:40),q.ih*(q.small?1:1.15)));map.style.width=Math.round(mapW)+'px';
   set.style.minHeight=Math.ceil(q.need)+'px';const ph=set.clientHeight,rowH=Math.min(q.cell*1.35,Math.max(q.cell,(ph||q.ih)/q.r)),W=set.clientWidth,x0=(W-q.c*q.cw)/2;const y0=Math.max(0,(Math.max(ph,q.need)-rowH*q.r)/2);
   els.forEach((e,i)=>{const wd=!hasVis(e._it),bw=wd?q.ww:q.bw,bh=wd?q.bh:q.ph,lh=wd?0:q.lh,r=Math.floor(i/q.c),inRow=Math.min(q.c,cur.length-r*q.c),c=i%q.c,j=e._j,sx=Math.max(0,q.cw-bw*1.12),sy=Math.max(0,rowH-q.cell),x=x0+(q.c-inRow)*q.cw/2+c*q.cw+(q.cw-bw)/2+(j[0]-.5)*sx*.6,y=y0+r*rowH+(rowH-bh-lh)/2+(j[1]-.5)*(sy*.8+5);
-   Object.assign(e.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px'});const t=e.querySelector('.trzl,.trzw');if(t&&q.F[i]){t.style.fontSize=q.F[i].toFixed(1)+'px';t.style.maxWidth=e.querySelector('.trzl')?(Math.max(q.bw,q.cw-8)).toFixed(0)+'px':''}});
+   Object.assign(e.style,{left:x.toFixed(1)+'px',top:y.toFixed(1)+'px',width:bw.toFixed(1)+'px',height:bh.toFixed(1)+'px'});const t=e.querySelector('.trzl,.trzw');if(t&&q.F[i]){t.style.fontSize=q.F[i].toFixed(1)+'px';t.style.maxWidth=e.querySelector('.trzl')?(Math.max(q.bw,q.cw-8)).toFixed(0)+'px':'';/* the name stays in its own part of the map */if(!wd){const w=t.offsetWidth/2+3,c0=x0+(q.c-inRow)*q.cw/2+c*q.cw,m=x+bw/2,n=w*2>=q.cw?c0+q.cw/2:Math.min(c0+q.cw-w,Math.max(c0+w,m));if(Math.abs(n-m)>.5)e.style.left=(x+n-m).toFixed(1)+'px'}}});
   if(pks.length){const cs=getComputedStyle(bar),bw=bar.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(q.row?0:bag.offsetWidth+rest.offsetWidth+2*parseFloat(cs.columnGap||cs.gap||10)+1),bh=q.row?st.clientHeight-168:q.barH-16;let k=q.small?46:58;for(;k>20;k--){const per=Math.max(1,Math.floor((bw+5)/(k+5)));if(Math.ceil(pks.length/per)*(k+5)-5<=bh)break}root.style.setProperty('--pk',k+'px')}
   const fb=bar.getBoundingClientRect();$('#play').style.setProperty('--bubt',Math.round((q.row?map.getBoundingClientRect().bottom:fb.top)/worldZoom(root)-40)+'px');lensTo(at&&at.isConnected&&!at.classList.contains('got')?at:null,true)};
  const face2=it=>hasVis(it)?face({img:it.img,emoji:it.emoji},false):`<b class="trzw" dir="auto">${esc(name(it))}</b>`;
@@ -13143,6 +13149,8 @@ function quizWorld(g,st){
   box=document.createElement('div');box.className='qz qsq';
   box.innerHTML=`<div class="qsbd"><div class="qsbulbs" aria-hidden="true"></div><div class="qsscr">${hasVis(q)?`<div class="qspic">${face({img:q.img,emoji:q.emoji},false)}</div>`:''}${txt?`<div class="qstx"><span>${esc(txt).replace(/_{2,}/g,'<span class="qsblank">&nbsp;</span>')}</span></div>`:''}</div></div><div class="qsas" role="group" aria-label="תשובות">${opts.map((o,k)=>`<button class="opt qsa" data-i="${o.i}" style="--c:${SHOW_COLORS[k%SHOW_COLORS.length]};--d:${k}"><i class="qsbulb"></i><span class="qsface">${face(o)}</span></button>`).join('')}</div>`;
   floor.after(box);fit();synced();
+  /* a picture that arrives late changes the height */
+  {const bx=box;box.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',()=>{if(box===bx)fit()},{once:true})})}
   /* tells the waiting timer that a new question is on */
   const mark=document.createComment('');st.append(mark);mark.remove();
   if(!still())box.classList.add('qsin');const b0=box;setTimeout(()=>b0.classList.remove('qsin'),1000);
@@ -13338,7 +13346,7 @@ function sortWorld(g,st){
   /* an extra row may reach into the empty air above the baskets, never push them off the screen */
   const spill=st.scrollHeight-st.clientHeight;if(spill>0&&spill<bh*.2){shf.style.marginBottom=-spill+'px';bks.querySelectorAll('.bk').forEach(pile)}
   if(bks.firstElementChild)$('#play').style.setProperty('--bubt',Math.round((shf.getBoundingClientRect().bottom+bks.getBoundingClientRect().top+bh*.36)/2)+'px')};
- const words_=()=>{wfit(root,'.wwd b');wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important')})};
+ const words_=()=>{wfit(root,'.wwd b');/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important')})};
   fit();words_();if(window.ResizeObserver){let w0=st.clientWidth,h0=st.clientHeight;const ro=new ResizeObserver(()=>{if(st.clientWidth===w0&&st.clientHeight===h0)return;w0=st.clientWidth;h0=st.clientHeight;fit()});ro.observe(st);S.ro=ro}
  const react=(b,cls,ms)=>{b.classList.remove('land','nope','hop','openb');void b.offsetWidth;b.classList.add(cls);setTimeout(()=>b.classList.remove(cls),ms)};
  const mouth=(b,el)=>{const r=b.querySelector('.cbd').getBoundingClientRect(),s=pileS*.86;return {left:r.left+r.width/2-s/2,top:r.top-s*.35,width:s,height:s}};

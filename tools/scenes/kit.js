@@ -107,12 +107,13 @@ const front = (S, k, o = {}) => {
   const head = S.g(o.headCls || '', headF(w, o.mood, { helmet: o.helmet, look: o.look, back: o.back, blink: o.blink }), `translate(0 ${top - 34 * HD(w)}) scale(${HD(w)})`);
   return `<g>${o.noShadow ? '' : el(0, 0, 50, 10, '#1c2b3a', 'opacity=".16"')}${o.sit ? '' : leg(-17, 1) + leg(17, -1)}${S.g(bob, (o.under || '') + rc(-11, top - 10, 22, 20, 6, mix(w.s, -.12)) + (o.armsBack ? armG(-1, Lh, 'L') + armG(1, Rh, 'R') : '') + body + (o.armsBack ? '' : armG(-1, Lh, 'L') + armG(1, Rh, 'R')) + head + (o.hold || ''))}</g>`;
 };
+/* o.tool = a thing held in the near hand (a pencil), o.swing = the class that moves that whole arm, so hand and tool stay together */
 /* a whole person from the side, walking to the right. o.run leans and takes long steps. o.near, o.far = fixed hands from the shoulder */
 const side = (S, k, o = {}) => {
   const w = { ...WHO[k], ...(o.w || {}) }, L = legsLen(w), H = 88 + (w.big ? 18 : 0), top = -L - H, W = o.walk || [], am = o.run ? 40 : 25, hf = o.run ? .2 : .33;
   const leg = s => S.g(W.length ? S.gait(W, am, hf, s) : '', ln(`M0 0V${L - 14}`, s > 0 ? w.b : mix(w.b, -.16), w.big ? 32 : 28) + p(`M-13 ${L}v-9q0-11 13-11 8 0 14 6l12 4q7 2 7 10Z`, w.sh, `stroke="${mix(w.sh, -.25)}" stroke-width="2"`), `translate(0 ${-L})`);
   const sh = [0, top + 20], hand = (h, s) => h ? arm(0, 0, h[2] ?? h[0] * .45 - 6, h[3] ?? h[1] * .7 + 10, h[0], h[1], w, w.big ? 27 : 24) : arm(0, 0, o.run ? -12 : -5, 40, o.run ? 22 : 7, o.run ? 60 : 78, w, w.big ? 27 : 24);
-  const ar = (h, s) => S.g(h || !W.length ? '' : S.gait(W, am * .85, hf, -s), hand(h, s), `translate(${sh[0]} ${sh[1]})`);
+  const ar = (h, s) => S.g(h || !W.length ? (h && s > 0 && o.swing) || '' : S.gait(W, am * .85, hf, -s), (h && s > 0 && o.tool ? `<g transform="translate(${h[0]} ${h[1]})">${o.tool}</g>` : '') + hand(h, s), `translate(${sh[0]} ${sh[1]})`);
   const bob = W.length ? S.gait(W, o.run ? 9 : 4, hf / 2, 1, v => `transform:translateY(${f1(-Math.abs(v))}px)`) : '';
   return `<g>${o.noShadow ? '' : el(0, 0, 48, 10, '#1c2b3a', 'opacity=".16"')}${S.g(bob, S.g('', ar(o.far, -1) + leg(-1) + leg(1) + rc(-10, top - 12, 22, 24, 6, mix(w.s, -.12)) + (o.bag ? rc(-54, top + 6, 40, 72, 15, o.bag) : '') + p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L27 ${-L + 14}Q26 ${-L + 18} 20 ${-L + 18}H-22Q-28 ${-L + 18} -28 ${-L + 12}Z`, w.t) + (o.vest ? p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L28 ${-L + 4}H-28Z`, '#d9f22e') + rc(-29, top + 48, 58, 13, 2, '#fff') : '') + S.g(o.headCls || '', headS(w, o.mood, { helmet: o.helmet, blink: o.blink }), `translate(2 ${top - 34 * HD(w)}) scale(${HD(w)})`) + ar(o.near, 1) + (o.hold || ''), o.run ? 'rotate(9)' : ''))}</g>`;
 };
