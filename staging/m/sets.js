@@ -10,4 +10,6 @@
 (function () {
   window.WSETS = [];
   window.WSET = function (k, o) { o.k = k; o.G = o.G || []; o.DK = o.DK || []; window.WSETS.push(o); return o; };
+  /* a set may have film(name): how many ms an answer picture needs before the words come (counting takes longer than a fall). 0 = as usual */
+  window.WFILM = function (n) { for (var i = 0; i < window.WSETS.length; i++) { var w = window.WSETS[i]; if (w.film && String(n).indexOf(w.k + '-') === 0) return w.film(n) || 0; } return 0; };
 })();
