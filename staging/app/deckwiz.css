@@ -22,7 +22,7 @@
 
 /* a plus between every two slides: with a mouse it shows when the pointer is over the row, on a touch screen always */
 .dw-st{gap:18px}.dw-st .dw-ix{position:absolute;z-index:2;top:0;bottom:0;right:-31px;width:44px;height:auto;aspect-ratio:auto;border-radius:22px;background:none;box-shadow:none;display:grid;place-items:center;color:var(--link)}.dw-st .dw-ix.e{right:auto;left:-31px}.dw-ix i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #cfe0f0,0 3px 9px #1b4d7a33;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .18s,background-color .18s}.dw-ix .i{width:18px;height:18px;stroke-width:3}.dw-st:has(.dr) .dw-ix{display:none}.dw-ix:is(:focus-visible,:active) i{background:#ffd23c;color:var(--ink);transform:scale(1.2)}#dw:not([data-k=s]) .dw-ix{display:none}
-@media(hover:hover){.dw-st .dw-ix:hover{transform:none}.dw-ix i{opacity:0;transform:scale(.5)}.dw-st:hover .dw-ix i,.dw-ix:focus-visible i{opacity:1;transform:none}.dw-st .dw-ix:is(:hover,:focus-visible) i{background:#ffd23c;color:var(--ink);transform:scale(1.25)}}
+@media(hover:hover){.dw-st .dw-ix:hover{transform:none}.dw-ix i{opacity:0;transform:scale(.5)}.dw-ix.nr i,.dw-ix:focus-visible i{opacity:1;transform:none}.dw-st .dw-ix:is(:hover,:focus-visible) i{background:#ffd23c;color:var(--ink);transform:scale(1.25)}}
 #dw.ed .dw-sr .dw-st{gap:18px;padding-inline:28px}
 @media(hover:none){.dw-st,#dw.ed .dw-sr .dw-st{gap:30px;padding-inline:32px}.de-gr>ol{gap:30px}.dw-st .dw-ix{right:-37px}.dw-st .dw-ix.e{left:-37px}}
 @media(max-width:640px){.dw-ix i{width:24px;height:24px}.dw-ix .i{width:15px;height:15px}}
