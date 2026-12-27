@@ -29002,6 +29002,7 @@ ${printCSS}</style>
       },
       parts: (t, l) => voiceParts2(t, l),
       named: (t) => Private.named(t),
+      hideName: (n) => Private.tale(n),
       sayName: (t) => sayName2(t),
       /* ----- pupils and groups ----- */
       people: () => ({ names: [...META.students || []], info: clone(META.sinfo || {}), groups: clone(studentGroups()) }),

@@ -11731,7 +11731,7 @@ if(SHELL){
   /* ----- voice ----- */
   async voice(t,lang='he',rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(lang==='he'?heFix(t):t,lang,rt)}catch(e){return ''}},
   parts:(t,l)=>voiceParts(t,l),
-  named:t=>Private.named(t),sayName:t=>sayName(t),
+  named:t=>Private.named(t),hideName:n=>Private.tale(n),sayName:t=>sayName(t),
   /* ----- pupils and groups ----- */
   people:()=>({names:[...(META.students||[])],info:clone(META.sinfo||{}),groups:clone(studentGroups())}),
   setPeople(names){META.students=[...names];metaPut()},
