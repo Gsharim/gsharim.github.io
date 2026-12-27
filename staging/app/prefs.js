@@ -113,4 +113,5 @@ function startPrefs(){const $=q=>document.querySelector(q),C=$('#pfc'),D=$('#ifc
  document.addEventListener('click',e=>{const n=e.target.closest('[data-pf]');if(n){tab=n.dataset.pf;kid0=null;allP=0;dir='';sq='';if(shown!='prefs')goTo('prefs');draw(1)}
   const i=e.target.closest('[data-if]');if(i){e.preventDefault();it=i.dataset.if;if(shown!='info')goTo('info');drawI(1)}});
  /* pupils that were changed in their own window */
+ REST.prefs=()=>{grp='';sq=''};
  window.PFS={fresh(){pull();defIn();if(kid0?.grp){const g=G.find(x=>x.id==kid0.id);kid0=g?{...kid0,n:g.n}:null}else if(kid0)kid0=KIDS.find(o=>o.key==kid0.key)||null;if(shown=='prefs'&&!(document.activeElement&&C.contains(document.activeElement)&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))draw()},kids(){PFS.fresh()},show(to){if(to=='prefs'){pull();draw();usage()}else if(fE){fE.remove();fE=null;fUp=false}if(to=='info'){const k={'פרטיות':'privacy','תנאי שימוש':'terms','נגישות':'access','קרדיטים':'credits','יצירת קשר':'contact'}[SITE.info];if(k){it=k;SITE.info=''}drawI()}},rename(a,b){if(kid0&&kid0.key==a)kid0.key=b},add(o){if(grp){RC.setPupil(o.key,{groupId:grp});pull();draw()}}}}
