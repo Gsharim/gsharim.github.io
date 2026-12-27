@@ -1,6 +1,6 @@
 /* What happened? The words of a board by situation and not by topic. MOG = the first question, eight answers. MOM = the situations, each with the few questions that make sense in it.
    A card is written: word on the card = where its symbol comes from > what is said aloud.
-     symbol: a word that is on one of the ready boards (left out when it is the same word), or #number = the symbol m/p/<number>.webp
+     symbol: a word that is on one of the ready boards (left out when it is the same word), or #number = the symbol m/p/<number>.svg
      said: left out when it is the opening of the question + the word on the card
    A question is [question, opening, cards]. How to add one: AGENTS.md, "מה קרה?" */
 const MOG=[
