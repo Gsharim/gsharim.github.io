@@ -18705,6 +18705,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         b.querySelector("span").textContent = "\u05E4\u05D5\u05EA\u05D7 \u05D0\u05EA \u05D7\u05DC\u05D5\u05DF Google\u2026";
       }
       renderAcct2();
+      if (navigator.standalone) setTimeout(() => {
+        if (attempt !== loginAttempt || !LOGGING) return;
+        LOGGING = false;
+        if (b == null ? void 0 : b.isConnected) {
+          b.disabled = false;
+          b.classList.remove("wait");
+          b.querySelector("span").textContent = "\u05D4\u05DE\u05E9\u05DA \u05E2\u05DD Google";
+        }
+        renderAcct2();
+      }, 4e3);
       try {
         const observed = new Promise((resolve) => loginAuthResolve = resolve);
         const timeout = new Promise((_, reject) => timer = setTimeout(() => reject({ code: "auth/login-timeout" }), AUTH_LOGIN_TIMEOUT));
