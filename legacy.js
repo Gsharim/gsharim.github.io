@@ -2454,6 +2454,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     if (!sh || sh.classList.contains("out")) return;
     sh.classList.add("out");
+    const v = $("#qwveil");
+    if (v) {
+      v.id = "";
+      v.classList.add("out");
+      setTimeout(() => v.remove(), 230);
+    }
     setTimeout(() => sh.remove(), 230);
   }, qwRemove2 = function(i, redraw) {
     const w = QW[i];
@@ -2475,11 +2481,17 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       sh = document.createElement("div");
       sh.id = "qwsheet";
       sh.setAttribute("role", "dialog");
-      sh.setAttribute("aria-label", "\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA");
+      sh.setAttribute("aria-label", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA \u05D6\u05DE\u05D9\u05DF");
       sh.tabIndex = -1;
-      document.body.append(sh);
+      const v = document.createElement("div");
+      v.id = "qwveil";
+      v.className = "qwveil";
+      v.setAttribute("aria-hidden", "true");
+      for (const k of ["wheel", "touchmove"]) v.addEventListener(k, (e) => e.preventDefault(), { passive: false });
+      for (const k of ["pointerdown", "mousedown", "touchstart"]) v.addEventListener(k, (e) => e.stopPropagation(), { passive: true });
+      document.body.append(v, sh);
     }
-    sh.innerHTML = `<div class="qws-h"><b>\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA</b><span><button data-qwsnd class="${A11Y.qwSound ? "" : "off"}" aria-label="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}" title="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}">${ic(A11Y.qwSound ? "snd" : "mute")}</button><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div>${QWEDIT && QW.length ? '<p class="qws-hint">\u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05DE\u05D9\u05DC\u05D4 \u05DE\u05D7\u05DC\u05D9\u05E4\u05D4 \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC\u05D4.</p>' : ""}<div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" ${QWEDIT ? `data-qwface="${i}" title="\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"` : `data-qwf="${i}"`}><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwx" data-qwdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF \u05DC\u05DE\u05E2\u05DC\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><button class="qw-eb" data-qwface="new" aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9 \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn g" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div><button class="flink qws-r" data-qwreset>${ic("undo")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9\u05D5\u05EA</button>` : ""}`;
+    sh.innerHTML = `<div class="qws-h"><b>\u05DC\u05D5\u05D7 \u05D6\u05DE\u05D9\u05DF</b><span><button data-qwsnd class="${A11Y.qwSound ? "" : "off"}" aria-label="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}" title="${A11Y.qwSound ? "\u05DB\u05D9\u05D1\u05D5\u05D9 \u05E7\u05D5\u05DC" : "\u05D4\u05E4\u05E2\u05DC\u05EA \u05E7\u05D5\u05DC"}">${ic(A11Y.qwSound ? "snd" : "mute")}</button><button data-qwedit aria-label="${QWEDIT ? "\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05D4" : "\u05E2\u05E8\u05D9\u05DB\u05D4"}" class="${QWEDIT ? "on" : ""}">${ic(QWEDIT ? "chk" : "edit")}</button><button data-qwclose aria-label="\u05E1\u05D2\u05D9\u05E8\u05D4">${ic("x")}</button></span></div>${QWEDIT && QW.length ? '<p class="qws-hint">\u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05DE\u05D9\u05DC\u05D4 \u05DE\u05D7\u05DC\u05D9\u05E4\u05D4 \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC\u05D4.</p>' : ""}<div class="qws-g">${QW.map((q, i) => `<div class="qwc"><button class="qwb" ${QWEDIT ? `data-qwface="${i}" title="\u05D4\u05D7\u05DC\u05E4\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"` : `data-qwf="${i}"`}><span aria-hidden="true">${qwFace(q)}</span><b>${esc(q.t)}</b></button>${QWEDIT ? `<button class="qwx" data-qwdel="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(q.t)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button>` : ""}</div>`).join("") || '<small class="hint">\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D9\u05DC\u05D9\u05DD. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05D4\u05E2\u05D9\u05E4\u05E8\u05D5\u05DF \u05DC\u05DE\u05E2\u05DC\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3.</small>'}</div>${QWEDIT ? `<div class="qws-add"><button class="qw-eb" data-qwface="new" aria-label="\u05D1\u05D7\u05D9\u05E8\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9 \u05D0\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4">${qwFace({ e: QWD.emoji, img: QWD.img })}</button><input id="qw-t" maxlength="30" placeholder="\u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8" aria-label="\u05DE\u05D9\u05DC\u05D4"><button class="btn g" data-qwadd>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div><button class="flink qws-r" data-qwreset>${ic("undo")}\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05D9\u05DC\u05D9\u05DD \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9\u05D5\u05EA</button>` : ""}`;
   }, captionShow22 = function(t) {
     let c = $("#qwsay");
     if (!c) {
@@ -20234,7 +20246,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       setInterval(flash, 45e3);
     }, 9e3);
   }
-  const HPILL = () => `<div class="hpill" role="group" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA" title="\u05DE\u05D9\u05DC\u05D9\u05DD \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 3.5V18a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg><b>\u05DE\u05D9\u05DC\u05D9\u05DD</b></button><button data-a11y aria-label="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA" title="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA">${$("#b-a11y").innerHTML}</button></div>`;
+  const HPILL = () => `<div class="hpill" role="group" aria-label="\u05DC\u05D5\u05D7 \u05D6\u05DE\u05D9\u05DF \u05D5\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="\u05DC\u05D5\u05D7 \u05D6\u05DE\u05D9\u05DF" title="\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA \u05D6\u05DE\u05D9\u05DF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.200 2.500h13.600A2.700 2.700 0 0 1 21.500 5.200v11.100a2.700 2.700 0 0 1-2.700 2.700H12l-4.500 3.200V19H5.200a2.700 2.700 0 0 1-2.700-2.700V5.200a2.700 2.700 0 0 1 2.700-2.700Z"/><g stroke="none"><rect x="5.600" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ff5a4f"/><rect x="12.700" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ffb800"/><rect x="5.600" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#1cb0f6"/><rect x="12.700" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#58cc02"/></g></svg><b>\u05DC\u05D5\u05D7 \u05D6\u05DE\u05D9\u05DF</b></button><button data-a11y aria-label="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA" title="\u05E0\u05D2\u05D9\u05E9\u05D5\u05EA">${$("#b-a11y").innerHTML}</button></div>`;
   let QWBTN = null;
   window.addEventListener("resize", () => {
     if ($("#qwsheet")) qwPlace2();
