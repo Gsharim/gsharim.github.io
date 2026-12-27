@@ -4,7 +4,7 @@
    Our own pictures (m/p/road-*.svg, tools/scenes) are small films: every showing takes a fresh copy, so it starts from the beginning. Any other picture or photo works too. In the editor and in small pictures everything stands still */
 (function () {
   var HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m|h|presentations)\/[^/]*$|[^/]*$/, '') + 'm/p/' : 'https://gsharim.github.io/staging/m/p/';
-  var own = function (u) { var m = /\/m\/p\/((?:road|lang|tale|safe)-[\w-]+)\.svg(?:#still)?$/.exec(String(u || '')); return m ? m[1] : ''; };
+  var own = function (u) { var m = /\/m\/p\/((?:road|lang|tale|safe|feel|buy|care|num|when|zoo|hue)-[\w-]+)\.svg(?:#still)?$/.exec(String(u || '')); return m ? m[1] : ''; };
   var still = function (u) { var k = own(u); return k ? HOME + k + '.svg#still' : u; };
   var TX = {}, load = function (u) { return TX[u] || (TX[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.text(); }).catch(function () { delete TX[u]; return ''; })); };
   var css = document.createElement('style'); css.textContent =
@@ -61,7 +61,7 @@
       };
       var act = function (o) {
         var r = out(o), k = own(r.img), film = k && !x.calm(); if (r.img) P.put(r.img, r.say); if (x.hush) x.hush();
-        setTimeout(function () { if (Q.isConnected) told(o, r); }, !r.img ? 250 : !film ? 700 : /^lang-t-/.test(k) ? 3200 : !o.ok && /-(hit|stop)$/.test(k) ? 2300 : /-go$/.test(k) ? 2600 : /-wait$/.test(k) ? 4200 : 1500);
+        setTimeout(function () { if (Q.isConnected) told(o, r); }, film && window.WFILM && WFILM(k) || (!r.img ? 250 : !film ? 700 : /^lang-t-/.test(k) ? 3200 : !o.ok && /-(hit|stop)$/.test(k) ? 2300 : /-go$/.test(k) ? 2600 : /-wait$/.test(k) ? 4200 : 1500));
       };
       var told = function (o, r) {
         var free = opts.every(function (z) { return !z.ok; }), good = o.ok || free, head = free ? '' : good ? 'נכון!' : 'לא נכון.';
