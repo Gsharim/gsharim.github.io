@@ -29,7 +29,9 @@ function keep(name, key, res) {
   var copy = res.clone();
   return caches.open(name).then(function (c) { return c.put(key, copy); }).catch(function () {});
 }
-/* network first; after six seconds without an answer the saved copy is shown, if there is one */
+/* network first; after six seconds without an answer the saved copy is shown, if there is one.
+   The site loads one file after another, so the waits would add up: after one such wait the next files wait only a second, for half a minute */
+var weak = 0;
 function fresh(e, key) {
   var saved = caches.open(PAGES).then(function (c) { return c.match(key); });
   var net = fetch(e.request).then(function (res) {
@@ -38,9 +40,28 @@ function fresh(e, key) {
   });
   e.waitUntil(net.catch(function () {}));
   return new Promise(function (ok, no) {
-    var t = setTimeout(function () { saved.then(function (r) { if (r) ok(r); }); }, 6000);
+    var t = setTimeout(function () { weak = Date.now(); saved.then(function (r) { if (r) ok(r); }); }, Date.now() - weak < 30000 ? 1000 : 6000);
     net.then(function (r) { clearTimeout(t); ok(r); }, function (err) {
       clearTimeout(t); saved.then(function (r) { if (r) ok(r); else no(err); }, no);
+    });
+  });
+}
+/* app.js?v=...: what is saved with the same v is used at once, and checked quietly for the next time. Another v is used only when the network does not answer. One copy is kept */
+function same(e, key) {
+  return caches.open(PAGES).then(function (c) {
+    return c.match(e.request.url).then(function (hit) {
+      var net = fetch(e.request).then(function (res) {
+        if (res.ok && res.type === 'basic') {
+          var copy = res.clone();
+          e.waitUntil(c.put(e.request.url, copy).then(function () { return c.keys(); }).then(function (l) { return Promise.all(l.map(function (q) { return q.url.split('?')[0] === key && q.url !== e.request.url ? c.delete(q) : null; })); }).catch(function () {}));
+        }
+        return res;
+      });
+      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+      return new Promise(function (ok, no) {
+        var old = function (err) { c.match(key, { ignoreSearch: true }).then(function (r) { if (r) ok(r); else if (err) no(err); }, no); }, t = setTimeout(old, 15000);
+        net.then(function (r) { clearTimeout(t); ok(r); }, function (err) { clearTimeout(t); old(err); });
+      });
     });
   });
 }
@@ -123,6 +144,7 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(r.url);
   if (u.origin === self.location.origin) {
     if (!TEST && /\/staging\//.test(u.pathname)) return;
+    if (/^\?v=\w{8}$/.test(u.search) && /\/app\.(js|css)$/.test(u.pathname)) { e.respondWith(same(e, u.origin + u.pathname)); return; }
     e.respondWith((/\/(m|h\/m|h\/y)\/.*\.(webp|png|jpg|svg|mp3|woff2)$/.test(u.pathname) ? soon : fresh)(e, u.origin + u.pathname)); return;
   }
   if (u.hostname === 'static.arasaac.org') { e.respondWith(once(e, PICS, r.url)); return; }

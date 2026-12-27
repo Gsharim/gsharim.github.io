@@ -3106,9 +3106,11 @@ let curTopic='';
 /* ---------- storage ---------- */
 const games=new Map(),shared=new Map(),logs=new Map();
 let META={id:'main',students:[],defaults:{},updated:0};
-const L={db:null,
- open(){return new Promise(res=>{try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשרים ופתחו את האתר שוב.')}catch(e){res()}})},
- all(s){return new Promise(res=>{if(!this.db)return res([]);try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
+/* on some devices (a smart board, a full disk) the browser's storage never answers. After a while the site opens without it, as on a device with no storage. What is already saved there is not touched */
+const L={db:null,dead:false,
+ late(ms,res,v){return setTimeout(()=>{this.dead=true;this.db=null;res(v)},ms)},
+ open(){return new Promise(res=>{const t=this.late(10000,res),ok=res;res=()=>{clearTimeout(t);ok()};try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{if(this.dead){r.result.close();return}this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשרים ופתחו את האתר שוב.')}catch(e){res()}})},
+ all(s){return new Promise(res=>{if(!this.db)return res([]);const t=this.late(15000,res,[]),ok=res;res=v=>{clearTimeout(t);ok(v)};try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
  put(s,o){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).put(clone(o))}catch(e){}},
  del(s,id){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).delete(id)}catch(e){}}
 };
@@ -3234,7 +3236,7 @@ async function login(fromModal){
 const personalOf=m=>({...Object.fromEntries(Private.keys.filter(k=>m[k]).map(k=>[k,m[k]])),shortcuts:(m.shortcuts||[]).filter(x=>!Private.general(x))});
 const personalAll=()=>({...personalOf(cleanDoc(META)),logs:[...logs.values()].map(cleanDoc),media:[...MEDIA.values()].map(cleanDoc)});
 /* the decks live in the database of the presentations. For a computer that is not theirs, the names in them turn back into "ילד 1" */
-const deckRows=()=>new Promise(ok=>{try{const q=indexedDB.open(window.STAGING?'gesher-slides-stg':'gesher-slides',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>ok(null);q.onsuccess=()=>{const db=q.result,r=db.transaction('kv').objectStore('kv').get(DECKK);r.onsuccess=()=>ok({db,js:r.result});r.onerror=()=>ok({db})}}catch(e){ok(null)}});
+const deckRows=()=>new Promise(done=>{if(L.dead)return done(null);let over=false;const t=setTimeout(()=>{over=true;L.dead=true;done(null)},10000),ok=v=>{clearTimeout(t);if(over)v&&v.db.close();else done(v)};try{const q=indexedDB.open(window.STAGING?'gesher-slides-stg':'gesher-slides',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>ok(null);q.onsuccess=()=>{const db=q.result,r=db.transaction('kv').objectStore('kv').get(DECKK);r.onsuccess=()=>ok({db,js:r.result});r.onerror=()=>ok({db})}}catch(e){ok(null)}});
 const DECKK=(window.STAGING?'stg:':'')+'gesher-proto-v1:lib';
 async function decksForget(uid,drop){/* as it goes to the account: with no names in the texts either */const bare=d=>{const{_own,...o}=d,c=Private.clean('data/users/'+uid+'/lists/decks/'+d.id,{id:d.id,updated:d.updated,name:d.name||'',deck:JSON.stringify(o)});return{...JSON.parse(c.deck),id:d.id,updated:d.updated,name:c.name}};const own=d=>d&&(!d._own||d._own===uid),r=await deckRows(),one=js=>{try{const l=JSON.parse(js);return JSON.stringify(drop?l.filter(d=>!own(d)):l.map(d=>own(d)?{...bare(d),_own:d._own,_f:1}:d))}catch(e){return js}};/* _f: the names were taken out here, and the copy of the account is the full one */if(!r)return;
  if(r.js)await new Promise(ok=>{const t=r.db.transaction('kv','readwrite');t.objectStore('kv').put(one(r.js),DECKK);t.oncomplete=t.onerror=t.onabort=ok});r.db.close();try{const l=localStorage.getItem(DECKK);if(l)localStorage.setItem(DECKK,one(l))}catch(e){}}
@@ -11808,7 +11810,7 @@ if(SHELL){
    async put(n,o){const p=this.at(n),K=await Sync.key();await FBX.db.doc(p).set(await Private.wire(K,JSON.stringify(o),p))},
    listen(n,cb){const p=this.at(n);let off=null,dead=0,job=Promise.resolve();Sync.key().then(K=>{if(!dead)off=FBX.listen(p,d=>{if(d&&d.d)job=job.then(()=>Private.unlock(K,d.d,p)).then(t=>{if(!dead)cb(JSON.parse(t))}).catch(()=>{})})}).catch(()=>{});return()=>{dead=1;off&&off()}},
    drop(n){return FBX.db.doc(this.at(n)).delete().catch(()=>{})}},
-  ready:null};
+  ready:null,noStore:()=>L.dead};
  CORE.ready=new Promise(ok=>{CORE._ok=ok});route=()=>CORE._ok(true);
  try{TOPWIN.CORE_UP&&TOPWIN.CORE_UP(CORE)}catch(e){}
  {const op=L.open;L.open=async function(){await op.call(L);await DK.open().catch(()=>{DK.l=[]})}}

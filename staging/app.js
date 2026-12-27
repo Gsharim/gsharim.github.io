@@ -3983,6 +3983,7 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
   if(k=='say'){const t=v.t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim();v.act?undoT(escT(t),v.act.f):SITE.say(t)}
   if(k=='login')STM.win('login');if(k=='gate')v=='pending'?LV.sent():LV.gate(v);if(k=='terms')LV.terms(v);if(k=='win')LV.win(v);if(k=='full')STM.win('dev');
   if(k=='nologin'){if(v=='popup')STM.win('popup',0,()=>{location.href='core.html?signin=1'});else if(v=='slow')SITE.say('ההתחברות מתעכבת. אם החלון של Google פתוח, ממשיכים בו');else if(v)STM.win('nolog',0,()=>LV.login())}});
+ if(RC.noStore?.())SITE.say('האחסון בדפדפן הזה לא עונה. מה שיוצרים כאן אולי לא יישמר במכשיר');
  /* the account may have answered before the pages were ready */
  LV.uid=RC.me().uid;if(LV.uid)drBack(LV.uid);RC.changed('acct');
  for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);RC.missed=null}
@@ -3992,11 +3993,11 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
    len: the length that is written on the picture, at: step of the making window -> the number of the scene in tools/film/<area>/tl.js that explains it ('ed' = the editor, '*' = every other step).
    filmB(area) = the film inside a page, in place of a card. howB(area) = the small button that opens the same film in a window, from any place.
    Both give nothing while an area has no line here, so they can already wait in the pages */
-const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:4,len:'2:46',at:{k0:7,m:10,g:12,l:13,f:14,ed:18,'*':8}},
+const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:5,len:'2:46',at:{k0:7,m:10,g:12,l:13,f:14,ed:18,'*':8}},
  boards:{n:'איך עובד אזור הלוחות',f:'boards',v:5,len:'2:41',at:{'*':10}},
- slides:{n:'איך עובד אזור המצגות',f:'slides',v:2,len:'2:46',at:{k0:10,b:11,s:12,p:14,f:15,ed:22,'*':10}},
+ slides:{n:'איך עובד אזור המצגות',f:'slides',v:3,len:'2:46',at:{k0:10,b:11,s:12,p:14,f:15,ed:22,'*':10}},
  timer:{n:'איך עובד הטיימר',f:'timer',v:5,len:'2:20'},
- lessons:{n:'איך עובד אזור השיעורים',f:'lessons',v:2,len:'2:54',at:{k0:10,t:11,v:12,w:13,g:15,f:16,p:18,'*':10}},
+ lessons:{n:'איך עובד אזור השיעורים',f:'lessons',v:3,len:'2:54',at:{k0:10,t:11,v:12,w:13,g:15,f:16,p:18,'*':10}},
  community:{n:'איך עובד אזור הקהילה',f:'community',v:3,len:'2:20',at:{1:15,2:16,3:17,'*':14}}};
 const HOWA={templates:'games'},howOf=()=>{const k=location.hash.slice(1).split('/')[0],a=HOWA[k]||k;return HOWF[a]?a:''};
 const howI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M10 8.500v7l5.500-3.500Z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
@@ -4073,4 +4074,4 @@ const ORD=['home','games','templates','boards','slides','lessons','timer','commu
 let going=false;const goTo=k=>{if(cur()==k){if(k=='home')try{$('#home iframe').contentWindow.scrollTo({top:0,behavior:calm.matches?'instant':'smooth'})}catch{}else scrollTo({top:0});if(SOON[k]||k=='info')show();return}going=true;location.hash=k};window.SITEOF=()=>SITE;
 startShell();startTimer();startCommunity();startWizard();startDeckWizard();startLessons();startPupils();startPrefs();startAdmin();startStates();startLive();redeck();SITE.go=goTo;
 addEventListener('hashchange',()=>{const g=going;going=false;show(!g)});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go)});show();$('#home iframe').addEventListener('load',()=>{sbw();A11y.media()});addEventListener('resize',sbw);setTimeout(()=>warmP(()=>warm()),900);
-window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}r?BOOT.up():f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000)}else document.fonts.ready.then(()=>BOOT.up());
+window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}if(r)BOOT.up();else{f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000);/* the words and the look are here: on a slow line the drawings come while people already read */let n=0;const w=setInterval(()=>{let d=0;try{d=f.contentWindow.location.href!='about:blank'&&f.contentDocument.readyState!='loading'}catch{}if(d&&++n>7){clearInterval(w);BOOT.up()}},250)}}else document.fonts.ready.then(()=>BOOT.up());

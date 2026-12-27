@@ -29,6 +29,7 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
   if(k=='say'){const t=v.t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim();v.act?undoT(escT(t),v.act.f):SITE.say(t)}
   if(k=='login')STM.win('login');if(k=='gate')v=='pending'?LV.sent():LV.gate(v);if(k=='terms')LV.terms(v);if(k=='win')LV.win(v);if(k=='full')STM.win('dev');
   if(k=='nologin'){if(v=='popup')STM.win('popup',0,()=>{location.href='core.html?signin=1'});else if(v=='slow')SITE.say('ההתחברות מתעכבת. אם החלון של Google פתוח, ממשיכים בו');else if(v)STM.win('nolog',0,()=>LV.login())}});
+ if(RC.noStore?.())SITE.say('האחסון בדפדפן הזה לא עונה. מה שיוצרים כאן אולי לא יישמר במכשיר');
  /* the account may have answered before the pages were ready */
  LV.uid=RC.me().uid;if(LV.uid)drBack(LV.uid);RC.changed('acct');
  for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);RC.missed=null}
