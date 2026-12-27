@@ -10218,8 +10218,8 @@ function tfScene(g,st){
  const act=(v,s,shown)=>{const q=qs[qi],hit=(v===1)===(+q.ans===1),o=what(q,v),own=o.img&&sceneOwn(safeSrc(o.img)),film=own&&!RM(),bad=!hit&&!!o.img&&v===1,me0=qi;
   if(!shown){if(!hit){S.mist++;s.m++}hush()}
   if(o.img)put(o,o.text);
-  const ms=!o.img?250:!film?700:bad&&!/lang-/.test(own[1])?2300:/lang-t-/.test(own[1])?3200:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500;
-  if(bad&&film&&!/lang-/.test(own[1]))setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
+  const wf=film&&window.WFILM?WFILM(own[1].replace(/\.svg.*$/,'')):0,ms=wf||(!o.img?250:!film?700:bad&&!/lang-/.test(own[1])?2300:/lang-t-/.test(own[1])?3200:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500);
+  if(bad&&film&&!wf&&!/lang-/.test(own[1]))setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
   setTimeout(()=>{if(S.g!==g||qi!==me0||!root.isConnected)return;result(v,s,hit,o,shown)},ms)};
  const result=(v,s,hit,o,shown)=>{const q=qs[qi],last=qi+1>=qs.length,solve=!hit&&(late||g.autoSolve&&s.m>=g.autoSolve&&g.autoSolve>0),head=hit?(shown?'ככה עושים נכון':'נכון!'):'לא נכון.';
   const p=panel('sjb sjr '+(hit?'yes':'no'),`<i class="sjm" aria-hidden="true">${hit?CK:XX}</i><div class="sjx" role="status"><b>${head}</b>${o.text?`<span>${esc(o.text)}</span>`:''}</div><div class="sjg"><button class="pb sjw" data-w aria-label="לראות שוב" title="לראות שוב">${ic('rst')}</button><button class="btn g" data-n>${hit||late?(last?'סיום':'הלאה'):solve?'איך עושים נכון?':'לנסות שוב'}</button></div>`);
