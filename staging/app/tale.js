@@ -4,6 +4,8 @@ const TL={
  url:u=>PIC[u],of:m=>m?.st?.tale&&TALE.is(m.st.tale.id)?m.st.tale:null,
  /* the list of the stories: ours, and the older presentations that tell one */
  more:[10,39,40,32],in:(d,g)=>d.g==g||g=='tale'&&TL.more.includes(d.id),
+ /* the stories of one place (TALE.AR), or all of them, ours first */
+ list:(l,a)=>a?l.filter(d=>TALE.is(d.id)&&TALE.at(d.id,a)):[...l].sort((x,y)=>TALE.is(y.id)-TALE.is(x.id)),
  slides:(id,k)=>ROAD.slides(TALE.make(id,k),TL.url),
  deck(id,k){k=TALE.kid(k);return{n:TALE.full(id,k),th:DD.RD[id].th,st:{tale:{id,...k}},sl:TL.slides(id,k).map(x=>({...x,id:sid()}))}},
  /* from here on this name is read only by the voice of this device, and is closed in what goes to the account */
