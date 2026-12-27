@@ -8835,7 +8835,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const W = st.clientWidth, H2 = st.clientHeight;
       if (W < 50 || H2 < 50) return;
       const k = (+S.g.imgScale || 1) * ([1, 0.86, 1, 1.14][+S.g.size || 2] || 1), small = W < 640;
-      const short = H2 < 430, per = Math.min(den.length, small ? 4 : 8), u = Math.max(short ? 38 : 44, Math.min(H2 * (short ? 0.13 : 0.105) * k, (W - (small ? 96 : 150)) / per - 12, 92 * k)), rw = Math.max(short ? 76 : 92, Math.min(W * (small ? 0.27 : 0.2), H2 * (short ? 0.26 : 0.32), 230)), pr = Math.max(short ? 54 : 64, Math.min(H2 * (short ? 0.2 : 0.3), W * (small ? 0.34 : 0.24), 240) * k);
+      const short = H2 < 430, per = Math.min(den.length, small ? 4 : 8), u = Math.max(short ? 38 : 44, Math.min(H2 * (short ? 0.13 : 0.105) * k, (W - (small ? 96 : 150)) / per - 12, 92 * k)), rw = Math.max(short ? 76 : 92, Math.min(W * (small ? 0.27 : 0.2), H2 * (short ? 0.26 : 0.32), 230)), pr = Math.max(short ? 54 : 64, Math.min(H2 * (short ? 0.27 : 0.3), W * (small ? 0.34 : 0.24), 240) * k);
       root.classList.toggle("short", short);
       const set = (u2, rw2, pr2) => {
         root.style.setProperty("--u", u2.toFixed(0) + "px");
@@ -9157,7 +9157,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (!root.isConnected) return;
       const W = st.clientWidth, H2 = st.clientHeight;
       if (W < 50 || H2 < 50) return;
-      const small = W < 640, low = H2 < 430, scale = (+S.g.imgScale || 1) * ([1, 0.86, 1, 1.18][+S.g.size || 2] || 1), long = its.some((i) => String(i.text || "").split(/\s+/).some((w) => w.length > 5)), wf = words ? 1.55 : long ? 1.2 : 1, hf = words ? 0.66 : 1, room = Math.min(W, 1240);
+      const small = W < 640, low = H2 < 430, scale = (+S.g.imgScale || 1) * ([1, 0.86, 1, 1.18][+S.g.size || 2] || 1), long = its.some((i) => String(i.text || "").split(/\s+/).some((w) => w.length > 5)), wf = words ? 1.55 : long ? 1.2 : 1, hf = words ? 0.66 : (
+        /* a picture above its words: a taller card, so the words do not squeeze the picture */
+        its.some((i) => i.text && safeSrc(i.img)) ? small ? 1.32 : low ? 1 : 1.16 : 1
+      ), room = Math.min(W, 1240);
       const maxS = Math.min(small ? 118 : words ? 140 : 176, H2 * (low ? 0.3 : 0.24)) * scale, minS = low ? 40 : small ? 52 : 62, chkH = check ? 60 : 0, side = small ? 70 : 124, vpad = low ? 7 : 20;
       const geo = (s, r, tm = 2) => {
         const iw = s * wf, ih = s * hf, p = Math.max(4, s * 0.07), cw = iw + p * 2, gap = Math.max(7, s * 0.11), ew = s * 1.15, per = Math.ceil((n + 1) / r), carH = ih + p * 2 + s * (g.showNums ? 0.5 : 0.38), cols = Math.max(1, Math.floor((room - side + 8) / (iw + 10))), all = Math.ceil(n / cols), tr = Math.min(tm, all), pfH = tr * ih + (tr - 1) * 14 + vpad * 2 + (all > tm ? 18 : 0);
