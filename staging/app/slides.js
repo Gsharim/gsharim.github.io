@@ -66,7 +66,7 @@ function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ר
  REST.slides=()=>{if(!s.g&&!$('#sq').value)return;$('#sq').value='';go({g:'',q:''},0)};
  let w;$('#sq').oninput=e=>{clearTimeout(w);const v=e.target.value;w=setTimeout(()=>go({q:v,g:v?'':s.g}),160)};$('#sqx').onclick=()=>{$('#sq').value='';go({q:''});$('#sq').focus()};
  $('#sless').onclick=()=>fold(g,s.b,$('#sh').parentNode,()=>{s.n=s.b;$('#sless').hidden=true;$('#sm').hidden=false;$('#sm').focus({preventScroll:true})});
- $('#sm').onclick=()=>{const n=g.children.length;s.n=22;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};$('#tod').onclick=()=>$('#rd').scrollIntoView();$('#mk').onclick=()=>openDw();
+ $('#sm').onclick=()=>{const n=g.children.length;s.n=n<22?22:n+22;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};$('#tod').onclick=()=>$('#rd').scrollIntoView();$('#mk').onclick=()=>openDw();
  document.querySelectorAll('.tps,.tray ol,.stp ol,.thm').forEach(edge);
  /* the window: the whole deck, live */
  const sd=$('#sd'),st=sd.querySelector('ol');let dl=null,now=null;const at=i=>{[...st.children].forEach((x,n)=>x.firstChild.setAttribute('aria-current',n==i))};
