@@ -2902,7 +2902,7 @@ const isPhoto=o=>{const s=safeSrc(o&&o.img);return !!s&&!isSym(s)&&!videoOf(s)};
 /* where the whole photo sits, in parts of the frame (F is the frame's width / height) */
 const cropBox=(it,F,ratio)=>{const a=ratio||+it.ca||F,z=Math.max(1,Math.min(4,+it.cz||1)),w=(a>F?a/F:1)*z,h=(a>F?1:F/a)*z,at=(c,l)=>Math.min(0,Math.max(1-l,.5-(isFinite(c)&&c!==''&&c!=null?+c:.5)*l));return {w,h,x:at(it.cx,w),y:at(it.cy,h)}};
 const cropCss=(it,F)=>{if(!isPhoto(it)||!+it.ca)return '';const b=cropBox(it,F),q=v=>(v*100).toFixed(2)+'%';return `position:absolute;object-fit:fill;max-width:none;max-height:none;width:${q(b.w)};height:${q(b.h)};left:${q(b.x)};top:${q(b.y)}`};
-function norm(g){
+function norm(g){OWN.fit(g);
  g=Object.assign({id:uid()},clone(DEF),{updated:Date.now()},g||{});
  if(!T[g.type])g.type='memory';
  if(!g.instr)g.instr=g.type==='more'?(g.cmode==='less'?'לחצו על הקבוצה שיש בה פחות':g.cmode==='both'?'הקשיבו לשאלה ולחצו על הקבוצה הנכונה':'לחצו על הקבוצה שיש בה יותר'):T[g.type].ins;
@@ -5311,7 +5311,7 @@ function boardDisplayItems(category){if(!category.layout)return category.items;c
 function boardImportDialog(){
  if(needAccount('לייבא לוחות'))return;
  const scope=aacScope;let draft=null;
- modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p>${filePick('board-import-file','.ce,.c4v,.zip,.obf,.obz,.json','בחירת קובץ לוח')}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות מתאימות לפי המילה ממאגר הסמלים החופשי ARASAAC (Gobierno de Aragón, רישיון CC BY-NC-SA). Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
+ modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p>${filePick('board-import-file','.ce,.c4v,.zip,.obf,.obz,.json','בחירת קובץ לוח')}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות נבחרות לפי המילה, מתוך הסמלים של האתר. Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
   const button=e.target.closest('[data-board-import-save]');if(!button||!draft||button.disabled)return;const owner=$('#modal .sheet');if(aacScope!==scope)return toast('הלוח הפעיל השתנה. פתחו את הייבוא מחדש.');button.disabled=true;const status=$('#board-import-preview'),input=$('#board-import-file'),progress=$('#board-import-progress');input.disabled=true;progress.hidden=false;progress.max=draft.buttons;progress.value=0;let prepared=0;const tick=p=>{progress.value=prepared+(p||0);status.textContent=`מכין כרטיסים: ${prepared} מתוך ${draft.buttons}`};tick();
   try{
    const categories=clone(draft.categories),imageCache=new Map();let missing=0;
@@ -11723,9 +11723,9 @@ if(SHELL){
   defaults:()=>clone(META.defaults||{}),setDefaults:o=>{META.defaults=clone(o);metaPut()},
   meta:k=>META[k]===undefined?undefined:clone(META[k]),setMeta:(k,v)=>{if(v===undefined)delete META[k];else META[k]=clone(v);metaPut()},
   /* ----- boards ----- */
-  general:()=>clone(generalView()).map(c=>({...c,topic1:inScope('general',()=>topicOf(c))})),
+  general:()=>OWN.fit(clone(generalView())).map(c=>({...c,topic1:inScope('general',()=>topicOf(c))})),
   topics:()=>AAC_TOPICS.map(t=>t.id),
-  studentBoards:()=>Object.fromEntries(Object.entries(META.studentBoards||{}).map(([n,b])=>[n,clone(b.categories||[])])),
+  studentBoards:()=>Object.fromEntries(Object.entries(META.studentBoards||{}).map(([n,b])=>[n,OWN.fit(clone(b.categories||[]))])),
   readyBoard:id=>{const c=READY_BY.get(id);return c?clone(c):null},
   boardInfo:scope=>inScope(scope,()=>{const b=aacBoard()||{};return {language:b.language||'he',muted:!!b.muted,strip:b.strip!==false}}),
   setBoardInfo:(scope,o)=>inScope(scope,()=>writeBoard({...(aacBoard()||{version:1,defaultsVersion:3,language:'he',categories:scope&&scope!=='general'?[]:clone(AAC_DEFAULTS)}),...o})),
