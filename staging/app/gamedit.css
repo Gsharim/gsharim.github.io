@@ -48,3 +48,5 @@
 /* four choices with a picture stand two by two on a phone, so none is left alone */
 @media(max-width:1240px){.ed .wz-ch.two{grid-template-columns:repeat(4,1fr)}}@media(max-width:640px){.ed .wz-ch.two{grid-template-columns:1fr 1fr}}
 .ge-v5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.ge-v5 .wz-o{flex-direction:column;gap:6px;padding:12px 4px;border-radius:24px;font-size:16px;background:#f1f7fd}.ge-v5 .wz-o[aria-pressed=true]{background:#d3ebff}.ge-v5 span{font:normal 28px/1 Heebo}.ge-ds{margin-bottom:18px}
+/* nine colours: one line, or five and four on a phone, never one alone */
+.ge-pl{display:grid;grid-template-columns:repeat(9,44px);gap:5px;justify-content:start}@media(max-width:640px){.ge-pl{grid-template-columns:repeat(5,44px);gap:9px}}
