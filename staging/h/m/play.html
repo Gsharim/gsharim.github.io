@@ -3420,6 +3420,8 @@ html body #play .wi.wph img{min-width:calc(var(--s)*.5)!important;min-height:cal
 .wl2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);max-width:118%;width:max-content;box-sizing:border-box;overflow-wrap:anywhere;padding:2px 9px 0;border-bottom:3px solid transparent;background:#fffaf0;border-radius:7px;box-shadow:0 2px 4px rgba(60,35,10,.28);font-weight:800;font-size:calc(clamp(15px,calc(var(--s)*.21),30px)*var(--wt,1));line-height:1.15;text-align:center;z-index:3}
 @media(hover:hover){.shr .wi:hover .wv{transform:translateY(-5px) scale(1.04)}}
 .srt .wi.sel .wv{transform:translateY(-10px) scale(1.1)}
+.wl2.one{white-space:nowrap;display:block}
+@media(max-height:430px){html body .wl2{padding-inline:3px;-webkit-line-clamp:3}}
 .srt .wi.sel .wl2{background:#1c7fb8;color:#fff}
 .srt .wi:focus-visible{outline:4px solid #1c7fb8!important;outline-offset:4px;border-radius:13px!important}
 .srt .dr.lift{opacity:0!important}
@@ -12269,6 +12271,8 @@ function patternWorld(g,st){
    a right answer opens the curtain on the sky of that hour, and at the end the whole day goes by until night */
 const RMC_KID=['#e9696f','#f0a02e','#45a86b','#4a97dc','#9a6bd0'];
 /* the biggest letters with which a text fits a box, breaking lines only between words */
+/* a word is never broken in the middle: the letters get smaller until the longest word fits (only below the smallest size may it break) */
+function noBreak(t,min=11){t.style.overflowWrap='normal';let f=parseFloat(getComputedStyle(t).fontSize)||0;while(f>min&&t.scrollWidth>t.clientWidth+1){f-=1;t.style.fontSize=f+'px'}if(t.scrollWidth>t.clientWidth+1)t.style.overflowWrap='anywhere'}
 const rmcText=(t,w,h,max,cw=.62)=>{const ws=String(t).trim().split(/\s+/),go=(f,brk)=>{let n=1,x=0;for(const d of ws){let l=[...d.normalize('NFC').replace(/[\u0591-\u05c7]/g,'')].length*f*cw;if(l>w){if(!brk)return 0;if(x)n++;n+=Math.ceil(l/(w-f*cw))-1;x=w;continue}if(x&&x+f*.3+l>w){n++;x=l}else x+=(x?f*.3:0)+l}return n};
  /* a word longer than the place itself is broken only when even small letters do not help */
  const top=Math.floor(Math.min(h*.88,max||99));for(const [lo,brk] of [[12,false],[7,true]])for(let f=brk?Math.min(top,16):top;f>=lo;f--){const n=go(f,brk);if(n&&n*f*1.14<=h)return f}return 7};
@@ -12304,7 +12308,7 @@ function clockWorld(g,st){
   const v={'--cs':c,'--ww':ww,'--aw':aw,'--ah':ah,'--ow':ow,'--oh':oh,'--ob':bell,'--of':feet,'--og':gap,'--fr':front};for(const q in v)root.style.setProperty(q,v[q].toFixed(1)+'px');
   root.style.setProperty('--df',Math.min(oh*.7,ow*.29*Math.min(1.18,Math.max(.75,fsc)),ow*.85/(Math.max(...opts.map(v=>v.length))*.6))+'px');box.style.maxWidth=per*(ow+gap)+8+'px';root.classList.toggle('tall',tallS);root.classList.toggle('low',low);root.classList.toggle('noask',!has);
   const tx=ask.querySelector('b'),pv=ask.querySelector('.rmcpv');if(ask.firstElementChild){const row=tallS&&aw>ah*1.35;ask.firstElementChild.classList.toggle('rmcrow',row);const pad2=22,pw=!pv?0:tx?(row?Math.min(ah-pad2,aw*.36):Math.min(aw-pad2,ah*.56)):Math.min(ah,aw)-pad2;ask.style.setProperty('--pv',Math.max(24,pw).toFixed(1)+'px');
-   if(tx)tx.style.fontSize=rmcText(tx.textContent,aw-pad2-(row&&pv?pw+10:0),(row||!pv?ah-pad2:ah-pad2-pw-6),(low?24:30)*(pv?1:1.6)*fsc)+'px'}
+   if(tx)tx.style.fontSize=rmcText(tx.textContent,aw-pad2-(row&&pv?pw+10:0),(row||!pv?ah-pad2:ah-pad2-pw-6),(low?24:30)*(pv?1:1.6)*fsc)+'px';if(tx)noBreak(tx)}
   $('#play').style.setProperty('--bubt',Math.round(box.getBoundingClientRect().top/pz()-30)+'px')};
  if(window.ResizeObserver){let w0=st.clientWidth,h0=st.clientHeight;const ro=new ResizeObserver(()=>{if(st.clientWidth===w0&&st.clientHeight===h0)return;w0=st.clientWidth;h0=st.clientHeight;fit()});ro.observe(st);S.ro=ro}
  const flash=(e,cls,ms)=>{e.classList.remove(cls);void e.getBoundingClientRect();e.classList.add(cls);later(()=>e.classList.remove(cls),ms)};
@@ -13361,7 +13365,11 @@ function sortWorld(g,st){
   /* an extra row may reach into the empty air above the baskets, never push them off the screen */
   const spill=st.scrollHeight-st.clientHeight;if(spill>0&&spill<bh*.2){shf.style.marginBottom=-spill+'px';bks.querySelectorAll('.bk').forEach(pile)}
   if(bks.firstElementChild)$('#play').style.setProperty('--bubt',Math.round((shf.getBoundingClientRect().bottom+bks.getBoundingClientRect().top+bh*.36)/2)+'px')};
- const words_=()=>{wfit(root,'.wwd b');/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important')})};
+ const words_=()=>{wfit(root,'.wwd b');/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important');/* a word is never broken in its middle */t.style.overflowWrap='normal';for(let z=parseFloat(getComputedStyle(t).fontSize);z>10&&t.offsetWidth&&t.scrollWidth>t.clientWidth;z-=.5)t.style.setProperty('font-size',z-.5+'px','important');if(t.scrollWidth<=t.clientWidth)return;t.style.overflowWrap=''});
+  /* a name of two lines pushes the next shelf down, so that nothing stands on it; with no room for that it takes one line */
+  const R=[...root.querySelectorAll('.shr')],two=[];R.forEach(r=>r.style.marginBottom='');root.querySelectorAll('.wl2.one').forEach(t=>t.classList.remove('one'));const h0=st.scrollHeight;
+  R.slice(0,-1).forEach((r,i)=>{const l=[...r.querySelectorAll('.wl2')].filter(t=>t.offsetWidth),o=Math.max(0,...l.map(t=>t.getBoundingClientRect().bottom))-R[i+1].getBoundingClientRect().top-2;if(o>1){two.push(r);r.style.marginBottom=(parseFloat(getComputedStyle(r).marginBottom)+o).toFixed(0)+'px'}});
+  if(two.length&&st.scrollHeight>Math.max(h0,st.clientHeight)+1)two.forEach(r=>{r.style.marginBottom='';r.querySelectorAll('.wl2').forEach(t=>{t.classList.add('one');for(let z=parseFloat(getComputedStyle(t).fontSize);z>=11&&t.scrollWidth>t.clientWidth+1;z-=.5)t.style.setProperty('font-size',z+'px','important');if(t.scrollWidth>t.clientWidth+1)t.classList.remove('one')})})};
   fit();words_();if(window.ResizeObserver){let w0=st.clientWidth,h0=st.clientHeight;const ro=new ResizeObserver(()=>{if(st.clientWidth===w0&&st.clientHeight===h0)return;w0=st.clientWidth;h0=st.clientHeight;fit()});ro.observe(st);S.ro=ro}
  const react=(b,cls,ms)=>{b.classList.remove('land','nope','hop','openb');void b.offsetWidth;b.classList.add(cls);setTimeout(()=>b.classList.remove(cls),ms)};
  const mouth=(b,el)=>{const r=b.querySelector('.cbd').getBoundingClientRect(),s=pileS*.86;return {left:r.left+r.width/2-s/2,top:r.top-s*.35,width:s,height:s}};
