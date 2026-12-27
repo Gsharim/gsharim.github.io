@@ -11,7 +11,8 @@ const vIndex = () => voxOf || (voxOf = fetch('m/voice.json').then(r => r.json())
 const vPack = n => PACKS[n] || (PACKS[n] = fetch(`m/voice-${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.blob(); }).catch(() => { delete PACKS[n]; return null; }));
 const clip = async (t, l) => { const k = l + '|' + t; if (MADE.has(k)) return MADE.get(k); const at = (await vIndex())[k]; if (!at) return ''; const p = await vPack(at[0]); if (!p) return ''; const u = URL.createObjectURL(p.slice(at[1], at[1] + at[2], 'audio/mpeg')); MADE.set(k, u); return u; };
 const hush = () => { voxNo++; vox.pause(); try { speechSynthesis.cancel(); } catch {} };
-const speak = async (t, l = 'he') => { hush(); const my = voxNo; for (const x of [].concat(t)) { const w = x.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f]/gu, '').trim(); const u = await clip(w, l); if (my !== voxNo) return;
+const speak = async (t, l = 'he') => { hush(); const my = voxNo; for (const x of [].concat(t)) { const w = x.replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f]/gu, '').trim(); let u = await clip(w, l); if (my !== voxNo) return;
+  if (!u) { try { u = await parent.SITEVOICE?.(w, l) || ''; } catch {} if (my !== voxNo) return; }
   if (!u) { try { const s = new SpeechSynthesisUtterance(w); s.lang = { he: 'he-IL', en: 'en-US', ru: 'ru-RU' }[l]; s.rate = .85; speechSynthesis.speak(s); } catch {} continue; }
   vox.src = u; try { await vox.play(); await new Promise(r => { vox.onended = vox.onpause = vox.onerror = r; }); } catch { return; } if (my !== voxNo) return; } };
 /* the games and the slides are frames of their own: they ask, and the page speaks for them */
