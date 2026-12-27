@@ -30,13 +30,13 @@ const dn=t=>String(t??'').replace(/"/g,'״').replace(/</g,'‹').replace(/&/g,'�
 let BW0=null,SYMB=null;const BIDS=new Map,bidOf=(sc,id)=>{const k=sc+'|'+id;if(!BIDS.has(k))BIDS.set(k,'u'+BIDS.size);return BIDS.get(k)};
 /* address of a symbol → the ready board it stands on, and its place there */
 const symAt=u=>{if(!SYMB){SYMB=new Map;for(const id in BORG)(RC.readyBoard(id)?.items||[]).forEach((x,i)=>x.img&&!SYMB.has(x.img)&&SYMB.set(x.img,[id,i]))}return SYMB.get(u)};
-const refOf=x=>x.img&&RC.safe(x.img)?symAt(x.img)||{photo:RC.safe(x.img)}:x.emoji?{emoji:x.emoji}:null;
+const refOf=x=>x.img&&RC.safe(x.img)?symAt(x.img)||{photo:PIC[/pictograms\/(\d+)\//.exec(x.img)?.[1]]||RC.safe(x.img)}:x.emoji?{emoji:x.emoji}:null;
 const BD={
  /* cards stand in the order they were laid out in */
  order(c){if(!Array.isArray(c.layout))return c.items||[];const m=new Map((c.items||[]).map(i=>[i.id,i])),l=[];for(const id of c.layout)if(m.has(id)){l.push(m.get(id));m.delete(id)}return[...l,...m.values()]},
  conv(o,c,sc,all){const it=BD.order(c),known=new Set(all.map(x=>x.id)),kids=all.filter(x=>x.parentId==c.id&&!it.some(i=>i.targetCategory==x.id)),id=x=>known.has(x)?BD.idOf(sc,all.find(y=>y.id==x)):null;
   Object.assign(o,{n:dn(c.text)||'לוח',w:[...it.map(i=>dn(i.text)),...kids.map(x=>dn(x.text))],from:[...it.map(refOf),...kids.map(x=>refOf(x)||(x.items?.[0]?refOf(x.items[0]):null))],items:it,link:[...it.map(i=>i.targetCategory?id(i.targetCategory):null),...kids.map(x=>id(x.id))],sc,cid:c.id,ready:c.ready||''});
-  if(!o.w.length)Object.assign(o,{w:[''],from:[null],link:[null]});const k=o.w.length,lk=String(c.look||'').split('|');
+  o.grp=moGrp(it);if(!o.w.length)Object.assign(o,{w:[''],from:[null],link:[null]});const k=o.w.length,lk=String(c.look||'').split('|');
   if(o.g==-2){const d=NBG[hashOf(c.id)%5];BW[o.id]=[SC[lk[0]]?lk[0]:d[0],SC[lk[0]]&&/^(#[0-9a-f]{6} ?){3,5}$/i.test(lk[1])?lk[1]:d[1],'',[Math.min(1,k-1),0,Math.min(2,k-1)]]}else{const p=BW0[o.id];BW[o.id]=[SC[lk[0]]?lk[0]:p[0],SC[lk[0]]&&lk[1]?lk[1]:p[1],SC[lk[0]]?'':p[2],p[3].every(i=>i<k)?p[3]:[Math.min(1,k-1),0,Math.min(2,k-1)]]}
   BHAY[o.id]=clean(o.n+' '+o.w.join(' '));return o},
  idOf:(sc,c)=>sc=='general'&&c.ready&&c.id=='ready-'+c.ready&&BORG[c.ready]?c.ready:bidOf(sc,c.id),
@@ -63,7 +63,8 @@ const BD={
  drop(o){const was=BD.list(o.sc),gone=new Set([o.cid]);for(let more=1;more;){more=0;for(const c of was)if(gone.has(c.parentId)&&!gone.has(c.id)){gone.add(c.id);more=1}}const l=cp1(was).filter(c=>!gone.has(c.id));for(const c of l)for(const i of c.items)if(gone.has(i.targetCategory))delete i.targetCategory;BD.put(o.sc,l);return()=>BD.put(o.sc,was)},
  has:(key,o)=>(RC.studentBoards()[key]||[]).some(c=>c.from==o.cid||o.ready&&c.ready==o.ready),
  /* a copy of a board, with the boards inside it, for one pupil */
- give(o,key){const l=BD.list(o.sc),ids=new Map([[o.cid,RC.uid()]]);for(let more=1;more;){more=0;for(const c of l)if(ids.has(c.parentId)&&!ids.has(c.id)){ids.set(c.id,RC.uid());more=1}}
+ give(o,key){if(o.mom){const was=BD.list(key);BD.save({ed:o,who:key,n:o.n,cards:moCards(o),look:BW[o.id].slice(0,2).join('|')});return()=>BD.put(key,was)}
+  const l=BD.list(o.sc),ids=new Map([[o.cid,RC.uid()]]);for(let more=1;more;){more=0;for(const c of l)if(ids.has(c.parentId)&&!ids.has(c.id)){ids.set(c.id,RC.uid());more=1}}
   const cp=l.filter(c=>ids.has(c.id)).map(c=>{const x=cp1(c),nid=ids.get(c.id),m=new Map;x.id=nid;x.from=c.id;x.parentId=c.id==o.cid?'':ids.get(c.parentId);delete x.topic;x.items=x.items.map((i,n)=>{m.set(i.id,nid+'-'+n);const y={...i,id:nid+'-'+n};if(y.targetCategory)ids.has(y.targetCategory)?y.targetCategory=ids.get(y.targetCategory):delete y.targetCategory;return y});if(x.layout)x.layout=x.layout.map(i=>m.get(i)||null);return x});
   const was=BD.list(key);BD.put(key,[...cp,...was]);return()=>BD.put(key,was)}};
 
