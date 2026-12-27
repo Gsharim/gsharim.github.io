@@ -1,5 +1,5 @@
 /* editing is a whole page (studio.js). First the frame on every screen, then .wdt: the columns, where there is room for them */
-#wz.ed,#dw.ed{position:fixed;inset:0;margin:0;width:calc(100*var(--vw));max-width:none;height:calc(100*var(--vh));border-radius:0;box-shadow:none}#wz.ed[open],#dw.ed[open]{animation:fsin .26s cubic-bezier(.2,.8,.3,1)}
+#wz.ed,#dw.ed{position:fixed;inset:0;margin:0;width:calc(100*var(--vw));max-width:none;height:calc(100*var(--vh));border-radius:0;box-shadow:none}#wz.ed::backdrop,#dw.ed::backdrop{background:#fff!important;animation:none}#wz.ed[open],#dw.ed[open]{animation:fsin .26s cubic-bezier(.2,.8,.3,1)}
 .ed .wz-hd>.dx,.ed .wz-ft>.wz-sv{display:none}:is(#wz,#dw):not(.ed)>.wz-hd .st-bk,:is(#wz,#dw):not(.wdt)>.wz-md>.st-fd{display:none}
 .st-bk{display:flex;align-items:center;justify-content:center;gap:9px;flex:none;height:48px;padding:0 13px 0 18px;border-radius:24px;background:#eef4fb;color:#33507c;font-size:17px;font-weight:700}.st-bk:hover{background:#e0ebf7}.st-bk .i{width:23px;height:23px}
 #wz.ed .wz-hd,#dw.ed .wz-hd{padding-left:88px}#wz.ed .wz-hd>.hw,#dw.ed .wz-hd>.hw{left:28px}

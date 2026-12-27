@@ -10,17 +10,18 @@ if(up)Object.assign(S,up.S);const apart=!up&&parent!==window&&/\/h\/(index\.html
 const mm=window.matchMedia.bind(window),real=mm('(prefers-reduced-motion:reduce)');
 window.matchMedia=q=>/reduced-motion/.test(q)?{get matches(){return S.motion||real.matches},media:q,addEventListener(...a){real.addEventListener(...a)},removeEventListener(...a){real.removeEventListener(...a)}}:mm(q);
 /* larger writing is like bringing the screen closer: everything grows, and the page rearranges itself as on a smaller screen */
-const seen=new Map;
-function media(){const z=up||apart?1:S.size/100,walk=l=>{for(const r of l){if(r.media&&r.cssRules&&r.conditionText!==undefined||r instanceof CSSMediaRule){if(!seen.has(r))seen.set(r,r.media.mediaText);let t=seen.get(r);
+let near=1;/* the editors ask for a little more room (studio.js) */const seen=new Map;
+function media(){const z=up||apart?1:S.size/100*near,walk=l=>{for(const r of l){if(r.media&&r.cssRules&&r.conditionText!==undefined||r instanceof CSSMediaRule){if(!seen.has(r))seen.set(r,r.media.mediaText);let t=seen.get(r);
   if(z!=1)t=t.replace(/((?:min|max)-(?:width|height):\s*)([\d.]+)px/g,(_,a,n)=>a+n*z+'px');
   if(S.motion)t=t.replace(/\(prefers-reduced-motion:\s*reduce\)/g,'(min-width:0px)').replace(/\(prefers-reduced-motion:\s*no-preference\)/g,'(max-width:0px)');
   if(r.media.mediaText!=t)r.media.mediaText=t;walk(r.cssRules)}}};
  for(const s of document.styleSheets)try{walk(s.cssRules)}catch{}}
 const subs=[];
-function apply(){const c=(n,on)=>root.classList.toggle(n,!!on),z=up||apart?1:S.size/100;window.AZ=z;root.style.setProperty('--az',z);
+function apply(){const c=(n,on)=>root.classList.toggle(n,!!on),z=up||apart?1:S.size/100*near;window.AZ=z;root.style.setProperty('--az',z);
  c('ax-contrast',S.contrast);c('ax-font',S.font);c('ax-links',S.links);c('ax-still',S.motion);c('ax-big',S.bigTargets);c('ax-scan',S.scan&&!up&&!apart);c('no-words',!S.words);media();subs.forEach(f=>f(S))}
 const A=window.A11y={S,DEF,on:f=>subs.push(f),media,apply,
  set(o){Object.assign(S,o);try{localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)||'{}'),...S,qw:S.words,qwFab:S.words,qwv:1}))}catch{}apply();if('size' in o)dispatchEvent(new Event('resize'))},
+ near(k){if(k==near||up||apart)return;near=k;apply()},
  caption(t){if(up)return up.caption(t);if(!S.captions||!t)return;A.show(t)},
  /* the word, large, in the middle of the top: for captions, and for a word that was pressed while the voice is off */
  show(t){if(up)return up.show(t);let e=document.getElementById('cap');if(!e){e=document.createElement('div');e.id='cap';e.popover='manual';e.setAttribute('aria-hidden','true')}const d=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(e.parentNode!=d)d.append(e);e.textContent=t;if(e.matches(':popover-open'))e.hidePopover();e.showPopover();clearTimeout(A.t);A.t=setTimeout(()=>e.isConnected&&e.matches(':popover-open')&&e.hidePopover(),Math.max(2600,t.length*90))}};

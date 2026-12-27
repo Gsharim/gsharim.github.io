@@ -12,17 +12,18 @@ if(up)Object.assign(S,up.S);const apart=!up&&parent!==window&&/\/h\/(index\.html
 const mm=window.matchMedia.bind(window),real=mm('(prefers-reduced-motion:reduce)');
 window.matchMedia=q=>/reduced-motion/.test(q)?{get matches(){return S.motion||real.matches},media:q,addEventListener(...a){real.addEventListener(...a)},removeEventListener(...a){real.removeEventListener(...a)}}:mm(q);
 /* larger writing is like bringing the screen closer: everything grows, and the page rearranges itself as on a smaller screen */
-const seen=new Map;
-function media(){const z=up||apart?1:S.size/100,walk=l=>{for(const r of l){if(r.media&&r.cssRules&&r.conditionText!==undefined||r instanceof CSSMediaRule){if(!seen.has(r))seen.set(r,r.media.mediaText);let t=seen.get(r);
+let near=1;/* the editors ask for a little more room (studio.js) */const seen=new Map;
+function media(){const z=up||apart?1:S.size/100*near,walk=l=>{for(const r of l){if(r.media&&r.cssRules&&r.conditionText!==undefined||r instanceof CSSMediaRule){if(!seen.has(r))seen.set(r,r.media.mediaText);let t=seen.get(r);
   if(z!=1)t=t.replace(/((?:min|max)-(?:width|height):\s*)([\d.]+)px/g,(_,a,n)=>a+n*z+'px');
   if(S.motion)t=t.replace(/\(prefers-reduced-motion:\s*reduce\)/g,'(min-width:0px)').replace(/\(prefers-reduced-motion:\s*no-preference\)/g,'(max-width:0px)');
   if(r.media.mediaText!=t)r.media.mediaText=t;walk(r.cssRules)}}};
  for(const s of document.styleSheets)try{walk(s.cssRules)}catch{}}
 const subs=[];
-function apply(){const c=(n,on)=>root.classList.toggle(n,!!on),z=up||apart?1:S.size/100;window.AZ=z;root.style.setProperty('--az',z);
+function apply(){const c=(n,on)=>root.classList.toggle(n,!!on),z=up||apart?1:S.size/100*near;window.AZ=z;root.style.setProperty('--az',z);
  c('ax-contrast',S.contrast);c('ax-font',S.font);c('ax-links',S.links);c('ax-still',S.motion);c('ax-big',S.bigTargets);c('ax-scan',S.scan&&!up&&!apart);c('no-words',!S.words);media();subs.forEach(f=>f(S))}
 const A=window.A11y={S,DEF,on:f=>subs.push(f),media,apply,
  set(o){Object.assign(S,o);try{localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)||'{}'),...S,qw:S.words,qwFab:S.words,qwv:1}))}catch{}apply();if('size' in o)dispatchEvent(new Event('resize'))},
+ near(k){if(k==near||up||apart)return;near=k;apply()},
  caption(t){if(up)return up.caption(t);if(!S.captions||!t)return;A.show(t)},
  /* the word, large, in the middle of the top: for captions, and for a word that was pressed while the voice is off */
  show(t){if(up)return up.show(t);let e=document.getElementById('cap');if(!e){e=document.createElement('div');e.id='cap';e.popover='manual';e.setAttribute('aria-hidden','true')}const d=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(e.parentNode!=d)d.append(e);e.textContent=t;if(e.matches(':popover-open'))e.hidePopover();e.showPopover();clearTimeout(A.t);A.t=setTimeout(()=>e.isConnected&&e.matches(':popover-open')&&e.hidePopover(),Math.max(2600,t.length*90))}};
@@ -2442,7 +2443,11 @@ const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>in
  const fb=document.createElement('button');fb.className='st-fd';fb.type='button';md.append(fb);
  const fold=y=>{d.classList.toggle('fld',!!y);const t=y?'להציג את האפשרויות':'להסתיר את האפשרויות';fb.innerHTML=`${ic('st_fd')}<small aria-hidden="true">${y?'להציג':'להסתיר'}</small>`;fb.setAttribute('aria-label',t);fb.setAttribute('aria-expanded',!y);fb.title=t};fold(0);
  fb.addEventListener('click',e=>{e.stopPropagation();fold(!d.classList.contains('fld'))});
- const fit=()=>{const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}};addEventListener('resize',()=>d.open&&fit());
+ /* on a screen of 1920 everything is drawn at four fifths, so the editor has the room it has on a screen of 2560, and up to there it grows back. Only with a mouse, and never for someone who asked for larger writing */
+ const size=()=>{const w=innerWidth;return w<1280||w>=2560||A11y.S.size!=100||!matchMedia('(pointer:fine)').matches?1:Math.round((w<1920?.88-(w-1280)*.08/640:.8+(w-1920)*.2/640)*100)/100};
+ let top0=0,nz=1;const near=k=>{if(k==nz)return;nz=k;if(k!=1&&!top0)top0=scrollY+1;A11y.near(k);if(k==1&&top0){scrollTo({top:top0-1,behavior:'instant'});top0=0}},shut0=d.close.bind(d);d.close=v=>{near(1);shut0(v)};
+ const fit=()=>{near(d.open&&d.classList.contains('ed')?size():1);const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}};addEventListener('resize',()=>d.open&&fit());
+ d.addEventListener('close',()=>near(1));
  /* the button of the browser or of the phone that goes back leaves the editor, and not the site. A small window that is open above it closes first */
  const mine=()=>history.state&&history.state.st;let live=0,ret=null;
  const on=()=>{ret=null;fold(0);fit();live=1;if(!mine())history.pushState({st:1},'')};
