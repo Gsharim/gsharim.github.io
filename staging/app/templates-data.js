@@ -241,3 +241,5 @@ const TPL=[
 {"id":"b-lg-sen4","k":"order","n":"בונים משפט: הכלב והחתול","lv":"h","i":[["","הכלב"],["","רודף"],["","אחרי"],["","החתול"]],"o":{"words":1,"a":["הכלב","רודף","אחרי"],"p":2}},
 {"id":"b-lg-sen5","k":"order","n":"בונים משפט: אבא קורא","lv":"h","i":[["","אבא"],["","קורא"],["","סיפור"],["","לילדה"]],"o":{"words":1,"a":["אבא","קורא","סיפור"],"p":0}}];
 const TBY=Object.fromEntries(TPL.map(g=>[g.id,g]));
+/* the ready games of the newer topics: app/<topic>-tpl.js calls this. They stand first in the topic */
+function tplAdd(topic,l){if(!l.length)return;for(const g of l){TPL.push(g);TBY[g.id]=g}const t=TOPIC.find(t=>t.id==topic);t.t=[...l.map(g=>g.id),...t.t]}
