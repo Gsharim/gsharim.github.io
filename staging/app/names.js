@@ -3,6 +3,8 @@ const CAT=[['מילים ושפה',['spell','match','flash','quiz','listen','tf']
 const I={lesson:'M5 18.500c4 0 3-6 7-6s3-6 7-6M5 17a1.500 1.500 0 1 0 .01 0ZM19 5a1.500 1.500 0 1 0 .01 0Z',plus:'M12 5v14M5 12h14',tpl:'M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z',back:'M19 12H5m6-6-6 6 6 6',home:'M4 10.500 12 4l8 6.500V20h-5.500v-6h-5v6H4Z',menu:'M4 7h16M4 12h16M4 17h16',bell:'M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`,pill=t=>`<span class="pill">${t}</span>`;
 
+/* a page that is left goes back to its first look: every area puts here what clears its topic, search and filters. Called after the page is out of sight */
+const REST={};
 /* a list whose length changes: its height glides, so the page never jumps. Only what is on the screen is animated */
 const flow=(el,change)=>{const a=el.offsetHeight,sy=scrollY,top=el.getBoundingClientRect().top;change();if(el._fl){el._fl.cancel();el._fl=null;el.style.overflowY=''}const b=el.offsetHeight;
  if(Math.abs(a-b)<3||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('ax-still'))return;

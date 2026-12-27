@@ -61,6 +61,7 @@ function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ר
  const go=(o,a)=>{Object.assign(s,{n:8},o);if(s.g||s.q)s.n=22;s.b=s.n;tabs.forEach(b=>{const on=b.dataset.s==s.g;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,a))};
  const keys=(b,i,all,f)=>b.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const n=all[(i+d+all.length)%all.length];n.focus();n.click()};
  tabs.forEach((b,i)=>{keys(b,i,tabs);b.onclick=()=>{if(b.dataset.s==s.g&&!s.q)return;$('#sq').value='';go({g:b.dataset.s,q:''});const p=b.closest('.tps');if(p.scrollWidth>p.clientWidth)b.parentNode.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest',inline:'center'})}});
+ REST.slides=()=>{if(!s.g&&!$('#sq').value)return;$('#sq').value='';go({g:'',q:''},0)};
  let w;$('#sq').oninput=e=>{clearTimeout(w);const v=e.target.value;w=setTimeout(()=>go({q:v,g:v?'':s.g}),160)};$('#sqx').onclick=()=>{$('#sq').value='';go({q:''});$('#sq').focus()};
  $('#sless').onclick=()=>fold(g,s.b,$('#sh').parentNode,()=>{s.n=s.b;$('#sless').hidden=true;$('#sm').hidden=false;$('#sm').focus({preventScroll:true})});
  $('#sm').onclick=()=>{const n=g.children.length;s.n=22;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};$('#tod').onclick=()=>$('#rd').scrollIntoView();$('#mk').onclick=()=>openDw();
