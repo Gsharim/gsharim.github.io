@@ -133,3 +133,5 @@ if(window.ROAD)for(const g of ROAD.G)WG[g.id]=g;
 if(window.LANG)for(const{lv,...g}of LANG.G)WG[g.id]=g;
 /* and those of safety at home and outside in m/safe.js */
 if(window.SAFE)for(const g of SAFE.G)WG[g.id]=g;
+/* and those of the newer topics (m/sets.js) */
+if(window.WSETS)for(const w of WSETS)for(const{lv,...g}of w.G)WG[g.id]=g;
