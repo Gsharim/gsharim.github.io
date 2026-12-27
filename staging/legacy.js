@@ -16624,8 +16624,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         hush2();
       }
       if (o.img) put(o, o.text);
-      const ms = !o.img ? 250 : !film ? 700 : bad && !/lang-/.test(own[1]) ? 2300 : /lang-t-/.test(own[1]) ? 3200 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500;
-      if (bad && film && !/lang-/.test(own[1])) setTimeout(() => {
+      const wf = film && window.WFILM ? WFILM(own[1].replace(/\.svg.*$/, "")) : 0, ms = wf || (!o.img ? 250 : !film ? 700 : bad && !/lang-/.test(own[1]) ? 2300 : /lang-t-/.test(own[1]) ? 3200 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500);
+      if (bad && film && !wf && !/lang-/.test(own[1])) setTimeout(() => {
         if (S.g === g && qi === me0) wfx2("boing");
       }, 1350);
       setTimeout(() => {
