@@ -298,7 +298,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     L.put("log", l);
     if (window.Sync) Sync.touch();
   }, personalMerge2 = function(d, win3 = false) {
-    var _a;
+    var _a, _b;
     const both = (a, b) => {
       const r = __spreadValues({}, a || {});
       for (const k in b || {}) r[k] = !Object.hasOwn(r, k) ? b[k] : Array.isArray(b[k]) || typeof b[k] !== "object" || !b[k] ? win3 ? b[k] : r[k] : win3 ? __spreadValues(__spreadValues({}, r[k]), b[k]) : __spreadValues(__spreadValues({}, b[k]), r[k]);
@@ -315,6 +315,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     META.mfolders = [.../* @__PURE__ */ new Set([...META.mfolders || [], ...d.mfolders || []])];
     META.shortcuts = byId(META.shortcuts, d.shortcuts);
     if (d.mediaFav && (d.mediaFav.t || 0) > (((_a = META.mediaFav) == null ? void 0 : _a.t) || 0)) META.mediaFav = d.mediaFav;
+    if (d.qw && (d.qw.t || 0) > (((_b = META.qw) == null ? void 0 : _b.t) || 0)) META.qw = d.qw;
     for (const l of d.logs || []) if (!logs.has(l.id)) {
       logs.set(l.id, l);
       L.put("log", l);
@@ -338,6 +339,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     for (const c of p.shortcuts || []) m[K("c", c.id)] = c;
     if ((_a = p.mfolders) == null ? void 0 : _a.length) m.f = p.mfolders;
     if (p.mediaFav) m.v = p.mediaFav;
+    if (p.qw) m[K("q")] = p.qw;
     for (const [n, b] of Object.entries(p.studentBoards || {})) {
       const t = syncTags.get(n);
       if (t) r["b" + t] = { b: { n, b } };
@@ -384,6 +386,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
           info[n] = o;
         } else if (w === "g") META.studentGroups = by(META.studentGroups, n, x);
         else if (w === "c") META.shortcuts = by(META.shortcuts, n, x);
+        else if (w === "q" && !x.d) META.qw = x.v;
       }
       META.students = [...order.filter((n) => st.has(n)), ...[...st].filter((n) => !order.includes(n)).sort()];
       for (const n of Object.keys(info)) if (!st.has(n)) delete info[n];
@@ -19261,6 +19264,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return __async(this, null, function* () {
       yield personalClose(forget);
       for (const g of yield L.all("g")) if (g._sp) L.del("g", g.id);
+      try {
+        if (localStorage.getItem("mk_qwa")) {
+          localStorage.removeItem("mk_qw");
+          localStorage.removeItem("mk_qwa");
+        }
+      } catch (e) {
+      }
       L.del("meta", "main");
       L.del("meta", "symfav");
       L.del("meta", "emofav");
@@ -28967,6 +28977,14 @@ ${printCSS}</style>
         META.shortcuts = clone(l);
         metaPut2();
       },
+      /* the small board that is always there: {t, l:[{t word, e emoji, img picture}]}. In the account it travels closed, with the pupils (sync.js) */
+      words: () => META.qw ? clone(META.qw) : null,
+      setWords(l) {
+        META.qw = { t: Date.now(), l: clone(l) };
+        metaPut2();
+        return META.qw.t;
+      },
+      synced: () => !!(AUTH && window.Sync && Sync.on() && Sync.state() === "ok"),
       folders: mFolders,
       setFolders: (l) => {
         META.mfolders = l;

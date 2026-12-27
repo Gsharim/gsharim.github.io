@@ -152,7 +152,7 @@
   function dataOut(o) { return walk(o, function (v) { return v.indexOf('data:') === 0 && /^data:(image|video)\//.test(v) ? fromData(v) : v; }); }
 
   /* the teacher's own record. Only what is listed here may leave: a new kind of detail stays on the computer until someone adds it on purpose */
-  var OPEN = ['id', 'updated', 'defaults', 'styles', 'communicationBoard', 'shortcuts', 'symFav', 'emoFav', 'bytes'], PRIV = ['students', 'sinfo', 'studentBoards', 'studentGroups', 'mfolders', 'mediaFav'];
+  var OPEN = ['id', 'updated', 'defaults', 'styles', 'communicationBoard', 'shortcuts', 'symFav', 'emoFav', 'bytes'], PRIV = ['students', 'sinfo', 'studentBoards', 'studentGroups', 'mfolders', 'mediaFav', 'qw'];
   function meta(m) { var r = {}; OPEN.forEach(function (k) { if (m[k] !== undefined) r[k] = m[k]; }); if (Array.isArray(r.shortcuts)) r.shortcuts = r.shortcuts.filter(open1); return dataOut(r); }
   function open1(x) { var s = x && x.target && x.target.scope; return !s || s === 'general'; }
 

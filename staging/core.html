@@ -2755,7 +2755,7 @@ html body #play #stage .shd .ms .dr.done .fc:has(.tx) :is(.em,img){display:none}
 </style>
 <script src="a11y.js"></script>
 <script src="legal.js"></script>
-<script src="private.js"></script>
+<script src="private.js?v=2"></script>
 <script src="sync.js"></script>
 <script id="guard">
 /* old-browser helpers + visible fallback instead of a blank page */
@@ -3244,7 +3244,7 @@ const deckPeople=()=>{try{return JSON.parse(localStorage.getItem(DECKK)||'[]').s
 const hasPersonal=()=>!!(deckPeople()||(META.students||[]).length||studentGroups().length||logs.size||MEDIA.size);
 /* win: where both have the same pupil, the coming details are the newer ones */
 function personalMerge(d,win=false){const both=(a,b)=>{const r={...(a||{})};for(const k in b||{})r[k]=!Object.hasOwn(r,k)?b[k]:Array.isArray(b[k])||typeof b[k]!=='object'||!b[k]?(win?b[k]:r[k]):win?{...r[k],...b[k]}:{...b[k],...r[k]};return r},byId=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));for(const x of b||[])if(win||!m.has(x.id))m.set(x.id,x);return [...m.values()]};
- META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;
+ META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;if(d.qw&&(d.qw.t||0)>(META.qw?.t||0))META.qw=d.qw;
  for(const l of d.logs||[])if(!logs.has(l.id)){logs.set(l.id,l);L.put('log',l)}for(const m of d.media||[])if(win||!MEDIA.has(m.id)){MEDIA.set(m.id,m);L.put('media',m)}libMemo=null;L.put('meta',META)}
 /* the same details on every device of the account: sync.js. Here: what goes in which drawer, and how it comes back */
 const syncTags=new Map();let syncFull=false;
@@ -3252,7 +3252,7 @@ const dayOf=l=>{const d=new Date(l.date||0);return 'l'+d.getUTCFullYear()+String
 function syncRead(){if(!AUTH||META.owner!==AUTH.uid||KIOSK)return null;const p=Private.out(personalOf(cleanDoc(META))),m={},r={m,d:{}},K=(...a)=>JSON.stringify(a);
  m.o=p.students||[];for(const n of p.students||[])m[K('n',n)]=1;
  for(const [n,i] of Object.entries(p.sinfo||{}))if((p.students||[]).includes(n))for(const [k,v] of Object.entries(i||{}))if(v!==undefined&&v!==null)m[K('i',n,k)]=v;
- for(const g of p.studentGroups||[])m[K('g',g.id)]=g;for(const c of p.shortcuts||[])m[K('c',c.id)]=c;if(p.mfolders?.length)m.f=p.mfolders;if(p.mediaFav)m.v=p.mediaFav;
+ for(const g of p.studentGroups||[])m[K('g',g.id)]=g;for(const c of p.shortcuts||[])m[K('c',c.id)]=c;if(p.mfolders?.length)m.f=p.mfolders;if(p.mediaFav)m.v=p.mediaFav;/* the small board. As ["q"], so that a page from before it is not confused by it */if(p.qw)m[K('q')]=p.qw;
  for(const [n,b] of Object.entries(p.studentBoards||{})){const t=syncTags.get(n);if(t)r['b'+t]={b:{n,b}}}
  for(const l of logs.values())(r[dayOf(l)]||(r[dayOf(l)]={}))[l.id]=cleanDoc(l);
  for(const x of MEDIA.values())r.d[x.id]=Private.out(cleanDoc(x));
@@ -3263,7 +3263,7 @@ function syncWrite(name,take){const T=Object.entries(take);
    const [w,n,f]=JSON.parse(k);
    if(w==='n'){if(x.d){st.delete(n);delete info[n];if(META.studentBoards)delete META.studentBoards[n]}else st.add(n)}
    else if(w==='i'){const o={...(info[n]||{})};if(x.d)delete o[f];else o[f]=x.v;info[n]=o}
-   else if(w==='g')META.studentGroups=by(META.studentGroups,n,x);else if(w==='c')META.shortcuts=by(META.shortcuts,n,x)}
+   else if(w==='g')META.studentGroups=by(META.studentGroups,n,x);else if(w==='c')META.shortcuts=by(META.shortcuts,n,x);else if(w==='q'&&!x.d)META.qw=x.v}
   META.students=[...order.filter(n=>st.has(n)),...[...st].filter(n=>!order.includes(n)).sort()];for(const n of Object.keys(info))if(!st.has(n))delete info[n];META.sinfo=info;Private.names(META.students)}
  else if(name==='d')for(const [id,x] of T){if(x.d){MEDIA.delete(id);L.del('media',id)}else{MEDIA.set(id,x.v);L.put('media',x.v)}}
  else if(name[0]==='l')for(const [id,x] of T){if(x.d){logs.delete(id);L.del('log',id)}else{logs.set(id,x.v);L.put('log',x.v)}}
@@ -3293,6 +3293,7 @@ async function personalClose(forget){if(window.Sync)Sync.stop();await Private.re
 async function clearLocal(forget){
  await personalClose(forget);
  for(const g of await L.all('g'))if(g._sp)L.del('g',g.id);
+ try{if(localStorage.getItem('mk_qwa')){localStorage.removeItem('mk_qw');localStorage.removeItem('mk_qwa')}}catch(e){}
  L.del('meta','main');L.del('meta','symfav');L.del('meta','emofav');L.del('meta','mediafav');
  try{localStorage.removeItem('mk_path')}catch(e){}
 }
@@ -11712,6 +11713,8 @@ if(SHELL){
   async pic(blob,mx){return procImg(blob instanceof File?blob:new File([blob],'pic',{type:blob.type}),mx)},
   media:()=>lib().map(m=>({id:m.id,name:m.name||'',img:m.img,folder:m.folder||'כללי',created:m.created||0,video:!!videoOf(m.img)})),
   shortcuts:()=>clone(META.shortcuts||[]),setShortcuts:l=>{META.shortcuts=clone(l);metaPut()},
+  /* the small board that is always there: {t, l:[{t word, e emoji, img picture}]}. In the account it travels closed, with the pupils (sync.js) */
+  words:()=>META.qw?clone(META.qw):null,setWords(l){META.qw={t:Date.now(),l:clone(l)};metaPut();return META.qw.t},synced:()=>!!(AUTH&&window.Sync&&Sync.on()&&Sync.state()==='ok'),
   folders:mFolders,setFolders:l=>{META.mfolders=l;metaPut()},
   addMedia:(img,name,folder)=>addToLib(img,name,folder),
   setMedia:(id,o)=>{const m=MEDIA.get(id);if(m)mediaPut({...m,...o})},
