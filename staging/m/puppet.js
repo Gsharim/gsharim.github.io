@@ -16,7 +16,7 @@
   var ln = function (d, c, w, e) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" ' + (e || '') + '/>'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var hex = function (c, d) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; };
-  var EYE = '#2c2320', LIP = '#a2543c';
+  var EYE = '#2c2320';
 
   /* ---------- measures: thigh, shin, body, width, head, upper arm, lower arm ---------- */
   var DIM = { c: { th: 44, sn: 48, H: 88, w: 76, hd: 1, a: 41, b: 41, aw: 24, lw: 28 }, a: { th: 63, sn: 69, H: 106, w: 88, hd: .9, a: 52, b: 51, aw: 27, lw: 32 }, b: { th: 20, sn: 24, H: 60, w: 62, hd: .94, a: 27, b: 27, aw: 21, lw: 25 } };
@@ -61,13 +61,39 @@
     love: function (x, y) { return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')">' + p('M0 10C-15 0-13-11-5.5-11-2 -11 0-8.500 0-7 0-8.500 2-11 5.500-11 13-11 15 0 0 10Z', '#ff4d6d') + '</g>'; }
   };
   EYES.wink = function (x, y, i) { return i ? EYES.joy(x, y) : EYES.open(x, y); };
-  /* the mouth, its middle at 0,20 */
+  /* the colours of a mouth go by the skin, so that it is seen on every one: l a line, p the lips, i inside */
+  var light = function (c) { return parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5, 7), 16); };
+  /* hair that is almost the colour of the skin is drawn darker, or the face is lost in it */
+  var hairOf = function (l) { var S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'); return Math.abs(light(H) - light(S)) < 60 ? mix(H, -.5) : H; };
+  var lips = function (S) { var n = light(S); return n >= 420 ? { l: '#a2543c', p: '#c9655b', i: '#8a2c30' } : n > 230 ? { l: '#54241a', p: '#c0776a', i: '#701f27' } : { l: '#cf8a76', p: '#b9695d', i: '#330b10', o: 1 }; };
+  var tone = function (S, c, t) { var a = parseInt(S.slice(1), 16), b = parseInt(c.slice(1), 16); return '#' + [16, 8, 0].map(function (k) { return ('0' + Math.round((a >> k & 255) * (1 - t) + (b >> k & 255) * t).toString(16)).slice(-2); }).join(''); };
+  /* the shapes and the colours of the face are those of the ready drawings (tools/scenes/kit.js): change both together. Only on the darkest skin an open mouth has a line round it */
+  var TEETH = '#fff', TONGUE = '#ef8079', lip = function (C) { return C.o ? 'stroke="' + C.p + '" stroke-width="2.400" stroke-linejoin="round"' : ''; };
+  /* the mouth from the front, its middle at 0,20 */
   var MOUTH = {
-    happy: p('M-13 17Q0 36 13 17Q0 21-13 17Z', '#a63b3b'), smile: ln('M-9 20Q0 27 9 20', LIP, 4), laugh: p('M-17 13H17Q15 38 0 38T-17 13Z', '#8f3434') + p('M-13 13H13V17Q0 21-13 17Z', '#fff') + el(0, 33, 8, 4.500, '#ff8f8f'), flat: ln('M-9 22H9', LIP, 4), sad: ln('M-10 26Q0 17 10 26', LIP, 4), cry: p('M-13 31Q0 10 13 31Q0 25-13 31Z', '#8f3434'),
-    wow: el(0, 24, 7, 9, '#8f3434'), open: el(0, 23, 14, 12, '#8f3434') + p('M-9 14H9V18Q0 21-9 18Z', '#fff'), grit: rc(-14, 15, 28, 14, 6, '#fff', 'stroke="#a2543c" stroke-width="3.500"') + ln('M-5 16V28M5 16V28M-13 22H13', '#c98f7c', 2), wave: ln('M-12 22q4-5 8 0t8 0 8 0', LIP, 4), side: ln('M-6 23Q4 24 10 17', LIP, 4), tongue: p('M-13 17Q0 32 13 17Q0 21-13 17Z', '#a63b3b') + p('M-1 23h12v7a6 6 0 0 1-12 0Z', '#ff7a8a'), kiss: el(0, 22, 4.500, 5.500, '#c9505f')
+    happy: function (C) { return p('M-13 16.500Q0 20 13 16.500Q11 33 0 33T-13 16.500Z', C.i, lip(C)) + el(0, 29.500, 5.500, 2.800, TONGUE) + p('M-11.500 17.300Q0 20.200 11.500 17.300L10.500 20.800Q0 23.600-10.500 20.800Z', TEETH); }, smile: function (C) { return ln('M-10 20Q0 28 10 20', C.l, 4); },
+    laugh: function (C) { return p('M-16 13H16Q14 36 0 36T-16 13Z', C.i) + p('M-15.500 13H15.500L14.500 18Q0 21-14.500 18Z', TEETH) + p('M-9.500 32Q0 24 9.500 32 6 36 0 36T-9.500 32Z', TONGUE) + p('M-16 13H16Q14 36 0 36T-16 13Z', 'none', lip(C)); },
+    flat: function (C) { return ln('M-9 22H9', C.l, 4); }, sad: function (C) { return ln('M-10 27Q0 18 10 27', C.l, 4); }, cry: function (C) { return p('M-13 30Q-9 17 0 17T13 30Q0 25-13 30Z', C.i, lip(C)); },
+    wow: function (C) { return el(0, 24, 7, 9, C.i, lip(C)) + el(0, 29.400, 4, 2.600, TONGUE); }, open: function (C) { return el(0, 23, 13, 11, C.i) + p('M-10 16Q0 9.500 10 16 0 20-10 16Z', TEETH) + el(0, 23, 13, 11, 'none', lip(C)); },
+    grit: function (C) { return rc(-14, 15, 28, 13, 6, TEETH) + ln('M-6 15.500V27.500M0 15.500V27.500M6 15.500V27.500M-13 21.500H13', '#c9b3ab', 1.6) + rc(-14, 15, 28, 13, 6, 'none', 'stroke="' + C.p + '" stroke-width="3"'); }, wave: function (C) { return ln('M-12 23q4-5 8 0t8 0 8 0', C.l, 4); }, side: function (C) { return ln('M-7 23Q4 25 10 18', C.l, 4); },
+    tongue: function (C) { return p('M-13 17Q0 21 13 17Q8 28 0 28T-13 17Z', C.i, lip(C)) + p('M-2 24h12v7a6 6 0 0 1-12 0Z', '#ff7a8a') + ln('M4 25v5', '#e65a6d', 1.8); }, kiss: function (C) { return p('M0 17.500Q-3 14.500-6 17.500-8 20-5.500 22-8 25-5 27 0 30 5 27 8 25 5.500 22 8 20 6 17.500 3 14.500 0 17.500Z', C.p) + ln('M-4.500 22H4.500', C.i, 1.8); }
+  };
+  /* from the side the mouth opens at the edge of the face (a circle of 44), and never goes out of it */
+  var SMOUTH = {
+    happy: function (C) { return p('M19 17Q29 20.500 39.500 15.500 39.500 24 34 28 21 31 19 17Z', C.i, lip(C)) + el(29.500, 26.600, 4, 2, TONGUE) + p('M20.300 18Q29 21 39 16.800L37.500 20.200Q29 23.600 21.600 21.600Z', TEETH); }, smile: function (C) { return ln('M23 20Q29 27 36.500 22', C.l, 3.8); },
+    laugh: function (C) { return p('M18 14.500H38.500Q39.500 24 31 30.500 20 31 18 14.500Z', C.i) + p('M18 14.500H38.500L38.300 18.500Q29 21 19 19Z', TEETH) + p('M24.500 28Q30 23 35 26.500L31 31Q27 31 24.500 28Z', TONGUE) + p('M18 14.500H38.500Q39.500 24 31 30.500 20 31 18 14.500Z', 'none', lip(C)); },
+    flat: function (C) { return ln('M23 22H36.500', C.l, 3.8); }, sad: function (C) { return ln('M23 27Q28 19.500 36.500 21.500', C.l, 3.8); }, cry: function (C) { return p('M21 29Q25 17.500 38.500 20A44 44 0 0 1 33.500 28Q27 25 21 29Z', C.i, lip(C)); },
+    wow: function (C) { return el(31, 22, 5, 7.500, C.i, lip(C)) + el(31, 26.400, 2.900, 2, TONGUE); }, open: function (C) { return p('M21 17Q30 13.500 40.500 16A44 44 0 0 1 33 28.500Q22 31 21 17Z', C.i) + p('M22 17Q30 13.500 40 16.200L39 19Q30 20.500 22 17Z', TEETH) + p('M21 17Q30 13.500 40.500 16A44 44 0 0 1 33 28.500Q22 31 21 17Z', 'none', lip(C)); },
+    grit: function (C) { var d = 'M24 15.500H40.500A44 44 0 0 1 35.500 27H24Q19 27 19 21.200T24 15.500Z'; return p(d, TEETH) + ln('M25 16V26.500M31 16V26.500M20 21.300H38', '#c9b3ab', 1.6) + p(d, 'none', 'stroke="' + C.p + '" stroke-width="2.800" stroke-linejoin="round"'); },
+    wave: function (C) { return ln('M21 23q2.700-4.500 5.400 0t5.400 0 4.600-1', C.l, 3.8); }, side: function (C) { return ln('M23 23.500Q32 24.500 36.500 18.500', C.l, 3.8); },
+    tongue: function (C) { return p('M21 18Q30 21 40 17.500A44 44 0 0 1 34.500 27Q24 28 21 18Z', C.i, lip(C)) + p('M31 22.500Q38 20.500 43.500 25 47 30 42.500 32.500 38 33.500 34.500 28.500Z', '#ff7a8a') + ln('M35 24.500Q39 25 41 28', '#e65a6d', 1.8); }, kiss: function (C) { return p('M30 22Q32 15 38.500 16 44.500 17.500 41.500 21.800 44.500 26.500 38 28 32 28.500 30 22Z', C.p) + ln('M32.500 22H40.500', C.i, 1.8); }
   };
   var BROWS = {
     none: function () { return ''; }, up: function (H) { return ln('M-25-17q7-7 14-4M11-21q8-2 14 4', H, 4); }, sad: function (H) { return ln('M-26-11q6-7 14-8M12-19q8 1 14 8', H, 4); }, mad: function (H) { return ln('M-28-19l17 7M28-19l-17 7', H, 5); }, calm: function (H) { return ln('M-25-15q7-4 14-1M11-16q7-3 14 1', H, 4); }, one: function (H) { return ln('M-25-13q7-3 14 0M11-20q8-5 15 1', H, 4); }
+  };
+  /* from the side the nose is on the right: anger goes down to it, sadness goes up to it */
+  var SBROW = {
+    none: function () { return ''; }, up: function (H) { return ln('M17-16Q24-22 32-17', H, 4); }, sad: function (H) { return ln('M16-12.500Q23-18 32-18.500', H, 4); }, mad: function (H) { return ln('M15-18.500L32-12', H, 4.6); }, calm: function (H) { return ln('M17-14Q24-18 32-15', H, 4); }, one: function (H) { return ln('M17-17Q24-23 32-20', H, 4); }
   };
   var FACES = [['happy', 'שמח', { e: 'open', m: 'happy', b: 'none' }], ['laugh', 'צוחק', { e: 'joy', m: 'laugh', b: 'none' }], ['calm', 'רגוע', { e: 'open', m: 'smile', b: 'none' }], ['proud', 'גאה', { e: 'joy', m: 'smile', b: 'up' }], ['love', 'אוהב', { e: 'love', m: 'happy', b: 'none' }], ['sad', 'עצוב', { e: 'open', m: 'sad', b: 'sad' }], ['cry', 'בוכה', { e: 'rest', m: 'cry', b: 'sad', x: 'tear' }], ['mad', 'כועס', { e: 'half', m: 'sad', b: 'mad' }], ['rage', 'מתעצבן', { e: 'open', m: 'grit', b: 'mad', x: 'red' }], ['fear', 'מפחד', { e: 'wide', m: 'wave', b: 'sad' }], ['wow', 'מופתע', { e: 'wide', m: 'wow', b: 'up' }], ['tired', 'עייף', { e: 'half', m: 'flat', b: 'sad' }], ['sleep', 'ישן', { e: 'rest', m: 'smile', b: 'none' }], ['think', 'חושב', { e: 'open', m: 'side', b: 'one' }], ['shy', 'מתבייש', { e: 'open', m: 'side', b: 'sad', x: 'red' }], ['pain', 'כואב לו', { e: 'tight', m: 'grit', b: 'sad' }], ['sick', 'חולה', { e: 'half', m: 'wave', b: 'sad', x: 'sick' }], ['silly', 'משתטה', { e: 'wink', m: 'tongue', b: 'up' }]];
   var faceDef = FACES[0][2];
@@ -89,28 +115,35 @@
   var uid = 0;
   /* the face: everything that changes with a feeling. dx, dy = where one looks */
   var face = function (f, o) {
-    var l = f.look || {}, an = actOf(f), c = f.face || faceDef, g = f.g || [0, 0], S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'), sd = isSide(f), tk = (f.tk || (an && an.mo == 'talk')) && !o.still, chew = an && an.mo == 'chew' && !o.still, dx = clamp(g[0] || 0, -1, 1) * (sd ? 0 : 9), dy = clamp(g[1] || 0, -1, 1) * 7;
+    var l = f.look || {}, an = actOf(f), c = f.face || faceDef, g = f.g || [0, 0], S = hex(l.s, '#f0c096'), H = hairOf(l), sd = isSide(f), tk = (f.tk || (an && an.mo == 'talk')) && !o.still, chew = an && an.mo == 'chew' && !o.still, dx = clamp(g[0] || 0, -1, 1) * (sd ? 0 : 9), dy = clamp(g[1] || 0, -1, 1) * 7;
     if (f.v == 'b' || (l.ph && o.pic && o.pic(l.ph))) return '';
-    var B = mix(H, 0), light = parseInt(H.slice(1, 3), 16) + parseInt(H.slice(3, 5), 16) + parseInt(H.slice(5, 7), 16); if (light > 560) B = mix(H, -.3);
-    var E = EYES[c.e] || EYES.open, m = MOUTH[c.m] || MOUTH.happy, beard = has(l, 'br'), bl = !o.still && /^(open|wide|half)$/.test(c.e || 'open') ? ' class="pup-bl"' : '';
-    if (tk && /^(smile|flat|sad|side|kiss|wave)$/.test(c.m || '')) m = '<g transform="translate(0 7) scale(.7)">' + MOUTH.open + '</g>';
-    if (chew) m = MOUTH.happy;
-    if (beard && /stroke="#a2543c" stroke-width="4"/.test(m)) m = m.replace('#a2543c', '#fff');
-    var red = c.x == 'red' ? '.75' : '.32', cheek = function (x) { return el(x, 13, 8.5, 6.5, '#f0806a', 'opacity="' + red + '"'); }, out = '';
-    var tears = function (x) { return '<g' + (o.still ? '' : ' class="pup-te"') + '>' + p('M' + x + ' 6q7 10 0 16-7-6 0-16Z', '#4db5f5') + '</g>'; }, sick = c.x == 'sick' ? '<g transform="translate(' + (sd ? 30 : 9) + ' 21) rotate(24)">' + rc(0, -4, 30, 8, 4, '#fff', 'stroke="#b0bfcc" stroke-width="2"') + rc(16, -2, 11, 4, 2, '#ff5a4f') + '</g>' : '';
+    var B = light(H) > 560 ? mix(H, -.3) : light(S) < 230 && light(H) < 160 ? '#0c0706' : H, beard = has(l, 'br'), C = lips(S), M = sd ? SMOUTH : MOUTH, k = c.m;
+    if (beard && light(H) < 460) C = { l: '#e59c86', p: '#c9655b', i: '#701f27', o: 1 };
+    var E = EYES[c.e] || EYES.open, bl = !o.still && /^(open|wide|half)$/.test(c.e || 'open') ? ' class="pup-bl"' : '', small = tk && /^(smile|flat|sad|side|kiss|wave)$/.test(k || '');
+    if (chew) k = 'happy'; else if (small) k = 'open';
+    var m = (M[k] || M.happy)(C); if (small && !chew) m = '<g transform="translate(' + (sd ? 10 : 0) + ' 7) scale(.7)">' + m + '</g>';
+    /* over a beard only a blush of anger or shame is seen */
+    var red = c.x == 'red', dk = light(S) < 230, cheek = function (x, y, a) { return beard && !red ? '' : el(x, beard ? y - 7 : y, a, a * .74, dk ? '#d2453c' : '#f0806a', 'opacity="' + (red ? dk ? '.6' : '.72' : dk ? '.3' : '.34') + '"'); }, out = '';
+    var tears = function (x) { return '<g' + (o.still ? '' : ' class="pup-te"') + '>' + p('M' + x + ' 6q7 10 0 16-7-6 0-16Z', '#4db5f5') + '</g>'; }, sick = c.x == 'sick' ? '<g transform="translate(' + (sd ? 33 : 9) + ' 21) rotate(24)">' + rc(0, -4, 30, 8, 4, '#fff', 'stroke="#b0bfcc" stroke-width="2"') + rc(16, -2, 11, 4, 2, '#ff5a4f') + '</g>' : '';
+    /* the brows follow the eyes only a little, so that they do not go into the hair */
+    var by = f1(dy < 0 ? dy * .3 : dy * .8), mo = '<g' + (tk ? (chew ? ' class="pup-ch"' : ' class="pup-tk"') : '') + '>' + m + '</g>';
     if (sd) {
-      out = cheek(24) + '<g transform="translate(0 ' + f1(dy) + ')"><g' + bl + '>' + E(25 + (g[0] || 0) * 3, -1, 1) + '</g>' + '<g transform="translate(9 0) scale(.95 1)"><svg x="4" y="-40" width="34" height="40" viewBox="4 -40 34 40">' + (BROWS[c.b] || BROWS.none)(B) + '</svg></g></g><g transform="translate(28 ' + f1(dy * .6) + ') scale(.66 .95)"><g' + (tk ? (chew ? ' class="pup-ch"' : ' class="pup-tk"') : '') + '>' + m + '</g></g>' + (c.x == 'tear' ? tears(26) : '') + sick;
-    } else out = '<g transform="translate(' + f1(dx * .6) + ' ' + f1(dy * .5) + ')">' + cheek(-27) + cheek(27) + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy) + ')"><g' + bl + '>' + E(-17, 0, 0) + E(17, 0, 1) + '</g>' + (BROWS[c.b] || BROWS.none)(B) + (c.x == 'tear' ? tears(-20) + tears(20) : '') + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy * .7) + ')"><g' + (tk ? (chew ? ' class="pup-ch"' : ' class="pup-tk"') : '') + '>' + m + '</g>' + sick + '</g>';
+      out = cheek(11.5, 17, 7) + (c.x == 'tear' ? tears(16) : '') + '<g transform="translate(0 ' + f1(dy) + ')"><g' + bl + '>' + E(25 + (g[0] || 0) * 3, -1, 1) + '</g></g><g transform="translate(0 ' + by + ')">' + (SBROW[c.b] || SBROW.none)(B) + '</g>' + mo + sick;
+    } else out = '<g transform="translate(' + f1(dx * .75) + ' ' + f1(dy * .5) + ')">' + cheek(-28.5, 14, 8.5) + cheek(28.5, 14, 8.5) + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy) + ')"><g' + bl + '>' + E(-17, 0, 0) + E(17, 0, 1) + '</g>' + (c.x == 'tear' ? tears(-20) + tears(20) : '') + '</g><g transform="translate(' + f1(dx) + ' ' + by + ')">' + (BROWS[c.b] || BROWS.none)(B) + '</g><g transform="translate(' + f1(dx * .85) + ' ' + f1(dy * .6) + ')">' + mo + sick + '</g>';
     return out;
   };
+  var EAR = function (S) { return light(S) < 420 ? tone(S, '#4a2010', .16) : tone(S, '#a4421c', .2); }, EARI = function (S) { return light(S) < 420 ? tone(S, '#2e120a', .45) : tone(S, '#7d2f16', .42); };
+  var ears = function (S, back) { return [-1, 1].map(function (d) { return el(d * 45, 5, 9, 11, EAR(S)) + (back ? '' : el(d * 47.5, 5, 4, 6, EARI(S))); }).join(''); };
+  var earS = function (S) { return el(-12, 6, 9, 11, EAR(S)) + ln('M-15.500 1.500q7-2.500 7 3 0 4-3.500 5.500-1 1-1 2.500', EARI(S), 2.6); };
   var head = function (f, o) {
-    var l = f.look || {}, S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'), D = mix(S, -.14), sd = isSide(f), hs = HAIR[l.hs] || HAIR.short, h = hs[sd ? 's' : 'f'](H), cov = (l.x || []).filter(function (k) { return COVER[k]; }).length, top = (l.x || []).map(function (k) { return ONHEAD[k] ? ONHEAD[k][sd ? 2 : 1]() : ''; }), id;
-    if (cov && /^(afro|bun|pig|spike)$/.test(l.hs || '')) h = l.hs == 'pig' || (sd && l.hs == 'bun') ? h : l.hs == 'spike' ? HAIR.short[sd ? 's' : 'f'](H) : [l.hs == 'afro' ? el(sd ? -14 : 0, 0, sd ? 46 : 56, 34, H) : '', sd ? HAIR.short.s(H)[1] : ''];
+    var l = f.look || {}, S = hex(l.s, '#f0c096'), H = hairOf(l), sd = isSide(f), hs = HAIR[l.hs] || HAIR.short, h = hs[sd ? 's' : 'f'](H), cov = (l.x || []).filter(function (k) { return COVER[k]; }).length, top = (l.x || []).map(function (k) { return ONHEAD[k] ? ONHEAD[k][sd ? 2 : 1]() : ''; }), id;
+    if (cov && l.hs == 'curl') h = sd ? [el(-48, 6, 21, 21, H) + el(-42, 32, 20, 20, H) + el(-24, 42, 14, 14, H), HAIR.short.s(H)[1]] : [[[-44, 6], [44, 6], [-38, 30], [38, 30]].map(function (a) { return el(a[0], a[1], 19, 19, H); }).join(''), f.v == 'b' ? '' : HAIR.short.f(H)[1]];
+    else if (cov && /^(afro|bun|pig|spike)$/.test(l.hs || '')) h = l.hs == 'pig' || (sd && l.hs == 'bun') ? h : l.hs == 'spike' ? HAIR.short[sd ? 's' : 'f'](H) : [l.hs == 'afro' ? el(sd ? -14 : 0, 0, sd ? 46 : 56, 34, H) : '', sd ? HAIR.short.s(H)[1] : ''];
     var F = '<g data-f="1">' + face(f, o) + '</g>', beard = has(l, 'br') ? (sd ? p('M-14 14C-10 42 10 50 24 46 40 42 44 28 42 16 34 12 22 14 14 10 4 14-6 18-14 14Z', H) : p('M-43 6C-42 42-22 50 0 50S42 42 43 6C34 18 22 10 0 10S-34 18-43 6Z', H)) : '';
     if (l.ph && o.pic) { var u = o.pic(l.ph); if (u && f.v != 'b') { id = 'pupc' + (++uid); return h[0] + '<clipPath id="' + id + '"><circle r="47"/></clipPath>' + el(0, 0, 50, 50, '#fff') + '<image href="' + esc(u) + '" x="-47" y="-47" width="94" height="94" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"' + (side1(f) < 0 ? ' transform="scale(-1 1)"' : '') + '/>' + '<g data-f="1"></g>' + top.join(''); } }
-    if (f.v == 'b') return el(-45, 5, 9, 11, D) + el(45, 5, 9, 11, D) + el(0, 0, 45, 44, l.hs == 'bald' ? S : H) + (l.hs == 'pony' ? '' : h[0]) + (l.hs == 'pony' ? '<g transform="translate(0 0)">' + p('M-14-30C-24 0-20 40 0 58 20 40 24 0 14-30Z', mix(H, -.12)) + el(0, -28, 9, 8, '#ff5f8f') + '</g>' : l.hs == 'long' ? p('M-47-8C-54 30-52 56-42 70H42C52 56 54 30 47-8Z', H) : l.hs == 'bob' ? p('M-48-6C-54 22-52 38-46 46H46C52 38 54 22 48-6Z', H) : '') + (l.hs == 'pony' ? p('M-46 0C-52-58 52-60 46 0Z', H) : h[1]) + (l.x || []).filter(function (k) { return k != 'gl'; }).map(function (k) { return ONHEAD[k] ? (ONHEAD[k][3] || ONHEAD[k][1])() : ''; }).join('') + '<g data-f="1"></g>';
-    if (sd) return h[0] + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + beard + F + h[1] + (/^(long|bob)$/.test(l.hs || '') ? '' : el(-12, 6, 9, 11, D)) + top.join('');
-    return h[0] + el(-45, 5, 9, 11, D) + el(45, 5, 9, 11, D) + el(0, 0, 45, 44, S) + beard + F + h[1] + top.join('');
+    if (f.v == 'b') return ears(S, 1) + el(0, 0, 45, 44, l.hs == 'bald' ? S : H) + (l.hs == 'pony' ? '' : h[0]) + (l.hs == 'pony' ? '<g transform="translate(0 0)">' + p('M-14-30C-24 0-20 40 0 58 20 40 24 0 14-30Z', mix(H, -.12)) + el(0, -28, 9, 8, '#ff5f8f') + '</g>' : l.hs == 'long' ? p('M-47-8C-54 30-52 56-42 70H42C52 56 54 30 47-8Z', H) : l.hs == 'bob' ? p('M-48-6C-54 22-52 38-46 46H46C52 38 54 22 48-6Z', H) : '') + (l.hs == 'pony' ? p('M-46 0C-52-58 52-60 46 0Z', H) : h[1]) + (l.x || []).filter(function (k) { return k != 'gl'; }).map(function (k) { return ONHEAD[k] ? (ONHEAD[k][3] || ONHEAD[k][1])() : ''; }).join('') + '<g data-f="1"></g>';
+    if (sd) return h[0] + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + beard + F + h[1] + (/^(long|bob)$/.test(l.hs || '') ? '' : earS(S)) + top.join('');
+    return h[0] + ears(S) + el(0, 0, 45, 44, S) + beard + F + h[1] + top.join('');
   };
 
   /* ---------- the body ---------- */
@@ -148,7 +181,7 @@
   var CU = {}, acts = function (n) { return Object.prototype.hasOwnProperty.call(CU, n) ? [].concat.apply([], CU[n].g.map(function (g) { return g[1]; })) : []; };
   var close = function (o, op) {
     var l = acts(o.n), a = l.filter(function (x) { return x[0] == o.a; })[0] || l[0], id; if (!a) return '';
-    var mv = (!op.still || op.act) && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), S = hex(o.c, '#f0c096'), d = CU[o.n].d(a[0], S, mv, { h: hex(o.h, '#54311e') });
+    var mv = (!op.still || op.act) && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), S = hex(o.c, '#f0c096'), d = CU[o.n].d(a[0], S, mv, { h: hairOf({ s: S, h: o.h }) });
     if (o.full) return '<g transform="scale(1.900)">' + d + '</g>'; id = 'pupu' + (++uid);
     return el(0, 6, 200, 200, '#1c2b3a', 'opacity=".14"') + el(0, 0, 200, 200, '#fff') + '<clipPath id="' + id + '"><circle r="188"/></clipPath><g clip-path="url(#' + id + ')">' + d + '</g>' + el(0, 0, 188, 188, 'none', 'stroke="#1c2b3a" stroke-opacity=".12" stroke-width="3"');
   };
@@ -189,8 +222,8 @@
   var fxOf = function (an, at, x, y, fl) {
     var g = an && an.fx, i, out = ''; if (!g || (an.at || 'mouth') != at) return '';
     if (g == 'foam') return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')">' + [[-9, 3, 5], [0, 7, 6.500], [9, 4, 5], [-4, 10, 4], [6, 11, 4]].map(function (q, i) { return '<g class="pup-fo" style="animation-delay:' + -i * .13 + 's">' + el(q[0], q[1], q[2], q[2], '#fff', 'stroke="#cfeaf8" stroke-width="1.500"') + '</g>'; }).join('') + '</g>';
-    for (i = 0; i < 3; i++) out += '<g class="pup-fx' + (g == 'crumb' ? ' pup-fd' : at == 'mouth' ? ' pup-fs' : '') + '" style="--fy:' + [-18, 6, -34][i] + 'px;--fx:' + (g == 'crumb' ? [-13, 4, 15][i] : [14, 30, -6][i]) + 'px;animation-delay:' + -i * .8 + 's">' + GLY[g] + '</g>';
-    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') scale(' + fl + ' 1)">' + out + '</g>';
+    for (i = 0; i < 3; i++) out += '<g class="pup-fx' + (g == 'crumb' ? ' pup-fd' : at == 'mouth' ? ' pup-fs' : '') + '" style="--fy:' + [-18, 6, -34][i] + 'px;--fx:' + (g == 'crumb' ? [-13, 4, 15][i] : [14, 30, -6][i]) + 'px;animation-delay:' + -i * .8 + 's">' + (fl < 0 ? '<g transform="scale(-1 1)">' + GLY[g] + '</g>' : GLY[g]) + '</g>';
+    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')">' + out + '</g>';
   };
   var body1 = function (f, op, fp) {
     var d = dim(f), l = f.look || {}, q = fp ? JSON.parse(JSON.stringify(fp)) : pose(f), S = hex(l.s, '#f0c096'), T = hex(l.t, '#38a9ea'), B = hex(l.b, '#46536b'), SH = hex(l.sh, '#ff8a4c'), sd = isSide(f), bk = f.v == 'b', s = f.s || 1.5, fl = side1(f), L = legL(d), id = f.id, wh = has(l, 'wh'), H = d.H;
@@ -205,10 +238,10 @@
       return J(id + '.' + part, tl(h[0], h[1]) + ' ' + ro(a[0]), up + J(id + '.' + part + '2', tl(0, d.th * ts) + ' ' + ro(a[1]), low, 'pk' + (side < 0 ? 1 : 2)), 'pl' + (side < 0 ? 1 : 2));
     };
     var arm = function (part, side) {
-      var a = q[part], far = sd && side < 0, h = shoulder(f, side), sk = far ? mix(S, -.1) : S, sl = coat ? '#eef4f8' : far ? mix(sleeve, -.14) : sleeve, sum = a[0] + a[1] + q.b, hh = (held[side < 0 ? 'l' : 'r'] || []).map(function (o) {
+      var a = q[part], far = sd && side < 0, h = shoulder(f, side), sk = far ? mix(S, -.1) : S, edge = mix(S, light(S) < 230 ? -.3 : -.15) /* a thin edge, so that a hand is seen in front of the face */, sl = coat ? '#eef4f8' : far ? mix(sleeve, -.14) : sleeve, sum = a[0] + a[1] + q.b, hh = (held[side < 0 ? 'l' : 'r'] || []).map(function (o) {
         var os = o.s || 1; return J(o.id, ro(-sum) + ' ' + tl(0, q.iy) + ' scale(' + f1(fl * 1000 / s) / 1000 + ',' + f1(1000 / s) / 1000 + ') ' + ro((o.r || 0) - (f.r || 0) + q.ir * fl) + ' scale(' + (o.f ? -os : os) + ',' + os + ')', thingIn(o, 1, op), 'pup-in');
       }).join('');
-      return J(id + '.' + part, tl(h[0], h[1]) + ' ' + ro(a[0]), ln('M0 0V' + d.a, sl, d.aw) + J(id + '.' + part + '2', tl(0, d.a) + ' ' + ro(a[1]), ln('M0 0V' + (d.b - 2), sk, d.aw - 5) + (lsl ? ln('M0 0V' + (d.b - 13), sl, d.aw - 1) : '') + '<g data-j="' + id + '.' + part + '3" style="transform:' + tl(0, d.b) + '">' + hh + el(0, 0, d.aw * .52, d.aw * .52, sk) + '</g>', 'pe' + (side < 0 ? 1 : 2)), 'pa' + (side < 0 ? 1 : 2));
+      return J(id + '.' + part, tl(h[0], h[1]) + ' ' + ro(a[0]), ln('M0 0V' + d.a, sl, d.aw) + J(id + '.' + part + '2', tl(0, d.a) + ' ' + ro(a[1]), ln('M0 7V' + (d.b - 2), edge, d.aw - 2) + el(0, d.b, d.aw * .52 + 1.5, d.aw * .52 + 1.5, edge) + ln('M0 0V' + (d.b - 2), sk, d.aw - 5) + (lsl ? ln('M0 0V' + (d.b - 13), sl, d.aw - 1) : '') + '<g data-j="' + id + '.' + part + '3" style="transform:' + tl(0, d.b) + '">' + hh + el(0, 0, d.aw * .52, d.aw * .52, sk) + '</g>', 'pe' + (side < 0 ? 1 : 2)), 'pa' + (side < 0 ? 1 : 2));
     };
     var neck = rc(-11, -H - 10, 22, 22, 6, mix(S, -.12)), hd = J(id + '.h', tl((sd ? 2 : 0) + q.hx, -H + 2 + q.hy) + ' ' + ro(q.h), '<g transform="translate(0 ' + f1(-36 * d.hd) + ') scale(' + d.hd + ')">' + head(f, op) + (bk ? '' : fxOf(fx, 'mouth', sd ? 34 : 0, 20, fl)) + fxOf(fx, 'top', sd ? 34 : 46, -34, fl) + '</g>', 'ph1');
     var skirt = l.bt == 'skirt' ? (sd ? p('M-28 2H27L38 42Q4 52-36 42Z', B) : p('M' + (-d.w / 2 + 1) + ' 2H' + (d.w / 2 - 1) + 'L' + (d.w / 2 + 13) + ' 42Q0 54 ' + (-d.w / 2 - 13) + ' 42Z', B)) : '';
