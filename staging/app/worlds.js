@@ -83,6 +83,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* plays one full round. When the pointer has left, the round still ends softly at rest */
 function play(sn,done){ if(sn._p)return; if(calm.matches){done&&done();return}
   if(sn.dataset.w=='type')return playType(sn,done);
+  if(sn.dataset.sc){const i=sn.querySelector('image'),u=i.getAttribute('href');if(!u.endsWith('#still')){done&&done();return}let t;const end=()=>{if(!t)return;clearTimeout(t);t=0;i.setAttribute('href',u);sn._p=null;done&&done()};i.setAttribute('href',u.slice(0,-6));sn._p=[{cancel:end}];t=setTimeout(end,6000);return}
   const k=sn.dataset.w,D=LONG[k]||4000,an=(motion(sn)||[]).flatMap(([q,kf])=>[...sn.querySelectorAll(q)].map(e=>e.animate(kf,{duration:D,fill:'none'})));
   if(!an.length){done&&done();return}
   sn._p=an;Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(()=>{sn._p=null;if(sn._on&&sn.isConnected)play(sn);else done&&done()}) }
