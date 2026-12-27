@@ -241,7 +241,7 @@ const MILK = (x, y, z = 1) => at(x, y, z, p('M-150 0Q-160-26-90-24-40-44 20-26 1
 const MOPS = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${ln('M0 0V-300', '#c98d5a', 13)}${p('M-40-6H40L56 40H-56Z', '#1cb0f6')}${rc(-42, -18, 84, 18, 8, '#2f86cc')}</g>`;
 D('spill', 'noa', {
   T: 4, t: 1.5,
-  bg: S => KITCH(S, { on: FALLG }) + DRIP + MILK(520, 690, 1.05),
+  bg: (S, m) => KITCH(S, { on: m == 'ok' ? at(330, TT, 1.1, p('M-20-58H20L15 0H-15Z', '#e6f6ff', 'stroke="#a9cfe4" stroke-width="4" stroke-linejoin="round"')) : FALLG }) + (m == 'ok' ? '' : DRIP) + MILK(520, 690, 1.05),
   ask: S => think(S, 'noa', 800, -.8),
   bad: S => goes(S, 4, 640, 1010, 1.8, side(S, 'noa', { mood: 'happy', walk: [[0, 1.8]], blink: blk(S) })),
   hit: S => seen(S, -1, 1.55, S.mv([[0, 60, 712, 1.5], [1, 450, 712, 1.5], [1.6, 590, 690, 1.5]], S.g(S.a([[0, 'transform:none'], [1, 'transform:none'], [1.55, 'transform:rotate(-70deg)']]), side(S, 'noa', { walk: [[0, 1]], mood: 'wow' })))) + boom(S, 1.5, 590, 610, 1) + down(S, 'noa', 590, 1.58),
