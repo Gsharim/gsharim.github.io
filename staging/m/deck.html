@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
+<script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
+(function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
+if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
+function yt(f){[['setVolume',[Math.round(V*100)]],[V?'unMute':'mute',[]]].forEach(function(x){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:x[0],args:x[1]}),'https://www.youtube-nocookie.com')}catch(e){}})}
+function med(m){m.volume=V;m.muted=!V}
+function all(){K.forEach(function(x){try{x[1].gain.setTargetAtTime(V,x[0].currentTime,.02)}catch(e){}});[].forEach.call(document.querySelectorAll('video,audio'),med);[].forEach.call(document.querySelectorAll('iframe[src*="youtube"]'),yt)}
+document.addEventListener('play',function(e){if(V<1&&/^(VIDEO|AUDIO)$/.test(e.target.tagName))med(e.target)},true);
+document.addEventListener('load',function(e){var f=e.target;if(V<1&&f.tagName==='IFRAME'&&/youtube/.test(f.src))[300,1200,3000].forEach(function(t){setTimeout(function(){yt(f)},t)})},true);
+addEventListener('message',function(e){if(e.source===parent&&e.data&&typeof e.data.vol==='number'){V=Math.max(0,Math.min(1,e.data.vol));all()}})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מצגות · גשרים</title>
@@ -2159,7 +2168,7 @@ function renderSlide(s, mode, thKey, stArg){
       c.classList.add('sayable');
       c.title = 'לחיצה מקריאה בקול';
       c.addEventListener('click', e => { if (e.target.closest('button,a')) return;
-        say(c.textContent.trim().slice(0, 120)); });
+        /* a card that already speaks when pressed is not read twice */ setTimeout(() => { if (performance.now() - sayAt > 80 && c.isConnected) say((c.innerText || c.textContent).trim().slice(0, 200)); }); });
     });
   }
 
@@ -2369,7 +2378,7 @@ function vidHTML(el){ const y = ytId(el.url), w = el.w || 420;
 function vidPlay(d, el){
   if (isOff()) return toast('כדי לנגן סרטון צריך אינטרנט');
   const y = ytId(el.url), box = d.querySelector('.evid'); if (!box) return;
-  if (y) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(el.text || 'סרטון') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  if (y) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + y + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(el.text || 'סרטון') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   else if (/^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(el.url || '')) box.innerHTML = '<video src="' + el.url.replace(/"/g, '%22') + '" controls autoplay playsinline></video>';
   else toast('הקישור לסרטון לא תקין');
   box.classList.add('on');
@@ -2456,7 +2465,7 @@ function editElText(el, d){
 /* the site-wide switches in the accessibility window: sounds, and reading by itself */
 const sOff = () => HKIT.S.sounds === false, vOff = () => HKIT.S.voice === false;
 let spkNow = null;
-function pMuted(){ try { return localStorage.getItem('gesher-slides-mute') === '1'; } catch(e){ return false; } }
+function pMuted(){ return false; } /* the sound button is in the bar of the page around */
 function chime(){ if (sOff() || present && pMuted()) return; try { const A = chime.a = chime.a || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
   [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle'; o.frequency.value = f;
     g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
@@ -2600,7 +2609,7 @@ function swapWin(scrim, after){
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 /* reading aloud: the same clear Hebrew voice as the rest of the site (on the site's own address),
    and the best Hebrew voice of the device anywhere else. Pictures and symbols are never read out. */
-const SAY_KEY = '', SAY_CLOUD = /(?!)/;
+const SAY_KEY = '', SAY_CLOUD = false; /* the page around speaks */
 /* words the voice tends to misread: niqqud is added for the voice only, the slide text stays as it is */
 const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק'],['משחקים','מִשְׂחָקִים'],['משחק','מִשְׂחָק'],['כל הכבוד','כׇּל הַכָּבוֹד'],['עוד','עוֹד'],['כן','כֵּן'],['לא','לֹא'],
   ['היום','הַיּוֹם'],['יום','יוֹם'],['מי','מִי'],['כאן','כָּאן'],['פה','פֹּה'],['מרגיש','מַרְגִּישׁ'],['מרגישה','מַרְגִּישָׁה'],['מרגישים','מַרְגִּישִׁים'],['מזג האוויר','מֶזֶג הָאֲוִיר'],
@@ -2610,16 +2619,16 @@ const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק']
   ['המורה','הַמּוֹרָה'],['הסייעת','הַסַּיַּעַת'],['המטפלת','הַמְּטַפֶּלֶת'],['תלמידים','תַּלְמִידִים'],['צוות','צֶוֶת'],['מוכן','מוּכָן']];
 function sayClean(t){
   return String(t || '').replace(/https?:\S+/g, ' ').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
-    .replace(/[_*#|<>]+/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
+    .replace(/[_*#|<>]+/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/([.,:;?!])\s*\.(?=\s)/g, '$1').replace(/^[\s.,:;!?]+/, '').replace(/\s{2,}/g, ' ').trim();
 }
 function sayFix(t){ SAY_FIX.slice().sort((a, b) => b[0].length - a[0].length).forEach(([w, r]) => { t = t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])' + w + '(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])', 'g'), '$1' + r); }); return t; }
-let sayAud = null, saySeq = 0; const sayMem = new Map();
+let sayAud = null, saySeq = 0, sayAt = -1e3; const sayMem = new Map();
 function sayVoice(){ let V = []; try { V = speechSynthesis.getVoices() || []; } catch(e){}
   const he = V.filter(v => /^(he|iw)/i.test(v.lang || ''));
   const sc = v => (/natural|online|neural|wavenet/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
   return he.sort((a, b) => sc(b) - sc(a))[0] || null; }
 try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => {}); } catch(e){}
-function sayWeb(t){ parent.postMessage({ utter:String(t) }, '*'); return;
+function sayWeb(t, name){ parent.postMessage({ utter:String(t), ...(name ? { name:{ rest:'' } } : {}) }, '*'); return;
   try { if (!window.speechSynthesis) return; speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t), v = sayVoice(); u.lang = 'he-IL'; if (v) u.voice = v; u.rate = .9;
     speechSynthesis.speak(u);
@@ -2645,7 +2654,7 @@ function say(t, asked){
   const clean = sayClean(t).slice(0, 400); if (clean) HKIT.caption(clean);
   if (present && pMuted() || vOff() && !asked) return;
   if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
-  hushSay(); const my = saySeq, spoken = sayFix(clean);
+  hushSay(); sayAt = performance.now(); const my = saySeq, spoken = clean; /* the voice of the site adds the vowels itself (heFix) */
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
 }
@@ -2654,7 +2663,7 @@ function sayName(n){
   const t = sayClean(n); if (!t) return;
   HKIT.caption(t); /* a name never goes to the cloud voice: with no Hebrew voice on the device it is only shown */
   if (present && pMuted() || vOff()) return;
-  hushSay(); sayWeb(sayFix(t));
+  hushSay(); sayWeb(t, true);
 }
 const isOff = () => navigator.onLine === false;
 function toast(t, act){ /* announced to a screen reader too */
@@ -6678,7 +6687,7 @@ function playSong(wrap, song, from){
   if (!id) { window.open(song.url, '_blank', 'noopener'); return; }
   wrap.querySelectorAll('.ytbox').forEach(n => n.remove());
   const box = document.createElement('div'); box.className = 'ytbox';
-  box.innerHTML = '<div class="ytin"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1" title="' + esc(song.t || 'שיר') +
+  box.innerHTML = '<div class="ytin"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1" title="' + esc(song.t || 'שיר') +
     '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="ytx" aria-label="סגירת השיר">' + ic('close') + '</button></div>';
   box.querySelector('.ytx').onclick = e => { e.stopPropagation(); box.classList.add('out'); setTimeout(() => box.remove(), 220); };
   box.onclick = e => { if (e.target === box) box.querySelector('.ytx').click(); };
@@ -6711,7 +6720,7 @@ function renderMusic(C, s, th, live, wrap){
     if (live) { box.setAttribute('role', 'button'); box.tabIndex = 0; box.setAttribute('aria-label', 'הפעלת ' + (songs[0].t || 'השיר'));
       box.onclick = () => { if (box.classList.contains('on')) return; if (isOff()) { toast('השיר מיוטיוב צריך אינטרנט'); return; } box.classList.add('on'); box.removeAttribute('role'); box.removeAttribute('tabindex');
         const q = inSlide(wrap, box); sprinkle(wrap, q.x + q.w / 2, q.y + 10, ACTFX.music, 9, 'a-music');
-        box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yid0 + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(songs[0].t || 'שיר') +
+        box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yid0 + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(songs[0].t || 'שיר') +
           '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; };
       box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.click(); } }; }
   }
@@ -9391,7 +9400,7 @@ addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditab
  if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
  if(lsel&&d){e.preventDefault();const t=Object.assign({x:0,y:0,z:1},(s.lay||{})[lsel.i]);t.x+=d[0]*q;t.y+=d[1]*q;(s.lay=s.lay||{})[lsel.i]=t;save();draw();return}
  if((k==='Enter'||k===' ')&&e.target.matches('.lblk,.el')){e.preventDefault();if(e.target.matches('.el')){sel=e.target.dataset.id;lsel=null}else{lsel={sid:s.id,i:[...e.target.parentNode.children].indexOf(e.target)};sel=null}edZ.firstChild._key='';draw()}},true);
-addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
+addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!mine){mine=true;run++;hand.classList.remove('on','dn')}up({touch:1})},true);
 addEventListener('wheel',e=>{if(ed){if(e.ctrlKey||e.metaKey){e.preventDefault();edZoom(ZOOM*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006),e.clientX,e.clientY)}else if(ZOOM<=1)e.preventDefault();return}if(e.ctrlKey)return;e.preventDefault();up({wheel:e.deltaMode===1?e.deltaY*36:e.deltaY,x:e.deltaX})},{passive:false});
 show(0);up({ready:1,sizes:DECKS.map(d=>d.slides.length)})}
