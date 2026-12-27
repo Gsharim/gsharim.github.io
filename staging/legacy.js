@@ -7484,6 +7484,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (g.type === "touch") g = __spreadProps(__spreadValues({}, g), { bgArt: "", bgImg: "", pattern: "" });
     const th = strong ? STRONG : THEMES[g.theme] || THEMES.fun;
     pl.className = `t-${g.theme} f-${g.font || "rubik"}${g.pattern ? " pat-" + g.pattern : ""}${g.showTitle === false ? " no-title" : ""}${g.showBar === false ? " no-bar" : ""}${document.body.classList.contains("pv") ? " in-pv" : ""}`;
+    pl.classList.toggle("bg-dk", g.bgArt === "space");
     const art = BGART[g.bgArt];
     if ((art || safeSrc(g.bgImg)) && !dark(g.cBg || (art ? art.bg : th.bg)) && g.theme !== "hc") pl.classList.add("on-art");
     const bg = g.cBg || (art ? art.bg : th.bg), pc = g.cCard || th.pc;
@@ -9140,16 +9141,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (W < 50 || H2 < 50) return;
       const small = W < 640, low = H2 < 430, scale = (+S.g.imgScale || 1) * ([1, 0.86, 1, 1.18][+S.g.size || 2] || 1), long = its.some((i) => String(i.text || "").split(/\s+/).some((w) => w.length > 5)), wf = words ? 1.55 : long ? 1.2 : 1, hf = words ? 0.66 : 1, room = Math.min(W, 1240);
       const maxS = Math.min(small ? 118 : words ? 140 : 176, H2 * (low ? 0.3 : 0.24)) * scale, minS = low ? 40 : small ? 52 : 62, chkH = check ? 60 : 0, side = small ? 70 : 124, vpad = low ? 7 : 20;
-      const geo = (s, r) => {
-        const iw = s * wf, ih = s * hf, p = Math.max(4, s * 0.07), cw = iw + p * 2, gap = Math.max(7, s * 0.11), ew = s * 1.15, per = Math.ceil((n + 1) / r), carH = ih + p * 2 + s * (g.showNums ? 0.5 : 0.38), cols = Math.max(1, Math.floor((room - side + 8) / (iw + 10))), all = Math.ceil(n / cols), tr = Math.min(2, all), pfH = tr * ih + (tr - 1) * 14 + vpad * 2 + (all > 2 ? 18 : 0);
+      const geo = (s, r, tm = 2) => {
+        const iw = s * wf, ih = s * hf, p = Math.max(4, s * 0.07), cw = iw + p * 2, gap = Math.max(7, s * 0.11), ew = s * 1.15, per = Math.ceil((n + 1) / r), carH = ih + p * 2 + s * (g.showNums ? 0.5 : 0.38), cols = Math.max(1, Math.floor((room - side + 8) / (iw + 10))), all = Math.ceil(n / cols), tr = Math.min(tm, all), pfH = tr * ih + (tr - 1) * 14 + vpad * 2 + (all > tm ? 18 : 0);
         return { iw, ih, p, cw, gap, ew, per, carH, all, pfH, rowW: Math.max(Math.min(n, per - 1) * (cw + gap) + ew, Math.min(per, n - per + 1) * (cw + gap)), need: r * (carH + 20) + pfH + chkH + (low ? 4 : 44) };
       };
       let best = null;
-      for (const lim of [2, 3, 99]) {
+      for (const [lim, tm] of [[2, 2], [3, 3], [3, 2], [99, 2]]) {
         for (let r = 1; r <= Math.min(5, n); r++) for (let s = Math.floor(maxS); s >= minS; s -= 2) {
-          const q2 = geo(s, r);
+          const q2 = geo(s, r, tm);
           if (q2.rowW <= W - 14 && q2.need <= H2 && q2.all <= lim) {
-            if (!best || s > best.s * 1.25) best = { s, r };
+            if (!best || s > best.s * 1.25) best = { s, r, tm };
             break;
           }
         }
@@ -9159,7 +9160,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const q2 = geo(minS, 1), per = Math.max(2, Math.floor((W - 14) / (q2.cw + q2.gap)));
         best = { s: minS, r: Math.ceil((n + 1) / per) };
       }
-      const q = geo(best.s, best.r), vars = { "--s": best.s + "px", "--iw": q.iw.toFixed(1) + "px", "--ih": q.ih.toFixed(1) + "px", "--p": q.p.toFixed(1) + "px", "--gap": q.gap.toFixed(1) + "px", "--ew": q.ew.toFixed(1) + "px", "--wt": ((S.g.scale || [1, 1, 1.22, 1.5][+S.g.size] || 1.22) / 1.22).toFixed(2) };
+      const q = geo(best.s, best.r, best.tm), vars = { "--s": best.s + "px", "--iw": q.iw.toFixed(1) + "px", "--ih": q.ih.toFixed(1) + "px", "--p": q.p.toFixed(1) + "px", "--gap": q.gap.toFixed(1) + "px", "--ew": q.ew.toFixed(1) + "px", "--wt": ((S.g.scale || [1, 1, 1.22, 1.5][+S.g.size] || 1.22) / 1.22).toFixed(2) };
       for (const k in vars) {
         root.style.setProperty(k, vars[k]);
         $("#play").style.setProperty(k, vars[k]);
@@ -9175,7 +9176,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         set.append(row);
       }
       pf.style.minHeight = Math.ceil(q.pfH) + "px";
-      pf.style.maxHeight = q.all > 2 ? Math.ceil(q.pfH) + "px" : "";
+      pf.style.maxHeight = q.all > (best.tm || 2) ? Math.ceil(q.pfH) + "px" : "";
       pf.style.setProperty("--vp", vpad + "px");
       $("#play").style.setProperty("--bubt", Math.round(pf.getBoundingClientRect().top - 30) + "px");
       wfit2(root, ".trcd .tx", ".trcd");
@@ -13743,6 +13744,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (t && q.F[i]) {
           t.style.fontSize = q.F[i].toFixed(1) + "px";
           t.style.maxWidth = e.querySelector(".trzl") ? Math.max(q.bw, q.cw - 8).toFixed(0) + "px" : "";
+          if (!wd) {
+            const w = t.offsetWidth / 2 + 3, c0 = x0 + (q.c - inRow) * q.cw / 2 + c * q.cw, m2 = x + bw / 2, n2 = w * 2 >= q.cw ? c0 + q.cw / 2 : Math.min(c0 + q.cw - w, Math.max(c0 + w, m2));
+            if (Math.abs(n2 - m2) > 0.5) e.style.left = (x + n2 - m2).toFixed(1) + "px";
+          }
         }
       });
       if (pks.length) {
@@ -16373,6 +16378,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       floor.after(box);
       fit();
       synced();
+      {
+        const bx = box;
+        box.querySelectorAll("img").forEach((i) => {
+          if (!i.complete) i.addEventListener("load", () => {
+            if (box === bx) fit();
+          }, { once: true });
+        });
+      }
       const mark = document.createComment("");
       st.append(mark);
       mark.remove();
@@ -17027,6 +17040,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const words_ = () => {
       wfit2(root, ".wwd b");
+      root.querySelectorAll(".shr").forEach((r) => {
+        const l = [...r.querySelectorAll(".wl2")], x = (e) => {
+          const q = e.closest(".wsl");
+          return q.offsetLeft + q.offsetWidth / 2;
+        };
+        l.forEach((t, i) => {
+          const d = Math.min(...[l[i - 1], l[i + 1]].filter(Boolean).map((o) => Math.abs(x(o) - x(t))));
+          t.style.maxWidth = d < Infinity && d > 30 ? Math.min(d - 3, t.closest(".wsl").offsetWidth * 1.18).toFixed(0) + "px" : "";
+        });
+      });
       wfit2(root, ".wl2");
       root.querySelectorAll(".wl2").forEach((t) => {
         if (parseFloat(t.style.fontSize) < 12) t.style.setProperty("font-size", "12px", "important");
