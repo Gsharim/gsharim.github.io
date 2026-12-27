@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="9edfdd30db"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="0473523ac1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -2990,7 +2990,7 @@ html body #play #stage .srt .dt.over{box-shadow:none!important}
 .srt .chkw{position:absolute;left:0;right:0;bottom:calc(var(--bh)*.6 + var(--foot) + 8px);z-index:12;display:flex;justify-content:center;pointer-events:none}.srt .chkw .btn{pointer-events:auto}
 @media(max-width:639px){.shr{margin-bottom:27px;padding-inline:6px}.shr:after{height:18px}.sgn{padding:5px 8px 6px;max-width:92%}.sgn .fc{gap:4px}.bkr{height:15px}.bks2{top:calc(41% + 15px)}.wl2{padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){.srt *{animation:none!important;transition:none!important}}
-.wds .wsl{width:calc(var(--s)*1.5);height:calc(var(--s)*.62)}.wds .wsl .wwd b{min-height:100%}.bk.up:after{content:"";position:absolute;left:calc(var(--gap)*-.5);right:calc(var(--gap)*-.5);top:100%;height:14px;background:linear-gradient(#f2c994 0,#f2c994 4px,#d9a066 4px,#c98d52 100%);box-shadow:0 8px 12px rgba(70,42,14,.2)}.wds .wsl .wwd b,.wghost.wwd b{font-size:clamp(17px,calc(var(--s)*.25),32px)}
+.wds .wsl{width:calc(var(--s)*var(--wx,1.5));height:calc(var(--s)*.62)}@media(max-height:430px){.wds .wsl{height:calc(var(--s)*.8)}.wds .wsl .wwd b{padding:1px 5px}}.wds .wsl .wwd b{min-height:100%}.bk.up:after{content:"";position:absolute;left:calc(var(--gap)*-.5);right:calc(var(--gap)*-.5);top:100%;height:14px;background:linear-gradient(#f2c994 0,#f2c994 4px,#d9a066 4px,#c98d52 100%);box-shadow:0 8px 12px rgba(70,42,14,.2)}.wds .wsl .wwd b,.wghost.wwd b{font-size:clamp(17px,calc(var(--s)*.25),32px)}
 .wfly .wl2{display:none}
 @media(min-width:700px){html body.wplay #play #stage .tray{padding-inline:56px}}
 /* count: a garden, a basket and numbered flowers */
@@ -5253,6 +5253,10 @@ html body #play .ph .hpill button{color:var(--pink)}
 html body #play .ph :is(#p-l,#p-m,#p-f):active{transform:none;opacity:.6}
 html body #play .ph :is(#p-l,#p-m,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
+/* a narrow phone: nothing empty takes room in the top row, so the full screen button stays on the screen */
+@media(max-width:430px){html body #play .ph{gap:7px}html body #play .ph :is(.pst:empty,.bar,.pt){display:none}html body #play .ph #pst{min-width:0;font-size:11px;line-height:1.1}html body #play .ph #p-r{margin-inline:auto 4px}}
+@media(max-width:380px){html body #play .ph{gap:3px}}
+@media(max-width:340px){html body #play .ph{gap:2px}html body #play .ph #p-r{margin-inline:auto 0}}
 
 /* no paragraph ends with one word alone on its last line */
 html body p{text-wrap:pretty}
