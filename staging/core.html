@@ -9267,7 +9267,7 @@ function patternWorld(g,st){
 const RMC_KID=['#e9696f','#f0a02e','#45a86b','#4a97dc','#9a6bd0'];
 /* the biggest letters with which a text fits a box, breaking lines only between words */
 /* a word is never broken in the middle: the letters get smaller until the longest word fits (only below the smallest size may it break) */
-function noBreak(t,min=11){const S=getComputedStyle(t),w=t.clientWidth-parseFloat(S.paddingLeft)-parseFloat(S.paddingRight),y=t.style;if(!(w>0))return;y.overflowWrap='normal';y.boxSizing='content-box';y.paddingInline='0';y.width=y.maxWidth=w+'px';let f=parseFloat(getComputedStyle(t).fontSize)||0;while(f>min&&t.scrollWidth>t.clientWidth+1){f-=1;t.style.fontSize=f+'px'}const over=t.scrollWidth>t.clientWidth+1;y.boxSizing=y.paddingInline=y.width=y.maxWidth='';if(over)y.overflowWrap='anywhere'}
+function noBreak(t,min=11){const S=getComputedStyle(t),w=t.clientWidth-parseFloat(S.paddingLeft)-parseFloat(S.paddingRight),y=t.style;if(!(w>0))return;y.overflowWrap='normal';y.boxSizing='content-box';y.paddingInline='0';y.width=y.maxWidth=w+'px';let f=parseFloat(getComputedStyle(t).fontSize)||0;while(f>min&&t.scrollWidth>t.clientWidth+1){f-=1;t.style.setProperty('font-size',f+'px','important')}const over=t.scrollWidth>t.clientWidth+1;y.boxSizing=y.paddingInline=y.width=y.maxWidth='';if(over)y.overflowWrap='anywhere'}
 const rmcText=(t,w,h,max,cw=.62)=>{const ws=String(t).trim().split(/\s+/),go=(f,brk)=>{let n=1,x=0;for(const d of ws){let l=[...d.normalize('NFC').replace(/[\u0591-\u05c7]/g,'')].length*f*cw;if(l>w){if(!brk)return 0;if(x)n++;n+=Math.ceil(l/(w-f*cw))-1;x=w;continue}if(x&&x+f*.3+l>w){n++;x=l}else x+=(x?f*.3:0)+l}return n};
  /* a word longer than the place itself is broken only when even small letters do not help */
  const top=Math.floor(Math.min(h*.88,max||99));for(const [lo,brk] of [[12,false],[7,true]])for(let f=brk?Math.min(top,16):top;f>=lo;f--){const n=go(f,brk);if(n&&n*f*1.14<=h)return f}return 7};
@@ -10360,7 +10360,7 @@ function sortWorld(g,st){
   /* an extra row may reach into the empty air above the baskets, never push them off the screen */
   const spill=st.scrollHeight-st.clientHeight;if(spill>0&&spill<bh*.2){shf.style.marginBottom=-spill+'px';bks.querySelectorAll('.bk').forEach(pile)}
   if(bks.firstElementChild)$('#play').style.setProperty('--bubt',Math.round((shf.getBoundingClientRect().bottom+bks.getBoundingClientRect().top+bh*.36)/2)+'px')};
- const words_=()=>{wfit(root,'.wwd b');/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important');/* a word is never broken in its middle */t.style.overflowWrap='normal';for(let z=parseFloat(getComputedStyle(t).fontSize);z>10&&t.offsetWidth&&t.scrollWidth>t.clientWidth;z-=.5)t.style.setProperty('font-size',z-.5+'px','important');if(t.scrollWidth<=t.clientWidth)return;t.style.overflowWrap=''});
+ const words_=()=>{wfit(root,'.wwd b');root.querySelectorAll('.sgn .tx').forEach(t=>{t.style.fontSize='';noBreak(t,10)});/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important');/* a word is never broken in its middle */t.style.overflowWrap='normal';for(let z=parseFloat(getComputedStyle(t).fontSize);z>10&&t.offsetWidth&&t.scrollWidth>t.clientWidth;z-=.5)t.style.setProperty('font-size',z-.5+'px','important');if(t.scrollWidth<=t.clientWidth)return;t.style.overflowWrap=''});
   /* a name of two lines pushes the next shelf down, so that nothing stands on it; with no room for that it takes one line */
   const R=[...root.querySelectorAll('.shr')],two=[];R.forEach(r=>r.style.marginBottom='');root.querySelectorAll('.wl2.one').forEach(t=>t.classList.remove('one'));const h0=st.scrollHeight;
   R.slice(0,-1).forEach((r,i)=>{const l=[...r.querySelectorAll('.wl2')].filter(t=>t.offsetWidth),o=Math.max(0,...l.map(t=>t.getBoundingClientRect().bottom))-R[i+1].getBoundingClientRect().top-2;if(o>1){two.push(r);r.style.marginBottom=(parseFloat(getComputedStyle(r).marginBottom)+o).toFixed(0)+'px'}});
@@ -10964,7 +10964,9 @@ ENG.spot=(g,st)=>{
   if(im.complete&&im.naturalWidth)fit();else{im.onload=fit;im.onerror=()=>{fit();bubble('התמונה לא נטענה. בדקו שיש חיבור לאינטרנט')}}
   if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(fit);S.ro.observe(st);
   const next=()=>ri+1<rs.length?show(ri+1):win();
-  const tag=(b,i,cls)=>{b.classList.add(cls);if(i.text&&!b.firstChild)b.innerHTML=`<b>${esc(i.text)}</b>`};
+  const tag=(b,i,cls)=>{b.classList.add(cls);if(i.text&&!b.firstChild){b.innerHTML=`<b>${esc(i.text)}</b>`;keep(b)}};
+  /* the words under a place at the edge of the picture move in, so they are read whole */
+  const keep=b=>{const l=b.firstChild,R=b.getBoundingClientRect(),z=R.width/b.offsetWidth||1,P=$('#play').getBoundingClientRect(),W=P.width/z,x=(R.left-P.left)/z;l.style.width='max-content';l.style.maxWidth=W-16+'px';l.style.boxSizing='border-box';if(l.offsetWidth>W-17)l.style.whiteSpace='normal';const w=l.offsetWidth,at=b.classList.contains('sr')?x+b.offsetWidth-w:b.classList.contains('sl')?x:x+(b.offsetWidth-w)/2,to=Math.max(8,Math.min(W-8-w,at));if(Math.abs(to-at)<1)return;l.style.left=to-x-b.clientLeft+'px';l.style.right='auto';l.style.transform=`translate(0,${b.classList.contains('low')?6:-6}px)`};
   const ok=(b,quiet)=>{const i=qs[qi];s.busy=true;w.querySelectorAll('.sp-b.good').forEach(x=>{x.classList.remove('good');x.textContent=''});b.classList.remove('hint-on');tag(b,i,'good');good(b,quiet);if(i.text)say(i.text);S.done++;prog();
    nextQ(true,()=>{if(++qi>=qs.length)return next();b.classList.remove('good');b.textContent='';ask()})};
   w.onclick=e=>{
@@ -14819,9 +14821,9 @@ html body #play .ph :is(#p-l,#p-m,#p-f):active{transform:none;opacity:.6}
 html body #play .ph :is(#p-l,#p-m,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
 /* a narrow phone: nothing empty takes room in the top row, so the full screen button stays on the screen */
-@media(max-width:430px){html body #play .ph{gap:7px}html body #play .ph :is(.pst:empty,.bar,.pt){display:none}html body #play .ph #pst{min-width:0;font-size:11px;line-height:1.1}html body #play .ph #p-r{margin-inline:auto 4px}}
-@media(max-width:380px){html body #play .ph{gap:3px}}
-@media(max-width:340px){html body #play .ph{gap:2px}html body #play .ph #p-r{margin-inline:auto 0}}
+@media(max-width:430px){html body #play#play .ph{gap:7px}html body #play .ph :is(.pst:empty,.bar,.pt){display:none}html body #play .ph #pst{min-width:0;font-size:11px;line-height:1.1}html body #play .ph #p-r{margin-inline:auto 4px}}
+@media(max-width:380px){html body #play#play .ph{gap:3px}}
+@media(max-width:340px){html body #play#play .ph{gap:2px}html body #play .ph #p-r{margin-inline:auto 0}}
 
 /* no paragraph ends with one word alone on its last line */
 html body p{text-wrap:pretty}
