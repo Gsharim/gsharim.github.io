@@ -2,7 +2,7 @@
    1 = one question after another: only what fits the last answer is shown, and in the end it is one whole sentence.
    2 = a situation on one board: all its questions together, a row for each. These are ordinary boards (BBY, id m-<situation>), so printing, languages, the sentence row and a copy for a pupil work in them as in any other */
 const MOWD=(()=>{const o={};for(const b of BOARDS)b.w.forEach((_,i)=>o[wordOf(b,i)]??=[b.id,i]);return o})();
-const moPic=r=>r[0]=='#'?{photo:`m/p/${OWN.id(r.slice(1))||r.slice(1)}.svg`}:MOWD[r]||null;
+const moPic=r=>r[0]=='#'?{photo:OWN.at(r.slice(1))}:MOWD[r]||null;
 /* the rows of a board: the cards of one question stand one after another and carry the question itself, also in a copy that was changed */
 const moGrp=l=>{const g=[];if(!l.some(x=>x&&x.ask))return;l.forEach((x,i)=>{if(x.ask&&x.ask!=g.at(-1)?.[0])g.push([x.ask,i,i+1]);else if(g.length)g.at(-1)[2]=i+1});return g};
 for(const g of MOG)g.pic=moPic(g.p);
@@ -17,7 +17,7 @@ const moKs=(b,k)=>{const at=b.grp[0][1],mx=Math.max(...b.grp.map(g=>g[2]-g[1])),
 /* ---------- the choice above the boards ---------- */
 const MOI=['M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z','M5 4h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 16h-6l-4 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 4ZM9.900 8.300a2.200 2.200 0 1 1 3.200 2c-.7.400-1.100.700-1.100 1.300M12 13.700v.01','M14.500 4H20v16h-5.500ZM4 4h6.500v4H4ZM4 10h6.500v4H4ZM4 16h6.500v4H4Z'];
 const moSw=()=>`<div class="pf-sg mvw" role="tablist" aria-label="איך להציג את הלוחות?">${['לפי נושאים','שאלה אחרי שאלה','לפי מצבים'].map((n,i)=>`<button role="tab" data-mv="${i}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="bv${i}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${MOI[i]}"/></svg>${n}</button>`).join('')}</div>`;
-const moPage=()=>`<div id="bv1" hidden><div class="wha" id="mfl"></div></div><div id="bv2" hidden><ul class="tps" role="tablist" aria-label="מה קרה?">${[{id:'',n:'הכול'},...MOG].map((g,i)=>`<li role="none"><button role="tab" data-mg="${g.id}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="mog"><i aria-hidden="true">${g.id?moSy(g.pic):'🗂️'}</i>${g.n}</button></li>`).join('')}</ul><div class="bar"><h2 id="moh"></h2><p id="mon" role="status"></p></div><ul class="tg" id="mog"></ul><div class="mr0"><button class="go wt" id="mom">עוד מצבים</button>${lessB('moless')}</div></div>`;
+const moPage=()=>`<div id="bv1" hidden><div class="wha" id="mfl"></div></div><div id="bv2" hidden><div class="rwx">${RWB}<ul class="tps" role="tablist" aria-label="מה קרה?">${[{id:'',n:'הכול'},...MOG].map((g,i)=>`<li role="none"><button role="tab" data-mg="${g.id}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="mog"><i aria-hidden="true">${g.id?moSy(g.pic):'🗂️'}</i>${g.n}</button></li>`).join('')}</ul></div><div class="bar"><h2 id="moh"></h2><p id="mon" role="status"></p></div><ul class="tg" id="mog"></ul><div class="mr0"><button class="go wt" id="mom">עוד מצבים</button>${lessB('moless')}</div></div>`;
 const moSy=p=>symI({from:[p]},0);
 
 /* ---------- one question after another ---------- */
@@ -80,7 +80,7 @@ function startMoments(){const $=q=>document.querySelector(q),B=$('#boards'),sw=[
  MOV.to=(i,mv)=>{if(MOV.at==i)return;if(mv)store2(i);set(i,mv)};const store2=i=>{try{localStorage.setItem('gs-bview',i)}catch{}};
  sw.forEach((b,i)=>b.onclick=()=>{if(MOV.at==i)return;clear();MOV.to(i,1)});
  MOV.find=v=>{MOV.q=v;flow($('#bv2'),()=>draw())};MOV.rest=()=>{MOV.q=MOV.g='';MOV.all=0;MF.zero(0);if(MOV.at==2)Q.value='',draw(0)};
- tb.forEach(b=>b.onclick=()=>{if(b.dataset.mg==MOV.g&&!MOV.q)return;Q.value='';MOV.q='';MOV.g=b.dataset.mg;flow($('#bv2'),()=>draw());const s=b.closest('.tps');if(s.scrollWidth>s.clientWidth)b.parentNode.scrollIntoView({behavior:mstill()?'auto':'smooth',block:'nearest',inline:'center'})});
+ tb.forEach(b=>b.onclick=()=>{if(b.dataset.mg==MOV.g&&!MOV.q)return;Q.value='';MOV.q='';MOV.g=b.dataset.mg;flow($('#bv2'),()=>draw());});
  $('#mom').onclick=()=>{MOV.all=1;const n=G.children.length;flow($('#bv2'),()=>draw(0));G.children[n]?.querySelector('button').focus({preventScroll:true})};$('#moless').onclick=()=>fold(G,N,$('#moh').parentNode,()=>{MOV.all=0;draw(0);$('#mom').focus({preventScroll:true})});
  G.addEventListener('click',e=>{if(e.target.closest('[data-moa]')){Q.value='';MOV.q=MOV.g='';draw()}});
  let v=0;try{v=+localStorage.getItem('gs-bview')||0}catch{}set(v>0&&v<3?v:0,0)}
