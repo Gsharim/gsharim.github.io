@@ -60,4 +60,9 @@
 @media(max-height:560px) and (min-width:641px){#dw.ed .wz-fr{max-width:calc((100*var(--vh) - 262px)*1.778)}#dw.ed .ge-sg button{padding:0 10px;font-size:15px;white-space:nowrap}}
 @media(max-width:640px){#dw.ed .ge-n i{width:31px;height:31px}#dw.ed .ge-n button{gap:2px}}
 .de-kfont .de-p{--s:190%;background-position:50% 88%!important}.de-kcard .de-p{--s:150%;background-position:50% 80%!important}
-
+/* the three dots on a small slide in the row: always on the open one, and on the one under the mouse. Where there is no row (a phone on its side) they stay with the other buttons */
+#dw .dw-st .de-dt{display:none;position:absolute;z-index:3;top:5px;left:5px;place-items:center;width:32px;height:32px;aspect-ratio:auto;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px #cfe0f0,0 3px 9px #1b4d7a40;transform:none}.de-dt::after{content:"";position:absolute;inset:-6px}.de-dt svg{width:20px;height:20px;fill:currentColor}#dw .dw-st :is([aria-current]~.de-dt,.de-dt:focus-visible){display:grid}.dw-st:has(.dr) .de-dt{display:none!important}
+@media(hover:hover){#dw .dw-st li:hover>.de-dt{display:grid}#dw .dw-st .de-dt:hover{background:#ffd23c}}
+@media(max-width:640px){#dw .dw-st .de-dt{top:3px;left:7px;width:27px;height:27px}.de-dt::after{inset:-8px}.de-dt svg{width:17px;height:17px}}
+@media(min-height:561px),(max-width:640px) and (min-height:431px){#dw.ed .wz-v:has(.de-dt) .de-cx [data-y=smenu]{display:none}}#dem{max-height:min(470px,calc(100*var(--vh) - 24px))}#dem .sp{position:relative;margin-top:9px}#dem .sp:before{content:"";position:absolute;inset:-5px 10px auto;height:1.5px;background:#e8edf5}#dem button:disabled{color:#a9b2c3;cursor:default}
+.de-cw{display:flex;margin-bottom:16px}
