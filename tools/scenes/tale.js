@@ -187,4 +187,5 @@ sc('al-out', 4, 1.4, (S, c) => park() + S.mv([[0, 380, 716, 1.6], [4, 520, 716, 
 /* ---------- for a story of one's own ---------- */
 sc('own-go', 4, 1.6, (S, c) => park() + S.mv([[0, 380, 712, 1.45], [4, 720, 712, 1.45]], K.pairS(S, 'mom', c, { mood: 'happy', walk: [[0, 4]] }, { mood: 'happy', walk: [[0, 4]] })));
 sc('own-think', 4, 1, (S, c) => home() + KF(S, c, { mood: 'calm', look: .6, R: [-6, -34, 36, 10] }, 1.8, 420, 720) + `<g transform="translate(840 230)">${el(0, 0, 200, 130, '#fff')}${el(-190, 130, 26, 20, '#fff')}${el(-246, 176, 15, 12, '#fff')}${S.g(S.spin(1.6, 'transform:scale(1.08)', 'transform:none', 'alternate'), `<g transform="scale(1.5)">${q('#e08a00')}</g>`)}</g>`);
+Object.defineProperty(out, 'kit', { value: { sway, move, phones, hp, tooth, teddy, clock, waves, clinic, home, hall, toyB, KF, KS, seat, air, exam, bed, cross, lamp, card, sun, rainC, paint, planB, road0, inBus, belt, school, tab, flame, cake, party, gift, crown, safe, two, gameT } });
 module.exports = out;
