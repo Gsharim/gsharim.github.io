@@ -51,28 +51,34 @@ const WHO = {
   doc: { s: '#e2ab7f', h: '#33241c', t: '#f3fbff', b: '#4fb3a8', sh: '#ffffff', hair: 'bun', big: 1 },
   driver: { s: '#fad7bb', h: '#7b7f88', t: '#5d7fa3', b: '#333', sh: '#333', hair: 'short', big: 1 } };
 const EYE = '#2c2320';
+/* the face, shared by both views. Dark skin gets darker lips, so the mouth is seen. A beard keeps the mouth in front of it */
+const tone = (S, c, t) => { const a = parseInt(S.slice(1), 16), b = parseInt(c.slice(1), 16); return '#' + [16, 8, 0].map(k => Math.round((a >> k & 255) * (1 - t) + (b >> k & 255) * t).toString(16).padStart(2, '0')).join(''); };
+const lum = S => { const n = parseInt(S.slice(1), 16); return (n >> 16) + (n >> 8 & 255) + (n & 255); };
+const lipC = w => w.beard ? '#e59c86' : lum(w.s) < 420 ? '#54241a' : '#a2543c', dark = S => lum(S) < 420, EAR = S => dark(S) ? tone(S, '#4a2010', .16) : tone(S, '#a4421c', .2), EARI = S => dark(S) ? tone(S, '#2e120a', .45) : tone(S, '#7d2f16', .42), inC = w => dark(w.s) || w.beard ? '#701f27' : '#8a2c30', TEETH = '#fff', TONGUE = '#ef8079';
 /* the head, looking at us. mood: happy, calm, wow, sad */
 const headF = (w, mood = 'happy', { helmet, look = 0, blink = '', back } = {}) => {
   const H = w.h, S = w.s, D = mix(S, -.14), dx = look * 9; let behind = '', top = '';
-  if (w.hair == 'curl') { behind = [[-44, 4, 22], [44, 4, 22], [-38, 30, 19], [38, 30, 19], [-34, -26, 24], [34, -26, 24]].map(a => el(a[0], a[1], a[2], a[2], H)).join(''); top = el(-20, -38, 23, 20, H) + el(8, -42, 25, 20, H) + el(28, -32, 18, 17, H) + el(-36, -24, 14, 15, H); }
+  if (w.hair == 'curl') { behind = [[-44, 4, 22], [44, 4, 22], [-38, 30, 19], [38, 30, 19], [-34, -26, 24], [34, -26, 24]].map(a => el(a[0], a[1], a[2], a[2], H)).join(''); top = el(-20, -39, 23, 18, H) + el(8, -42, 25, 19, H) + el(28, -35, 18, 16, H) + el(-38, -26, 12, 15, H) + el(39, -24, 10, 13, H); }
   if (w.hair == 'short') top = p('M-46-4C-50-58 50-60 46-4 40-22 30-26 6-26-18-26-38-24-46-4Z', H);
   if (w.hair == 'pony') { behind = p('M30-30C76-44 82 6 62 40 58 14 48-4 30-10Z', H); top = p('M-46 0C-52-58 52-60 46 0 40-16 26-30-8-32-20-22-40-18-46 0Z', H) + el(36, -30, 7, 7, '#ff5f8f'); }
-  if (w.hair == 'afro') { behind = el(0, -18, 58, 50, H); top = p('M-46-2C-44-34-24-36 0-36S44-34 46-2C54-60 20-70 0-70S-54-60-46-2Z', H); }
+  if (w.hair == 'afro') { behind = el(0, -18, 58, 50, H); top = p('M-46-2C-44-34-24-36 0-36S44-34 46-2C59-36 46-70 0-70S-59-36-46-2Z', H); }
   if (w.hair == 'mop') top = p('M-48 2C-56-62 56-62 48 2 42-10 38-18 32-24 26-14 16-18 10-26 2-16-8-16-14-26-22-14-40-12-48 2Z', H);
   if (w.hair == 'long') { behind = p('M-48-10C-54-62 54-62 48-10 58 24 58 54 44 70 34 60 38 30 34 10H-34C-38 30-34 60-44 70-58 54-58 24-48-10Z', H); top = p('M-46-2C-50-62 50-62 46-2 38-22 14-30-4-34-16-22-36-16-46-2Z', H); }
   if (w.hair == 'bun') { behind = el(0, -56, 24, 20, H); top = p('M-46-2C-50-61 50-61 46-2 34-26 14-30 0-30S-34-26-46-2Z', H); }
   const cap = helmet ? `<g>${p('M-52-10C-56-72 56-72 52-10 30-20-30-20-52-10Z', helmet)}${p('M-14-59C-18-44-20-30-20-19M14-59C18-44 20-30 20-19', 'none', `stroke="${mix(helmet, -.28)}" stroke-width="6" stroke-linecap="round"`)}${ln('M-44-10C-42 26-24 42 0 45S42 26 44-10', '#3b4658', 4.5)}</g>` : '';
-  if (back) return behind + el(0, 0, 45, 44, H) + el(-45, 5, 8, 10, D) + el(45, 5, 8, 10, D) + top + (helmet ? p('M-52-4C-56-72 56-72 52-4 30 6-30 6-52-4Z', helmet) : '');
-  const mouth = { happy: p(`M${-13 + dx} 17Q${dx} 36 ${13 + dx} 17Q${dx} 21 ${-13 + dx} 17Z`, '#a63b3b'), calm: ln(`M${-9 + dx} 20Q${dx} 26 ${9 + dx} 20`, '#a2543c', 4), wow: el(dx, 23, 7, 9, '#8f3434'), sad: ln(`M${-10 + dx} 26Q${dx} 17 ${10 + dx} 26`, '#a2543c', 4), angry: ln(`M${-11 + dx} 25Q${dx} 18 ${11 + dx} 25`, '#a2543c', 4.5), rest: ln(`M${-9 + dx} 19Q${dx} 27 ${9 + dx} 19`, '#a2543c', 4), open: el(dx, 23, 14, 12, '#8f3434') + p(`M${-9 + dx} 14H${9 + dx}V18Q${dx} 21 ${-9 + dx} 18Z`, '#fff') }[mood];
-  const brow = mood == 'wow' ? ln(`M${-25 + dx}-17q7-7 14-4M${11 + dx}-21q8-2 14 4`, H, 4) : mood == 'sad' ? ln(`M${-26 + dx}-11q6-7 14-8M${12 + dx}-19q8 1 14 8`, H, 4) : mood == 'angry' ? ln(`M${-28 + dx}-19l17 7M${28 + dx}-19l-17 7`, H, 5) : '';
+  if (back) return el(-45, 5, 8, 10, EAR(S)) + el(45, 5, 8, 10, EAR(S)) + behind + el(0, 0, 45, 44, H) + top + (helmet ? p('M-52-4C-56-72 56-72 52-4 30 6-30 6-52-4Z', helmet) : '');
+  const lip = lipC(w), IN = inC(w), G = (d, a = '') => `<g transform="translate(${f1(dx)} 0)"${a}>${d}</g>`;
+  const mouth = G({ happy: p('M-13 16.5Q0 20 13 16.5Q11 33 0 33T-13 16.5Z', IN) + el(0, 29.5, 5.5, 2.8, TONGUE) + p('M-11.5 17.3Q0 20.2 11.5 17.3L10.5 20.8Q0 23.6-10.5 20.8Z', TEETH), calm: ln('M-9 21Q0 27 9 21', lip, 4), wow: el(0, 24, 7, 9, IN) + el(0, 29.4, 4, 2.6, TONGUE), sad: ln('M-9 27Q0 19 9 27', lip, 4), angry: ln('M-10 27Q0 20 10 27', lip, 4.5), rest: ln('M-9 20Q0 27 9 20', lip, 4), open: el(0, 23, 14, 12, IN) + p('M-9 14H9V18Q0 21-9 18Z', TEETH) }[mood] || '');
+  /* the brows stay under the hair and over the eyes */
+  const brow = { wow: ln('M-25-14Q-18-20-11-17M25-14Q18-20 11-17', H, 4), sad: ln('M-26-10.5Q-19-16.5-12-17M26-10.5Q19-16.5 12-17', H, 4), angry: ln('M-27-17L-11-11.5M27-17L11-11.5', H, 4.6) }[mood], brows = brow ? G(brow) : '';
   const shut = mood == 'rest' ? ln(`M${-24 + dx} 0q7 6 14 0M${10 + dx} 0q7 6 14 0`, EYE, 4) : '';
-  const beard = w.beard ? p('M-43 6C-42 40-22 48 0 48S42 40 43 6C34 18 22 10 0 10S-34 18-43 6Z', H) + (mood == 'happy' ? p('M-12 20Q0 34 12 20Z', '#fff') : ln('M-8 24H8', '#fff', 4)) : mouth;
-  return behind + el(-45, 5, 9, 11, D) + el(45, 5, 9, 11, D) + el(0, 0, 45, 44, S) + (w.beard ? beard : '') + el(-27 + dx * .6, 13, 8, 6, '#f0806a', 'opacity=".32"') + el(27 + dx * .6, 13, 8, 6, '#f0806a', 'opacity=".32"') +
-    shut + (shut ? '' : `<g class="${blink}">${el(-17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(-15.5 + dx, -2.4, 1.8, 1.8, '#fff')}${el(18.5 + dx, -2.4, 1.8, 1.8, '#fff')}</g>`) + brow + (w.beard ? '' : mouth) + top + cap;
+  const beard = w.beard ? p('M-43 6C-42 40-22 48 0 48S42 40 43 6C34 18 22 10 0 10S-34 18-43 6Z', H) : '';
+  return behind + el(-45, 5, 9, 11, EAR(S)) + el(45, 5, 9, 11, EAR(S)) + el(-47.5, 5, 4, 6, EARI(S)) + el(47.5, 5, 4, 6, EARI(S)) + el(0, 0, 45, 44, S) + el(-27 + dx * .6, 13, 8, 6, '#f0806a', 'opacity=".32"') + el(27 + dx * .6, 13, 8, 6, '#f0806a', 'opacity=".32"') + beard +
+    shut + (shut ? '' : `<g class="${blink}">${el(-17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(-15.5 + dx, -2.4, 1.8, 1.8, '#fff')}${el(18.5 + dx, -2.4, 1.8, 1.8, '#fff')}</g>`) + mouth + top + brows + cap;
 };
 /* the head from the side, looking to the right. The hair covers the whole back of the head, down to the neck, and goes round the ear */
 const headS = (w, mood = 'happy', { helmet, blink } = {}) => {
-  const H = w.h, S = w.s, D = mix(S, -.14); let behind = '', top = '';
+  const H = w.h, S = w.s; let behind = '', top = '';
   /* from the forehead round the ear to the neck, and back up behind */
   const hair = (front, crown = 'C-55-62 34-68 43-16') => p('M-46 4' + crown + front + 'C-14-10-22-6-22 8-21 20-20 30-26 38-38 33-47 20-46 4Z', H);
   if (w.hair == 'curl') { behind = [[-40, -22, 24], [-48, 6, 23], [-42, 34, 21], [-22, 42, 15]].map(a => el(a[0], a[1], a[2], a[2], H)).join(''); top = hair('C32-24 14-24 4-14 2-8-2-6-5-7') + el(-16, -38, 26, 20, H) + el(12, -40, 24, 18, H) + el(30, -30, 13, 12, H) + el(-32, 16, 13, 16, H) + el(-28, 34, 11, 10, H); }
@@ -82,9 +88,10 @@ const headS = (w, mood = 'happy', { helmet, blink } = {}) => {
   if (w.hair == 'mop') top = hair('C38-20 32-24 27-28 20-16 12-16 4-22 6-12 6 2 2 10-4 6-3-4-7-7', 'C-58-66 38-70 46-14');
   if (w.hair == 'long') top = p('M43-16C34-68-58-66-52 14L-54 62Q-30 70-6 60C0 40-14 6-4-18 6-26 26-32 43-16Z', H);
   if (w.hair == 'bun') { behind = el(-44, -36, 21, 19, H); top = hair('C26-32 12-24 4-14 1-9-2-6-6-7'); }
-  const mouth = { happy: p('M18 17Q30 32 38 14Q30 20 18 17Z', '#a63b3b'), calm: ln('M22 21Q30 24 36 18', '#a2543c', 4), wow: el(31, 22, 6, 8, '#8f3434'), sad: ln('M22 26Q28 18 36 23', '#a2543c', 4), angry: ln('M21 26Q28 19 37 23', '#a2543c', 4.5) + ln('M14-17l18 6', H, 5) }[mood];
+  const lip = lipC(w), IN = inC(w), mouth = { happy: p('M19 17Q28 20.5 36 15.5Q36 29 27.5 29.5 20 28 19 17Z', IN) + p('M20.3 18Q28 21 35.7 16.7L35 20.2Q28 23.6 21.3 21.5Z', TEETH), calm: ln('M22 22Q29 25.5 35 20', lip, 4), wow: el(29, 23, 5.5, 7.5, IN) + el(29, 27.4, 3.2, 2.2, TONGUE), sad: ln('M21 28Q26 20.5 33 23', lip, 4), angry: ln('M21 28Q26 21.5 33.5 23', lip, 4.5), rest: ln('M22 21Q28 26 34 20', lip, 4), open: el(28, 22, 7.5, 9, IN) + p('M22.5 16.5L34 15V18Q28 21 22 19.5Z', TEETH) }[mood] || '';
+  const brow = { wow: ln('M17-14Q24-20 32-15', H, 4), sad: ln('M16-11.5Q23-16.5 32-17', H, 4), angry: ln('M15-17L32-11', H, 4.6) }[mood] || '';
   const cap = helmet ? p('M-54 0C-60-70 46-74 54-14 30-22-26-16-54 0Z', helmet) + ln('M-22-56C-26-40-28-24-26-10M12-60C16-46 18-32 18-18', mix(helmet, -.28), 6) + ln('M-10-10C-10 20 4 40 22 42', '#3b4658', 4.5) : '';
-  return behind + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + el(24, 14, 8, 6, '#f0806a', 'opacity=".32"') + (blink ? `<g class="${blink}">` : '') + el(25, -1, 5, mood == 'wow' ? 8 : 6.6, EYE) + el(26.5, -3.4, 1.7, 1.7, '#fff') + (blink ? '</g>' : '') + (w.beard ? p('M-14 14C-10 42 10 48 24 44 40 40 44 26 42 16 34 12 22 14 14 10 4 14-6 18-14 14Z', H) : mouth) + top + (w.hair == 'long' ? '' : el(-12, 6, 9, 11, D)) + cap;
+  return behind + el(0, 0, 44, 44, S) + el(43.5, 6, 7.5, 7, S) + el(9, 15, 8, 6, '#f0806a', 'opacity=".32"') + (w.beard ? p('M-14 12C-11 42 10 48 24 44 40 40 44 26 42 16 34 12 22 14 14 10 4 14-6 16-14 12Z', H) : '') + (blink ? `<g class="${blink}">` : '') + (mood == 'rest' ? ln('M19 0q6 6 12 0', EYE, 4) : el(25, -1, 5, mood == 'wow' ? 8 : 6.6, EYE) + el(26.5, -3.4, 1.7, 1.7, '#fff')) + (blink ? '</g>' : '') + mouth + top + brow + (w.hair == 'long' ? '' : el(-12, 6, 9, 11, EAR(S)) + ln('M-15.5 1.5q7-2.5 7 3 0 4-3.5 5.5-1 1-1 2.5', EARI(S), 2.6)) + cap;
 };
 const arm = (sx, sy, ex, ey, hx, hy, w, wd = 24, sleeve = 1) => ln(`M${sx} ${sy}Q${ex} ${ey} ${hx} ${hy}`, w.s, wd - 5) + el(hx, hy, wd * .52, wd * .52, w.s) + (sleeve ? ln(`M${sx} ${sy}Q${f1((sx + ex) / 2)} ${f1((sy + ey) / 2)} ${f1((sx + 2 * ex + hx) / 4)} ${f1((sy + 2 * ey + hy) / 4)}`, mix(w.t, -.08), wd) : '');
 const legsLen = w => w.big ? 132 : 92, HD = w => w.big ? .9 : 1;
