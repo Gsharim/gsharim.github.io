@@ -3,11 +3,13 @@
 const RC=window.CORE,cp1=o=>JSON.parse(JSON.stringify(o));
 /* AAC symbols and the ready scenes: here from our own files (they open without internet too), in what is saved by their public address, so they show on every device and for a pupil who got a link */
 const SYMV='https://gesher-ronaramon.github.io/vendor/',SCN=['bathroom','body','classroom','kitchen','yard'];
-const symUrl=k=>SCN.includes(k)?SYMV+'scene/'+k+'.svg':/^\d+$/.test(k)?`https://static.arasaac.org/pictograms/${k}/${k}_300.png`:SYMV+'sym/'+k+'.png';
-const symKey=u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_300\.png$/.exec(u)||/^https:\/\/gesher-ronaramon\.github\.io\/vendor\/(?:sym|scene)\/([\w-]+)\.(?:png|svg)$/.exec(u);return m&&window.PIC&&PIC[m[1]]?m[1]:''};
+/* our own moving scenes (tools/scenes): in what is saved by the public address, here as a picture that stands still */
+const ROADU='https://gsharim.github.io/staging/m/p/';
+const symUrl=k=>/^road-/.test(k)?ROADU+k+'.svg':SCN.includes(k)?SYMV+'scene/'+k+'.svg':/^\d+$/.test(k)?`https://static.arasaac.org/pictograms/${k}/${k}_300.png`:SYMV+'sym/'+k+'.png';
+const symKey=u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_300\.png$/.exec(u)||/^https:\/\/gsharim\.github\.io\/(?:staging\/)?m\/p\/(road-[\w-]+)\.svg(?:#still)?$/.exec(u)||/^https:\/\/gesher-ronaramon\.github\.io\/vendor\/(?:sym|scene)\/([\w-]+)\.(?:png|svg)$/.exec(u);return m&&window.PIC&&PIC[m[1]]?m[1]:''};
 /* every picture inside a thing: f(address) gives the new one */
 const eachImg=(o,f)=>{if(Array.isArray(o))o.forEach(x=>eachImg(x,f));else if(o&&typeof o=='object')for(const k in o)if(k=='img'&&typeof o[k]=='string'&&o[k])o[k]=f(o[k]);else if(typeof o[k]=='object')eachImg(o[k],f);return o};
-const inPic=o=>eachImg(o,u=>{const k=symKey(u);return k?'@'+k:u}),outPic=o=>eachImg(o,u=>u[0]=='@'?symUrl(u.slice(1)):u.startsWith('m/p/')||/\/m\/p\/[\w-]+\.\w+$/.test(u)?symUrl(u.replace(/.*\/([\w-]+)\.\w+$/,'$1')):u);
+const inPic=o=>eachImg(o,u=>{const k=symKey(u);return k?'@'+k:u}),outPic=o=>eachImg(o,u=>u[0]=='@'?symUrl(u.slice(1)):u.startsWith('m/p/')||/\/m\/p\/[\w-]+\.\w+(#still)?$/.test(u)?symUrl(u.replace(/.*\/([\w-]+)\.\w+(#still)?$/,'$1')):u);
 /* the picture of a ready board's card, by the board and its place */
 const cardImg=(b,i)=>RC.readyBoard(b)?.items[i]?.img||'';
 /* may the teacher save now? Without an account the page of the account opens, and the thing itself waits as a draft */
@@ -73,7 +75,7 @@ const ST0='כללי',STR={
 
 /* ---------- presentations. m: n name, th background, st style, sl slides, ls the lesson it was made in, pv small pictures of the slides (only on this device) ---------- */
 const eachStr=(o,f)=>Array.isArray(o)?o.map(x=>eachStr(x,f)):o&&typeof o=='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,eachStr(v,f)])):typeof o=='string'?f(o):o;
-const inSl=l=>eachStr(l,u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_[35]00\.png(#c=[\d.,]+)?$/.exec(u);return m&&PIC[m[1]]?PIC[m[1]]+(m[2]||''):u}),outSl=l=>eachStr(l,u=>{const m=/^(?:https?:\/\/[^/]+(?:\/staging)?\/)?m\/p\/([\w-]+)\.\w+(#c=[\d.,]+)?$/.exec(u);return m?symUrl(m[1])+(m[2]||''):u});
+const inSl=l=>eachStr(l,u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_[35]00\.png(#c=[\d.,]+)?$/.exec(u);if(m&&PIC[m[1]])return PIC[m[1]]+(m[2]||'');const k=/road-/.test(u)&&symKey(u);return k?PIC[k]:u}),outSl=l=>eachStr(l,u=>{const m=/^(?:https?:\/\/[^/]+(?:\/staging)?\/)?m\/p\/([\w-]+)\.\w+(?:#still)?(#c=[\d.,]+)?$/.exec(u);return m?symUrl(m[1])+(m[2]||''):u});
 const pvKey=(s,d)=>{const{id,gid,...r}=s;return JSON.stringify(outSl(r))+'|'+d.th+JSON.stringify(d.st||{})},pvHash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
 /* the small pictures wait in the browser, and are made again when they are missing: by the engine, quietly, one deck after another */
 const PV={m:new Map,db:null,n:'gesher-pv'+(window.STAGING?'-stg':''),q:[],E:null,
