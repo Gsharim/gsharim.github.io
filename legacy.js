@@ -51,7 +51,7 @@ var __async = (__this, __arguments, generator) => {
     step((generator = generator.apply(__this, __arguments)).next());
   });
 };
-var _a, _b, _c, _e, _f, _j, _k, _l;
+var _c, _d, _e, _g, _h, _l, _m, _n;
 {
   let placeRight2 = function(arr, isRight) {
     if (arr.length < 3) {
@@ -146,8 +146,8 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     closeM2();
     newGameModal2();
   }, deckBar2 = function() {
-    var _a2;
-    (_a2 = $("#deckbar")) == null ? void 0 : _a2.remove();
+    var _a;
+    (_a = $("#deckbar")) == null ? void 0 : _a.remove();
     if (!FORDECK) return;
     const b = document.createElement("button");
     b.id = "deckbar";
@@ -194,8 +194,8 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
   }, pubPut2 = function(g) {
     const F = window.FBX, u = AUTH.uid, by = "pub:" + g.id;
     return pubQ[g.id] = (pubQ[g.id] || Promise.resolve()).then(() => g.pubPics ? 0 : Private.unshare(F, by)).then(() => Private.share(F, u, Private.game(g, true), by, !!g.pubPics)).then((d) => {
-      var _a2;
-      return ((_a2 = games.get(g.id)) == null ? void 0 : _a2.pub) && (AUTH == null ? void 0 : AUTH.uid) === u ? F.db.doc("pub/" + g.id).set(__spreadProps(__spreadValues({}, d), { uid: u })) : 0;
+      var _a;
+      return ((_a = games.get(g.id)) == null ? void 0 : _a.pub) && (AUTH == null ? void 0 : AUTH.uid) === u ? F.db.doc("pub/" + g.id).set(__spreadProps(__spreadValues({}, d), { uid: u })) : 0;
     }).catch(() => {
     });
   }, persist2 = function(g) {
@@ -270,8 +270,8 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     return { main, parts };
   }, shrinkMeta2 = function(doc) {
     const d = clone(doc), boards = [d.communicationBoard, ...Object.values(d.studentBoards || {})].filter((b) => {
-      var _a2;
-      return (_a2 = b == null ? void 0 : b.categories) == null ? void 0 : _a2.length;
+      var _a;
+      return (_a = b == null ? void 0 : b.categories) == null ? void 0 : _a.length;
     });
     while (bytesOf(JSON.stringify(d)) > 9e5) {
       const b = boards.sort((x, y) => y.categories.length - x.categories.length)[0];
@@ -297,7 +297,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     L.put("log", l);
     if (window.Sync) Sync.touch();
   }, personalMerge2 = function(d, win3 = false) {
-    var _a2;
+    var _a;
     const both = (a, b) => {
       const r = __spreadValues({}, a || {});
       for (const k in b || {}) r[k] = !Object.hasOwn(r, k) ? b[k] : Array.isArray(b[k]) || typeof b[k] !== "object" || !b[k] ? win3 ? b[k] : r[k] : win3 ? __spreadValues(__spreadValues({}, r[k]), b[k]) : __spreadValues(__spreadValues({}, b[k]), r[k]);
@@ -313,7 +313,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     META.studentGroups = byId(META.studentGroups, d.studentGroups);
     META.mfolders = [.../* @__PURE__ */ new Set([...META.mfolders || [], ...d.mfolders || []])];
     META.shortcuts = byId(META.shortcuts, d.shortcuts);
-    if (d.mediaFav && (d.mediaFav.t || 0) > (((_a2 = META.mediaFav) == null ? void 0 : _a2.t) || 0)) META.mediaFav = d.mediaFav;
+    if (d.mediaFav && (d.mediaFav.t || 0) > (((_a = META.mediaFav) == null ? void 0 : _a.t) || 0)) META.mediaFav = d.mediaFav;
     for (const l of d.logs || []) if (!logs.has(l.id)) {
       logs.set(l.id, l);
       L.put("log", l);
@@ -325,7 +325,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     libMemo = null;
     L.put("meta", META);
   }, syncRead2 = function() {
-    var _a2;
+    var _a;
     if (!AUTH || META.owner !== AUTH.uid || KIOSK) return null;
     const p = Private.out(personalOf(cleanDoc(META))), m = {}, r = { m, d: {} }, K = (...a) => JSON.stringify(a);
     m.o = p.students || [];
@@ -335,7 +335,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     }
     for (const g of p.studentGroups || []) m[K("g", g.id)] = g;
     for (const c of p.shortcuts || []) m[K("c", c.id)] = c;
-    if ((_a2 = p.mfolders) == null ? void 0 : _a2.length) m.f = p.mfolders;
+    if ((_a = p.mfolders) == null ? void 0 : _a.length) m.f = p.mfolders;
     if (p.mediaFav) m.v = p.mediaFav;
     for (const [n, b] of Object.entries(p.studentBoards || {})) {
       const t = syncTags.get(n);
@@ -461,8 +461,8 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     }).catch(() => {
     });
   }, syncDraw2 = function() {
-    var _a2;
-    const free = $("#modal").hidden, typing = /^(INPUT|TEXTAREA)$/.test(((_a2 = document.activeElement) == null ? void 0 : _a2.tagName) || "");
+    var _a;
+    const free = $("#modal").hidden, typing = /^(INPUT|TEXTAREA)$/.test(((_a = document.activeElement) == null ? void 0 : _a.tagName) || "");
     if (free && !typing) {
       if (view === "home") renderHome2();
       if (view === "aac") {
@@ -584,21 +584,21 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
       }
     });
   }, deckCover2 = function(post) {
-    var _a2;
+    var _a;
     let d = {};
     try {
       d = JSON.parse(post.deck) || {};
     } catch (e) {
     }
-    const list = Array.isArray(d.slides) ? d.slides : [], first = list[0] || {}, theme = Object.hasOwn(DECK_BG, d.theme) ? d.theme : "sky", pic = String(first.emoji || Array.isArray(first.items) && ((_a2 = first.items[0]) == null ? void 0 : _a2.e) || "\u{1F5A5}\uFE0F"), src = safeSrc(pic);
+    const list = Array.isArray(d.slides) ? d.slides : [], first = list[0] || {}, theme = Object.hasOwn(DECK_BG, d.theme) ? d.theme : "sky", pic = String(first.emoji || Array.isArray(first.items) && ((_a = first.items[0]) == null ? void 0 : _a.e) || "\u{1F5A5}\uFE0F"), src = safeSrc(pic);
     return { n: list.length, html: `<span class="deck-cover ${DECK_DARK.includes(theme) ? "dark" : ""}" style="background:linear-gradient(${DECK_BG[theme]})">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i>${esc(pic.length > 12 ? "\u{1F5A5}\uFE0F" : pic)}</i>`}<b>${esc(String(first.title || d.name || post.title || "").slice(0, 60))}</b></span>` };
   }, cardScroll2 = function(text) {
     return `<span class="card-scroll"><span class="card-scroll-rail"><span class="card-scroll-copy">${esc(text)}</span></span></span>`;
   }, measureCardText2 = function(...cards) {
     const boxes = cards.flatMap((card3) => [...card3.querySelectorAll(".card-scroll")]);
     boxes.forEach((box) => {
-      var _a2;
-      (_a2 = box.querySelector(".card-scroll-duplicate")) == null ? void 0 : _a2.remove();
+      var _a;
+      (_a = box.querySelector(".card-scroll-duplicate")) == null ? void 0 : _a.remove();
       box.classList.remove("is-overflow");
     });
     boxes.map((box) => {
@@ -687,17 +687,17 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     const list = all.filter((g) => (!commKind || communityKind2(g) === commKind) && (!commCat || g.ccat === commCat) && (!q || (g.title || "").includes(q) || (g.author && g.author.name || "").includes(q)));
     $("#cgrid").innerHTML = list.length ? list.map(commCard2).join("") : `<div class="empty" style="grid-column:1/-1"><b>${all.length ? "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05EA\u05D5\u05DB\u05DF \u05DE\u05EA\u05D0\u05D9\u05DD" : "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05E9\u05D9\u05EA\u05D5\u05E4\u05D9\u05DD \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4"}</b>${all.length ? "\u05E0\u05E1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D7\u05E8\u05EA." : '\u05E9\u05EA\u05E4\u05D5 \u05DE\u05E9\u05D7\u05E7, \u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA \u05D0\u05D5 \u05E7\u05D5\u05D1\u05E5, \u05D5\u05DE\u05D5\u05E8\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD \u05D9\u05D5\u05DB\u05DC\u05D5 \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D5.<button class="btn g" data-community-share>\u05DC\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D4\u05E8\u05D0\u05E9\u05D5\u05DF</button>'}</div>`;
   }, communityKind2 = function(post) {
-    var _a2, _b2;
+    var _a, _b;
     if (!post || typeof post !== "object") return "";
-    if (post.resourceType === "board" && Array.isArray((_a2 = post.board) == null ? void 0 : _a2.categories)) return "board";
-    if (post.resourceType === "file" && typeof ((_b2 = post.file) == null ? void 0 : _b2.url) === "string" && /^https:\/\/firebasestorage\.googleapis\.com\//.test(post.file.url)) return "file";
+    if (post.resourceType === "board" && Array.isArray((_a = post.board) == null ? void 0 : _a.categories)) return "board";
+    if (post.resourceType === "file" && typeof ((_b = post.file) == null ? void 0 : _b.url) === "string" && /^https:\/\/firebasestorage\.googleapis\.com\//.test(post.file.url)) return "file";
     if (post.resourceType === "deck" && typeof post.deck === "string") return "deck";
     return Object.hasOwn(T, post.type) && Array.isArray(post.items) ? "game" : "";
   }, communityResourceCard2 = function(post) {
-    var _a2, _b2, _c2, _d2, _e2;
+    var _a, _b, _c2, _d2, _e2;
     const kind = communityKind2(post);
     if (!kind) return "";
-    const owned = AUTH && post.uid === AUTH.uid, board3 = kind === "board", cover = kind === "deck" ? deckCover2(post) : null, icons = cover ? cover.html : board3 ? (post.board.categories || []).filter((c) => !c.parentId).slice(0, 4).map((c) => `<span>${boardVisual2(communityCover(c))}</span>`).join("") : ic(((_a2 = post.file.mime) == null ? void 0 : _a2.startsWith("image/")) ? "image" : ((_b2 = post.file.mime) == null ? void 0 : _b2.startsWith("video/")) ? "play" : "bmark");
+    const owned = AUTH && post.uid === AUTH.uid, board3 = kind === "board", cover = kind === "deck" ? deckCover2(post) : null, icons = cover ? cover.html : board3 ? (post.board.categories || []).filter((c) => !c.parentId).slice(0, 4).map((c) => `<span>${boardVisual2(communityCover(c))}</span>`).join("") : ic(((_a = post.file.mime) == null ? void 0 : _a.startsWith("image/")) ? "image" : ((_b = post.file.mime) == null ? void 0 : _b.startsWith("video/")) ? "play" : "bmark");
     return `<article class="community-resource"><button class="community-resource-open" data-community-preview="${esc(post.id)}" aria-label="\u05E4\u05EA\u05D9\u05D7\u05EA ${esc(post.title || "\u05E9\u05D9\u05EA\u05D5\u05E3")}"><div class="community-resource-art ${board3 ? "board-art" : cover ? "deck-art" : ""}" aria-hidden="true">${icons}</div><span class="community-resource-kind">${cover ? "\u05DE\u05E6\u05D2\u05EA \xB7 " + (cover.n === 1 ? "\u05E9\u05E7\u05D5\u05E4\u05D9\u05EA \u05D0\u05D7\u05EA" : cover.n + " \u05E9\u05E7\u05D5\u05E4\u05D9\u05D5\u05EA") : board3 ? "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA" : "\u05E7\u05D5\u05D1\u05E5 \xB7 " + esc(((_d2 = (_c2 = post.file.name) == null ? void 0 : _c2.split(".").pop()) == null ? void 0 : _d2.toUpperCase()) || "")}</span><h3>${esc(post.title || "\u05DC\u05DC\u05D0 \u05E9\u05DD")}</h3><p>${esc(post.cdesc || "")}</p></button><div class="community-resource-foot"><span>${esc(((_e2 = post.author) == null ? void 0 : _e2.name) || "\u05DE\u05D5\u05E8\u05D4")}</span><button class="flink" ${cover ? `data-community-preview="${esc(post.id)}"` : board3 ? `data-community-copy="${esc(post.id)}"` : `data-community-download="${esc(post.id)}"`}>${cover ? "\u05E4\u05EA\u05D9\u05D7\u05D4" : board3 ? "\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7" : "\u05D4\u05D5\u05E8\u05D3\u05D4"}</button>${owned ? `<button class="comm-del" data-cdel="${esc(post.id)}" aria-label="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4" title="\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4">${ic("del")}</button>` : reportBtn(post)}</div></article>`;
   }, communityBoardSnapshot2 = function(board3) {
     if (!Array.isArray(board3 == null ? void 0 : board3.categories) || board3.categories.length > 150) throw Error("\u05D4\u05DC\u05D5\u05D7 \u05D0\u05D9\u05E0\u05D5 \u05EA\u05E7\u05D9\u05DF \u05D0\u05D5 \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05E9\u05D9\u05EA\u05D5\u05E3.");
@@ -720,11 +720,11 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
     let type = initial;
     const draw = () => {
       const ownedGames = [...games.values()].filter((game) => game.kind !== "template"), boards = [["general", "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9", { categories: generalView2() }], ...(META.students || []).filter((name) => {
-        var _a2;
-        return (_a2 = META.studentBoards) == null ? void 0 : _a2[name];
+        var _a;
+        return (_a = META.studentBoards) == null ? void 0 : _a[name];
       }).map((name) => [name, "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + name, META.studentBoards[name]])];
       modal2(`<h3>\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4</h3><p class="hint">\u05DB\u05DC \u05DE\u05D9 \u05E9\u05E0\u05DB\u05E0\u05E1 \u05DC\u05D0\u05EA\u05E8 \u05D9\u05D5\u05DB\u05DC \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3, \u05E2\u05DD \u05D4\u05E9\u05DD \u05D5\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC\u05DA, \u05D5\u05DC\u05E7\u05D7\u05EA \u05E2\u05D5\u05EA\u05E7.</p><div class="community-share-types">${[["game", "\u05DE\u05E9\u05D7\u05E7"], ["board", "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA"], ...decksOpen() ? [["deck", "\u05DE\u05E6\u05D2\u05EA"]] : [], ["file", "\u05E7\u05D5\u05D1\u05E5"]].map(([value, label]) => `<button class="${type === value ? "on" : ""}" data-share-type="${value}" aria-pressed="${type === value}">${label}</button>`).join("")}</div>${type === "deck" ? "<p>\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05EA \u05D4\u05DE\u05E6\u05D2\u05EA \u05D1\u05D0\u05D6\u05D5\u05E8 \u05D4\u05DE\u05E6\u05D2\u05D5\u05EA, \u05D5\u05E9\u05DD \u05D2\u05DD \u05DB\u05D5\u05EA\u05D1\u05D9\u05DD \u05DC\u05D4 \u05E9\u05DD \u05D5\u05E0\u05D5\u05E9\u05D0.</p>" : type === "game" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DE\u05E9\u05D7\u05E7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-game">${ownedGames.map((game) => `<option value="${esc(game.id)}">${esc(game.title || T[game.type].n)}</option>`).join("")}</select></label>${!ownedGames.length ? '<p class="hint">\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05DE\u05E9\u05DC\u05DB\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D9\u05E6\u05D5\u05E8 \u05DE\u05E9\u05D7\u05E7 \u05D0\u05D5 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05E1\u05D5\u05D2 \u05E9\u05D9\u05EA\u05D5\u05E3 \u05D0\u05D7\u05E8.</p>' : ""}` : type === "board" ? `<label class="fld"><span>\u05D0\u05D9\u05D6\u05D4 \u05DC\u05D5\u05D7 \u05DC\u05E9\u05EA\u05E3?</span><select class="inp" id="share-board">${boards.map(([value, label]) => `<option value="${esc(value)}" ${value === initialScope ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>` : `${filePick("share-file", ".pdf,.docx,.pptx,.xlsx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mp3,.m4a", "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8")}<p class="hint">\u05E7\u05D5\u05D1\u05E6\u05D9 \u05DC\u05D9\u05DE\u05D5\u05D3, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA, \u05E1\u05E8\u05D8\u05D5\u05E0\u05D9\u05DD \u05D0\u05D5 \u05E7\u05D5\u05DC, \u05E2\u05D3 20MB.</p>`}${type !== "game" && type !== "deck" ? `<label class="fld"><span>\u05E9\u05DD \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3</span><input class="inp" id="share-title" maxlength="100" placeholder="${type === "file" ? "\u05DC\u05DE\u05E9\u05DC, \u05D3\u05E3 \u05E2\u05D1\u05D5\u05D3\u05D4 \u05DC\u05D7\u05E0\u05D5\u05DB\u05D4" : "\u05DC\u05DE\u05E9\u05DC, \u05DC\u05D5\u05D7 \u05DC\u05D1\u05E7\u05E9\u05EA \u05E2\u05D6\u05E8\u05D4"}"></label><label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="share-topic"><option value="">\u05D1\u05D7\u05D9\u05E8\u05EA \u05E0\u05D5\u05E9\u05D0\u2026</option>${[...TOPICS.map((topic) => [topic.id, topic.n]), ["other", "\u05D0\u05D7\u05E8"]].map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("")}</select></label><label class="fld"><span>\u05EA\u05D9\u05D0\u05D5\u05E8 \u05E7\u05E6\u05E8, \u05DC\u05D0 \u05D7\u05D5\u05D1\u05D4</span><input class="inp" id="share-description" maxlength="120"></label>` : ""}${type !== "game" && type !== "deck" ? shareOathHTML() : ""}<p class="hint" id="community-share-status" role="status"></p><progress id="community-share-progress" max="100" value="0" hidden style="width:100%"></progress><div class="row"><button class="btn g" data-share-publish ${type === "game" && !ownedGames.length ? "disabled" : ""}>${type === "game" ? "\u05D4\u05DE\u05E9\u05DA" : type === "deck" ? "\u05DC\u05D1\u05D7\u05D9\u05E8\u05EA \u05DE\u05E6\u05D2\u05EA" : "\u05E9\u05D9\u05EA\u05D5\u05E3"}</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
-        var _a2, _b2;
+        var _a, _b;
         const choice = e.target.closest("[data-share-type]");
         if (choice) {
           type = choice.dataset.shareType;
@@ -758,7 +758,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
         try {
           const post = { id: "resource-" + uid(), resourceType: type, kind: "resource", title, uid: account, author: { name: (ME == null ? void 0 : ME.name) || "\u05DE\u05D5\u05E8\u05D4", photo: (ME == null ? void 0 : ME.photo) || "" }, ccat: topic, cdesc: description, cdate: Date.now(), cupd: Date.now() };
           if (type === "board") {
-            const scope = $("#share-board").value, board3 = (_a2 = boards.find((item) => item[0] === scope)) == null ? void 0 : _a2[2];
+            const scope = $("#share-board").value, board3 = (_a = boards.find((item) => item[0] === scope)) == null ? void 0 : _a[2];
             post.board = yield Private.share(window.FBX, account, communityBoardSnapshot2(board3), "comm:" + post.id, true, (k, n) => tick(k / n));
           } else {
             if (!cloudOK()) throw Error("\u05E0\u05D3\u05E8\u05E9 \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05E2\u05E0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E2\u05DC\u05D5\u05EA \u05E7\u05D5\u05D1\u05E5.");
@@ -774,7 +774,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
           toast2("\u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05D5\u05EA\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4");
         } catch (error) {
           if (owner.isConnected) {
-            status.textContent = ((_b2 = error == null ? void 0 : error.message) == null ? void 0 : _b2.includes("permission")) ? "\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D0\u05D9\u05E9\u05E8 \u05D0\u05EA \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3. \u05D3\u05D1\u05E8 \u05DC\u05D0 \u05E4\u05D5\u05E8\u05E1\u05DD." : error.message || "\u05D4\u05E9\u05D9\u05EA\u05D5\u05E3 \u05DC\u05D0 \u05D4\u05E6\u05DC\u05D9\u05D7. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+            status.textContent = ((_b = error == null ? void 0 : error.message) == null ? void 0 : _b.includes("permission")) ? "\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D0\u05D9\u05E9\u05E8 \u05D0\u05EA \u05D4\u05E9\u05D9\u05EA\u05D5\u05E3. \u05D3\u05D1\u05E8 \u05DC\u05D0 \u05E4\u05D5\u05E8\u05E1\u05DD." : error.message || "\u05D4\u05E9\u05D9\u05EA\u05D5\u05E3 \u05DC\u05D0 \u05D4\u05E6\u05DC\u05D9\u05D7. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
             button.disabled = false;
             owner.querySelectorAll("[data-share-type],input,select").forEach((input) => input.disabled = false);
           }
@@ -807,7 +807,7 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
  ${pics ? `<label class="tg big"><input type="checkbox" id="cpics" ${withPics ? "checked" : ""}><i></i><span>\u05DC\u05E6\u05E8\u05E3 \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9<small>${bare ? "\u05D1\u05DC\u05E2\u05D3\u05D9\u05D4\u05DF " + (bare === 1 ? "\u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3 \u05D9\u05D9\u05E9\u05D0\u05E8 \u05E8\u05D9\u05E7" : bare + " \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD \u05D9\u05D9\u05E9\u05D0\u05E8\u05D5 \u05E8\u05D9\u05E7\u05D9\u05DD") : "\u05D1\u05DC\u05E2\u05D3\u05D9\u05D4\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05E8\u05E7 \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"}. \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DE\u05E6\u05E8\u05E4\u05D9\u05DD \u05E2\u05D5\u05DC\u05D5\u05EA \u05DC\u05D0\u05EA\u05E8, \u05D5\u05DB\u05D5\u05DC\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05D5\u05EA\u05DF.</small></span></label>` : ""}
  ${shareOathHTML()}
  <div class="row"><button class="btn g" data-cpub disabled>${mine ? "\u05E2\u05D3\u05DB\u05D5\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4" : "\u05E9\u05D9\u05EA\u05D5\u05E3"}</button>${mine ? '<button class="btn w" data-cun style="color:var(--r)">\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E7\u05D4\u05D9\u05DC\u05D4</button>' : ""}<button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
-      var _a2, _b2;
+      var _a, _b;
       if (e.target.closest("[data-cun]")) return commRemove2(g.id);
       if (e.target.closest("[data-cpub]")) {
         if (!cat) return;
@@ -815,8 +815,8 @@ var _a, _b, _c, _e, _f, _j, _k, _l;
         b0.disabled = true;
         let base;
         try {
-          if (!((_a2 = $("#cpics")) == null ? void 0 : _a2.checked)) yield Private.unshare(window.FBX, by);
-          base = yield Private.share(window.FBX, AUTH.uid, Private.game(cleanDoc(g), true), by, !!((_b2 = $("#cpics")) == null ? void 0 : _b2.checked));
+          if (!((_a = $("#cpics")) == null ? void 0 : _a.checked)) yield Private.unshare(window.FBX, by);
+          base = yield Private.share(window.FBX, AUTH.uid, Private.game(cleanDoc(g), true), by, !!((_b = $("#cpics")) == null ? void 0 : _b.checked));
         } catch (er) {
           b0.disabled = false;
           return toast2("\u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DC\u05D0 \u05E2\u05DC\u05D5. \u05D1\u05D5\u05D3\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D5\u05DE\u05E0\u05E1\u05D9\u05DD \u05E9\u05D5\u05D1");
@@ -987,8 +987,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     })()}
  <section class="admsec"><div class="admsh"><h3>\u05DE\u05E9\u05EA\u05DE\u05E9\u05D9\u05DD</h3><input class="search" id="admq" type="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DC\u05E4\u05D9 \u05E9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05DE\u05D9\u05D9\u05DC" value="${esc(ADM.q)}"></div>
  ${rest.length ? `<div class="admlist">${rest.map((x) => {
-      var _a2;
-      return `<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name || "\u05DC\u05DC\u05D0 \u05E9\u05DD")}${isAdminU2(__spreadProps(__spreadValues({}, x), { emailVerified: true })) ? ' <i class="ame">' + (x.email.toLowerCase() === ((_a2 = AUTH == null ? void 0 : AUTH.email) == null ? void 0 : _a2.toLowerCase()) ? "\u05D0\u05E0\u05D9" : "\u05E0\u05D9\u05D4\u05D5\u05DC") + "</i>" : ""}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status] || x.status}</span><span class="asz sm" title="\u05D0\u05D7\u05E1\u05D5\u05DF">${typeof x.bytes === "number" ? fmtB(x.bytes) : "\u2014"}</span><span class="aseen" title="\u05E4\u05E2\u05D9\u05DC\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05E0\u05D4">${admDate2(x.lastSeen)}</span>${isAdminU2(__spreadProps(__spreadValues({}, x), { emailVerified: true })) ? '<span class="amenu-sp"></span>' : `<div class="aact">${x.status === "blocked" ? `<button class="flink" data-aok="${x.uid}">\u05D4\u05D7\u05D6\u05E8\u05EA \u05D2\u05D9\u05E9\u05D4</button>` : `<button class="flink" data-ablk="${x.uid}">\u05D7\u05E1\u05D9\u05DE\u05D4</button>`}<button class="flink red" data-adel="${x.uid}">\u05D4\u05E1\u05E8\u05D4</button></div>`}</div>`;
+      var _a;
+      return `<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name || "\u05DC\u05DC\u05D0 \u05E9\u05DD")}${isAdminU2(__spreadProps(__spreadValues({}, x), { emailVerified: true })) ? ' <i class="ame">' + (x.email.toLowerCase() === ((_a = AUTH == null ? void 0 : AUTH.email) == null ? void 0 : _a.toLowerCase()) ? "\u05D0\u05E0\u05D9" : "\u05E0\u05D9\u05D4\u05D5\u05DC") + "</i>" : ""}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status] || x.status}</span><span class="asz sm" title="\u05D0\u05D7\u05E1\u05D5\u05DF">${typeof x.bytes === "number" ? fmtB(x.bytes) : "\u2014"}</span><span class="aseen" title="\u05E4\u05E2\u05D9\u05DC\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05E0\u05D4">${admDate2(x.lastSeen)}</span>${isAdminU2(__spreadProps(__spreadValues({}, x), { emailVerified: true })) ? '<span class="amenu-sp"></span>' : `<div class="aact">${x.status === "blocked" ? `<button class="flink" data-aok="${x.uid}">\u05D4\u05D7\u05D6\u05E8\u05EA \u05D2\u05D9\u05E9\u05D4</button>` : `<button class="flink" data-ablk="${x.uid}">\u05D7\u05E1\u05D9\u05DE\u05D4</button>`}<button class="flink red" data-adel="${x.uid}">\u05D4\u05E1\u05E8\u05D4</button></div>`}</div>`;
     }).join("")}</div>` : `<p class="admempty">${q ? "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05DE\u05E9\u05EA\u05DE\u05E9\u05D9\u05DD" : "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DE\u05E9\u05EA\u05DE\u05E9\u05D9\u05DD \u05DE\u05D0\u05D5\u05E9\u05E8\u05D9\u05DD"}</p>`}</section>` : ""}
  ${hf ? `<section class="admsec"><h3>\u05D1\u05D0\u05D2\u05D9\u05DD \u05D5\u05D1\u05E7\u05E9\u05D5\u05EA</h3>${(() => {
       const FT = { bug: "\u{1F41E} \u05D1\u05D0\u05D2", idea: "\u{1F4A1} \u05D1\u05E7\u05E9\u05D4", other: "\u{1F4AC} \u05D0\u05D7\u05E8" }, open = ADM.f.filter((f) => f.status !== "done"), done = ADM.f.filter((f) => f.status === "done");
@@ -1074,13 +1074,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     m.classList.add("closing");
     clearTimeout(mT);
     mT = setTimeout(() => {
-      var _a2;
+      var _a;
       m.hidden = true;
       m.classList.remove("closing");
       m.innerHTML = "";
       if (view === "aac") renderBoard2();
       if (!$("#editor").hidden && document.activeElement === document.body) {
-        (_a2 = (editorOpener == null ? void 0 : editorOpener.isConnected) ? editorOpener : document.querySelector(".maker-heading h2")) == null ? void 0 : _a2.focus({ preventScroll: true });
+        (_a = (editorOpener == null ? void 0 : editorOpener.isConnected) ? editorOpener : document.querySelector(".maker-heading h2")) == null ? void 0 : _a.focus({ preventScroll: true });
       }
       if (document.activeElement === document.body && (modalOpener == null ? void 0 : modalOpener.isConnected) && !modalOpener.closest("[hidden]")) modalOpener.focus({ preventScroll: true });
       modalOpener = null;
@@ -1180,9 +1180,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     musicNodes = [];
   }, startMusic2 = function() {
-    var _a2;
+    var _a;
     stopMusic2();
-    if (QUIET() || !((_a2 = S.g) == null ? void 0 : _a2.music) || S.g.sound === false || document.hidden) return;
+    if (QUIET() || !((_a = S.g) == null ? void 0 : _a.music) || S.g.sound === false || document.hidden) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === "suspended") AC.resume();
@@ -1365,7 +1365,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return out.map(([w, l]) => [w.trim(), l]).filter((x) => x[0]);
   }, setSlang2 = function(l) {
-    var _a2;
+    var _a;
     if (!LANGS[l] || l === SLANG) return;
     cancelBoardTypingQueue2();
     SLANG = l;
@@ -1375,7 +1375,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } catch (e) {
     }
     document.querySelectorAll(".plang").forEach((b) => b.textContent = LANGS[l].s);
-    writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { categories: ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || clone(AAC_DEFAULTS), language: l }));
+    writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { categories: ((_a = aacBoard2()) == null ? void 0 : _a.categories) || clone(AAC_DEFAULTS), language: l }));
     if (view === "aac") {
       aacLast = "";
       renderBoard2();
@@ -1497,11 +1497,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (v && v.vid) return `<video src="${esc(v.vid)}" poster="${esc(src.split("#")[0])}" controls playsinline></video>`;
     return `<img src="${esc(safeSrc(src))}" alt="">`;
   }, bigView2 = function(id, edit3) {
-    var _a2;
+    var _a;
     const m = MEDIA.get(id);
     if (!m) return;
     const from = document.activeElement, sheet = $("#modal .sheet"), d = document.createElement("div");
-    (_a2 = $("#bigview")) == null ? void 0 : _a2.remove();
+    (_a = $("#bigview")) == null ? void 0 : _a.remove();
     d.id = "bigview";
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-modal", "true");
@@ -1707,8 +1707,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     requestAnimationFrame(draw);
   }, morph2 = function(a, b) {
     const A = [...a.childNodes], B = [...b.childNodes], key = (n) => {
-      var _a2, _b2;
-      return n.nodeType === 1 ? n.tagName + "#" + (n.id || ((_a2 = n.dataset) == null ? void 0 : _a2.mi) || ((_b2 = n.dataset) == null ? void 0 : _b2.sedit) || "") : n.nodeType;
+      var _a, _b;
+      return n.nodeType === 1 ? n.tagName + "#" + (n.id || ((_a = n.dataset) == null ? void 0 : _a.mi) || ((_b = n.dataset) == null ? void 0 : _b.sedit) || "") : n.nodeType;
     };
     B.forEach((n, i) => {
       const o = A[i];
@@ -1762,7 +1762,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     }
   }, settingsInner2 = function(html, fn, cls = "") {
-    var _a2, _b2;
+    var _a, _b;
     const sheet = settingsFrame();
     if (!sheet) {
       modal2(html, fn);
@@ -1783,22 +1783,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       fn && fn(e);
     };
-    const title = (_a2 = t.querySelector("h2,h3")) == null ? void 0 : _a2.textContent, same = was && ((_b2 = was.querySelector("h2,h3")) == null ? void 0 : _b2.textContent) === title;
+    const title = (_a = t.querySelector("h2,h3")) == null ? void 0 : _a.textContent, same = was && ((_b = was.querySelector("h2,h3")) == null ? void 0 : _b.textContent) === title;
     settingsFill2(box, t, !same);
     lastSettingsSection = "";
   }, settingsModal2 = function() {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+    var _a, _b, _c2, _d2, _e2, _f2, _g2, _h2;
     stopSettingSample2();
     const settingsOpen = [...document.querySelectorAll(".setsheet .setting-details[open]")].map((x) => x.querySelector("summary").textContent);
-    const oldSettingsScroll = ((_a2 = document.querySelector(".setsheet .sbody")) == null ? void 0 : _a2.scrollTop) || 0;
-    const previousFocus = document.activeElement, focusKey = ((_b2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _b2.deft) || ((_c2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _c2.def), focusValue = (_d2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _d2.v;
+    const oldSettingsScroll = ((_a = document.querySelector(".setsheet .sbody")) == null ? void 0 : _a.scrollTop) || 0;
+    const previousFocus = document.activeElement, focusKey = ((_b = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _b.deft) || ((_c2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _c2.def), focusValue = (_d2 = previousFocus == null ? void 0 : previousFocus.dataset) == null ? void 0 : _d2.v;
     const sectionKey = setTabK + (stuEdit || ""), frame = settingsFrame();
     const sectionChanged = !frame || sectionKey !== lastSettingsSection;
     lastSettingsSection = sectionKey;
     const d = META.defaults || {}, studs = META.students || [];
     const val = (k) => {
-      var _a3;
-      return (_a3 = d[k]) != null ? _a3 : DEF[k];
+      var _a2;
+      return (_a2 = d[k]) != null ? _a2 : DEF[k];
     };
     const NAV = [["stu", "\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9", "\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD", "people"], ["defaults", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD", "\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "gamepad"], ["files", "\u05D4\u05D0\u05D7\u05E1\u05D5\u05DF \u05E9\u05DC\u05D9", "\u05D0\u05D7\u05E1\u05D5\u05DF", "folder"], ["backup", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05E9\u05D7\u05D6\u05D5\u05E8", "\u05D2\u05D9\u05D1\u05D5\u05D9", "dl"], ["fb", "\u05E2\u05D6\u05E8\u05D4 \u05D5\u05D9\u05E6\u05D9\u05E8\u05EA \u05E7\u05E9\u05E8", "\u05E2\u05D6\u05E8\u05D4", "chat"], ["credits", "\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA \u05D5\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD", "\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA", "shield"]];
     const actRow = (attr, icon, title, sub) => `<button class="set-act" ${attr}>${ic(icon)}<span><b>${title}</b><small>${sub}</small></span></button>`;
@@ -1820,8 +1820,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const groups = studentGroups(), filtered = studs.filter((n) => !studentGroupFilter || stuInfo(n).groupId === studentGroupFilter);
       body = `<h3>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E9\u05DC\u05D9</h3><p class="slead">\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA, \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05D4\u05D4\u05E2\u05E8\u05D5\u05EA \u05E9\u05DC \u05DB\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3, \u05D1\u05DE\u05E7\u05D5\u05DD \u05D0\u05D7\u05D3.</p>${studs.length || groups.length ? `<div class="student-list-tools">${groups.length ? `<select class="inp" id="student-group-filter" aria-label="\u05E1\u05D9\u05E0\u05D5\u05DF \u05DC\u05E4\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4"><option value="">\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</option>${groups.map((g) => `<option value="${esc(g.id)}" ${studentGroupFilter === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select>` : ""}<button class="btn w" data-student-groups>${ic("people")}\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA</button></div>` : ""}
   <div class="sgrid">${filtered.map((n) => {
-        var _a3;
-        return `<button class="scard" data-sedit="${esc(n)}" title="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC ${esc(n)}"><span class="savw">${avatar2(n, "sav lg")}</span><b>${esc(n)}</b>${stuInfo(n).groupId ? `<small>${esc(((_a3 = groups.find((g) => g.id === stuInfo(n).groupId)) == null ? void 0 : _a3.name) || "")}</small>` : ""}</button>`;
+        var _a2;
+        return `<button class="scard" data-sedit="${esc(n)}" title="\u05D4\u05DE\u05E8\u05D7\u05D1 \u05E9\u05DC ${esc(n)}"><span class="savw">${avatar2(n, "sav lg")}</span><b>${esc(n)}</b>${stuInfo(n).groupId ? `<small>${esc(((_a2 = groups.find((g) => g.id === stuInfo(n).groupId)) == null ? void 0 : _a2.name) || "")}</small>` : ""}</button>`;
       }).join("")}<button class="scard add student-create" data-student-create><span class="sav lg plus bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</b></button></div><p class="snote stu-here">\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD, \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05D5\u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05DB\u05DC \u05DE\u05DB\u05E9\u05D9\u05E8 \u05E9\u05DE\u05EA\u05D7\u05D1\u05E8\u05D9\u05DD \u05D1\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD. <span id="sync-line" role="status">${syncLine()}</span></p>`;
     } else if (setTabK === "look") {
       const th = THEMES[val("theme")] || THEMES.fun, art = BGART[val("bgArt")], fs = [1, 1, 1.22, 1.5][val("size")] || 1.22, ff = val("font") === "noto" ? "'Noto Sans Hebrew',Arial" : "Rubik,Arial", wall = !!val("bgArt") || setBgMode === "wall";
@@ -1853,7 +1853,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     if (isDefaults && setTabK !== "defaults") body = `<button class="settings-back" data-stab="defaults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg><span>\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD</span></button>` + body;
     settingsPaint2(`<div class="setw"><nav class="snav" aria-label="\u05D0\u05D6\u05D5\u05E8\u05D9 \u05D4\u05D2\u05D3\u05E8\u05D5\u05EA"><h3>\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA</h3>${NAV.map(([k, l, short, icon]) => `<button class="${(isDefaults ? k === "defaults" : setTabK === k) ? "on" : ""}" data-stab="${k}" aria-current="${(isDefaults ? k === "defaults" : setTabK === k) ? "page" : "false"}" aria-label="${l}">${ic(icon)}<span class="nv-l">${l}</span><span class="nv-s" aria-hidden="true">${short}</span></button>`).join("")}</nav><div class="sbody">${body}</div></div>`, (e) => {
-      var _a3;
+      var _a2;
       if (e.target.closest(".setsheet [data-li]")) {
         closeM2();
         return login(true);
@@ -1889,7 +1889,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (e.target.closest("[data-xfer-save]")) return transferSave2();
       if (e.target.closest("[data-xfer-open]")) return transferOpen2();
       if (e.target.closest("[data-bkopen]")) return backupModal2();
-      const gen = (_a3 = e.target.closest("[data-general]")) == null ? void 0 : _a3.dataset.general;
+      const gen = (_a2 = e.target.closest("[data-general]")) == null ? void 0 : _a2.dataset.general;
       if (gen) {
         if (gen === "import") {
           if (needAccount2("\u05DC\u05D9\u05D9\u05D1\u05D0 \u05DC\u05D5\u05D7\u05D5\u05EA")) return;
@@ -1974,8 +1974,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       $(".setsheet .sbody").scrollTop = oldSettingsScroll;
       if (focusKey) (_f2 = [...document.querySelectorAll(".setsheet [data-def],.setsheet [data-deft]")].find((x) => (x.dataset.def || x.dataset.deft) === focusKey && x.dataset.v === focusValue)) == null ? void 0 : _f2.focus({ preventScroll: true });
     } else {
-      (_g = $(".setsheet .sbody h3")) == null ? void 0 : _g.setAttribute("tabindex", "-1");
-      (_h = $(".setsheet .sbody h3")) == null ? void 0 : _h.focus({ preventScroll: true });
+      (_g2 = $(".setsheet .sbody h3")) == null ? void 0 : _g2.setAttribute("tabindex", "-1");
+      (_h2 = $(".setsheet .sbody h3")) == null ? void 0 : _h2.focus({ preventScroll: true });
     }
     const addStu = () => {
       const v = ($("#stn").value || "").trim().slice(0, 30);
@@ -2009,8 +2009,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         delete META.studentBoards[o];
         if (aacScope === o) aacScope = v;
         META.shortcuts = (META.shortcuts || []).map((shortcut) => {
-          var _a3;
-          return ((_a3 = shortcut.target) == null ? void 0 : _a3.scope) === o ? __spreadProps(__spreadValues({}, shortcut), { target: __spreadProps(__spreadValues({}, shortcut.target), { scope: v }) }) : shortcut;
+          var _a2;
+          return ((_a2 = shortcut.target) == null ? void 0 : _a2.scope) === o ? __spreadProps(__spreadValues({}, shortcut), { target: __spreadProps(__spreadValues({}, shortcut.target), { scope: v }) }) : shortcut;
         });
       }
       metaPut2();
@@ -2044,8 +2044,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const record = workspaceRecord2(target) || {};
     return `<label class="fld workspace-notes"><span>\u05D4\u05E2\u05E8\u05D5\u05EA \u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</span><textarea class="inp" id="workspace-notes" rows="8" maxlength="12000" placeholder="\u05DC\u05DE\u05E9\u05DC: \u05DE\u05D4 \u05E2\u05D6\u05E8 \u05D1\u05DE\u05E4\u05D2\u05E9, \u05EA\u05D7\u05D5\u05DE\u05D9 \u05E2\u05E0\u05D9\u05D9\u05DF \u05D0\u05D5 \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05DC\u05E4\u05E2\u05DD \u05D4\u05D1\u05D0\u05D4">${esc(record.notes || "")}</textarea></label><p class="hint">\u05D1\u05DC\u05D9 \u05D0\u05D1\u05D7\u05E0\u05D5\u05EA, \u05EA\u05E8\u05D5\u05E4\u05D5\u05EA \u05D5\u05DE\u05D9\u05D3\u05E2 \u05E8\u05E4\u05D5\u05D0\u05D9.</p><p class="snote" id="workspace-note-status" role="status">\u05E0\u05E9\u05DE\u05E8 \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9\u05EA</p>`;
   }, workspaceResourcesHTML2 = function(target) {
-    var _a2;
-    const list = ((_a2 = workspaceRecord2(target)) == null ? void 0 : _a2.resources) || [];
+    var _a;
+    const list = ((_a = workspaceRecord2(target)) == null ? void 0 : _a.resources) || [];
     return `${list.length ? `<div class="workspace-resource-list">${list.map((r) => `<div class="workspace-resource"><span class="workspace-file-icon" aria-hidden="true">${ic(r.kind === "link" ? "link" : "copy")}</span><button data-workspace-resource="${esc(r.id)}"><b dir="auto">${esc(r.name)}</b><small>${r.kind === "link" ? "\u05E7\u05D9\u05E9\u05D5\u05E8" : fmtB(r.size || 0)}</small></button><button class="workspace-resource-remove" data-workspace-resource-remove="${esc(r.id)}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(r.name)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button></div>`).join("")}</div><button class="btn g workspace-add" data-workspace-resource-add>${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05D4</button>` : '<button class="workspace-empty" data-workspace-resource-add><span class="bigplus" aria-hidden="true"></span><b>\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D5\u05D1\u05E5 \u05D0\u05D5 \u05E7\u05D9\u05E9\u05D5\u05E8</b><small>\u05DE\u05E6\u05D2\u05D5\u05EA, \u05DE\u05E1\u05DE\u05DB\u05D9\u05DD \u05D5\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC \u05D4\u05DE\u05E4\u05D2\u05E9\u05D9\u05DD</small></button>'}`;
   }, bindWorkspaceNotes2 = function(target) {
     const input = $("#workspace-notes");
@@ -2192,14 +2192,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     workspacePatch2(target, { resources: [...record.resources || [], resource] });
     return true;
   }, workspaceResourceAction2 = function(e, target, back) {
-    var _a2, _b2;
+    var _a, _b;
     if (e.target.closest("[data-workspace-resource-add]")) {
       workspaceAddResource2(target, back);
       return true;
     }
     const open = e.target.closest("[data-workspace-resource]");
     if (open) {
-      const r = (_b2 = (_a2 = workspaceRecord2(target)) == null ? void 0 : _a2.resources) == null ? void 0 : _b2.find((r2) => r2.id === open.dataset.workspaceResource);
+      const r = (_b = (_a = workspaceRecord2(target)) == null ? void 0 : _a.resources) == null ? void 0 : _b.find((r2) => r2.id === open.dataset.workspaceResource);
       if (r) {
         if (r.kind === "link") {
           let address;
@@ -2219,12 +2219,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (remove3) {
       const id = remove3.dataset.workspaceResourceRemove;
       ask2("\u05DC\u05D4\u05E1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5 \u05D0\u05D5 \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D4\u05DE\u05E8\u05D7\u05D1 \u05D4\u05D6\u05D4?", "\u05D4\u05E1\u05E8\u05D4", () => {
-        var _a3;
+        var _a2;
         const record = workspaceRecord2(target);
         workspacePatch2(target, { resources: ((record == null ? void 0 : record.resources) || []).filter((r) => r.id !== id) });
         L.del("studentFiles", id);
         Private.del(id);
-        const removed = (_a3 = record == null ? void 0 : record.resources) == null ? void 0 : _a3.find((r) => r.id === id);
+        const removed = (_a2 = record == null ? void 0 : record.resources) == null ? void 0 : _a2.find((r) => r.id === id);
         if (removed && !removed.local && removed.kind === "file") cloudFree(removed.url);
         back();
       }, true);
@@ -2444,19 +2444,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, studentDelete2 = function(n) {
     const mine = [...logs.values()].filter((l) => l.student === n);
     modal2(`<h3>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA ${esc(n)}?</h3><p class="hint">\u05D4\u05E4\u05E8\u05D8\u05D9\u05DD, \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4, \u05D4\u05D4\u05E2\u05E8\u05D5\u05EA, \u05D4\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9 \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5.<br>\u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05DE\u05D7\u05D9\u05E7\u05D4.</p>${mine.length ? `<label class="tg big"><input type="checkbox" id="sdel-logs" checked><i></i><span>\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D2\u05DD \u05D0\u05EA \u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA<small>${mine.length === 1 ? "\u05E8\u05E9\u05D5\u05DE\u05D4 \u05D0\u05D7\u05EA" : mine.length + " \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA"} \u05DE\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</small></span></label>` : ""}<div class="row"><button class="btn r" data-sdel-go>\u05DE\u05D7\u05D9\u05E7\u05D4</button><button class="btn w" data-sdel-no>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
-      var _a2;
+      var _a;
       if (e.target.closest("[data-sdel-no]")) return settingsModal2();
       const go = e.target.closest("[data-sdel-go]");
       if (!go || go.disabled) return;
       go.disabled = true;
-      const all = (_a2 = $("#sdel-logs")) == null ? void 0 : _a2.checked, old = stuInfo(n), si = __spreadValues({}, META.sinfo || {});
+      const all = (_a = $("#sdel-logs")) == null ? void 0 : _a.checked, old = stuInfo(n), si = __spreadValues({}, META.sinfo || {});
       META.students = (META.students || []).filter((x) => x !== n);
       delete si[n];
       META.sinfo = si;
       if (META.studentBoards) delete META.studentBoards[n];
       META.shortcuts = (META.shortcuts || []).filter((x) => {
-        var _a3;
-        return ((_a3 = x.target) == null ? void 0 : _a3.scope) !== n;
+        var _a2;
+        return ((_a2 = x.target) == null ? void 0 : _a2.scope) !== n;
       });
       metaPut2();
       forgetWorkspaceResources2(old);
@@ -2578,10 +2578,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, contentLanguage2 = function(text) {
     return /[\u0590-\u05ff]/.test(text) ? "he" : /[\u0400-\u04ff]/.test(text) ? "ru" : /[a-z]/i.test(text) ? "en" : null;
   }, knownTranslation2 = function(text, language) {
-    var _a2;
+    var _a;
     const source = contentLanguage2(text);
     if (!source || source === language) return text;
-    return (source === "he" && language !== "he" ? (_a2 = AAC_TRANSLATIONS[text] || CATEGORY_TRANSLATIONS[text]) == null ? void 0 : _a2[language === "en" ? 0 : 1] : null) || TRC[language + "|" + text];
+    return (source === "he" && language !== "he" ? (_a = AAC_TRANSLATIONS[text] || CATEGORY_TRANSLATIONS[text]) == null ? void 0 : _a[language === "en" ? 0 : 1] : null) || TRC[language + "|" + text];
   }, translateContent2 = function(text, language) {
     text = String(text || "");
     if (!text.trim()) return Promise.resolve(text);
@@ -2750,12 +2750,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     document.querySelectorAll('#htabs [data-ht="prog"]').forEach((button) => button.hidden = true);
     requestAnimationFrame(refreshSelections2);
   }, navigateSite2 = function(section, options = {}) {
-    var _a2, _b2;
+    var _a, _b;
     if (KIOSK || EMBED) return;
     if (FORDECK && !options.deck) {
       FORDECK = false;
       deckNewWait = false;
-      (_a2 = $("#deckbar")) == null ? void 0 : _a2.remove();
+      (_a = $("#deckbar")) == null ? void 0 : _a.remove();
     }
     if (view === "editor" && E) persist2(E);
     const tab = options.tab || "home";
@@ -2767,7 +2767,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         commKind = options.kind || "";
         commCat = "";
         $("#cq").value = "";
-        (_b2 = $(".community-filter")) == null ? void 0 : _b2.classList.remove("has-filter");
+        (_b = $(".community-filter")) == null ? void 0 : _b.classList.remove("has-filter");
         document.querySelectorAll("[data-community-kind]").forEach((b) => {
           const on = b.dataset.communityKind === commKind;
           b.classList.toggle("on", on);
@@ -2823,11 +2823,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, replacedStarters2 = function(own) {
     const by = new Map(own.map((c) => [c.id, c])), used = /* @__PURE__ */ new Set([...(META.shortcuts || []).filter((x) => {
-      var _a2;
-      return (((_a2 = x.target) == null ? void 0 : _a2.scope) || "general") === "general";
+      var _a;
+      return (((_a = x.target) == null ? void 0 : _a.scope) || "general") === "general";
     }).map((x) => {
-      var _a2;
-      return (_a2 = x.target) == null ? void 0 : _a2.id;
+      var _a;
+      return (_a = x.target) == null ? void 0 : _a.id;
     }), ...own.flatMap((c) => c.items.map((i) => i.targetCategory))]), keep = /* @__PURE__ */ new Set();
     const down = (id) => {
       for (const c of own) if (c.parentId === id && !keep.has(c.id)) {
@@ -2844,7 +2844,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return new Set(own.filter((c) => !keep.has(c.id)).map((c) => c.id));
   }, mergeGeneral2 = function(board3) {
-    var _a2;
+    var _a;
     const own = (board3 == null ? void 0 : board3.categories) || AAC_DEFAULTS, gone = replacedStarters2(own), off = new Set((board3 == null ? void 0 : board3.readyOff) || []), mine = /* @__PURE__ */ new Map(), list = [];
     for (const c of own) {
       if (gone.has(c.id)) continue;
@@ -2852,19 +2852,19 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       else list.push(c);
     }
     for (const c of READY_CATS) list.push(...mine.get(c.ready) || (off.has(c.ready) ? [] : [c]));
-    if (!((_a2 = board3 == null ? void 0 : board3.order) == null ? void 0 : _a2.length)) return list;
+    if (!((_a = board3 == null ? void 0 : board3.order) == null ? void 0 : _a.length)) return list;
     const at = new Map(board3.order.map((id, i) => [id, i]));
     return list.map((c, i) => [c, at.has(c.id) ? at.get(c.id) : 1e6 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   }, generalView2 = function() {
     const board3 = META.communicationBoard, key = JSON.stringify([(META.shortcuts || []).map((x) => {
-      var _a2;
-      return (_a2 = x.target) == null ? void 0 : _a2.id;
+      var _a;
+      return (_a = x.target) == null ? void 0 : _a.id;
     }), board3 == null ? void 0 : board3.readyOff, board3 == null ? void 0 : board3.order]), own = board3 == null ? void 0 : board3.categories;
     if (!generalCache || generalCache.own !== own || generalCache.key !== key) generalCache = { own, key, list: mergeGeneral2(board3) };
     return generalCache.list;
   }, packGeneral2 = function(board3, categories) {
-    var _a2;
-    const own = ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || AAC_DEFAULTS, gone = replacedStarters2(own), next = __spreadValues({}, board3);
+    var _a;
+    const own = ((_a = aacBoard2()) == null ? void 0 : _a.categories) || AAC_DEFAULTS, gone = replacedStarters2(own), next = __spreadValues({}, board3);
     next.categories = [...categories.filter((c) => !(c.id === "ready-" + c.ready && JSON.stringify(c) === JSON.stringify(READY_BY.get(c.ready)))), ...own.filter((c) => gone.has(c.id) && !categories.some((x) => x.id === c.id)).map(clone)];
     const have = new Set(categories.map((c) => c.ready));
     next.readyOff = READY_CATS.map((c) => c.ready).filter((id) => !have.has(id));
@@ -2873,8 +2873,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (mergeGeneral2(next).map((c) => c.id).join("|") !== ids.join("|")) next.order = ids;
     return next;
   }, boardData2 = function() {
-    var _a2;
-    return aacScope === "general" ? generalView2() : ((_a2 = aacBoard2()) == null ? void 0 : _a2.categories) || AAC_DEFAULTS;
+    var _a;
+    return aacScope === "general" ? generalView2() : ((_a = aacBoard2()) == null ? void 0 : _a.categories) || AAC_DEFAULTS;
   }, boardFromStart2 = function() {
     aacTopic = "all";
     aacFind = "";
@@ -2976,8 +2976,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     closeM2();
     openPortal2();
     requestAnimationFrame(() => {
-      var _a2;
-      return (_a2 = portal.querySelector('[data-shortcut="' + shortcut.id + '"]')) == null ? void 0 : _a2.focus();
+      var _a;
+      return (_a = portal.querySelector('[data-shortcut="' + shortcut.id + '"]')) == null ? void 0 : _a.focus();
     });
   }, boardCategoryPath2 = function(category, list) {
     const names = [category.text], seen = /* @__PURE__ */ new Set([category.id]);
@@ -2989,7 +2989,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return names.join(" \u203A ");
   }, shortcutForm2 = function(initial) {
-    var _a2;
+    var _a;
     const draft = clone(initial || { id: uid(), text: "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA", emoji: "\u{1F4AC}", img: "", target: { kind: "board" } });
     const existing = shortcutData2().some((x) => x.id === draft.id);
     const gamesList = [...new Map([...BUILT, ...games.values()].filter((g) => g.kind !== "template" || g.builtin).map((g) => [g.id, g])).values()];
@@ -2999,7 +2999,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       ["\u05D0\u05EA\u05E8\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD", [["url", "\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05D0\u05EA\u05E8"]]]
     ];
     for (const student of META.students || []) {
-      const personal = (_a2 = META.studentBoards) == null ? void 0 : _a2[student];
+      const personal = (_a = META.studentBoards) == null ? void 0 : _a[student];
       groups.splice(groups.length - 2, 0, ["\u05DC\u05D5\u05D7 \u05E9\u05DC " + student, [["student:" + encodeURIComponent(student), "\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"], ...((personal == null ? void 0 : personal.categories) || []).map((c) => ["category-scope:" + encodeURIComponent(student) + ":" + encodeURIComponent(c.id), boardCategoryPath2(c, personal.categories)])]]);
     }
     const options = groups.flatMap(([, items]) => items);
@@ -3038,7 +3038,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, true);
     });
     $("#shortcut-target").addEventListener("change", (e) => {
-      var _a3, _b2;
+      var _a2, _b;
       const previous = draft.target;
       draft.target = shortcutTarget2(e.target.value);
       $("#shortcut-url-field").hidden = draft.target.kind !== "url";
@@ -3046,7 +3046,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       let source = target.kind === "category" ? ((target.scope || "general") === "general" ? generalView2() : boardData2()).find((c) => c.id === target.id) : target.kind === "game" ? getG(target.id) : null;
       if (source) {
         draft.text = source.text || source.title || "";
-        draft.emoji = source.emoji || ((_b2 = (_a3 = source.items) == null ? void 0 : _a3.find((i) => i.emoji)) == null ? void 0 : _b2.emoji) || "\u{1F9E9}";
+        draft.emoji = source.emoji || ((_b = (_a2 = source.items) == null ? void 0 : _a2.find((i) => i.emoji)) == null ? void 0 : _b.emoji) || "\u{1F9E9}";
         draft.img = source.img || "";
         $("#shortcut-name").value = draft.text;
       } else if (target.kind === "board") {
@@ -3126,11 +3126,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const n = ADM.m.filter((x) => x.status === "pending").length;
     return `<button class="home-adm" data-enter="admin"><span class="home-adm-ic" aria-hidden="true">${siteIcon2("flag", true)}</span><span class="home-adm-t"><b>\u05E0\u05D9\u05D4\u05D5\u05DC</b><small>\u05D1\u05E7\u05E9\u05D5\u05EA \u05D5\u05D3\u05D9\u05D5\u05D5\u05D7\u05D9\u05DD</small></span><i class="home-adm-n" aria-label="\u05DE\u05DE\u05EA\u05D9\u05E0\u05D9\u05DD \u05DC\u05D0\u05D9\u05E9\u05D5\u05E8" ${n ? "" : "hidden"}>${n}</i><span class="home-adm-go" aria-hidden="true">${ic("back")}</span></button>`;
   }, aacTone2 = function(category, index) {
-    var _a2;
-    return aacScope === "general" && view !== "home" && ((_a2 = AAC_TOPICS.find((t) => t.id === topicOf2(category))) == null ? void 0 : _a2.tone) || AAC_TONES[index % AAC_TONES.length];
+    var _a;
+    return aacScope === "general" && view !== "home" && ((_a = AAC_TOPICS.find((t) => t.id === topicOf2(category))) == null ? void 0 : _a.tone) || AAC_TONES[index % AAC_TONES.length];
   }, categoryBanner2 = function(category, index) {
-    var _a2;
-    const gone = category.ready && category.img === ((_a2 = READY_BY.get(category.ready)) == null ? void 0 : _a2.img) && !category.items.some((i) => i.img === category.img);
+    var _a;
+    const gone = category.ready && category.img === ((_a = READY_BY.get(category.ready)) == null ? void 0 : _a.img) && !category.items.some((i) => i.img === category.img);
     const [bg, ink] = aacTone2(category, index), own = !gone && safeSrc(category.img) || category.emoji && category.emoji !== "\u{1F4AC}", items = category.items.filter((item) => (item.img || item.emoji) && !(own && (item.img ? item.img === category.img : item.emoji === category.emoji))).slice(0, own ? 3 : 4);
     const cells = own ? [category, ...items.slice(0, 3)] : items;
     return `<span class="category-banner-art ${cells.length > 1 ? "has-mosaic" : ""}" style="--banner-bg:${bg};--banner-ink:${ink}" aria-hidden="true">${cells.length > 1 ? `<span class="category-mosaic n${cells.length}">${cells.map((item, k) => `<i class="${own && k === 0 ? "is-main" : ""}">${boardVisual2(item)}</i>`).join("")}</span>` : `<span class="category-main-icon">${boardVisual2(cells[0] || category)}</span>`}</span><span class="category-banner-label"><b>${boardLabel2(category.text)}</b><span class="category-chevron" aria-hidden="true">${ic("back")}</span></span>`;
@@ -3175,12 +3175,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       composer.querySelector("[data-aac-type-clear]").hidden = !input.value;
     };
     const changed = (e) => {
-      var _a2, _b2;
+      var _a, _b;
       remember();
       if (e == null ? void 0 : e.isComposing) return;
-      const words = typingWords2(input.value.slice(0, (_a2 = input.selectionStart) != null ? _a2 : input.value.length)), previous = aacTypingCompleted.get(aacScope) || [];
+      const words = typingWords2(input.value.slice(0, (_a = input.selectionStart) != null ? _a : input.value.length)), previous = aacTypingCompleted.get(aacScope) || [];
       aacTypingCompleted.set(aacScope, words);
-      if (!aacTypingAuto || ((_b2 = e == null ? void 0 : e.inputType) == null ? void 0 : _b2.startsWith("delete"))) return;
+      if (!aacTypingAuto || ((_b = e == null ? void 0 : e.inputType) == null ? void 0 : _b.startsWith("delete"))) return;
       let same = 0;
       while (same < words.length && same < previous.length && words[same] === previous[same]) same++;
       const added = words.slice(same);
@@ -3200,10 +3200,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!n && !aacCategory) return '<section class="sent" id="aac-sent" hidden></section>';
     return `<section class="sent ${n ? "" : "is-empty"}" id="aac-sent" aria-label="\u05D4\u05DE\u05E9\u05E4\u05D8 \u05E9\u05D1\u05E0\u05D9\u05EA\u05DD"><button class="sent-btn sent-play" data-sent-play aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" title="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" ${n ? "" : "disabled"}>${ic("snd")}</button><ul class="sent-row">${n ? aacSent.map((w, i) => `<li class="sent-w" data-sent="${i}"><span class="sent-v">${boardVisual2(w)}</span><b>${boardLabel2(w.text)}</b><button class="sent-x" data-sent-x="${i}" aria-label="\u05D4\u05E1\u05E8\u05EA ${esc(w.text)}" title="\u05D4\u05E1\u05E8\u05D4">${ic("x")}</button></li>`).join("") : `<li class="sent-hint">${boardLabel2("\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD, \u05D5\u05D4\u05DD \u05E0\u05D0\u05E1\u05E4\u05D9\u05DD \u05DB\u05D0\u05DF \u05DC\u05DE\u05E9\u05E4\u05D8")}</li>`}</ul><button class="sent-btn sent-del" data-sent-clear aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" title="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05DE\u05E9\u05E4\u05D8" ${n ? "" : "disabled"}>${TRASH_IC}</button></section>`;
   }, sentDraw2 = function(end) {
-    var _a2;
+    var _a;
     const old = $("#aac-sent");
     if (!old) return;
-    const was = old.hidden, at = ((_a2 = old.querySelector(".sent-row")) == null ? void 0 : _a2.scrollLeft) || 0;
+    const was = old.hidden, at = ((_a = old.querySelector(".sent-row")) == null ? void 0 : _a.scrollLeft) || 0;
     old.outerHTML = sentHTML2();
     const now = $("#aac-sent"), row = now.querySelector(".sent-row");
     sentTop2();
@@ -3228,7 +3228,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     sentRun++;
     sentDraw2(true);
   }, sentClick2 = function(e) {
-    var _a2;
+    var _a;
     const x = e.target.closest("[data-sent-x]");
     if (x) {
       const i = +x.dataset.sentX;
@@ -3237,7 +3237,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aacSent.splice(i, 1);
       sentDraw2();
       const s = $("#aac-sent");
-      (_a2 = s.querySelectorAll(".sent-x")[Math.min(i, aacSent.length - 1)] || s.querySelector(".sent-play")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = s.querySelectorAll(".sent-x")[Math.min(i, aacSent.length - 1)] || s.querySelector(".sent-play")) == null ? void 0 : _a.focus({ preventScroll: true });
       return true;
     }
     if (e.target.closest("[data-sent-play]")) {
@@ -3263,10 +3263,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     return false;
   }, readTypedBoardText2 = function() {
-    var _a2, _b2;
-    const text = (((_a2 = $("#aac-typing")) == null ? void 0 : _a2.value) || aacTypingDrafts.get(aacScope) || "").trim();
+    var _a, _b;
+    const text = (((_a = $("#aac-typing")) == null ? void 0 : _a.value) || aacTypingDrafts.get(aacScope) || "").trim();
     if (!text) return;
-    if ((_b2 = aacBoard2()) == null ? void 0 : _b2.muted) toast2("\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05DE\u05D5\u05E9\u05EA\u05E7\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05D5\u05EA\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7.");
+    if ((_b = aacBoard2()) == null ? void 0 : _b.muted) toast2("\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05DE\u05D5\u05E9\u05EA\u05E7\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05D5\u05EA\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7.");
     speakBoard(text);
   }, openBoards2 = function() {
     aacSent = [];
@@ -3370,7 +3370,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     sfx2("tap");
     toast2("\u05F4" + board3.text + "\u05F4 \u05E0\u05D5\u05E1\u05E3 " + name, ["\u05E4\u05EA\u05D9\u05D7\u05D4", () => open(id)]);
   }, readyClick2 = function(e) {
-    var _a2, _b2;
+    var _a, _b;
     if (e.target.closest("[data-ready-back]")) {
       aacEditing = false;
       enterBoard2(aacReadyFrom);
@@ -3381,7 +3381,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aacReady = "";
       aacLast = "";
       renderReady2();
-      (_a2 = aac.querySelector('[data-ready="' + last + '"]')) == null ? void 0 : _a2.scrollIntoView({ block: "center" });
+      (_a = aac.querySelector('[data-ready="' + last + '"]')) == null ? void 0 : _a.scrollIntoView({ block: "center" });
       return true;
     }
     const jump = e.target.closest("[data-ready-jump]");
@@ -3392,7 +3392,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         $("#ready-list").innerHTML = readyListHTML2();
         refreshBoardLanguage();
       }
-      (_b2 = aac.querySelector('[data-ready-group="' + jump.dataset.readyJump + '"]')) == null ? void 0 : _b2.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "start" });
+      (_b = aac.querySelector('[data-ready-group="' + jump.dataset.readyJump + '"]')) == null ? void 0 : _b.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "start" });
       return true;
     }
     const tile = e.target.closest("[data-ready]");
@@ -3421,7 +3421,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const row = (attr, icon, label, cls = "") => `<button type="button" class="aac-menu-row ${cls}" ${attr}>${ic(icon)}<b>${label}</b></button>`, original = general && category && READY_BY.has(category.ready) && category.id === "ready-" + category.ready && !READY_CATS.includes(category);
     return (category ? row("data-aac-pin", "home", "\u05E7\u05D9\u05E6\u05D5\u05E8 \u05D3\u05E8\u05DA \u05D1\u05D3\u05E3 \u05D4\u05D1\u05D9\u05EA") : "") + row("data-aac-community-share", "people", "\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4", "comm-only") + row("data-aac-import", "upload", "\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05DE\u05EA\u05D5\u05DB\u05E0\u05D4 \u05D0\u05D7\u05E8\u05EA") + (original ? row("data-aac-original", "rst", "\u05D4\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DE\u05E7\u05D5\u05E8\u05D9") : "") + (general && !category ? row("data-aac-backup", "rst", "\u05D2\u05D9\u05D1\u05D5\u05D9 \u05D5\u05D0\u05D9\u05E4\u05D5\u05E1") : "");
   }, renderBoard2 = function() {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g, _h;
+    var _a, _b, _c2, _d2, _e2, _f2, _g2, _h2;
     if (aacStep === "ready") return renderReady2();
     if (aacStep !== "board") return renderBoardPicker2();
     if (aacScope !== "general" && !(META.students || []).includes(aacScope)) {
@@ -3430,7 +3430,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     aac.classList.toggle("aac-editing", aacEditing);
     upgradeBoardDefaults2();
-    if ((((_a2 = aacBoard2()) == null ? void 0 : _a2.language) || "he") !== SLANG) {
+    if ((((_a = aacBoard2()) == null ? void 0 : _a.language) || "he") !== SLANG) {
       writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { language: SLANG }), false);
     }
     aacSpeechSequence++;
@@ -3441,7 +3441,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     aac.classList.toggle("aac-in-category", !!category);
     const boardTitle = aacScope === "general" ? "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9" : "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + aacScope;
     aac.innerHTML = `<div class="wrap surface-wrap">
- <div class="aac-board-toolbar"><nav class="aac-board-context">${category ? `<button class="settings-back" data-aac-back aria-label="${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_b2 = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _b2.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : general ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}">${ic("back")}<span>\u05D7\u05D6\u05E8\u05D4</span></button>` : `<button class="settings-back" data-aac-scope-back aria-label="${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}">${ic("back")}<span>${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "<i>\u05DC\u05D5\u05D7\u05D5\u05EA </i>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}</span></button>`}<h1 class="aac-bar-title" tabindex="-1">${category ? boardLabel2(category.text) : esc(boardTitle)}</h1></nav><div class="aac-board-actions">
+ <div class="aac-board-toolbar"><nav class="aac-board-context">${category ? `<button class="settings-back" data-aac-back aria-label="${category.parentId ? "\u05D7\u05D6\u05E8\u05D4 \u05DC" + esc(((_b = categories.find((c) => c.id === category.parentId)) == null ? void 0 : _b.text) || "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4") : general ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA"}">${ic("back")}<span>\u05D7\u05D6\u05E8\u05D4</span></button>` : `<button class="settings-back" data-aac-scope-back aria-label="${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}">${ic("back")}<span>${general ? "\u05DB\u05DC \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA" : "<i>\u05DC\u05D5\u05D7\u05D5\u05EA </i>\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD"}</span></button>`}<h1 class="aac-bar-title" tabindex="-1">${category ? boardLabel2(category.text) : esc(boardTitle)}</h1></nav><div class="aac-board-actions">
  ${category || aacEditing ? "" : `<button class="aac-tool ${aacWriting ? "is-active" : ""}" data-aac-write aria-expanded="${aacWriting}" aria-label="\u05DB\u05EA\u05D9\u05D1\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4" title="\u05DB\u05EA\u05D9\u05D1\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4">${KBD_IC}<span>\u05DB\u05EA\u05D9\u05D1\u05EA \u05DE\u05E9\u05E4\u05D8</span></button>`}
  ${aacEditing ? `<button class="aac-tool is-active" data-aac-edit aria-label="\u05E1\u05D9\u05D5\u05DD \u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7">${ic("chk")}<span>\u05E1\u05D9\u05D5\u05DD</span></button>` : ""}
  <details class="aac-menu"><summary aria-label="\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA \u05D4\u05DC\u05D5\u05D7: \u05E2\u05E8\u05D9\u05DB\u05D4, \u05E9\u05E4\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4${((_c2 = aacBoard2()) == null ? void 0 : _c2.muted) ? " (\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05DB\u05D1\u05D5\u05D9\u05D4)" : ""}" title="\u05E2\u05E8\u05D9\u05DB\u05D4, \u05E9\u05E4\u05D4 \u05D5\u05D4\u05E7\u05E8\u05D0\u05D4">${((_d2 = aacBoard2()) == null ? void 0 : _d2.muted) ? ic("mute") : '<svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h7M18 7.5h2M4 16.5h2M13 16.5h7M14.5 7.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9.5 16.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>'}<span>\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA</span>${ic("dn")}</summary><div class="aac-menu-box">
@@ -3455,7 +3455,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${aacEditing ? "" : `<button class="aac-tool is-bare" data-aac-fullscreen aria-label="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}" title="${aacPresenting ? "\u05D4\u05E7\u05D8\u05E0\u05EA \u05D4\u05DC\u05D5\u05D7" : "\u05D4\u05E6\u05D2\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D1\u05DE\u05E1\u05DA \u05DE\u05DC\u05D0"}">${ic(aacPresenting ? "shrink" : "full")}</button>`}${aacPresenting ? HPILL() : ""}</div></div>
  ${aacEditing && category ? '<p class="hint aac-edit-hint">\u05DC\u05D7\u05D9\u05E6\u05D4 \u05DE\u05E9\u05E0\u05D4 \u05DB\u05E8\u05D8\u05D9\u05E1, \u05D2\u05E8\u05D9\u05E8\u05D4 \u05DE\u05E9\u05E0\u05D4 \u05E1\u05D3\u05E8.</p>' : ""}${!category && aacWriting ? boardComposerHTML2() : ""}
 
- ${sentHTML2()}<div class="aac-spoken${sentOn() ? " sr" : ""}" role="status" aria-live="polite" lang="${LANGS[((_g = aacBoard2()) == null ? void 0 : _g.language) || "he"].v}" dir="${(((_h = aacBoard2()) == null ? void 0 : _h.language) || "he") === "he" ? "rtl" : "ltr"}">${esc(aacLast)}</div>
+ ${sentHTML2()}<div class="aac-spoken${sentOn() ? " sr" : ""}" role="status" aria-live="polite" lang="${LANGS[((_g2 = aacBoard2()) == null ? void 0 : _g2.language) || "he"].v}" dir="${(((_h2 = aacBoard2()) == null ? void 0 : _h2.language) || "he") === "he" ? "rtl" : "ltr"}">${esc(aacLast)}</div>
  ${category && categories.some((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)) ? `<div class="aac-grid aac-categories aac-child-categories">${categories.filter((c) => c.parentId === category.id && !category.items.some((item) => item.targetCategory === c.id)).map(aacCategoryTile2).join("")}</div>` : ""}${general && !category ? topicStripHTML2() + `<div id="aac-topic">${topicHTML2()}</div>` : ""}<div class="aac-grid ${category ? "aac-phrases" : "aac-categories"}" ${general && !category ? "hidden" : ""}>${(general && !category ? [] : category ? boardDisplayItems2(category) : categories.filter((c) => !c.parentId)).map((item, index) => item.blank ? '<div class="aac-empty-cell" aria-hidden="true"></div>' : `<div class="aac-tile-wrap"><button class="aac-tile" aria-label="${esc((aacEditing && category ? "\u05E2\u05E8\u05D9\u05DB\u05EA " : "") + item.text)}" ${category ? `data-phrase="${esc(item.id)}"` : `data-aac-category="${esc(item.id)}"`}>${category ? boardVisual2(item) + `<b>${boardLabel2(item.text)}</b>` : categoryBanner2(item, index)}</button>${aacEditing ? `<button class="aac-drag" data-aac-drag="${esc(item.id)}" aria-label="\u05E1\u05D9\u05D3\u05D5\u05E8 ${esc(item.text)}. \u05D4\u05E9\u05EA\u05DE\u05E9\u05D5 \u05D1\u05D7\u05E6\u05D9\u05DD \u05D1\u05DE\u05E7\u05DC\u05D3\u05EA \u05D0\u05D5 \u05D2\u05E8\u05E8\u05D5." title="\u05D2\u05E8\u05D9\u05E8\u05D4 \u05DC\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D4\u05E1\u05D3\u05E8"><svg viewBox="0 0 16 24" aria-hidden="true">${[5, 12, 19].map((y) => `<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join("")}</svg></button>` : ""}${aacEditing && !category ? `<button class="aac-category-edit" data-aac-category-edit="${esc(item.id)}" aria-label="\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 ${esc(item.text)}">${ic("edit")}</button>` : ""}</div>`).join("")}</div>
  ${aacEditing ? `<div class="aac-add-bar"><button class="btn g aac-add" data-aac-add>${ic("plus")}${category ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05E8\u05D8\u05D9\u05E1" : general ? "\u05D4\u05D5\u05E1\u05E4\u05EA \u05DC\u05D5\u05D7" : "\u05D4\u05D5\u05E1\u05E4\u05EA \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"}</button>${category ? `<button class="btn w aac-add-subcategory" data-aac-add-subcategory>${ic("plus")}${general ? "\u05DC\u05D5\u05D7 \u05E4\u05E0\u05D9\u05DE\u05D9" : "\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 \u05E4\u05E0\u05D9\u05DE\u05D9\u05EA"}</button>` : general ? "" : `<button class="btn w" data-aac-ready>${ic("plus")}\u05DE\u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05DB\u05E0\u05D9\u05DD</button>`}</div>` : ""}
  ${(category == null ? void 0 : category.ready) === "emergency" && !aacEditing ? '<p class="aac-urgent">\u05D1\u05D7\u05D9\u05E8\u05D5\u05DD \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DC\u05DE\u05D1\u05D5\u05D2\u05E8 \u05D5\u05DE\u05EA\u05E7\u05E9\u05E8\u05D9\u05DD 101.</p>' : ""}${category && !category.items.length && !categories.some((c) => c.parentId === category.id) ? `<p class="hint">\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4 \u05E8\u05D9\u05E7\u05D4. \u05D1\u05D7\u05E8\u05D5 \u05F4\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05DC\u05D5\u05D7\u05F4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD.</p>` : ""}
@@ -3487,9 +3487,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, wideTopic2 = function() {
     return aacTopic === "find" || aacTopic === "all";
   }, topicStripHTML2 = function() {
-    var _a2;
+    var _a;
     const list = shownTopics2();
-    if (!wideTopic2() && !list.some((t) => t.id === aacTopic)) aacTopic = ((_a2 = list[0]) == null ? void 0 : _a2.id) || AAC_TOPICS[0].id;
+    if (!wideTopic2() && !list.some((t) => t.id === aacTopic)) aacTopic = ((_a = list[0]) == null ? void 0 : _a.id) || AAC_TOPICS[0].id;
     const tab = (id, c, pic, text) => `<button class="tcat topic ${aacTopic === id ? "on" : ""}" data-topic="${esc(id)}" aria-pressed="${aacTopic === id}" style="--c:${c}"><i aria-hidden="true">${pic}</i><b>${boardLabel2(text)}</b></button>`;
     return `<div class="topic-strip">${tab("find", "#4b6b80", ic("search"), "\u05D7\u05D9\u05E4\u05D5\u05E9")}<div class="topic-roll"><button class="tca tca-r" data-topic-move="1" aria-label="\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05E7\u05D5\u05D3\u05DE\u05D9\u05DD" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><nav class="topics" aria-label="\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD">${tab("all", "#1899d6", '<svg class="i" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>', "\u05D4\u05DB\u05D5\u05DC")}${list.map((t) => tab(t.id, t.tone[1], t.img ? `<img src="${esc(t.img)}" alt="" draggable="false">` : t.emoji, t.text)).join("")}</nav><button class="tca tca-l" data-topic-move="-1" aria-label="\u05E2\u05D5\u05D3 \u05E0\u05D5\u05E9\u05D0\u05D9\u05DD" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>`;
   }, topicHTML2 = function() {
@@ -3604,7 +3604,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     strip.addEventListener("pointerup", end);
     strip.addEventListener("pointercancel", end);
   }, topicClick2 = function(e) {
-    var _a2;
+    var _a;
     const move = e.target.closest("[data-topic-move]");
     if (move) {
       const strip = aac.querySelector(".topics");
@@ -3651,7 +3651,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         aacForm2(findIn, findCard);
         return true;
       }
-      const item = (_a2 = boardData2().find((c) => c.id === findIn)) == null ? void 0 : _a2.items.find((i) => i.id === findCard);
+      const item = (_a = boardData2().find((c) => c.id === findIn)) == null ? void 0 : _a.items.find((i) => i.id === findCard);
       if (item) {
         aacLast = item.text;
         aac.querySelector(".aac-spoken").textContent = item.text;
@@ -3666,13 +3666,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const source = generalView2().find((c) => c.id === id);
     if (!source) return;
     const has = (n) => {
-      var _a2, _b2;
-      return (((_b2 = (_a2 = META.studentBoards) == null ? void 0 : _a2[n]) == null ? void 0 : _b2.categories) || []).some((c) => c.from === source.id || source.ready && c.ready === source.ready);
+      var _a, _b;
+      return (((_b = (_a = META.studentBoards) == null ? void 0 : _a[n]) == null ? void 0 : _b.categories) || []).some((c) => c.from === source.id || source.ready && c.ready === source.ready);
     };
     const draw = () => {
       const names = META.students || [];
       modal2(`<h3>\u05DC\u05D0\u05D9\u05D6\u05D4 \u05EA\u05DC\u05DE\u05D9\u05D3 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3?</h3><p class="hint">\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3 \u05DE\u05E7\u05D1\u05DC \u05E2\u05D5\u05EA\u05E7 \u05DE\u05E9\u05DC\u05D5 \u05E9\u05DC \u05F4${esc(source.text)}\u05F4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05D5\u05EA\u05D5 \u05D1\u05DC\u05D9 \u05DC\u05E9\u05E0\u05D5\u05EA \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9.</p>${names.length ? `<div class="ready-to">${names.map((n, i) => `<button class="btn w" data-give="${i}" ${has(n) ? "disabled" : ""}>${avatar2(n, "sav")}<span>${esc(n)}</span>${has(n) ? "<small>" + ic("chk") + "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05DC\u05D5\u05D7</small>" : ""}</button>`).join("")}</div>` : '<p class="hint">\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4.</p>'}<div class="row"><button class="btn ${names.length ? "w" : "g"}" data-give-students>${ic("plus")}\u05D4\u05D5\u05E1\u05E4\u05EA \u05EA\u05DC\u05DE\u05D9\u05D3</button></div>`, (e) => {
-        var _a2;
+        var _a;
         if (e.target.closest("[data-give-students]")) {
           setTabK = "stu";
           stuEdit = null;
@@ -3706,7 +3706,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           if (copy.layout) copy.layout = copy.layout.map((x) => cards.get(x) || null);
           return copy;
         });
-        const board3 = ((_a2 = META.studentBoards) == null ? void 0 : _a2[name]) || { version: 1, defaultsVersion: 3, language: SLANG, categories: [] };
+        const board3 = ((_a = META.studentBoards) == null ? void 0 : _a[name]) || { version: 1, defaultsVersion: 3, language: SLANG, categories: [] };
         META.studentBoards = __spreadProps(__spreadValues({}, META.studentBoards || {}), { [name]: __spreadProps(__spreadValues({}, board3), { categories: [...board3.categories || [], ...copies] }) });
         metaPut2();
         sfx2("tap");
@@ -3806,7 +3806,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  <button class="aac-media-pick" data-aac-media>${boardVisual2(draft)}<span>${draft.img || draft.emoji && (existing || draft.emoji !== "\u{1F4AC}") ? "\u05D4\u05D7\u05DC\u05E4\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4" : "\u05D1\u05D7\u05D9\u05E8\u05EA \u05EA\u05DE\u05D5\u05E0\u05D4"}</span></button>
  ${withTopic ? `<label class="fld"><span>\u05E0\u05D5\u05E9\u05D0</span><select class="inp" id="aac-topic-pick">${[...AAC_TOPICS.map((t) => t.id), "mine"].map((t) => `<option value="${esc(t)}" ${t === topicNow ? "selected" : ""}>${t === "mine" ? "\u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05E9\u05DC\u05D9" : esc(t)}</option>`).join("")}</select></label>` : ""}${isCategory ? `<label class="fld"><span>${withTopic ? "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05EA\u05D5\u05DA" : "\u05E0\u05DE\u05E6\u05D0\u05EA \u05D1\u05EA\u05D5\u05DA"}</span><select class="inp" id="aac-parent"><option value="">${withTopic ? "\u05D9\u05E9\u05E8 \u05D1\u05E0\u05D5\u05E9\u05D0" : "\u05D4\u05DE\u05E1\u05DA \u05D4\u05E8\u05D0\u05E9\u05D9 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7"}</option>${categories.filter((c) => !excludedParents.has(c.id)).map((c) => `<option value="${esc(c.id)}" ${draft.parentId === c.id ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>` : !existing ? "" : `<label class="fld"><span>${aacScope === "general" ? "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05DC\u05D5\u05D7" : "\u05E0\u05DE\u05E6\u05D0 \u05D1\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"}</span><select class="inp" id="aac-destination">${categories.map((c) => `<option value="${esc(c.id)}" ${c.id === categoryId ? "selected" : ""}>${esc(c.text)}</option>`).join("")}</select></label>`}
  <div class="row aac-form-footer"><button class="btn g" data-aac-save>\u05E9\u05DE\u05D9\u05E8\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button>${existing ? '<button class="btn w" data-aac-remove style="color:var(--r)">' + (withTopic && draft.ready ? "\u05D4\u05E1\u05E8\u05D4" : "\u05DE\u05D7\u05D9\u05E7\u05D4") + "</button>" : ""}</div>`, (e) => {
-      var _a2;
+      var _a;
       const field = $("#aac-label");
       draft.text = field.value.trim();
       if (isCategory) draft.parentId = $("#aac-parent").value;
@@ -3824,7 +3824,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           return toast2("\u05DB\u05EA\u05D1\u05D5 \u05DE\u05D9\u05DC\u05D4 \u05D0\u05D5 \u05DE\u05E9\u05E4\u05D8 \u05E7\u05E6\u05E8");
         }
         if (existing && draft.text !== existing.text) draft.speech = "";
-        const destination = ((_a2 = $("#aac-destination")) == null ? void 0 : _a2.value) || categoryId;
+        const destination = ((_a = $("#aac-destination")) == null ? void 0 : _a.value) || categoryId;
         saveBoard2((list) => {
           if (isCategory) {
             const i = list.findIndex((c) => c.id === itemId);
@@ -3843,9 +3843,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         });
         closeM2();
         if (!existing) setTimeout(() => {
-          var _a3;
+          var _a2;
           const id = CSS.escape(draft.id);
-          (_a3 = aac.querySelector(`[data-aac-category="${id}"],[data-phrase="${id}"]`)) == null ? void 0 : _a3.scrollIntoView({ block: "center", behavior: "smooth" });
+          (_a2 = aac.querySelector(`[data-aac-category="${id}"],[data-phrase="${id}"]`)) == null ? void 0 : _a2.scrollIntoView({ block: "center", behavior: "smooth" });
         }, 280);
         return;
       }
@@ -3853,12 +3853,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return ask2(isCategory ? withTopic && draft.ready ? "\u05DC\u05D4\u05E1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7? \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D7\u05D6\u05D9\u05E8 \u05D0\u05D5\u05EA\u05D5 \u05D0\u05D7\u05E8 \u05DB\u05DA, \u05D1\u05DE\u05E6\u05D1 \u05E2\u05E8\u05D9\u05DB\u05D4." : withTopic ? "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05DC\u05D5\u05D7 \u05D5\u05DB\u05DC \u05DE\u05D4 \u05E9\u05D1\u05EA\u05D5\u05DB\u05D5?" : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4, \u05EA\u05EA\u05D9\u05BE\u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA \u05D5\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05E9\u05D1\u05EA\u05D5\u05DB\u05D4?" : "\u05DC\u05DE\u05D7\u05D5\u05E7 \u05D0\u05EA \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1?", isCategory && withTopic && draft.ready ? "\u05D4\u05E1\u05E8\u05D4" : "\u05DE\u05D7\u05D9\u05E7\u05D4", () => {
           const removed = isCategory ? aacDescendants2(itemId) : null;
           saveBoard2((list) => {
-            var _a3;
+            var _a2;
             if (isCategory) {
               for (let i2 = list.length - 1; i2 >= 0; i2--) if (removed.has(list[i2].id)) list.splice(i2, 1);
               return;
             }
-            const items = (_a3 = list.find((c) => c.id === categoryId)) == null ? void 0 : _a3.items;
+            const items = (_a2 = list.find((c) => c.id === categoryId)) == null ? void 0 : _a2.items;
             if (!items) return;
             const i = items.findIndex((x) => x.id === itemId);
             if (i >= 0) items.splice(i, 1);
@@ -3894,7 +3894,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const scope = aacScope;
     let draft = null;
     modal2(`<h3>\u05D9\u05D9\u05D1\u05D5\u05D0 \u05DC\u05D5\u05D7 \u05E7\u05D9\u05D9\u05DD</h3><p class="hint">\u05DE\u05D5\u05E1\u05D9\u05E4\u05D9\u05DD \u05DC\u05D5\u05D7\u05D5\u05EA \u05DC\u05DC\u05D5\u05D7 ${scope === "general" ? "\u05D4\u05DB\u05DC\u05DC\u05D9" : "\u05E9\u05DC " + esc(scope)}. \u05D4\u05DC\u05D5\u05D7\u05D5\u05EA \u05D4\u05E7\u05D9\u05D9\u05DE\u05D9\u05DD \u05E0\u05E9\u05D0\u05E8\u05D9\u05DD.</p>${filePick("board-import-file", ".ce,.c4v,.zip,.obf,.obz,.json", "\u05D1\u05D7\u05D9\u05E8\u05EA \u05E7\u05D5\u05D1\u05E5 \u05DC\u05D5\u05D7")}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D9\u05D9\u05D1\u05D5\u05D0 \u05D4\u05DC\u05D5\u05D7" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>\u05DE\u05D0\u05D9\u05DC\u05D5 \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D5\u05EA \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D9\u05D9\u05D1\u05D0?</summary><p class="hint">\u05E7\u05D5\u05D1\u05E6\u05D9 OBF/OBZ, \u05DC\u05DE\u05E9\u05DC \u05DE\u05BECoughDrop, Cboard, Board Builder, Sensory Boards, PiCom \u05D5\u05BESayBoard. TouchChat: \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05D0\u05EA \u05E7\u05D5\u05D1\u05E5 \u05D4\u05D2\u05D9\u05D1\u05D5\u05D9 (\u200E.ce, \u05D2\u05DD \u05DE\u05D2\u05E8\u05E1\u05D0\u05D5\u05EA \u05D9\u05E9\u05E0\u05D5\u05EA) \u05E9\u05DE\u05D9\u05D9\u05E6\u05D0\u05D9\u05DD \u05DE\u05BETouchChat \u05D0\u05D5 \u05DE\u05BEChatEditor. \u05D4\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05EA\u05D0\u05D9\u05DE\u05D5\u05EA \u05DC\u05E4\u05D9 \u05D4\u05DE\u05D9\u05DC\u05D4 \u05DE\u05DE\u05D0\u05D2\u05E8 \u05D4\u05E1\u05DE\u05DC\u05D9\u05DD \u05D4\u05D7\u05D5\u05E4\u05E9\u05D9 ARASAAC (Gobierno de Arag\xF3n, \u05E8\u05D9\u05E9\u05D9\u05D5\u05DF CC BY-NC-SA). Grid \u05D5\u05BEProloquo2Go \u05E2\u05D3\u05D9\u05D9\u05DF \u05D3\u05D5\u05E8\u05E9\u05D9\u05DD \u05D4\u05DE\u05E8\u05D4 \u05E0\u05E4\u05E8\u05D3\u05EA.</p><p class="hint">\u05DE\u05D9\u05DC\u05D9\u05DD, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05DE\u05E7\u05D5\u05DE\u05D9\u05D5\u05EA \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD \u05D1\u05D9\u05DF \u05DC\u05D5\u05D7\u05D5\u05EA \u05DE\u05D5\u05E2\u05D1\u05E8\u05D9\u05DD. \u05D4\u05E7\u05DC\u05D8\u05D5\u05EA \u05E7\u05D5\u05DC \u05D5\u05E4\u05E2\u05D5\u05DC\u05D5\u05EA \u05DE\u05D9\u05D5\u05D7\u05D3\u05D5\u05EA \u05D0\u05D9\u05E0\u05DF \u05DE\u05D5\u05E2\u05D1\u05E8\u05D5\u05EA; \u05D4\u05E2\u05D9\u05E6\u05D5\u05D1 \u05E2\u05E9\u05D5\u05D9 \u05DC\u05D4\u05E9\u05EA\u05E0\u05D5\u05EA.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DC\u05D5\u05D7</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
-      var _a2;
+      var _a;
       const button = e.target.closest("[data-board-import-save]");
       if (!button || !draft || button.disabled) return;
       const owner = $("#modal .sheet");
@@ -3979,7 +3979,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         saveBoard2((list) => list.push(...categories), { prefetch: false });
         {
           const saved = boardData2().filter((c) => ids.has(c.id)), got = saved.reduce((n, c) => n + c.items.length, 0);
-          if (saved.length !== categories.length || got !== expected || !((_a2 = saved[0]) == null ? void 0 : _a2.items.length)) {
+          if (saved.length !== categories.length || got !== expected || !((_a = saved[0]) == null ? void 0 : _a.items.length)) {
             status.textContent = "\u05D4\u05DC\u05D5\u05D7 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05DC\u05D5\u05D0\u05D5 (" + got + " \u05DE\u05EA\u05D5\u05DA " + expected + " \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD). \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1 \u05D0\u05D5 \u05E9\u05DC\u05D7\u05D5 \u05DC\u05D9 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5.";
             input2.disabled = false;
             button.disabled = false;
@@ -4020,11 +4020,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
   }, updateBoardDragTarget2 = function() {
-    var _a2, _b2;
+    var _a, _b;
     if (!aacDrag) return;
-    const hit = (_a2 = document.elementFromPoint(aacDrag.pointerX, aacDrag.pointerY)) == null ? void 0 : _a2.closest(".aac-tile-wrap");
+    const hit = (_a = document.elementFromPoint(aacDrag.pointerX, aacDrag.pointerY)) == null ? void 0 : _a.closest(".aac-tile-wrap");
     aac.querySelectorAll(".aac-drop-target").forEach((n) => n.classList.remove("aac-drop-target"));
-    const own = (_b2 = aac.querySelector(".aac-dragging")) == null ? void 0 : _b2.parentElement;
+    const own = (_b = aac.querySelector(".aac-dragging")) == null ? void 0 : _b.parentElement;
     aacDrag.target = null;
     if (hit && hit.parentElement === own) {
       hit.classList.add("aac-drop-target");
@@ -4038,7 +4038,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     aacDrag.frame = requestAnimationFrame(scrollBoardDrag2);
   }, reorderBoardItem2 = function(id, index) {
-    var _a2;
+    var _a;
     saveBoard2((list) => {
       const movedCategory = list.find((c) => c.id === id);
       if (movedCategory) {
@@ -4064,7 +4064,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const [item] = items.splice(from, 1);
       items.splice(Math.max(0, Math.min(index, items.length)), 0, item);
     });
-    (_a2 = aac.querySelector('[data-aac-drag="' + CSS.escape(id) + '"]')) == null ? void 0 : _a2.focus({ preventScroll: true });
+    (_a = aac.querySelector('[data-aac-drag="' + CSS.escape(id) + '"]')) == null ? void 0 : _a.focus({ preventScroll: true });
   }, fitBoard2 = function() {
     const grid = [...aac.querySelectorAll(".aac-grid")].find((grid2) => grid2.children.length);
     if (!grid) return;
@@ -4101,14 +4101,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       g.style.setProperty("--aac-scale", aacScale);
     }
   }, offKeepOpen2 = function() {
-    var _a2;
+    var _a;
     clearTimeout(offT);
-    if (!offCan() || navigator.onLine === false || ((_a2 = navigator.connection) == null ? void 0 : _a2.saveData)) return;
+    if (!offCan() || navigator.onLine === false || ((_a = navigator.connection) == null ? void 0 : _a.saveData)) return;
     const id = aacCategory, scope = aacScope;
     offT = setTimeout(() => __async(null, null, function* () {
-      var _a3;
+      var _a2;
       const c = boardData2().find((x) => x.id === id), lang = SLANG;
-      if (!c || aacCategory !== id || aacScope !== scope || view !== "aac" || ((_a3 = aacBoard2()) == null ? void 0 : _a3.muted)) return;
+      if (!c || aacCategory !== id || aacScope !== scope || view !== "aac" || ((_a2 = aacBoard2()) == null ? void 0 : _a2.muted)) return;
       for (const t of new Set(cardWords(c))) {
         if (aacCategory !== id || view !== "aac") return;
         try {
@@ -4133,7 +4133,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     modal2(`<h3>\u05D4\u05D3\u05E4\u05E1\u05EA \u05DC\u05D5\u05D7</h3><div class="print-options board-print"><label>\u05DC\u05D5\u05D7 <select class="inp" id="bp-board">${groups.map(([n, l]) => n ? `<optgroup label="${esc(L2(n))}">${opts(l)}</optgroup>` : opts(l)).join("")}</select></label><div class="chips" role="group" aria-label="\u05D0\u05D9\u05DA \u05DC\u05D4\u05D3\u05E4\u05D9\u05E1"><button class="chip" data-bpm="page">\u05DC\u05D5\u05D7 \u05D1\u05D3\u05E3 \u05D0\u05D7\u05D3</button><button class="chip" data-bpm="cards">\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05DC\u05D2\u05D6\u05D9\u05E8\u05D4</button></div><div class="chips" id="bp-per" role="group" aria-label="\u05DB\u05DE\u05D4 \u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05D1\u05E9\u05D5\u05E8\u05D4">${[[2, "\u05D2\u05D3\u05D5\u05DC\u05D9\u05DD"], [3, "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9\u05D9\u05DD"], [4, "\u05E7\u05D8\u05E0\u05D9\u05DD"]].map(([v, l]) => `<button class="chip" data-bpp="${v}">${l}</button>`).join("")}</div></div>
  <div class="print-preview" aria-busy="true"><p class="print-loading" role="status">\u05DE\u05DB\u05D9\u05DF \u05EA\u05E6\u05D5\u05D2\u05D4\u2026</p><div class="print-paper"><iframe id="print-frame" title="\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05E9\u05DC \u05D4\u05D3\u05E3" sandbox="allow-same-origin allow-modals"></iframe></div></div>
  <div class="print-export board-print-go"><span class="print-note">\u05DC\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DB\u05E7\u05D5\u05D1\u05E5 PDF: \u05F4\u05D4\u05D3\u05E4\u05E1\u05D4\u05F4, \u05D5\u05D0\u05D6 \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD PDF \u05D1\u05DE\u05E7\u05D5\u05DD \u05DE\u05D3\u05E4\u05E1\u05EA.</span><button class="btn g" data-bpgo disabled>${PRINT_IC}\u05D4\u05D3\u05E4\u05E1\u05D4</button></div>`, (e) => {
-      var _a2;
+      var _a;
       const m = e.target.closest("[data-bpm]");
       if (m) {
         mode = m.dataset.bpm;
@@ -4145,7 +4145,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         return draw();
       }
       if (e.target.closest("[data-bpgo]")) {
-        const w = (_a2 = $("#print-frame")) == null ? void 0 : _a2.contentWindow;
+        const w = (_a = $("#print-frame")) == null ? void 0 : _a.contentWindow;
         if (w) {
           w.focus();
           w.print();
@@ -4233,11 +4233,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  .sym-credit{margin:2mm 0 0;font-size:2.6mm;color:#667;text-align:center}.sym-credit a{color:inherit}
  @media screen{body{padding:10mm}.pg+.pg{margin-top:12mm}}</style></head><body>${body}</body></html>`;
   }, exitBoardFullscreen2 = function() {
-    var _a2;
+    var _a;
     aacPresenting = false;
     aac.classList.remove("aac-presenting");
     document.body.style.overflow = "";
-    if (document.fullscreenElement) (_a2 = document.exitFullscreen) == null ? void 0 : _a2.call(document).catch(() => {
+    if (document.fullscreenElement) (_a = document.exitFullscreen) == null ? void 0 : _a.call(document).catch(() => {
     });
     fitBoard2();
   }, show2 = function(v) {
@@ -4268,13 +4268,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const gr = createGroup === null ? null : TGROUPS[createGroup];
     el.innerHTML = gr ? `<div class="create-path"><button class="back-cats" data-categories>\u2192 \u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA</button><h3>${gr.n}</h3></div><div class="tyg">${gr.k.filter((k) => T[k]).map((k) => `<button class="ty" aria-label="\u05D9\u05E6\u05D9\u05E8\u05EA \u05DE\u05E9\u05D7\u05E7: ${T[k].n}" data-new="${k}" style="--c:${T[k].c}"><div class="art">${ART[k]}</div><div class="tyt"><b>${T[k].n}</b><span>${T[k].d}</span></div></button>`).join("")}</div>` : `<div class="create-cats">${TGROUPS.map((g, i) => `<button class="create-cat" data-category="${i}" style="--cat:${["#1899d6", "#a560e8", "#e08600", "#46a302", "#e5454c", "#12a37f"][i % 6]};--cat-bg:${["#e4f5ff", "#f4ebff", "#fff3df", "#ebf8e1", "#ffebec", "#e0f7ef"][i % 6]}"><span class="cat-art">${uniqArt2(CATEGORY_ART[i % CATEGORY_ART.length])}</span><span class="cat-copy"><b>${g.n}</b><small>${CATEGORY_EXAMPLES[i]}</small></span></button>`).join("")}</div>`;
   }, renderGameTip2 = function() {
-    var _a2;
+    var _a;
     let host = $("#game-tip");
     if (!host) {
       host = document.createElement("aside");
       host.id = "game-tip";
       host.className = "wrap game-tip";
-      (_a2 = $("#home .hero3")) == null ? void 0 : _a2.after(host);
+      (_a = $("#home .hero3")) == null ? void 0 : _a.after(host);
     }
     const tip = GAME_TIPS[gameTipIndex];
     host.innerHTML = `<div class="game-tip-inner"><span class="game-tip-mark" aria-hidden="true">${ic("help")}</span><div aria-live="polite"><small>\u05D4\u05D9\u05D3\u05E2\u05EA?</small><b>${tip[0]}</b><p>${tip[1]}</p></div><button class="game-tip-next" aria-label="\u05D4\u05D8\u05D9\u05E4 \u05D4\u05D1\u05D0" title="\u05D4\u05D8\u05D9\u05E4 \u05D4\u05D1\u05D0">${ic("back")}</button></div>`;
@@ -4447,8 +4447,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     document.documentElement.classList.remove("wzopen");
     WZ = null;
   }, wizSync2 = function() {
-    var _a2;
-    if (WZ && WZ.step > 0 && !((_a2 = $("#wiz")) == null ? void 0 : _a2.hidden)) {
+    var _a;
+    if (WZ && WZ.step > 0 && !((_a = $("#wiz")) == null ? void 0 : _a.hidden)) {
       const k = wizSteps2()[WZ.step];
       if (k !== "type" && k !== "name") wizRender2(true);
     }
@@ -4528,7 +4528,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     wzFit2();
   }, wizRender2 = function(soft) {
-    var _a2;
+    var _a;
     const w = $("#wiz");
     if (!w || !WZ) return;
     const steps = wizSteps2(), k = steps[WZ.step];
@@ -4627,9 +4627,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     } else if (k === "game") {
       const N = E.items.filter(hasFace).length;
       body = `<h2 class="wz-h">\u05D0\u05D9\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D9\u05EA\u05E0\u05D4\u05DC?</h2><p class="wz-p">${esc(HOWTO[E.type] || T[E.type].d)} \u05DB\u05D0\u05DF \u05DE\u05EA\u05D0\u05D9\u05DE\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05E6\u05D1 \u05D5\u05D4\u05E7\u05D5\u05E9\u05D9.</p><div class="wz-gopts">${WZT[E.type].map((key) => {
-        var _a3;
+        var _a2;
         const [l, o] = WZC[key];
-        const cur = (_a3 = E[key]) != null ? _a3 : DEF[key];
+        const cur = (_a2 = E[key]) != null ? _a2 : DEF[key];
         const lim = WZL[key], lo = lim ? lim[0] : 0, hi = lim ? lim[1] === "N" ? Math.max(N, lo) : lim[1] : 0, needs = lim && lim[1] === "N";
         const known = o.some(([v]) => String(v) === String(cur));
         return `<div class="wz-gopt"><b>${l}<span class="wz-q" tabindex="0" role="note" data-tip="${esc(WZH[key] || "")}" aria-label="${esc(WZH[key] || "")}">?</span></b><div class="wz-chips">${o.map(([v, t]) => {
@@ -4649,7 +4649,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       foot = `<button class="btn g wz-next" data-wz="done">${FORDECK ? ic("plus") + "\u05E1\u05D9\u05D5\u05DD \u05D5\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : ic("play") + "\u05E1\u05D9\u05D5\u05DD, \u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D7\u05E7!"}</button><button class="btn w" data-wz="edit">\u05DC\u05E2\u05E8\u05D9\u05DB\u05D4 \u05DE\u05EA\u05E7\u05D3\u05DE\u05EA</button>`;
     }
     const back = WZ.step > 0 ? `<button class="btn w wz-back" data-wz="back">\u05D4\u05E7\u05D5\u05D3\u05DD</button>` : "";
-    const sc = ((_a2 = w.querySelector(".wz-body")) == null ? void 0 : _a2.scrollTop) || 0;
+    const sc = ((_a = w.querySelector(".wz-body")) == null ? void 0 : _a.scrollTop) || 0;
     {
       const html = `<div class="wz-card">${bar}<div class="wz-body ${soft ? "" : "wz-in"}" data-k="${k}">${body}</div>${k === "type" ? "" : `<div class="wz-foot">${back}<span class="wz-sp"></span>${foot}</div>`}</div>`;
       if (soft && w.querySelector('.wz-body[data-k="' + k + '"]')) morphHTML2(w, html);
@@ -4669,7 +4669,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       i && (i.focus(), i.select());
     }, 60);
   }, wizClick2 = function(e) {
-    var _a2;
+    var _a;
     const w = $("#wiz");
     wzDemoHide2();
     if (!WZ || !E && WZ.step > 0) return;
@@ -4690,7 +4690,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (y) {
         const d = y.dataset;
         if (d.wzup !== void 0 || d.wzdn !== void 0) {
-          const i = +((_a2 = d.wzup) != null ? _a2 : d.wzdn), its = E.items.filter(hasFace), j = its.indexOf(E.items[i]), o2 = its[d.wzup !== void 0 ? j - 1 : j + 1];
+          const i = +((_a = d.wzup) != null ? _a : d.wzdn), its = E.items.filter(hasFace), j = its.indexOf(E.items[i]), o2 = its[d.wzup !== void 0 ? j - 1 : j + 1];
           if (o2) {
             const a2 = E.items.indexOf(o2);
             [E.items[i], E.items[a2]] = [E.items[a2], E.items[i]];
@@ -4702,9 +4702,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         else if (d.wzqa !== void 0) {
           addItems2([{}]);
           setTimeout(() => {
-            var _a3;
+            var _a2;
             const l = [...document.querySelectorAll("#wiz .wz-qcard")].pop();
-            l && (l.scrollIntoView({ block: "center", behavior: "smooth" }), (_a3 = l.querySelector("input")) == null ? void 0 : _a3.focus());
+            l && (l.scrollIntoView({ block: "center", behavior: "smooth" }), (_a2 = l.querySelector("input")) == null ? void 0 : _a2.focus());
           }, 60);
         }
         change2();
@@ -5304,8 +5304,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const key = (l) => l.gid || "legacy:" + l.type + ":" + (l.title || "");
     const draw = () => {
       const rows = [...logs.values()], students = [...new Set(rows.map((l) => l.student || "\u05D0\u05D5\u05E8\u05D7"))], gameNames = new Map(rows.map((l) => {
-        var _a2;
-        return [key(l), l.title || ((_a2 = T[l.type]) == null ? void 0 : _a2.n) || "\u05DE\u05E9\u05D7\u05E7"];
+        var _a;
+        return [key(l), l.title || ((_a = T[l.type]) == null ? void 0 : _a.n) || "\u05DE\u05E9\u05D7\u05E7"];
       }));
       modal2(`<h3>\u05E0\u05D9\u05E7\u05D5\u05D9 \u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA</h3><p class="hint">\u05D1\u05D7\u05E8\u05D5 \u05D0\u05D9\u05DC\u05D5 \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA \u05DC\u05DE\u05D7\u05D5\u05E7. \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D5\u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05E0\u05E9\u05D0\u05E8\u05D9\u05DD.</p><div class="progress-clean-fields"><label class="fld"><span>\u05EA\u05DC\u05DE\u05D9\u05D3</span><select class="inp" id="clean-student"><option value="">\u05DB\u05DC \u05D4\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</option>${students.map((n) => `<option value="${esc(n)}" ${state.student === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><label class="fld"><span>\u05DE\u05E9\u05D7\u05E7</span><select class="inp" id="clean-game"><option value="">\u05DB\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</option>${[...gameNames].map(([id, name]) => `<option value="${esc(id)}" ${state.game === id ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label><label class="fld"><span>\u05DE\u05EA\u05D9</span><select class="inp" id="clean-when">${WHEN.map(([v, l]) => `<option value="${v}" ${state.when === v ? "selected" : ""}>${l}</option>`).join("")}</select></label><div class="progress-clean-dates" ${state.when === "pick" ? "" : "hidden"}><label class="fld"><span>\u05DE\u05EA\u05D0\u05E8\u05D9\u05DA</span><input class="inp" id="clean-from" type="date" value="${state.from}"></label><label class="fld"><span>\u05E2\u05D3 \u05EA\u05D0\u05E8\u05D9\u05DA</span><input class="inp" id="clean-to" type="date" value="${state.to}"></label></div></div><p id="clean-count" class="snote" role="status"></p><div class="row"><button class="btn r" data-clean-review>\u05D4\u05DE\u05E9\u05DA \u05DC\u05DE\u05D7\u05D9\u05E7\u05D4</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => {
         if (!e.target.closest("[data-clean-review]")) return;
@@ -5356,16 +5356,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     draw();
   }, enhanceFilter2 = function(sel) {
-    var _a2, _b2, _c2;
+    var _a, _b, _c2;
     sel.hidden = true;
     sel.dataset.enh = "1";
     const host = sel.parentElement;
-    (_a2 = host.querySelector(".filter-pick")) == null ? void 0 : _a2.remove();
+    (_a = host.querySelector(".filter-pick")) == null ? void 0 : _a.remove();
     host.classList.toggle("has-val", !!sel.value);
     const menu = document.createElement("details");
     menu.className = "filter-pick";
     const summary = document.createElement("summary");
-    summary.textContent = ((_b2 = sel.selectedOptions[0]) == null ? void 0 : _b2.textContent) || "\u05D4\u05DB\u05D5\u05DC";
+    summary.textContent = ((_b = sel.selectedOptions[0]) == null ? void 0 : _b.textContent) || "\u05D4\u05DB\u05D5\u05DC";
     summary.setAttribute("aria-label", (((_c2 = host.querySelector("span")) == null ? void 0 : _c2.textContent) || sel.getAttribute("aria-label") || "") + ": " + summary.textContent);
     menu.append(summary);
     const opts = document.createElement("div");
@@ -5377,10 +5377,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       b.setAttribute("aria-pressed", String(o.selected));
       b.setAttribute("aria-label", o.textContent);
       b.onclick = () => {
-        var _a3;
+        var _a2;
         sel.value = o.value;
         sel.dispatchEvent(new Event("change", { bubbles: true }));
-        (_a3 = host.querySelector("summary")) == null ? void 0 : _a3.focus();
+        (_a2 = host.querySelector("summary")) == null ? void 0 : _a2.focus();
       };
       target.append(b);
     };
@@ -5404,7 +5404,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       });
     });
     menu.addEventListener("keydown", (e) => {
-      var _a3;
+      var _a2;
       if (e.key === "Escape") {
         menu.open = false;
         summary.focus();
@@ -5413,7 +5413,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         e.preventDefault();
         menu.open = true;
         const bs = [...opts.querySelectorAll("summary,button")].filter((b) => b.getClientRects().length), i = bs.indexOf(document.activeElement), next = i < 0 ? e.key === "ArrowDown" ? 0 : bs.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length;
-        (_a3 = bs[next]) == null ? void 0 : _a3.focus();
+        (_a2 = bs[next]) == null ? void 0 : _a2.focus();
       }
     });
   }, numPick2 = function(o) {
@@ -5564,8 +5564,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${tpl ? `<button class="btn w" data-m="edit">${ic("edit")}\u05E2\u05E8\u05D9\u05DB\u05EA \u05D4\u05EA\u05D1\u05E0\u05D9\u05EA</button>` : ""}
  <button class="btn w" data-m="kiosk">${ic("upload")}\u05E9\u05DC\u05D9\u05D7\u05D4 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button><button class="btn w comm-only" data-m="comm">${ic("people")}${COMM.has(g.id) && COMM.get(g.id).uid === (AUTH && AUTH.uid) ? "\u05E2\u05D3\u05DB\u05D5\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4" : "\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4"}</button>${FREEPLAY(g.type) ? "" : `<button class="btn w" data-m="print">${PRINT_IC}\u05D4\u05D3\u05E4\u05E1\u05D4</button>`}<button class="btn w" data-m="dup">${ic("copy")}\u05E9\u05DB\u05E4\u05D5\u05DC</button><button class="btn w" data-m="shortcut">${ic("home")}\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05D3\u05E3 \u05D4\u05D1\u05D9\u05EA</button>${tpl || !games.has(g.id) ? "" : `<button class="btn w menu-fav" data-m="fav"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.6 4.4 1.2 6.2L12 17.2l-5.6 3 1.2-6.2L3 9.6l6.2-.8z"/></svg>${g.fav ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"}</button>`}
  <details class="setting-details game-action-extra"><summary>\u05E2\u05D5\u05D3 \u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA</summary>${tpl ? "" : '<button class="btn w" data-m="tpl">\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DB\u05EA\u05D1\u05E0\u05D9\u05EA</button>'}${OWNER ? `<button class="btn w" data-m="pub">${g.pub ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E4\u05EA" : "\u05E9\u05D9\u05EA\u05D5\u05E3 \u05D1\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E4\u05EA"}</button>` : ""}<button class="btn w" data-m="exp">\u05D9\u05D9\u05E6\u05D5\u05D0 \u05DC\u05D2\u05D9\u05D1\u05D5\u05D9</button></details><button class="btn w" data-m="del" style="color:var(--r)">${ic("del")}\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button></div>`, (e) => {
-      var _a2;
-      const m = (_a2 = e.target.closest("[data-m]")) == null ? void 0 : _a2.dataset.m;
+      var _a;
+      const m = (_a = e.target.closest("[data-m]")) == null ? void 0 : _a.dataset.m;
       if (!m) return;
       closeM2();
       if (m === "shortcut") pinGame2(g);
@@ -5797,7 +5797,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (now) go();
     else pvT = setTimeout(go, 280);
   }, setPv2 = function(k, v) {
-    var _a2;
+    var _a;
     const focused = document.activeElement;
     const barKey = (focused == null ? void 0 : focused.hasAttribute("data-pvd")) ? "pvd" : (focused == null ? void 0 : focused.hasAttribute("data-pvm")) ? "pvm" : (focused == null ? void 0 : focused.hasAttribute("data-pvs")) ? "pvs" : null;
     if (k === "mode") pvMode = v;
@@ -5812,7 +5812,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (k === "sound") pvSound = v;
     const b = $("#pvbars");
     b && (b.innerHTML = pvBars2());
-    if (barKey) (_a2 = b == null ? void 0 : b.querySelector("[data-" + barKey + '="' + CSS.escape(focused.dataset[barKey]) + '"]')) == null ? void 0 : _a2.focus({ preventScroll: true });
+    if (barKey) (_a = b == null ? void 0 : b.querySelector("[data-" + barKey + '="' + CSS.escape(focused.dataset[barKey]) + '"]')) == null ? void 0 : _a.focus({ preventScroll: true });
     pvSend2(true);
   }, colorMenu2 = function(path, current, label) {
     const id = menuId("colors", path);
@@ -5998,8 +5998,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
  ${[["content", "\u05EA\u05D5\u05DB\u05DF \u05D4\u05DE\u05E9\u05D7\u05E7"], ["share", "\u05D4\u05E4\u05E2\u05DC\u05D4 \u05D5\u05E9\u05D9\u05EA\u05D5\u05E3"]].map(([key, label], i) => `<button data-tab="${key}" aria-current="${(advanced ? "content" : page) === key ? "step" : "false"}"><span>${i + 1}</span>${label}</button>`).join("")}
  </nav>`;
   }, editorHeading2 = function(page) {
-    var _a2;
-    const heading = ((_a2 = editorAreas[page]) == null ? void 0 : _a2[0]) || { hub: "\u05DE\u05D4 \u05EA\u05E8\u05E6\u05D5 \u05DC\u05E9\u05E0\u05D5\u05EA?", share: "\u05D4\u05E4\u05E2\u05DC\u05D4 \u05D5\u05E9\u05D9\u05EA\u05D5\u05E3", content: contentQuestion[E.type] }[page];
+    var _a;
+    const heading = ((_a = editorAreas[page]) == null ? void 0 : _a[0]) || { hub: "\u05DE\u05D4 \u05EA\u05E8\u05E6\u05D5 \u05DC\u05E9\u05E0\u05D5\u05EA?", share: "\u05D4\u05E4\u05E2\u05DC\u05D4 \u05D5\u05E9\u05D9\u05EA\u05D5\u05E3", content: contentQuestion[E.type] }[page];
     const parent2 = editorAreas[page] ? "hub" : "content";
     return `<header class="maker-heading" style="--c:${T[E.type].c};--accent:var(--c)"><div class="maker-art" aria-hidden="true">${ART[E.type]}</div><h2 tabindex="-1">${heading}</h2>
  ${page === "content" ? `<button class="maker-tune" data-tab="hub">${ic("palette")}\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D5\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA<span aria-hidden="true" class="tune-arrow">${ic("back")}</span></button>` : page === "share" ? "" : `<button class="maker-return" data-tab="${parent2}">${ic("back")}${parent2 === "hub" ? "\u05DC\u05DB\u05DC \u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA" : "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05EA\u05D5\u05DB\u05DF"}</button>`}</header>`;
@@ -6026,7 +6026,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       document.head.append(sc);
     }
   }, renderEd2 = function() {
-    var _a2;
+    var _a;
     queueMicrotask(() => {
       try {
         wizSync2();
@@ -6051,7 +6051,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     $("#editor").classList.toggle("show-pv", edTab === "pv");
     if (focusKey) {
       const selector = "[data-" + focusKey + '="' + CSS.escape(previous.dataset[focusKey]) + '"]' + ["v", "p", "k"].filter((k) => previous.dataset[k] !== void 0).map((k) => "[data-" + k + '="' + CSS.escape(previous.dataset[k]) + '"]').join("");
-      (_a2 = document.querySelector("#editor " + selector + (previous.type === "radio" ? '[value="' + CSS.escape(previous.value) + '"]' : ""))) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = document.querySelector("#editor " + selector + (previous.type === "radio" ? '[value="' + CSS.escape(previous.value) + '"]' : ""))) == null ? void 0 : _a.focus({ preventScroll: true });
     }
     refreshContentCheck2();
     refreshLookExample2();
@@ -6108,8 +6108,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, libHTML2 = function(multi) {
     const rec = recentLib(), cats = [...rec.length ? ["\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD"] : [], ...Object.keys(LIBSRC)];
     return `<div class="emoji-controls"><div class="lhead"><input class="inp" id="lq" type="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9" value="${esc(libQ)}" aria-label="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05E1\u05E4\u05E8\u05D9\u05D9\u05D4"></div><nav class="emoji-jumps" aria-label="\u05E7\u05E4\u05D9\u05E6\u05D4 \u05DC\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D9\u05EA \u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9"><button data-lib-jump="all" aria-label="\u05DB\u05DC \u05D4\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9\u05DD" title="\u05DB\u05DC \u05D4\u05D0\u05D9\u05DE\u05D5\u05D2\u05F3\u05D9\u05DD">${ic("dots")}</button><button class="libjump-fav" data-lib-jump="fav" aria-label="\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E9\u05DC\u05D9" title="\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E9\u05DC\u05D9" ${emoFavs().length ? "" : "hidden"}>${SYMSTAR}</button>${cats.map((cat, index) => {
-      var _a2;
-      return `<button data-lib-jump="${esc(cat)}" aria-label="${esc(cat)}" title="${esc(cat)}"><span aria-hidden="true">${cat === "\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD" ? "\u{1F558}" : ((_a2 = LIB.find((item) => item.c === cat)) == null ? void 0 : _a2.e) || "\u{1F60A}"}</span></button>`;
+      var _a;
+      return `<button data-lib-jump="${esc(cat)}" aria-label="${esc(cat)}" title="${esc(cat)}"><span aria-hidden="true">${cat === "\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD" ? "\u{1F558}" : ((_a = LIB.find((item) => item.c === cat)) == null ? void 0 : _a.e) || "\u{1F60A}"}</span></button>`;
     }).join("")}</nav></div><p class="library-search-scope" id="library-search-scope" ${libQ.trim() ? "" : "hidden"}>\u05EA\u05D5\u05E6\u05D0\u05D5\u05EA \u05DE\u05DB\u05DC \u05D4\u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA</p><div class="lgrid emoji-sections" id="lgrid"></div>${multi ? `<div class="lfoot"><span id="lcount">\u05D1\u05D7\u05E8\u05D5 \u05DB\u05DE\u05D4 \u05E9\u05E8\u05D5\u05E6\u05D9\u05DD</span><button class="btn g" data-ladd disabled>\u05D4\u05D5\u05E1\u05E4\u05D4</button></div>` : ""}`;
   }, emoFavPaint2 = function(anchor) {
     const box = $("#emofav"), scroll = $("#modal .media-content"), at = (anchor == null ? void 0 : anchor.isConnected) && !(box == null ? void 0 : box.contains(anchor)) ? anchor.getBoundingClientRect().top : null;
@@ -6124,12 +6124,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     if (at != null && scroll) scroll.scrollTop += anchor.getBoundingClientRect().top - at;
   }, emoFavToggle2 = function(b) {
-    var _a2;
+    var _a;
     const e = b.dataset.le, n = b.dataset.ln, was = emoFavs(), on = !isEmoFav(e), inRow = !!b.closest("#emofav"), focus = b.parentNode.contains(document.activeElement);
     emoFavPut(on ? [{ e, n }, ...was] : was.filter((x) => x.e !== e));
     sfx2("tap");
     emoFavPaint2(b);
-    if (focus && inRow) (_a2 = $("#emofav [data-le]") || $("#lq")) == null ? void 0 : _a2.focus({ preventScroll: true });
+    if (focus && inRow) (_a = $("#emofav [data-le]") || $("#lq")) == null ? void 0 : _a.focus({ preventScroll: true });
     toast2(on ? `\u05F4${n}\u05F4 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD` : `\u05F4${n}\u05F4 \u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD`, ["\u05D1\u05D9\u05D8\u05D5\u05DC", () => {
       emoFavPut(was);
       emoFavPaint2();
@@ -6137,10 +6137,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, favHold2 = function(box, pick2, star) {
     let hold = 0, held = false, from = null;
     const drop = () => {
-      var _a2;
+      var _a;
       clearTimeout(hold);
       hold = 0;
-      (_a2 = document.querySelector(".symw.press")) == null ? void 0 : _a2.classList.remove("press");
+      (_a = document.querySelector(".symw.press")) == null ? void 0 : _a.classList.remove("press");
     };
     box == null ? void 0 : box.addEventListener("pointerdown", (e) => {
       held = false;
@@ -6150,11 +6150,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       from = [e.clientX, e.clientY];
       b.parentNode.classList.add("press");
       hold = setTimeout(() => {
-        var _a2;
+        var _a;
         drop();
         if (!b.isConnected) return;
         held = true;
-        (_a2 = navigator.vibrate) == null ? void 0 : _a2.call(navigator, 15);
+        (_a = navigator.vibrate) == null ? void 0 : _a.call(navigator, 15);
         star(b);
       }, 550);
     });
@@ -6195,7 +6195,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       libGrid2(sel);
     });
     return (e) => {
-      var _a2, _b2;
+      var _a, _b;
       const jump = e.target.closest("[data-lib-jump]");
       if (jump) {
         libCat = jump.dataset.libJump;
@@ -6208,7 +6208,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const target = libCat === "all" ? $("#lgrid") : $('#lgrid [data-emoji-section="' + CSS.escape(libCat) + '"]');
         const container = jump.closest(".media-content") || $("#lgrid");
         if (target && container) {
-          const top = target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - (((_a2 = $(".emoji-controls")) == null ? void 0 : _a2.offsetHeight) || 0) - 8;
+          const top = target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - (((_a = $(".emoji-controls")) == null ? void 0 : _a.offsetHeight) || 0) - 8;
           container.scrollTo({ top: Math.max(0, top), behavior: RM() ? "instant" : "smooth" });
         }
         document.querySelectorAll("[data-lib-jump]").forEach((button) => button.setAttribute("aria-current", button === jump ? "true" : "false"));
@@ -6222,7 +6222,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (e.target.closest("[data-emofav-all]")) {
         emoFavAll = true;
         emoFavPaint2();
-        (_b2 = $("#emofav [data-le]")) == null ? void 0 : _b2.focus({ preventScroll: true });
+        (_b = $("#emofav [data-le]")) == null ? void 0 : _b.focus({ preventScroll: true });
         return true;
       }
       const item = e.target.closest("[data-le]");
@@ -6405,12 +6405,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (at != null && scroll) scroll.scrollTop += anchor.getBoundingClientRect().top - at;
     symPainted == null ? void 0 : symPainted();
   }, symFavToggle2 = function(id, n, anchor) {
-    var _a2;
+    var _a;
     const was = symFavs(), on = !isSymFav(id), inRow = !!(anchor == null ? void 0 : anchor.closest("#symfav")), focus = anchor == null ? void 0 : anchor.contains(document.activeElement);
     symFavPut(on ? [{ id: symId(String(id)), n }, ...was] : was.filter((x) => String(x.id) !== String(id)));
     sfx2("tap");
     symFavPaint2(anchor);
-    if (focus && inRow) (_a2 = $("#symfav [data-symfav]") || $("#sq")) == null ? void 0 : _a2.focus({ preventScroll: true });
+    if (focus && inRow) (_a = $("#symfav [data-symfav]") || $("#sq")) == null ? void 0 : _a.focus({ preventScroll: true });
     toast2(on ? `\u05F4${n}\u05F4 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD` : `\u05F4${n}\u05F4 \u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD`, ["\u05D1\u05D9\u05D8\u05D5\u05DC", () => {
       symFavPut(was);
       symFavPaint2();
@@ -6436,7 +6436,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
     return (e) => {
-      var _a2, _b2;
+      var _a, _b;
       const jump = e.target.closest("[data-sym-jump]");
       if (jump) {
         if (symQ) {
@@ -6445,7 +6445,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           symGrid();
         }
         const box = jump.closest(".media-content"), target = $('#symgrid [data-sym-section="' + CSS.escape(jump.dataset.symJump) + '"]');
-        if (box && target) box.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (((_a2 = $(".sym-controls")) == null ? void 0 : _a2.offsetHeight) || 0) - 8), behavior: RM() ? "instant" : "smooth" });
+        if (box && target) box.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (((_a = $(".sym-controls")) == null ? void 0 : _a.offsetHeight) || 0) - 8), behavior: RM() ? "instant" : "smooth" });
         document.querySelectorAll("[data-sym-jump]").forEach((b) => b.setAttribute("aria-current", b === jump ? "true" : "false"));
         return true;
       }
@@ -6458,7 +6458,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (e.target.closest("[data-symfav-all]")) {
         symFavAll = true;
         symFavPaint2();
-        (_b2 = $("#symfav [data-sym]")) == null ? void 0 : _b2.focus({ preventScroll: true });
+        (_b = $("#symfav [data-sym]")) == null ? void 0 : _b.focus({ preventScroll: true });
         return true;
       }
       const s = e.target.closest("[data-sym]");
@@ -6567,11 +6567,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     draw();
   }, puzzleCrop2 = function(items, i = 0) {
-    var _a2, _b2, _c2;
+    var _a, _b, _c2;
     const list = items.filter(isPhoto), game = E;
     if (!game || game.type !== "puzzle" || i >= list.length) return;
     const it = list[i], { rows, cols } = pzGrid(game), F = cols / rows, W = F >= 1 ? 720 : Math.round(720 * F), H2 = F >= 1 ? Math.round(720 / F) : 720;
-    let im = null, p = { cx: (_a2 = it.cx) != null ? _a2 : 0.5, cy: (_b2 = it.cy) != null ? _b2 : 0.5, cz: it.cz || 1 };
+    let im = null, p = { cx: (_a = it.cx) != null ? _a : 0.5, cy: (_b = it.cy) != null ? _b : 0.5, cz: it.cz || 1 };
     const next = (keep) => {
       if (E === game && im) {
         if (keep) Object.assign(it, p);
@@ -6755,8 +6755,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     L.put("media", m);
   }, mediaDel2 = function(id) {
     if (window.Sync) Sync.touch();
-    const _m = MEDIA.get(id);
-    if (_m) setTimeout(() => cloudFree(_m.img), 50);
+    const _m2 = MEDIA.get(id);
+    if (_m2) setTimeout(() => cloudFree(_m2.img), 50);
     libMemo = null;
     MEDIA.delete(id);
     L.del("media", id);
@@ -6795,12 +6795,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       scroll.scrollTop += off();
     }
   }, mediaFavToggle2 = function(b) {
-    var _a2;
+    var _a;
     const id = b.dataset.mi, n = b.title || "\u05D4\u05E7\u05D5\u05D1\u05E5", was = mediaFavIds(), on = !isMediaFav(id), inRow = !!b.closest("#mediafav"), focus = b.parentNode.contains(document.activeElement);
     mediaFavPut(on ? [id, ...was] : was.filter((x) => x !== id));
     sfx2("tap");
     mediaFavPaint2(b);
-    if (focus && inRow) (_a2 = $("#mediafav [data-mi]") || $("#storage-search")) == null ? void 0 : _a2.focus({ preventScroll: true });
+    if (focus && inRow) (_a = $("#mediafav [data-mi]") || $("#storage-search")) == null ? void 0 : _a.focus({ preventScroll: true });
     toast2(on ? `\u05F4${n}\u05F4 \u05E0\u05E9\u05DE\u05E8 \u05D1\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD` : `\u05F4${n}\u05F4 \u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD`, ["\u05D1\u05D9\u05D8\u05D5\u05DC", () => {
       mediaFavPut(was);
       mediaFavPaint2();
@@ -6925,7 +6925,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     setTimeout(() => $("#nmi") && $("#nmi").focus(), 40);
   }, mineCommon2 = function(e, redraw) {
-    var _a2;
+    var _a;
     const star = e.target.closest("[data-mediafav]");
     if (star) {
       mediaFavToggle2(star.parentNode.querySelector("[data-mi]"));
@@ -6934,7 +6934,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.target.closest("[data-mediafav-all]")) {
       mediaFavAll = true;
       mediaFavPaint2();
-      (_a2 = $("#mediafav [data-mi]")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = $("#mediafav [data-mi]")) == null ? void 0 : _a.focus({ preventScroll: true });
       return true;
     }
     if (e.target.closest("[data-mi]") && mineHeld()) return true;
@@ -7090,11 +7090,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     stuEdit = null;
     settingsModal2();
   }, closeStorageMenu2 = function() {
-    var _a2, _b2;
-    (_a2 = mdz.querySelector(".storage-context")) == null ? void 0 : _a2.remove();
-    (_b2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _b2.setAttribute("aria-expanded", "false");
+    var _a, _b;
+    (_a = mdz.querySelector(".storage-context")) == null ? void 0 : _a.remove();
+    (_b = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _b.setAttribute("aria-expanded", "false");
   }, openStorageMenu2 = function(x, y) {
-    var _a2;
+    var _a;
     if (!(libraryDrop == null ? void 0 : libraryDrop.owner.isConnected)) return;
     closeStorageMenu2();
     const menu = document.createElement("div");
@@ -7104,7 +7104,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     menu.style.left = Math.max(8, Math.min(x, innerWidth - 201)) + "px";
     menu.style.top = Math.max(8, Math.min(y, innerHeight - 156)) + "px";
     libraryDrop.owner.append(menu);
-    (_a2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _a2.setAttribute("aria-expanded", "true");
+    (_a = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _a.setAttribute("aria-expanded", "true");
     syncTransferUI2();
     menu.querySelector("button").focus();
   }, syncTransferUI2 = function() {
@@ -7313,7 +7313,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
    <div class="print-preview" aria-busy="true"><p class="print-loading" role="status">\u05DE\u05DB\u05D9\u05DF \u05EA\u05E6\u05D5\u05D2\u05D4\u2026</p><div class="print-paper"><iframe id="print-frame" title="\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05E9\u05DC \u05D4\u05D3\u05E4\u05D9\u05DD" sandbox="allow-same-origin allow-modals"></iframe></div></div>
    <div class="print-files general-files" ${files ? "" : "hidden"}><button data-print-save="docx" disabled>${ic("edit")}<b>\u05DE\u05E1\u05DE\u05DA Word</b><small>\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E8\u05D5\u05DA \u05D1\u05D5 \u05DE\u05D9\u05DC\u05D9\u05DD, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05D8\u05D1\u05DC\u05D0\u05D5\u05EA</small></button><button data-print-save="html" disabled>${ic("copy")}<b>\u05D3\u05E3 \u05DE\u05D5\u05DB\u05DF \u05DC\u05D4\u05D3\u05E4\u05E1\u05D4</b><small>\u05E0\u05E4\u05EA\u05D7 \u05D1\u05DB\u05DC \u05D3\u05E4\u05D3\u05E4\u05DF, \u05D2\u05DD \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8</small></button><button data-pgo disabled>${PRINT_IC}<b>PDF</b><small>\u05D1\u05D7\u05DC\u05D5\u05DF \u05E9\u05E0\u05E4\u05EA\u05D7 \u05D1\u05D5\u05D7\u05E8\u05D9\u05DD PDF \u05D1\u05DE\u05E7\u05D5\u05DD \u05DE\u05D3\u05E4\u05E1\u05EA</small></button></div>
    <div class="print-export"><button class="btn g" data-pgo disabled>${PRINT_IC}\u05D4\u05D3\u05E4\u05E1\u05D4</button><button class="btn w" data-print-files aria-expanded="${files}">${ic("dl")}\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DB\u05E7\u05D5\u05D1\u05E5</button></div>`, (e) => __async(null, null, function* () {
-        var _a2;
+        var _a;
         const pm = e.target.closest("[data-pm]");
         if (pm) {
           mode = pm.dataset.pm;
@@ -7332,7 +7332,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           return;
         }
         if (e.target.closest("[data-pgo]") && ready) {
-          const target = (_a2 = $("#print-frame")) == null ? void 0 : _a2.contentWindow;
+          const target = (_a = $("#print-frame")) == null ? void 0 : _a.contentWindow;
           if (target) {
             target.focus();
             target.print();
@@ -7366,14 +7366,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (version !== revision || !sheet.isConnected) return;
         const frame = $("#print-frame");
         frame.onload = () => __async(null, null, function* () {
-          var _a2, _b2;
+          var _a, _b;
           const doc = frame.contentDocument;
           yield Promise.all([...doc.images].map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
             img.onload = img.onerror = resolve;
           })));
           yield doc.fonts.ready;
           if (version !== revision || !sheet.isConnected) return;
-          (_a2 = doc.querySelector(".pbtn")) == null ? void 0 : _a2.remove();
+          (_a = doc.querySelector(".pbtn")) == null ? void 0 : _a.remove();
           const width = 794;
           const fit = () => {
             if (!frame.isConnected) return;
@@ -7387,7 +7387,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           printObserver == null ? void 0 : printObserver.disconnect();
           printObserver = new ResizeObserver(fit);
           printObserver.observe(frame.parentElement.parentElement);
-          (_b2 = sheet.querySelector(".print-loading")) == null ? void 0 : _b2.remove();
+          (_b = sheet.querySelector(".print-loading")) == null ? void 0 : _b.remove();
           sheet.querySelector(".print-preview").setAttribute("aria-busy", "false");
           ready = result;
           sheet.querySelectorAll("[data-pgo],[data-print-save]").forEach((b) => b.disabled = false);
@@ -8868,7 +8868,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       };
     };
     const show3 = () => {
-      var _a2;
+      var _a;
       const it = rs[ri];
       price = it.price;
       sum = 0;
@@ -8876,7 +8876,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       busy = false;
       mat.textContent = "";
       reg.classList.remove("open");
-      (_a2 = reg.querySelector(".shrec")) == null ? void 0 : _a2.remove();
+      (_a = reg.querySelector(".shrec")) == null ? void 0 : _a.remove();
       screen();
       prod.innerHTML = `<div class="shit"><div class="shface">${face(it, false)}${hasVis(it) ? "" : `<b>${esc(it.text)}</b>`}<div class="shtag"><b>${price}</b> \u20AA</div></div>${it.text && hasVis(it) && S.g.showText !== false ? `<div class="shname">${esc(it.text)}</div>` : ""}</div>`;
       fit();
@@ -8916,7 +8916,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       S.done = ri + 1;
       prog2();
       setTimeout(() => {
-        var _a2;
+        var _a;
         if (S.g !== g || !face0.isConnected) return;
         const a = face0.getBoundingClientRect(), into = () => {
           const s = document.createElement("span");
@@ -8933,7 +8933,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         if (still()) into();
         else {
           const copy = face0.cloneNode(true);
-          (_a2 = copy.querySelector(".shtag")) == null ? void 0 : _a2.remove();
+          (_a = copy.querySelector(".shtag")) == null ? void 0 : _a.remove();
           face0.style.visibility = "hidden";
           const nm = prod.querySelector(".shname");
           nm && (nm.style.visibility = "hidden");
@@ -9907,7 +9907,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       later(show3, 600);
     };
     const show3 = () => {
-      var _a2;
+      var _a;
       round++;
       const r = rs[ri];
       n = r.n;
@@ -9937,7 +9937,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       bk = side.firstElementChild;
       ans.classList.remove("down");
       ans.innerHTML = nums.map((v, i) => `<button class="opt gdnsg" data-v="${v}" style="--d:${120 + i * 70}ms"><span class="gdnst"></span><b>${v}</b></button>`).join("");
-      (_a2 = st.querySelector(".gdnmark")) == null ? void 0 : _a2.remove();
+      (_a = st.querySelector(".gdnmark")) == null ? void 0 : _a.remove();
       const mk = document.createElement("i");
       mk.className = "qz gdnmark";
       mk.hidden = true;
@@ -10200,7 +10200,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const words = () => `${a} ${op === "+" ? "\u05D5\u05E2\u05D5\u05D3" : "\u05E4\u05D7\u05D5\u05EA"} ${b}`;
     const left = () => [...load.querySelectorAll(".blzi:not(.x)")];
     const show3 = () => {
-      var _a2;
+      var _a;
       round++;
       s = { busy: false, m: 0 };
       let t = 0;
@@ -10234,7 +10234,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       put.innerHTML = '<span class="blzghost">?</span>';
       bench.classList.remove("down");
       bench.innerHTML = nums.map((q, i) => `<button class="opt blzw" data-v="${q}" aria-label="${q}" style="--d:${i * 70}ms">${weight(q)}</button>`).join("");
-      (_a2 = st.querySelector(".blzmark")) == null ? void 0 : _a2.remove();
+      (_a = st.querySelector(".blzmark")) == null ? void 0 : _a.remove();
       const mk = document.createElement("i");
       mk.className = "qz blzmark";
       mk.hidden = true;
@@ -12075,10 +12075,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       S.ro = ro;
     }
     root.addEventListener("error", (e) => {
-      var _a2;
+      var _a;
       const im = e.target;
       if (im.tagName !== "IMG") return;
-      const k2 = (_a2 = im.closest("[data-k]")) == null ? void 0 : _a2.dataset.k, it = pool.find((x) => x.id === k2), fc = im.closest(".fc");
+      const k2 = (_a = im.closest("[data-k]")) == null ? void 0 : _a.dataset.k, it = pool.find((x) => x.id === k2), fc = im.closest(".fc");
       if (!fc) return;
       if (im.closest(".vnci") && fc.querySelector(".tx")) {
         im.remove();
@@ -12321,8 +12321,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     let ri = 0, n = [1, 2], lastEm = "", swept = false, stopHand = () => {
     };
     const mark = () => {
-      var _a2;
-      (_a2 = st.querySelector(":scope>.qz")) == null ? void 0 : _a2.remove();
+      var _a;
+      (_a = st.querySelector(":scope>.qz")) == null ? void 0 : _a.remove();
       const q = document.createElement("i");
       q.className = "qz";
       q.style.display = "none";
@@ -12642,7 +12642,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }, i * ms));
     const gapEl = () => seqEl.querySelector(".bdgap");
     const show3 = () => {
-      var _a2;
+      var _a;
       timers.forEach(clearTimeout);
       timers = [];
       let kind, syms, key, t = 0;
@@ -12665,7 +12665,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       seqEl.setAttribute("aria-label", "\u05E8\u05E6\u05E3: " + seq.map((x, i) => i === gap ? "\u05D7\u05E1\u05E8" : x.text || x.emoji || "\u05EA\u05DE\u05D5\u05E0\u05D4").join(", "));
       seqEl.innerHTML = seq.map((x, i) => `<div class="bdc${i === gap ? " bdgap" : ""}" data-i="${i}">${i === gap ? "<b>?</b>" : bead(x)}</div>`).join("");
       bowls.innerHTML = opts.map((o, i) => `<button class="opt bdopt" data-k="${esc(o.id)}" aria-label="${esc(o.text || o.emoji || `\u05D7\u05E8\u05D5\u05D6 ${i + 1}`)}"><span class="bdin${hasVis(o) ? "" : " bdtx"}">${bead(o)}<i class="bdish"></i></span>${o.text && hasVis(o) && g.showText !== false ? `<span class="bdn">${esc(o.text)}</span>` : ""}</button>`).join("");
-      (_a2 = st.querySelector(":scope>.qz")) == null ? void 0 : _a2.remove();
+      (_a = st.querySelector(":scope>.qz")) == null ? void 0 : _a.remove();
       const q = document.createElement("i");
       q.className = "qz";
       q.hidden = true;
@@ -12688,11 +12688,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const rectOf = (b) => b.querySelector(".bdb").getBoundingClientRect(), corr = () => [...bowls.children].find((b) => b.dataset.k === String(ans.id));
     const fly = (b, from, o, done) => {
-      var _a2, _b2, _c2;
-      const e = b.querySelector(".bdb"), to = (_a2 = gapEl()) == null ? void 0 : _a2.getBoundingClientRect();
+      var _a, _b, _c2;
+      const e = b.querySelector(".bdb"), to = (_a = gapEl()) == null ? void 0 : _a.getBoundingClientRect();
       e.style.visibility = "hidden";
       if (!to || still()) return done();
-      const z = pz(), w = ((_b2 = seqEl.querySelector(".bdb")) == null ? void 0 : _b2.offsetWidth) * z || to.width, h = ((_c2 = seqEl.querySelector(".bdb")) == null ? void 0 : _c2.offsetHeight) * z || to.height;
+      const z = pz(), w = ((_b = seqEl.querySelector(".bdb")) == null ? void 0 : _b.offsetWidth) * z || to.width, h = ((_c2 = seqEl.querySelector(".bdb")) == null ? void 0 : _c2.offsetHeight) * z || to.height;
       warc2(e, from || rectOf(b), { left: to.left + to.width / 2 - w / 2, top: to.top + to.height / 2 - h / 2, width: w, height: h }, o, done);
     };
     const ok = (b, quiet, from) => {
@@ -12850,12 +12850,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const el = b.querySelector(".bdb"), r = rectOf(b), sx = e.clientX, sy0 = e.clientY;
       let gh = null;
       const near = (ev) => {
-        var _a2;
-        const q = (_a2 = gapEl()) == null ? void 0 : _a2.getBoundingClientRect();
+        var _a;
+        const q = (_a = gapEl()) == null ? void 0 : _a.getBoundingClientRect();
         return q && Math.abs(ev.clientX - q.left - q.width / 2) < Math.max(56, q.width * 1.15) && Math.abs(ev.clientY - q.top - q.height / 2) < Math.max(64, q.height * 1.2);
       };
       const mv3 = (ev) => {
-        var _a2;
+        var _a;
         const dx = ev.clientX - sx, dy = ev.clientY - sy0;
         if (!gh && Math.hypot(dx, dy) > 8) {
           if (s.busy || flying) return;
@@ -12869,11 +12869,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
         if (gh) {
           gh.style.transform = `translate(${dx / pz()}px,${dy / pz()}px) scale(1.12)`;
-          (_a2 = gapEl()) == null ? void 0 : _a2.classList.toggle("near", !!near(ev));
+          (_a = gapEl()) == null ? void 0 : _a.classList.toggle("near", !!near(ev));
         }
       };
       const up = (ev) => {
-        var _a2;
+        var _a;
         window.removeEventListener("pointermove", mv3);
         window.removeEventListener("pointerup", up);
         window.removeEventListener("pointercancel", up);
@@ -12885,7 +12885,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const q = gh.getBoundingClientRect();
         gh.remove();
         if (S.g !== g || !b.isConnected) return;
-        (_a2 = gapEl()) == null ? void 0 : _a2.classList.remove("near");
+        (_a = gapEl()) == null ? void 0 : _a.classList.remove("near");
         if (ev.type !== "pointercancel" && near(ev) && !s.busy && !flying) return pick2(b, q);
         const back = () => {
           if (!s.busy || b.dataset.k !== String(ans.id)) el.style.visibility = "";
@@ -13060,7 +13060,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     };
     const show3 = () => {
-      var _a2;
+      var _a;
       timers.forEach(clearTimeout);
       timers = [];
       root.querySelectorAll(".on").forEach((e) => e.classList.remove("on"));
@@ -13076,7 +13076,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       opts = placeRight2(shuffle([...set]), (v) => v === right);
       ask3.innerHTML = r.text || hasVis(r) ? `<div class="rmccard">${hasVis(r) ? `<span class="rmcpv">${face({ img: r.img, emoji: r.emoji }, false)}</span>` : ""}${r.text ? `<b>${esc(r.text)}</b>` : ""}</div>` : "";
       box.innerHTML = opts.map((v, i) => `<button class="opt rmcopt" data-v="${v}" dir="ltr" style="--c:${RMC_KID[i % 5]}" aria-label="${v}"><span class="rmctop" aria-hidden="true"><i></i><i></i></span><span class="rmcbody"><b>${v}</b></span></button>`).join("");
-      (_a2 = st.querySelector(":scope>.qz")) == null ? void 0 : _a2.remove();
+      (_a = st.querySelector(":scope>.qz")) == null ? void 0 : _a.remove();
       const q = document.createElement("i");
       q.className = "qz";
       q.hidden = true;
@@ -14626,7 +14626,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const goHome = (el, r0) => worldGoHome2(el, r0, calm);
     const show3 = () => {
-      var _a2;
+      var _a;
       let pic = hasVis(ws[wi]) && !ws[wi]._bad;
       const it = ws[wi], word = it.text.trim(), AB = [...abc(word)], up = new RegExp("\\p{Lu}", "u").test(word) && word === word.toUpperCase(), letters = segs(word).filter((c) => c.trim()), toks = word.split(/\s+/).map(segs), slots = {};
       let tiles = letters.slice();
@@ -14875,7 +14875,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
       });
       S.goHome = goHome;
-      if (kb) (_a2 = rug.querySelector(".dr")) == null ? void 0 : _a2.focus();
+      if (kb) (_a = rug.querySelector(".dr")) == null ? void 0 : _a.focus();
       stopDemo();
       if (!wi) stopDemo = worldHand2(g, root, () => {
         const m = all[Math.floor(all.length / 2)], m2 = all[Math.floor((all.length - 1) / 2)], d = [...rug.querySelectorAll(".dr")];
@@ -15147,9 +15147,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           if (!alive() || my !== token || S.won) return;
           if (speechBusy2() && w8++ < 14) return setTimeout(next, 150);
           const go = () => {
-            var _a2;
+            var _a;
             if (!alive() || my !== token) return;
-            (_a2 = place.querySelector(".jigname")) == null ? void 0 : _a2.remove();
+            (_a = place.querySelector(".jigname")) == null ? void 0 : _a.remove();
             root.classList.remove("jigshow");
             pi++;
             if (pi >= ims.length) gallery();
@@ -15229,13 +15229,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       });
       S.goHome = goHome;
       const demo = () => {
-        var _a2;
+        var _a;
         stopDemo();
         if (!pi) stopDemo = worldHand2(g, root, () => pool.querySelector(".dr"), () => {
           const z = frame.getBoundingClientRect(), q = pool.getBoundingClientRect();
           return root.classList.contains("side") ? [q.left + q.width / 2 < z.left ? z.left - 4 : z.right + 4, z.top + z.height / 2] : [z.left + z.width / 2, z.bottom];
         });
-        if (kb) (_a2 = pool.querySelector(".dr")) == null ? void 0 : _a2.focus();
+        if (kb) (_a = pool.querySelector(".dr")) == null ? void 0 : _a.focus();
       };
       const deal = (from) => {
         if (still()) return;
@@ -16290,8 +16290,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const W = st.clientWidth, H2 = st.clientHeight;
       if (W < 50 || H2 < 50) return;
       const n = panels().length, low = H2 < 430 && W > H2 * 1.3, tall = H2 > W * 1.05, u = Math.max(0.6, Math.min(1.8, tall ? Math.min(W / 390, H2 / 620) : Math.min(W / 940, H2 / 570))), side = W >= 900 ? Math.min(120, W * 0.075) : low ? 62 : W >= 600 ? 38 : 12, fab = $("#qwfab"), corner = fab && fab.offsetWidth && side < 58, room = Math.min(W - side * 2 - 12, 1500);
-      const words = panels().every((p) => !p.querySelector(".em,img")), q = box.querySelector(".qstx"), len = q ? q.textContent.length : 0, pic = !!box.querySelector(".qspic"), ql = len > 150 ? 0.62 : len > 90 ? 0.74 : len > 50 ? 0.87 : 1;
+      const words = panels().every((p) => !p.querySelector(".em,img")), wide = panels().every((p) => {
+        var _a;
+        return !p.querySelector(".tx,.em") && sceneOwn(((_a = p.querySelector("img")) == null ? void 0 : _a.src) || "");
+      }), q = box.querySelector(".qstx"), len = q ? q.textContent.length : 0, pic = !!box.querySelector(".qspic"), ql = len > 150 ? 0.62 : len > 90 ? 0.74 : len > 50 ? 0.87 : 1;
       const cols = [...new Set(n === 3 ? [3, 1] : n === 5 ? [5, 3, 2, 1] : n === 4 ? [4, 2, 1] : [n, Math.ceil(n / 2), 2, 1])].filter((c) => c <= n), tries = [];
+      box.classList.toggle("qswide", wide);
+      if (wide && tall) cols.splice(0, cols.length - 1);
       const stack = cols.filter((c) => c === 1 || (room - (c - 1) * 10) / c >= Math.max(78, 96 * Math.min(u, 1.3))).map((c) => ({ c })), split = [{ c: 1, s: 1 }, ...n > 3 ? [{ c: 2, s: 1 }] : []];
       tries.push(...low ? [...split, ...stack] : tall ? stack : [...stack, ...split]);
       const vars = { "--u": u.toFixed(3) + "px", "--side": side + "px", "--top": (low ? 20 : Math.round(30 + u * 26)) + "px", "--foot": (low ? 12 : Math.max(corner ? 58 : 0, Math.round(18 + u * 16))) + "px", "--cs": (side / (W * 0.505)).toFixed(4) };
@@ -16299,10 +16304,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       root.classList.toggle("qslow", low);
       root.classList.remove("brk");
       const set = (t, k) => {
-        const gap = Math.max(8, (low ? 12 : 22) * u * Math.max(0.6, k)), area = t.s ? room * 0.52 : room, bar = t.c === 1 && n > 1 && (t.s || area < 700 * u), pw = Math.min((area - gap * (t.c - 1)) / t.c, bar ? 620 * u : n === 2 ? 430 * u : 360 * u);
+        const gap = Math.max(8, (low ? 12 : 22) * u * Math.max(0.6, k)), area = t.s ? room * 0.52 : room, bar = t.c === 1 && n > 1 && (t.s || area < 700 * u), pw = Math.min((area - gap * (t.c - 1)) / t.c, bar ? 620 * u : n === 2 ? 430 * u : 360 * u) * (wide ? k : 1);
         box.classList.toggle("qsspl", !!t.s);
         box.classList.toggle("qsrow", bar);
-        const v = { "--gap": gap.toFixed(1) + "px", "--pw": Math.floor(pw) + "px", "--aw": Math.ceil(t.c * Math.floor(pw) + (t.c - 1) * gap + 1) + "px", "--qf": Math.max(14, (pic ? 31 : 38) * ql * u * k * wt).toFixed(1) + "px", "--qi": ((low ? 150 : 200) * u * k * im).toFixed(1) + "px", "--af": Math.max(13.5, (words ? 29 : 25) * u * k * wt).toFixed(1) + "px", "--ai": ((bar ? 64 : 96) * u * k * im).toFixed(1) + "px", "--pad": (17 * u * k).toFixed(1) + "px", "--lp": Math.max(15, 25 * u * Math.max(0.6, k)).toFixed(1) + "px" };
+        const v = { "--gap": gap.toFixed(1) + "px", "--pw": Math.floor(pw) + "px", "--aw": Math.ceil(t.c * Math.floor(pw) + (t.c - 1) * gap + 1) + "px", "--qf": Math.max(14, (pic ? 31 : 38) * ql * u * k * wt).toFixed(1) + "px", "--qi": ((low ? 150 : 200) * u * k * im).toFixed(1) + "px", "--af": Math.max(13.5, (words ? 29 : 25) * u * k * wt).toFixed(1) + "px", "--ai": (wide ? pw * 0.47 * Math.min(1, im) : (bar ? 64 : 96) * u * k * im).toFixed(1) + "px", "--pad": (17 * u * k).toFixed(1) + "px", "--lp": Math.max(15, 25 * u * Math.max(0.6, k)).toFixed(1) + "px" };
         for (const x in v) box.style.setProperty(x, v[x]);
       };
       const over = () => {
@@ -16606,8 +16611,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         hush2();
       }
       if (o.img) put(o, o.text);
-      const ms = !o.img ? 250 : !film ? 700 : bad ? 2300 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500;
-      if (bad && film) setTimeout(() => {
+      const ms = !o.img ? 250 : !film ? 700 : bad && !/lang-/.test(own[1]) ? 2300 : /lang-t-/.test(own[1]) ? 3200 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500;
+      if (bad && film && !/lang-/.test(own[1])) setTimeout(() => {
         if (S.g === g && qi === me0) wfx2("boing");
       }, 1350);
       setTimeout(() => {
@@ -17243,9 +17248,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       addItems2([{}]);
       change2();
       setTimeout(() => {
-        var _a2;
+        var _a;
         const l = [...document.querySelectorAll("#wiz .wz-ln")].pop();
-        l && (l.scrollIntoView({ block: "nearest" }), (_a2 = l.querySelector(".inp")) == null ? void 0 : _a2.focus());
+        l && (l.scrollIntoView({ block: "nearest" }), (_a = l.querySelector(".inp")) == null ? void 0 : _a.focus());
       }, 60);
       return;
     }
@@ -17256,10 +17261,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (k === "open") {
       SPO = SPO === v ? "" : v;
       document.querySelectorAll(".n4-row").forEach((w) => {
-        var _a2;
+        var _a;
         const o = w.dataset.rid === SPO;
         w.classList.toggle("op", o);
-        (_a2 = w.querySelector(".n4-op")) == null ? void 0 : _a2.setAttribute("aria-expanded", o);
+        (_a = w.querySelector(".n4-op")) == null ? void 0 : _a.setAttribute("aria-expanded", o);
       });
       return;
     }
@@ -17729,8 +17734,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     };
     const add = (px, py, vx, vy, o) => {
-      var _a2, _b2;
-      if (parts.length < MAX) parts.push({ x: px, y: py, vx, vy, t: 0, m: o.m || 1.5, c: o.c, s: (o.s || 5) * (W < 600 ? 1.05 : 1.3), g: (_a2 = o.g) != null ? _a2 : 70, d: (_b2 = o.d) != null ? _b2 : 1.7, tw: o.tw || 0, w: o.w || 0, k: o.k || 0 });
+      var _a, _b;
+      if (parts.length < MAX) parts.push({ x: px, y: py, vx, vy, t: 0, m: o.m || 1.5, c: o.c, s: (o.s || 5) * (W < 600 ? 1.05 : 1.3), g: (_a = o.g) != null ? _a : 70, d: (_b = o.d) != null ? _b : 1.7, tw: o.tw || 0, w: o.w || 0, k: o.k || 0 });
     };
     const open = (px, py, kind) => {
       const R = Math.min(W, H2) * (W < 600 ? 0.34 : 0.27), v = R * 1.9, c = HUE[n % HUE.length], c2 = HUE[(n + 2) % HUE.length], still = RM(), mul = still ? 0.6 : q;
@@ -18344,7 +18349,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   };
   var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, syncRead = syncRead2, syncWrite = syncWrite2, syncStart = syncStart2, syncDraw = syncDraw2, nameSweep = nameSweep2, personalOpen = personalOpen2, leaving = leaving2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, memberAgain = memberAgain2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, quietBtn = quietBtn2, quietMedia = quietMedia2, setQuiet = setQuiet2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heNum = heNum2, heFix = heFix2, voiceParts = voiceParts2, setSlang = setSlang2, langMenu = langMenu2, say = say2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, morph = morph2, settingsPaint = settingsPaint2, settingsFill = settingsFill2, settingsInner = settingsInner2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfScene = tfScene2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, linkWin = linkWin2, pvMsg = pvMsg2, startAccount = startAccount2;
-  let _d;
+  let _f;
   const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -18358,7 +18363,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)(road-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     const own = sceneOwn(s);
     return own ? SCENE_HOME + own[1] + ".svg#still" : typeof s === "string" && /^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s) ? s : "";
@@ -18678,6 +18683,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "b-shop-toys", type: "shop", title: "\u05E7\u05D5\u05E0\u05D9\u05DD \u05DE\u05EA\u05E0\u05D4 \u05DC\u05D7\u05D1\u05E8", place: "toys", listN: 2, items: SHT("\u26BD \u05DB\u05D3\u05D5\u05E8 5|\u{1F9F8} \u05D3\u05D5\u05D1\u05D9 7|\u{1F697} \u05DE\u05DB\u05D5\u05E0\u05D9\u05EA 6|\u{1F388} \u05D1\u05DC\u05D5\u05DF 1|\u{1F3A8} \u05E6\u05D1\u05E2\u05D9\u05DD 4|\u{1F3B8} \u05D2\u05D9\u05D8\u05E8\u05D4 9|\u{1F682} \u05E8\u05DB\u05D1\u05EA 8|\u{1F3B2} \u05E7\u05D5\u05D1\u05D9\u05D9\u05D4 2") }
   ];
   if (window.ROAD) NEWT.push(...ROAD.G);
+  if (window.LANG) NEWT.push(...LANG.G.map((_a) => {
+    var _b = _a, { lv } = _b, g = __objRest(_b, ["lv"]);
+    return g;
+  }));
   BUILT.push(...NEWT.map((t) => __spreadProps(__spreadValues({}, norm2(__spreadValues(__spreadValues({}, TLOOK[t.id] ? { bgArt: TLOOK[t.id][0], theme: TLOOK[t.id][1] } : {}), t))), { kind: "template", builtin: true })));
   const TOPICS = [
     { id: "sense", n: "\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD", e: "\u{1F446}", c: "#5c4bd6", rec: ["touch", "draw", "balloon"], t: ["b-touch-fire", "b-touch-balloon", "b-touch-tower", "b-touch-fish", "b-spot-kitchen", "b-draw"] },
@@ -18685,7 +18694,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return holidayIds2();
     } },
     { id: "math", n: "\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD", e: "\u{1F522}", c: "#e0a800", rec: ["count", "math", "more", "pattern", "order", "money"], t: ["b-count", "b-count2", "b-math", "b-math2", "b-more", "b-less", "b-nums", "b-pattern"] },
-    { id: "lang", n: "\u05E9\u05E4\u05D4 \u05D5\u05E7\u05E8\u05D9\u05D0\u05D4", e: "\u{1F4D6}", c: "#3d6cf0", rec: ["spell", "listen", "match", "quiz", "flash", "memory"], t: ["b-letters", "b-spell", "b-family", "b-sent", "b-sent2", "b-opp", "b-match", "b-listen2"] },
+    ...window.LANG ? LANG.TP.map((t, i) => __spreadProps(__spreadValues({}, t), { c: ["#3d6cf0", "#7a5cf0"][i], rec: [["quiz", "listen", "tf", "memory", "order", "flash"], ["spell", "quiz", "match", "order", "memory", "find"]][i] })) : [],
     { id: "feel", n: "\u05E8\u05D2\u05E9\u05D5\u05EA \u05D5\u05D7\u05D1\u05E8\u05D4", e: "\u{1F49B}", c: "#ffb300", rec: ["whatif", "flash", "memory", "quiz", "tf", "order"], t: ["b-wi-friends", "b-wi-class", "b-quiz", "b-feelmem", "b-drawface", "b-flash", "b-help", "b-calm", "b-feeltf"] },
     { id: "life", n: "\u05DB\u05D9\u05E9\u05D5\u05E8\u05D9 \u05D7\u05D9\u05D9\u05DD", e: "\u{1F9FA}", c: "#8d6e63", rec: ["spot", "whatif", "order", "sort", "tf", "find", "quiz"], t: ["b-spot-class", "b-spot-yard", "b-spot-bath", "b-spot-body", "b-ord", "b-hands", "b-sandwich", "b-bag", "b-school", "b-weather"] },
     { id: "money", n: "\u05DB\u05E1\u05E3 \u05D5\u05E7\u05E0\u05D9\u05D5\u05EA", e: "\u{1F6D2}", c: "#00838f", rec: ["shop", "money", "count", "math"], t: ["b-shop-super", "b-shop-veg", "b-shop-bakery", "b-shop-toys", "b-money", "b-money2", "b-money3"] },
@@ -18804,9 +18813,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let shardsKnown = false, shardWarned = false;
   function unshardMeta(db, path, r) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       for (const b of [r.communicationBoard, ...Object.values(r.studentBoards || {})]) {
-        if (!((_a2 = b == null ? void 0 : b.shard) == null ? void 0 : _a2.ids)) continue;
+        if (!((_a = b == null ? void 0 : b.shard) == null ? void 0 : _a.ids)) continue;
         const got = yield Promise.all(b.shard.ids.map((id) => db.doc(path + "/lists/boardparts/" + id).get()));
         if (got.some((d) => !d.exists)) throw Error("missing part");
         b.categories = got.flatMap((d) => JSON.parse(d.data().data));
@@ -19026,7 +19035,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   function decksForget(uid2, drop) {
     return __async(this, null, function* () {
       const bare = (d) => {
-        const _a2 = d, { _own } = _a2, o = __objRest(_a2, ["_own"]), c = Private.clean("data/users/" + uid2 + "/lists/decks/" + d.id, { id: d.id, updated: d.updated, name: d.name || "", deck: JSON.stringify(o) });
+        const _a = d, { _own } = _a, o = __objRest(_a, ["_own"]), c = Private.clean("data/users/" + uid2 + "/lists/decks/" + d.id, { id: d.id, updated: d.updated, name: d.name || "", deck: JSON.stringify(o) });
         return __spreadProps(__spreadValues({}, JSON.parse(c.deck)), { id: d.id, updated: d.updated, name: c.name });
       };
       const own = (d) => d && (!d._own || d._own === uid2), r = yield deckRows(), one = (js) => {
@@ -19200,7 +19209,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function moveRun(db, uid0, P2, decks, stale, urls) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const F = window.FBX, map = {}, list = Object.keys(urls);
       let gone = 0;
       const pull = (path) => __async(null, null, function* () {
@@ -19286,7 +19295,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const deck = JSON.stringify(mv3(JSON.parse(d.deck)));
         if (stale.includes(d) || deck !== d.deck) yield part("\u05DE\u05E6\u05D2\u05D5\u05EA", () => db.doc(P2 + "/lists/decks/" + d.id).set(__spreadProps(__spreadValues({}, d), { deck })));
       }
-      if (!bad.length && ((_a2 = F.st) == null ? void 0 : _a2.sweep)) yield part("\u05E7\u05D1\u05E6\u05D9\u05DD", () => __async(null, null, function* () {
+      if (!bad.length && ((_a = F.st) == null ? void 0 : _a.sweep)) yield part("\u05E7\u05D1\u05E6\u05D9\u05DD", () => __async(null, null, function* () {
         META.bytes = yield F.st.sweep("users/" + uid0 + "/m", (n) => keep.has(encodeURIComponent(n)) || keep.has(n) || /^(s|deck)-/.test(n));
         L.put("meta", META);
       }));
@@ -19396,7 +19405,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (communityKind2(post) !== "board") return;
       const destinations = [["general", "\u05D4\u05DC\u05D5\u05D7 \u05D4\u05DB\u05DC\u05DC\u05D9"], ...(META.students || []).map((name) => [name, "\u05D4\u05DC\u05D5\u05D7 \u05E9\u05DC " + name])];
       modal2(`<h3>\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7 \u05E9\u05DC \u05D4\u05DC\u05D5\u05D7</h3><label class="fld"><span>\u05D0\u05D9\u05E4\u05D4 \u05DC\u05E9\u05DE\u05D5\u05E8?</span><select class="inp" id="copy-board-target">${destinations.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("")}</select></label><p class="hint" id="copy-board-status" role="status"></p><div class="row"><button class="btn g" data-copy-board-confirm>\u05E9\u05DE\u05D9\u05E8\u05EA \u05E2\u05D5\u05EA\u05E7</button><button class="btn w" data-close>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => __async(null, null, function* () {
-        var _a2;
+        var _a;
         const button = e.target.closest("[data-copy-board-confirm]");
         if (!button || button.disabled) return;
         button.disabled = true;
@@ -19424,7 +19433,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }
           closeM2();
           aacStep = "board";
-          aacCategory = ids.get((_a2 = post.board.categories.find((category) => !category.parentId)) == null ? void 0 : _a2.id) || "";
+          aacCategory = ids.get((_a = post.board.categories.find((category) => !category.parentId)) == null ? void 0 : _a.id) || "";
           renderBoard2();
           show2("aac");
           toast2("\u05E0\u05E9\u05DE\u05E8 \u05E2\u05D5\u05EA\u05E7 \u05D1\u05DC\u05D5\u05D7 \u05E9\u05DC\u05DB\u05DD");
@@ -19496,13 +19505,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const shareOathHTML = () => `<label class="tg big"><input type="checkbox" id="share-oath"><i></i><span>\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E9\u05EA\u05E3 \u05D0\u05EA \u05D6\u05D4<small>\u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05D9 \u05D0\u05D5 \u05E9\u05D9\u05E9 \u05DC\u05D9 \u05E8\u05E9\u05D5\u05EA, \u05D5\u05D0\u05D9\u05DF \u05D1\u05D5 \u05E9\u05DE\u05D5\u05EA, \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D0\u05D5 \u05E4\u05E8\u05D8\u05D9\u05DD \u05E9\u05DC \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</small></span></label>`;
   const reportBtn = (p) => window.SiteLegal && !(AUTH && p.uid === AUTH.uid) ? `<button class="comm-del comm-flag" data-creport="${esc(p.id)}" aria-label="\u05D3\u05D9\u05D5\u05D5\u05D7 \u05E2\u05DC ${esc(p.title || "\u05D4\u05E9\u05D9\u05EA\u05D5\u05E3")}" title="\u05D3\u05D9\u05D5\u05D5\u05D7 \u05E2\u05DC \u05EA\u05D5\u05DB\u05DF">${ic("flag")}</button>` : "";
   document.addEventListener("click", (e) => {
-    var _a2;
+    var _a;
     const b = e.target.closest("[data-creport]");
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
     const p = COMM.get(b.dataset.creport);
-    if (p) SiteLegal.report({ id: p.id, title: p.title || "\u05DE\u05E9\u05D7\u05E7", kind: communityKind2(p), author: ((_a2 = p.author) == null ? void 0 : _a2.name) || "", user: AUTH, toast: toast2 });
+    if (p) SiteLegal.report({ id: p.id, title: p.title || "\u05DE\u05E9\u05D7\u05E7", kind: communityKind2(p), author: ((_a = p.author) == null ? void 0 : _a.name) || "", user: AUTH, toast: toast2 });
   }, true);
   $("#cq") && $("#cq").addEventListener("input", () => commRender2());
   $("#cfsel").addEventListener("click", (e) => {
@@ -19553,7 +19562,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let memberN = 0, memberW = 0;
   function memberCheck(F, u) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const adm = isAdminU2(u), p = "members/" + u.uid, now = Date.now();
       let m = null, read = false;
       if (location.hash === "#admin" && adm) setTimeout(() => navigateSite2("admin", { history: false }), 200);
@@ -19604,7 +19613,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         } catch (e) {
         }
       }
-      if (window.SiteLegal && SiteLegal.ok(u.uid) && ((_a2 = m.terms) == null ? void 0 : _a2.v) !== SiteLegal.V) F.db.doc(p).merge({ terms: { v: SiteLegal.V, at: now } }).catch(() => {
+      if (window.SiteLegal && SiteLegal.ok(u.uid) && ((_a = m.terms) == null ? void 0 : _a.v) !== SiteLegal.V) F.db.doc(p).merge({ terms: { v: SiteLegal.V, at: now } }).catch(() => {
       });
       if ((AUTH == null ? void 0 : AUTH.uid) !== u.uid) return false;
       MEMBER = adm ? "approved" : m.status || "pending";
@@ -19750,8 +19759,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   });
   const filePick = (id, accept, label) => `<label class="fpk">${ic("upload")}<b data-fpk="${label}">${label}</b><input type="file" id="${id}" accept="${accept}"></label>`;
   document.addEventListener("change", (e) => {
-    var _a2, _b2;
-    const l = (_b2 = (_a2 = e.target).closest) == null ? void 0 : _b2.call(_a2, ".fpk");
+    var _a, _b;
+    const l = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, ".fpk");
     if (!l || e.target.type !== "file") return;
     const f = e.target.files[0], b = l.querySelector("b");
     b.textContent = f ? f.name : b.dataset.fpk;
@@ -20252,8 +20261,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function studentExport(n) {
     return __async(this, null, function* () {
-      var _a2;
-      const i = stuInfo(n), g = studentGroups().find((g2) => g2.id === i.groupId), b = (_a2 = META.studentBoards) == null ? void 0 : _a2[n], mine = [...logs.values()].filter((l) => l.student === n).sort((a, b2) => b2.date - a.date);
+      var _a;
+      const i = stuInfo(n), g = studentGroups().find((g2) => g2.id === i.groupId), b = (_a = META.studentBoards) == null ? void 0 : _a[n], mine = [...logs.values()].filter((l) => l.student === n).sort((a, b2) => b2.date - a.date);
       let pic = ownPhoto(i) ? i.img : "";
       if (/^https:/.test(pic)) try {
         const bl = yield (yield fetch(pic)).blob();
@@ -20266,8 +20275,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       const row = (t, v) => v ? `<tr><th>${t}</th><td>${v}</td></tr>` : "", date = (t) => new Date(t).toLocaleDateString("he-IL");
       saveFile("\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC " + fname(n) + ".html", `<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E2\u05DC ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>\u05D4\u05DE\u05D9\u05D3\u05E2 \u05E9\u05E9\u05DE\u05D5\u05E8 \u05D1\u05D0\u05EA\u05E8 \u05E2\u05DC ${esc(n)}</h1><p>\u05D4\u05D5\u05E4\u05E7 \u05D1\u05BE${date(Date.now())} \u05DE\u05D0\u05EA\u05E8 \u05D2\u05E9\u05E8\u05D9\u05DD.</p>${pic ? `<img src="${esc(pic)}" alt="\u05D4\u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC ${esc(n)}">` : ""}<table>${row("\u05E9\u05DD \u05D0\u05D5 \u05DB\u05D9\u05E0\u05D5\u05D9", esc(n))}${row("\u05E7\u05D1\u05D5\u05E6\u05D4", esc((g == null ? void 0 : g.name) || ""))}${row("\u05D4\u05E2\u05E8\u05D5\u05EA", esc(i.notes || ""))}${row("\u05E7\u05D1\u05E6\u05D9\u05DD \u05D5\u05E7\u05D9\u05E9\u05D5\u05E8\u05D9\u05DD", (i.resources || []).map((r) => esc(r.name) + (r.url ? "\n" + esc(r.url) : "")).join("\n"))}${row("\u05D4\u05DC\u05D5\u05D7 \u05D4\u05D0\u05D9\u05E9\u05D9", ((b == null ? void 0 : b.categories) || []).map((c) => "<b>" + esc(c.text) + "</b>: " + (c.items || []).map((x) => esc(x.text)).join(", ")).join("\n"))}</table><h2>\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD</h2>${mine.length ? `<table><tr><th>\u05EA\u05D0\u05E8\u05D9\u05DA</th><th>\u05DE\u05E9\u05D7\u05E7</th><th>\u05D8\u05E2\u05D5\u05D9\u05D5\u05EA</th><th>\u05E9\u05E0\u05D9\u05D5\u05EA</th><th>\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD</th></tr>${mine.map((l) => {
-        var _a3;
-        return `<tr><td>${date(l.date)}</td><td>${esc(l.title || ((_a3 = T[l.type]) == null ? void 0 : _a3.n) || "")}</td><td>${+l.mist || 0}</td><td>${+l.secs || 0}</td><td>${+l.stars || 0}</td></tr>`;
+        var _a2;
+        return `<tr><td>${date(l.date)}</td><td>${esc(l.title || ((_a2 = T[l.type]) == null ? void 0 : _a2.n) || "")}</td><td>${+l.mist || 0}</td><td>${+l.secs || 0}</td><td>${+l.stars || 0}</td></tr>`;
       }).join("")}</table>` : "<p>\u05D0\u05D9\u05DF \u05E8\u05E9\u05D5\u05DE\u05D5\u05EA.</p>"}</html>`);
     });
   }
@@ -20382,7 +20391,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   Object.assign(A11Y_KIT.host, {
     before: () => qwClose2(),
     words: () => {
-      var _a2;
+      var _a;
       const b = [...document.querySelectorAll("[data-qwopen]")].filter((x) => x.offsetWidth).pop();
       if (!b) return;
       QWBTN = b;
@@ -20391,7 +20400,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       b.classList.add("open");
       b.setAttribute("aria-expanded", "true");
       qwPlace2();
-      (_a2 = $("#qwsheet:not(.out)")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = $("#qwsheet:not(.out)")) == null ? void 0 : _a.focus({ preventScroll: true });
     },
     speak: (t) => {
       try {
@@ -20535,7 +20544,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let QWEDIT = false, QWD = { emoji: "\u{1F642}", img: "", text: "" };
   const qwFace = (q) => q.img && safeSrc(q.img) ? `<img class="qwimg" src="${esc(safeSrc(q.img))}" alt="">` : esc(q.e || "");
   document.addEventListener("click", (e) => {
-    var _a2;
+    var _a;
     const op = e.target.closest("[data-qwopen]");
     if (op) {
       if ($("#qwsheet:not(.out)")) qwClose2();
@@ -20581,7 +20590,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
     const fc = e.target.closest("[data-qwface]");
     if (fc) {
-      const id = fc.dataset.qwface, tv = ((_a2 = $("#qw-t")) == null ? void 0 : _a2.value) || "";
+      const id = fc.dataset.qwface, tv = ((_a = $("#qw-t")) == null ? void 0 : _a.value) || "";
       if (id !== "new" && !QW[+id]) return;
       const it = id === "new" ? QWD : { emoji: QW[+id].e || "", img: QW[+id].img || "", text: QW[+id].t };
       const draft = __spreadValues({}, it);
@@ -20929,10 +20938,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let aacSpeechSequence = 0;
   function speakBoard(text, typing = false) {
     return __async(this, null, function* () {
-      var _a2, _b2;
+      var _a, _b;
       if (!typing) cancelBoardTypingQueue2();
       hush2();
-      const sequence = ++aacSpeechSequence, language = ((_a2 = aacBoard2()) == null ? void 0 : _a2.language) || "he";
+      const sequence = ++aacSpeechSequence, language = ((_a = aacBoard2()) == null ? void 0 : _a.language) || "he";
       try {
         const translated = yield translateContent2(text, language);
         if (sequence !== aacSpeechSequence || view !== "aac") return;
@@ -20945,7 +20954,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         output.lang = LANGS[language].v;
         output.dir = language === "he" ? "rtl" : "ltr";
         aacLast = translated;
-        if ((_b2 = aacBoard2()) == null ? void 0 : _b2.muted) {
+        if ((_b = aacBoard2()) == null ? void 0 : _b.muted) {
           speechFail2("\u05D4\u05D4\u05E7\u05E8\u05D0\u05D4 \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D6\u05D4 \u05DE\u05D5\u05E9\u05EA\u05E7\u05EA. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05D5\u05EA\u05D4 \u05D1\u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC");
           return;
         }
@@ -21030,7 +21039,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }
   window.addEventListener("resize", () => requestAnimationFrame(refreshSelections2));
-  (_a = document.fonts) == null ? void 0 : _a.ready.then(() => requestAnimationFrame(refreshSelections2));
+  (_c = document.fonts) == null ? void 0 : _c.ready.then(() => requestAnimationFrame(refreshSelections2));
   let siteNavigating = false;
   $("#site-nav").addEventListener("click", (e) => {
     const link = e.target.closest("[data-site]");
@@ -21109,14 +21118,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const SLIDES_ART = `<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="211" rx="120" ry="9" fill="#e0a86a" opacity=".28"/><g transform="translate(58 26) rotate(-3 121 78)"><rect x="4" y="9" width="242" height="156" rx="21" fill="#e9b887"/><rect width="242" height="156" rx="21" fill="#ffffff"/><rect x="15" y="15" width="212" height="78" rx="13" fill="#dcefff"/><circle cx="60" cy="49" r="17" fill="#ffd978"/><path d="M124 93c6-23 19-35 31-35s25 12 31 35Z" fill="#b6d4aa"/><path d="M87 93c5-16 13-24 21-24s17 8 22 24Z" fill="#9cc78e"/><rect x="38" y="108" width="166" height="13" rx="6.5" fill="#d7e4ec"/><rect x="79" y="131" width="84" height="11" rx="5.5" fill="#e9f0f5"/></g><path d="M172 182h14v20h-14z" fill="#e9b887"/><path d="M142 206h74" stroke="#e9b887" stroke-width="10" stroke-linecap="round"/><g transform="translate(252 112) rotate(9 34 30)"><rect y="6" width="68" height="60" rx="17" fill="#cfe3b9"/><rect width="68" height="60" rx="17" fill="#ffffff"/><path d="m27 18 21 12-21 12Z" fill="#79bd60"/></g><g transform="translate(26 96) rotate(-10 30 26)"><rect y="6" width="62" height="54" rx="15" fill="#f3c9c6"/><rect width="62" height="54" rx="15" fill="#ffffff"/><path d="M19 27.5 28 36l15-16" stroke="#e2574c" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#f4c75d"><path d="m306 36 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m34 48 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g></svg>`;
   const TIMER_ART = '<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="213" rx="96" ry="8" fill="#d98a8d" opacity=".28"/><g transform="translate(90 14) scale(.45)"><path d="M92 356 66 394M308 356l26 38" stroke="#c23a41" stroke-width="24" stroke-linecap="round"/><path d="M200 66V38" stroke="#526674" stroke-width="10" stroke-linecap="round"/><circle cx="200" cy="30" r="13" fill="#526674"/><path d="M56 128a56 56 0 0 1 92-62ZM344 128a56 56 0 0 0-92-62Z" fill="#ffc83d" stroke="#e5a91a" stroke-width="7" stroke-linejoin="round"/><circle cx="200" cy="244" r="168" fill="#c23a41"/><circle cx="200" cy="232" r="168" fill="#f2636a"/><circle cx="200" cy="232" r="146" fill="#fff"/><path d="M200 232V104A128 128 0 1 1 89 296Z" fill="#ffc9cb"/><path d="M200 232V146M200 232l52 34" stroke="#22313b" stroke-width="16" stroke-linecap="round"/><circle cx="200" cy="232" r="15" fill="#22313b"/></g><g fill="none" stroke="#ffc83d" stroke-width="7" stroke-linecap="round"><path d="M76 62q3-18 16-29M284 62q-3-18-16-29"/></g><g fill="#f4c75d"><path d="m312 104 3.4-9 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4Z"/><path d="m42 124 2.6-7 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6Z"/></g></svg>';
   portal.addEventListener("click", (e) => {
-    var _a2, _b2;
+    var _a, _b;
     const page = e.target.closest("[data-shortcut-page]");
     if (page) {
       const direction = page.dataset.shortcutPage;
       shortcutPage += +direction;
       portal.querySelector(".shortcut-section").outerHTML = renderShortcuts2();
       const next = portal.querySelector('[data-shortcut-page="' + direction + '"]');
-      (_a2 = next && !next.disabled ? next : portal.querySelector("[data-shortcut]")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = next && !next.disabled ? next : portal.querySelector("[data-shortcut]")) == null ? void 0 : _a.focus({ preventScroll: true });
       return;
     }
     if (e.target.closest("[data-shortcut-edit]")) {
@@ -21130,7 +21139,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const item = shortcutData2().find((x) => x.id === shortcut.dataset.shortcut);
       if (item) return shortcutEditing ? shortcutForm2(item) : followShortcut2(item);
     }
-    const target = (_b2 = e.target.closest("[data-enter]")) == null ? void 0 : _b2.dataset.enter;
+    const target = (_b = e.target.closest("[data-enter]")) == null ? void 0 : _b.dataset.enter;
     if (target === "games") navigateSite2("games", { tab: "home" });
     if (target === "aac") navigateSite2("boards");
     if (target === "community") navigateSite2("community");
@@ -21142,7 +21151,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let aacTypingQueue = [], aacTypingReading = false, aacTypingEpoch = 0;
   function enqueueBoardWords(text) {
     return __async(this, null, function* () {
-      var _a2, _b2;
+      var _a, _b;
       aacTypingQueue.push(text);
       if (aacTypingReading) return;
       aacTypingReading = true;
@@ -21153,7 +21162,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           yield speakBoard(words, true);
           yield new Promise((resolve) => setTimeout(resolve, 140));
           const started = Date.now();
-          while (epoch === aacTypingEpoch && Date.now() - started < 6e4 && (CAUD && !CAUD.paused && !CAUD.ended || ((_a2 = window.speechSynthesis) == null ? void 0 : _a2.speaking) || ((_b2 = window.speechSynthesis) == null ? void 0 : _b2.pending))) yield new Promise((resolve) => setTimeout(resolve, 100));
+          while (epoch === aacTypingEpoch && Date.now() - started < 6e4 && (CAUD && !CAUD.paused && !CAUD.ended || ((_a = window.speechSynthesis) == null ? void 0 : _a.speaking) || ((_b = window.speechSynthesis) == null ? void 0 : _b.pending))) yield new Promise((resolve) => setTimeout(resolve, 100));
         }
       } finally {
         if (epoch === aacTypingEpoch) aacTypingReading = false;
@@ -21175,34 +21184,34 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let aacSent = [], sentRun = 0;
   const SENT_MAX = 24;
   const sentOn = () => {
-    var _a2;
-    return ((_a2 = aacBoard2()) == null ? void 0 : _a2.strip) !== false;
+    var _a;
+    return ((_a = aacBoard2()) == null ? void 0 : _a.strip) !== false;
   };
   const TRASH_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg>';
   function sentPlay() {
     return __async(this, null, function* () {
-      var _a2, _b2;
+      var _a, _b;
       const run = ++sentRun, words = aacSent.slice(), btn = () => {
-        var _a3;
-        return (_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelector(".sent-play");
+        var _a2;
+        return (_a2 = $("#aac-sent")) == null ? void 0 : _a2.querySelector(".sent-play");
       };
       if (!words.length) return;
-      (_a2 = btn()) == null ? void 0 : _a2.classList.add("on");
-      if (CLOUD && navigator.onLine === false && !((_b2 = aacBoard2()) == null ? void 0 : _b2.muted)) return sentPlaySaved(run, words, btn);
+      (_a = btn()) == null ? void 0 : _a.classList.add("on");
+      if (CLOUD && navigator.onLine === false && !((_b = aacBoard2()) == null ? void 0 : _b.muted)) return sentPlaySaved(run, words, btn);
       yield speakBoard(words.map((w) => w.say).join(" "));
       const sizes = words.map((w) => w.say.length + 2), all = sizes.reduce((a, b) => a + b, 0), audio = CAUD;
       let last = -1;
       const mark = (i) => {
-        var _a3;
+        var _a2;
         if (i === last) return;
         last = i;
-        (_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelectorAll(".sent-w").forEach((n, k) => n.classList.toggle("on", k === i));
+        (_a2 = $("#aac-sent")) == null ? void 0 : _a2.querySelectorAll(".sent-w").forEach((n, k) => n.classList.toggle("on", k === i));
       };
       const step = () => {
-        var _a3;
+        var _a2;
         const live = run === sentRun && audio === CAUD && audio && !audio.paused && !audio.ended;
         if (!live) {
-          if (run === sentRun) (_a3 = btn()) == null ? void 0 : _a3.classList.remove("on");
+          if (run === sentRun) (_a2 = btn()) == null ? void 0 : _a2.classList.remove("on");
           mark(-1);
           return;
         }
@@ -21219,10 +21228,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function sentPlaySaved(run, words, btn) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const chips = () => {
-        var _a3;
-        return [...((_a3 = $("#aac-sent")) == null ? void 0 : _a3.querySelectorAll(".sent-w")) || []];
+        var _a2;
+        return [...((_a2 = $("#aac-sent")) == null ? void 0 : _a2.querySelectorAll(".sent-w")) || []];
       };
       for (let i = 0; i < words.length && run === sentRun && view === "aac"; i++) {
         chips().forEach((n, k) => n.classList.toggle("on", k === i));
@@ -21235,7 +21244,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       if (run === sentRun) {
         chips().forEach((n) => n.classList.remove("on"));
-        (_a2 = btn()) == null ? void 0 : _a2.classList.remove("on");
+        (_a = btn()) == null ? void 0 : _a.classList.remove("on");
       }
     });
   }
@@ -21272,13 +21281,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           return b;
         });
         files.push([path, { format: "open-board-0.1", id, locale: "he", name: title, buttons, images, sounds: [], grid: { rows, columns, order: Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_2, x) => {
-          var _a2;
-          return ((_a2 = buttons[y * columns + x]) == null ? void 0 : _a2.id) || null;
+          var _a;
+          return ((_a = buttons[y * columns + x]) == null ? void 0 : _a.id) || null;
         })) } }]);
       };
       board3("root", "\u05DC\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9", topics.map((t) => {
-        var _a2;
-        return { text: t.text, img: ((_a2 = AAC_TOPICS.find((x) => x.id === t.topic)) == null ? void 0 : _a2.img) || "", to: t.id };
+        var _a;
+        return { text: t.text, img: ((_a = AAC_TOPICS.find((x) => x.id === t.topic)) == null ? void 0 : _a.img) || "", to: t.id };
       }));
       for (const t of topics) board3(t.id, t.text, list.filter((c) => !c.parentId && topicOf2(c) === t.topic).map((c) => ({ text: c.text, img: c.img, emoji: c.emoji, to: c.id })));
       for (const c of list) board3(c.id, c.text, [...c.items.map((i) => __spreadProps(__spreadValues({}, i), { to: i.targetCategory && list.some((x) => x.id === i.targetCategory) ? i.targetCategory : "" })), ...list.filter((x) => x.parentId === c.id && !c.items.some((i) => i.targetCategory === x.id)).map((x) => ({ text: x.text, img: x.img, emoji: x.emoji, to: x.id }))]);
@@ -21287,8 +21296,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }
   const freshGeneral = () => {
-    var _a2;
-    return { version: 1, defaultsVersion: 3, language: ((_a2 = META.communicationBoard) == null ? void 0 : _a2.language) || SLANG, categories: clone(AAC_DEFAULTS) };
+    var _a;
+    return { version: 1, defaultsVersion: 3, language: ((_a = META.communicationBoard) == null ? void 0 : _a.language) || SLANG, categories: clone(AAC_DEFAULTS) };
   };
   function readBoardZip(_0) {
     return __async(this, arguments, function* (buffer, limits = {}) {
@@ -21353,7 +21362,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   };
   function parseBoardImport(file) {
     return __async(this, null, function* () {
-      var _a2, _b2, _c2, _d2;
+      var _a, _b, _c2, _d2;
       const ext = String((file == null ? void 0 : file.name) || "").split(".").pop().toLowerCase();
       if (ext === "ce" || ext === "c4v" || ext === "zip" || ext === "c4s") {
         if (file.size > 150 * 1024 * 1024) throw Error("\u05E7\u05D5\u05D1\u05E5 TouchChat \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 (\u05E2\u05D3 150MB).");
@@ -21395,7 +21404,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const b = entry.board, images = new Map((Array.isArray(b.images) ? b.images : []).map((image) => [String(image.id), image])), buttons = /* @__PURE__ */ new Map(), items = [], layout = [];
         for (const button of b.buttons) {
           if (button.id === void 0 || buttons.has(String(button.id))) throw Error("\u05DE\u05D6\u05D4\u05D4 \u05DB\u05E8\u05D8\u05D9\u05E1 \u05D7\u05E1\u05E8 \u05D0\u05D5 \u05DB\u05E4\u05D5\u05DC \u05D1\u05DC\u05D5\u05D7.");
-          const item = { id: entry.id + "-" + buttonIndex++, text: String((_b2 = (_a2 = button.label) != null ? _a2 : button.vocalization) != null ? _b2 : "").trim().slice(0, 100), speech: String(button.vocalization || "").slice(0, 300), emoji: "", img: "" };
+          const item = { id: entry.id + "-" + buttonIndex++, text: String((_b = (_a = button.label) != null ? _a : button.vocalization) != null ? _b : "").trim().slice(0, 100), speech: String(button.vocalization || "").slice(0, 300), emoji: "", img: "" };
           const image = images.get(String(button.image_id));
           if (image) {
             if (typeof image.data === "string" && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(image.data) && image.data.length < 6 * 1024 * 1024) item.img = image.data;
@@ -21499,7 +21508,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const TC_SKIP_CODES = /* @__PURE__ */ new Set([5, 6, 16, 53, 23, 24, 28, 40, 41, 42, 43, 44, 45, 60, 63, 66, 67, 68, 70, 71, 74, 77, 82]), TC_NAV_CODES = /* @__PURE__ */ new Set([8, 9, 73]);
   function parseTouchChat(file) {
     return __async(this, null, function* () {
-      var _a2, _b2, _c2, _d2;
+      var _a, _b, _c2, _d2;
       const buffer = yield file.arrayBuffer();
       if (buffer.byteLength < 64) throw Error("\u05D4\u05E7\u05D5\u05D1\u05E5 \u05E8\u05D9\u05E7 \u05D0\u05D5 \u05E4\u05D2\u05D5\u05DD.");
       const head = new Uint8Array(buffer, 0, 16);
@@ -21533,7 +21542,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       try {
         const vars = Object.fromEntries(tryRows("SELECT name,value FROM variables").map((v) => [v.name, v.value]));
         const pages = new Map(rows("SELECT p.id AS id,r.name AS name,r.rid AS rid FROM pages p JOIN resources r ON r.id=p.resource_id").map((p) => [p.id, p])), byRid = new Map([...pages.values()].map((p) => [String(p.rid).toLowerCase(), p]));
-        const home = (_c2 = (_a2 = tryRows("SELECT page_id FROM special_pages WHERE name='HOME'")[0]) == null ? void 0 : _a2.page_id) != null ? _c2 : (_b2 = [...pages.values()].find((p) => /^home$/i.test(p.name))) == null ? void 0 : _b2.id;
+        const home = (_c2 = (_a = tryRows("SELECT page_id FROM special_pages WHERE name='HOME'")[0]) == null ? void 0 : _a.page_id) != null ? _c2 : (_b = [...pages.values()].find((p) => /^home$/i.test(p.name))) == null ? void 0 : _b.id;
         if (!pages.size) throw Error("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05D3\u05E4\u05D9\u05DD \u05D1\u05E7\u05D5\u05D1\u05E5.");
         const boxes = /* @__PURE__ */ new Map();
         for (const b of rows("SELECT bbi.page_id AS page,bbi.button_box_id AS box,bbi.position_x AS x,bbi.position_y AS y,bbi.size_x AS w,bbi.size_y AS h,bb.layout_x AS cols,bb.layout_y AS rws FROM button_box_instances bbi JOIN button_boxes bb ON bb.id=bbi.button_box_id")) {
@@ -21759,7 +21768,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const TC_ABBR = { mon: "monday", tues: "tuesday", wed: "wednesday", thur: "thursday", thurs: "thursday", fri: "friday", sat: "saturday", sun: "sunday", jan: "january", feb: "february", mar: "march", apr: "april", jun: "june", jul: "july", aug: "august", sept: "september", sep: "september", oct: "october", nov: "november", dec: "december", strawber: "strawberry", frustrd: "frustrated", uncomf: "uncomfortable", condimnt: "condiment", breakfst: "breakfast", geograph: "geography" };
   function arasaacPictures(categories, tick) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const words = /* @__PURE__ */ new Map();
       for (const category of categories) for (const item of category.items) {
         if (item.img || item.targetCategory && !item.text) continue;
@@ -21794,7 +21803,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const misses = [];
       let found = 0;
       for (const [key, items] of words) {
-        const hit = (_a2 = index.get(key.slice(0, 2))) == null ? void 0 : _a2.get(key.slice(3));
+        const hit = (_a = index.get(key.slice(0, 2))) == null ? void 0 : _a.get(key.slice(3));
         if (hit) {
           for (const item of items) {
             item.img = url(hit.id);
@@ -21929,7 +21938,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const PRINT_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg>';
   function toggleBoardFullscreen() {
     return __async(this, null, function* () {
-      var _a2, _b2;
+      var _a, _b;
       if (aacPresenting) {
         exitBoardFullscreen2();
         renderBoard2();
@@ -21939,7 +21948,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       aac.classList.add("aac-presenting");
       document.body.style.overflow = "hidden";
       try {
-        yield (_b2 = (_a2 = document.documentElement).requestFullscreen) == null ? void 0 : _b2.call(_a2);
+        yield (_b = (_a = document.documentElement).requestFullscreen) == null ? void 0 : _b.call(_a);
       } catch (error) {
       }
       renderBoard2();
@@ -21968,7 +21977,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.target.closest(".aac-type-options,[data-aac-type-speak]")) e.preventDefault();
   });
   aac.addEventListener("change", (e) => {
-    var _a2;
+    var _a;
     if (e.target.matches("[data-aac-type-auto]")) {
       aacTypingAuto = e.target.checked;
       if (!aacTypingAuto) {
@@ -21980,7 +21989,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       } catch (error) {
       }
       aacTypingCompleted.set(aacScope, typingWords2($("#aac-typing").value));
-      (_a2 = aac.querySelector(".aac-composer")) == null ? void 0 : _a2.classList.toggle("is-auto", aacTypingAuto);
+      (_a = aac.querySelector(".aac-composer")) == null ? void 0 : _a.classList.toggle("is-auto", aacTypingAuto);
     }
   });
   aac.addEventListener("input", (e) => {
@@ -22010,7 +22019,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   } catch (e) {
   }
   aac.addEventListener("click", (e) => {
-    var _a2, _b2, _c2, _d2, _e2;
+    var _a, _b, _c2, _d2, _e2;
     if (e.target.closest("[data-aac-drag]") || Date.now() < aacSuppressClick) return;
     if (e.target.closest("[data-aac-type-speak]")) return readTypedBoardText2();
     if (e.target.closest("[data-aac-type-clear]")) {
@@ -22034,7 +22043,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       } catch (x) {
       }
       renderBoard2();
-      (_a2 = aacWriting ? $("#aac-typing") : aac.querySelector("[data-aac-write]")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = aacWriting ? $("#aac-typing") : aac.querySelector("[data-aac-write]")) == null ? void 0 : _a.focus({ preventScroll: true });
       return;
     }
     if (sentClick2(e)) return;
@@ -22088,7 +22097,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (e.target.closest("[data-aac-import]")) return boardImportDialog2();
     if (e.target.closest("[data-aac-mute]")) {
       cancelBoardTypingQueue2();
-      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, muted: !((_b2 = aacBoard2()) == null ? void 0 : _b2.muted) }));
+      writeBoard2(__spreadProps(__spreadValues({}, aacBoard2()), { version: 1, muted: !((_b = aacBoard2()) == null ? void 0 : _b.muted) }));
       renderBoard2();
       aac.querySelector(".aac-menu").open = true;
       aac.querySelector("[data-aac-mute]").focus({ preventScroll: true });
@@ -22169,18 +22178,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const CATEGORY_EXAMPLES = ["\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF, \u05E6\u05DC\u05DC\u05D9\u05DD \u05D5\u05DE\u05D4 \u05E0\u05E2\u05DC\u05DD", "\u05DE\u05D9\u05DC\u05D9\u05DD, \u05D4\u05EA\u05D0\u05DE\u05D4 \u05D5\u05D6\u05D9\u05D4\u05D5\u05D9 \u05E6\u05DC\u05D9\u05DC\u05D9\u05DD", "\u05E1\u05E4\u05D9\u05E8\u05D4, \u05E7\u05E0\u05D9\u05D5\u05EA \u05D5\u05E7\u05E8\u05D9\u05D0\u05EA \u05E9\u05E2\u05D5\u05DF", "\u05DE\u05D9\u05D5\u05DF, \u05E8\u05E6\u05E4\u05D9\u05DD \u05D5\u05E1\u05D9\u05D3\u05D5\u05E8 \u05E9\u05DC\u05D1\u05D9\u05DD", "\u05D2\u05DC\u05D2\u05DC \u05DE\u05D6\u05DC, \u05E4\u05D0\u05D6\u05DC \u05D5\u05DE\u05E9\u05D7\u05E7\u05D9 \u05EA\u05E0\u05D5\u05E2\u05D4", "\u05E6\u05DC\u05D7\u05EA \u05D1\u05E8\u05D9\u05D0\u05D4 \u05D5\u05D0\u05E8\u05D5\u05D7\u05D4 \u05DE\u05D0\u05D5\u05D6\u05E0\u05EA"];
   let createGroup = null, UQA = 0;
   $("#types").addEventListener("click", (e) => {
-    var _a2, _b2;
+    var _a, _b;
     const cat = e.target.closest("[data-category]");
     if (cat) {
       createGroup = +cat.dataset.category;
       renderCreate2();
-      (_a2 = $("#types .back-cats")) == null ? void 0 : _a2.focus();
+      (_a = $("#types .back-cats")) == null ? void 0 : _a.focus();
     }
     if (e.target.closest("[data-categories]")) {
       const old = createGroup;
       createGroup = null;
       renderCreate2();
-      (_b2 = $('#types [data-category="' + old + '"]')) == null ? void 0 : _b2.focus();
+      (_b = $('#types [data-category="' + old + '"]')) == null ? void 0 : _b.focus();
     }
   });
   renderCreate2();
@@ -22340,8 +22349,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       HVT = setTimeout(() => wzDemoShow2(r[0], r[1]), 380);
     });
     document.addEventListener("mouseout", (e) => {
-      var _a2, _b2;
-      if (e.relatedTarget && e.relatedTarget.closest && ((_a2 = demoTypeOf2(e.relatedTarget)) == null ? void 0 : _a2[0]) === ((_b2 = demoTypeOf2(e.target)) == null ? void 0 : _b2[0])) return;
+      var _a, _b;
+      if (e.relatedTarget && e.relatedTarget.closest && ((_a = demoTypeOf2(e.relatedTarget)) == null ? void 0 : _a[0]) === ((_b = demoTypeOf2(e.target)) == null ? void 0 : _b[0])) return;
       clearTimeout(HVT);
       if (!e.target.closest("#wiz")) wzDemoHide2();
     });
@@ -22441,14 +22450,14 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   navIndicator.setAttribute("aria-hidden", "true");
   $("#htabs").append(navIndicator);
   new ResizeObserver(moveNavIndicator2).observe($("#htabs"));
-  (_b = document.fonts) == null ? void 0 : _b.ready.then(moveNavIndicator2);
+  (_d = document.fonts) == null ? void 0 : _d.ready.then(moveNavIndicator2);
   renderSiteNav2();
   $("#htabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ht]");
     if (b) navigateSite2("games", { tab: b.dataset.ht });
   });
   $("#b-new").onclick = () => newGameModal2();
-  (_c = $("#home-link")) == null ? void 0 : _c.addEventListener("click", (e) => {
+  (_e = $("#home-link")) == null ? void 0 : _e.addEventListener("click", (e) => {
     e.preventDefault();
     if (!KIOSK) navigateSite2("home");
   });
@@ -22497,8 +22506,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const L2 = [...logs.values()].sort((a, b) => b.date - a.date).filter((l) => !$("#pstu").value || (l.student || "\u05D0\u05D5\u05E8\u05D7") === $("#pstu").value);
     const c = (v) => '"' + String(v != null ? v : "").replace(/"/g, '""') + '"';
     const csv = "\uFEFF" + ["\u05EA\u05D0\u05E8\u05D9\u05DA,\u05EA\u05DC\u05DE\u05D9\u05D3,\u05DE\u05E9\u05D7\u05E7,\u05E1\u05D5\u05D2,\u05E8\u05DE\u05D4,\u05D8\u05E2\u05D5\u05D9\u05D5\u05EA,\u05D6\u05DE\u05DF \u05D1\u05E9\u05E0\u05D9\u05D5\u05EA,\u05DB\u05D5\u05DB\u05D1\u05D9\u05DD", ...L2.map((l) => {
-      var _a2;
-      return [fmtD(l.date), l.student || "\u05D0\u05D5\u05E8\u05D7", l.title, ((_a2 = T[l.type]) == null ? void 0 : _a2.n) || "", LV[l.level] || "", l.mist, l.secs, l.stars].map(c).join(",");
+      var _a;
+      return [fmtD(l.date), l.student || "\u05D0\u05D5\u05E8\u05D7", l.title, ((_a = T[l.type]) == null ? void 0 : _a.n) || "", LV[l.level] || "", l.mist, l.secs, l.stars].map(c).join(",");
     })].join("\n");
     saveFile("\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA.csv", csv);
   };
@@ -22511,13 +22520,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   });
   document.addEventListener("click", (e) => {
-    var _a2, _b2, _c2;
+    var _a, _b, _c2;
     const b = e.target.closest("[data-numo]");
     if (!b || !E) return;
     e.preventDefault();
     e.stopPropagation();
     const k = b.dataset.numo;
-    numPick2({ lo: b.dataset.lo, hi: b.dataset.hi, cur: b.dataset.cur, label: ((_c2 = (_b2 = (_a2 = b.closest(".wz-gopt")) == null ? void 0 : _a2.querySelector("b")) == null ? void 0 : _b2.firstChild) == null ? void 0 : _c2.textContent) || b.dataset.label, done: (v) => {
+    numPick2({ lo: b.dataset.lo, hi: b.dataset.hi, cur: b.dataset.cur, label: ((_c2 = (_b = (_a = b.closest(".wz-gopt")) == null ? void 0 : _a.querySelector("b")) == null ? void 0 : _b.firstChild) == null ? void 0 : _c2.textContent) || b.dataset.label, done: (v) => {
       if (!E) return;
       E[k] = v;
       change2();
@@ -22664,12 +22673,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     });
     document.addEventListener("keydown", (e) => {
-      var _a2;
+      var _a;
       if (HTAB !== "files" || !fileSelection.size || document.documentElement.classList.contains("mopen")) return;
       if (e.target.closest && e.target.closest("input,textarea")) return;
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
-        (_a2 = sec2.querySelector("[data-file-delete]")) == null ? void 0 : _a2.click();
+        (_a = sec2.querySelector("[data-file-delete]")) == null ? void 0 : _a.click();
       }
       if (e.key === "Escape") {
         fileSelection.clear();
@@ -22679,7 +22688,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   })();
   $("#filesec").addEventListener("click", (e) => {
-    var _a2;
+    var _a;
     if (e.target.closest("[data-file-select]")) {
       fileSelecting = !fileSelecting;
       if (!fileSelecting) fileSelection.clear();
@@ -22762,7 +22771,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const id = t.dataset.fm;
       fileSelection.has(id) ? fileSelection.delete(id) : fileSelection.add(id);
       renderFiles2();
-      (_a2 = [...document.querySelectorAll("[data-fm]")].find((b) => b.dataset.fm === id)) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = [...document.querySelectorAll("[data-fm]")].find((b) => b.dataset.fm === id)) == null ? void 0 : _a.focus({ preventScroll: true });
       return;
     }
     if (t) return mediaPreview2(t.dataset.fm, () => {
@@ -23100,12 +23109,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const inp = (p, v, ph, ex = "") => `<input class="inp" data-f="${p}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(p === "tryMsg" ? "\u05DE\u05E9\u05E4\u05D8 \u05E2\u05D9\u05D3\u05D5\u05D3 \u05D0\u05D7\u05E8\u05D9 \u05D8\u05E2\u05D5\u05EA" : ph || "\u05D8\u05E7\u05E1\u05D8")}" ${ex}>`;
   const txa = (p, v, ph) => `<textarea class="inp ta" rows="1" data-f="${p}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v)}</textarea>`;
   const chipSet = (k, opts) => {
-    var _a2;
-    const lim = WZL[k], N = E.items.filter(hasFace).length, needs = lim && lim[1] === "N", lo = lim ? lim[0] : 0, hi = lim ? needs ? Math.max(N, lo) : lim[1] : 0, cur = (_a2 = E[k]) != null ? _a2 : DEF[k], known = opts.some(([v]) => String(v) === String(cur));
+    var _a;
+    const lim = WZL[k], N = E.items.filter(hasFace).length, needs = lim && lim[1] === "N", lo = lim ? lim[0] : 0, hi = lim ? needs ? Math.max(N, lo) : lim[1] : 0, cur = (_a = E[k]) != null ? _a : DEF[k], known = opts.some(([v]) => String(v) === String(cur));
     return `<div class="chips">${opts.map(([v, l, sw]) => {
-      var _a3, _b2;
+      var _a2, _b;
       const over = needs && typeof v === "number" && v > N && v !== 0;
-      return `<button class="chip ${String((_a3 = E[k]) != null ? _a3 : "") === String(v) ? "on" : ""}${over ? " off" : ""}" ${over ? 'disabled title="\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD. \u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05E2\u05D5\u05D3 \u05D1\u05EA\u05D5\u05DB\u05DF \u05D4\u05DE\u05E9\u05D7\u05E7"' : ""} aria-pressed="${String((_b2 = E[k]) != null ? _b2 : "") === String(v)}" data-set="${k}" data-v="${v}">${sw ? `<span class="sw" style="background:${sw}"></span>` : ""}${esc(l)}</button>`;
+      return `<button class="chip ${String((_a2 = E[k]) != null ? _a2 : "") === String(v) ? "on" : ""}${over ? " off" : ""}" ${over ? 'disabled title="\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD. \u05D4\u05D5\u05E1\u05D9\u05E4\u05D5 \u05E2\u05D5\u05D3 \u05D1\u05EA\u05D5\u05DB\u05DF \u05D4\u05DE\u05E9\u05D7\u05E7"' : ""} aria-pressed="${String((_b = E[k]) != null ? _b : "") === String(v)}" data-set="${k}" data-v="${v}">${sw ? `<span class="sw" style="background:${sw}"></span>` : ""}${esc(l)}</button>`;
     }).join("")}${lim ? `<button class="chip wz-cu ${!known && cur ? "on" : ""}" data-numo="${k}" data-lo="${lo}" data-hi="${hi}" data-cur="${!known && cur ? cur : ""}" data-label="\u05DE\u05E1\u05E4\u05E8 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4"><span>\u05D0\u05D7\u05E8${!known && cur ? ": " + cur : ""}</span></button>` : ""}</div>${needs && N < Math.max(...opts.map((o) => +o[0] || 0)) ? `<p class="hint" style="color:#9a6a00">\u05D9\u05E9 \u05DB\u05E8\u05D2\u05E2 ${N} \u05E4\u05E8\u05D9\u05D8\u05D9\u05DD, \u05D5\u05DC\u05DB\u05DF \u05D0\u05D9 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05D9\u05D5\u05EA\u05E8.</p>` : ""}`;
   };
   const seg = (p, cur, opts) => `<span class="seg">${opts.map(([v, l, no]) => `<button class="chip ${+cur === v ? "on" : ""} ${no ? "no" : ""}" aria-pressed="${+cur === v}" data-a="setv" data-p="${p}" data-v="${v}">${esc(l)}</button>`).join("")}</span>`;
@@ -23166,8 +23175,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const PAIR_CHOICES = [["same", "\u05D0\u05D5\u05EA\u05D5 \u05E7\u05DC\u05E3 \u05E4\u05E2\u05DE\u05D9\u05D9\u05DD", "<i>\u{1F34E}</i><i>\u{1F34E}</i>"], ["split", "\u05EA\u05DE\u05D5\u05E0\u05D4 \u05D5\u05DE\u05D9\u05DC\u05D4", '<i>\u{1F34E}</i><i class="t">\u05EA\u05E4\u05D5\u05D7</i>'], ["custom", "\u05D6\u05D5\u05D2 \u05E9\u05D1\u05D5\u05E0\u05D9\u05DD \u05DC\u05D1\u05D3", '<i class="t">3</i><i class="t">\u25CF\u25CF\u25CF</i>']];
   let QO = null;
   const qOpen = (g) => {
-    var _a2;
-    return g.items.length === 1 ? g.items[0].id : QO === "" ? "" : g.items.some((x) => x.id === QO) ? QO : (_a2 = g.items[0]) == null ? void 0 : _a2.id;
+    var _a;
+    return g.items.length === 1 ? g.items[0].id : QO === "" ? "" : g.items.some((x) => x.id === QO) ? QO : (_a = g.items[0]) == null ? void 0 : _a.id;
   };
   const STK = "\u2B50\u{1F3C6}\u{1F981}\u{1F436}\u{1F984}\u{1F680}\u{1F308}\u{1F389}\u{1F451}\u{1F48E}\u{1F36D}\u{1F42C}".match(/(?:[\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF])/g);
   const SWB = ["#ffffff", "#fff2c2", "#dff3ff", "#e4f2dc", "#ffe1f0", "#f2eee5", "#1d2340", "#0b5f87", "#000000"];
@@ -23325,8 +23334,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     },
     styles() {
       return `<p>\u05D4\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D4\u05E0\u05D5\u05DB\u05D7\u05D9 \u05D7\u05DC \u05E2\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7 \u05D4\u05D6\u05D4.</p>${(META.styles || []).length ? `<div class="fld"><span style="font-size:14px;font-weight:700">\u05D4\u05E1\u05D2\u05E0\u05D5\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9</span><div class="chips">${META.styles.map((s) => {
-        var _a2;
-        return `<span class="stc"><button class="chip" data-a="applystyle" data-v="${s.id}"><span class="sw" style="background:${esc(s.look.cBg || ((_a2 = THEMES[s.look.theme]) == null ? void 0 : _a2.bg) || "#ddd")}"></span>${esc(s.name)}</button><button class="tb" data-a="delstyle" data-v="${s.id}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E1\u05D2\u05E0\u05D5\u05DF">${ic("x")}</button></span>`;
+        var _a;
+        return `<span class="stc"><button class="chip" data-a="applystyle" data-v="${s.id}"><span class="sw" style="background:${esc(s.look.cBg || ((_a = THEMES[s.look.theme]) == null ? void 0 : _a.bg) || "#ddd")}"></span>${esc(s.name)}</button><button class="tb" data-a="delstyle" data-v="${s.id}" aria-label="\u05DE\u05D7\u05D9\u05E7\u05EA \u05D4\u05E1\u05D2\u05E0\u05D5\u05DF">${ic("x")}</button></span>`;
       }).join("")}</div></div>` : ""}${sec("styles", "\u05D0\u05D9\u05DA \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05E2\u05D9\u05E6\u05D5\u05D1 \u05E9\u05D5\u05D1?", `<p class="hint">\u05D0\u05D4\u05D1\u05EA\u05DD \u05D0\u05EA \u05D4\u05E2\u05D9\u05E6\u05D5\u05D1? \u05E9\u05DE\u05E8\u05D5 \u05D0\u05D5\u05EA\u05D5 \u05D5\u05E7\u05D1\u05DC\u05D5 \u05D0\u05D5\u05EA\u05D5 \u05D1\u05DC\u05D7\u05D9\u05E6\u05D4 \u05D0\u05D7\u05EA \u05D1\u05DB\u05DC \u05DE\u05E9\u05D7\u05E7.</p><div class="row"><button class="btn w sm" data-a="savestyle">\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05E2\u05D9\u05E6\u05D5\u05D1 \u05DB\u05E1\u05D2\u05E0\u05D5\u05DF</button><button class="btn w sm" data-a="defstyle">\u05E9\u05D9\u05DE\u05D5\u05E9 \u05D1\u05E2\u05D9\u05E6\u05D5\u05D1 \u05D4\u05D6\u05D4 \u05D1\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD</button></div>`, "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4 \u05D9\u05D3\u05E0\u05D9\u05EA \u05D0\u05D5 \u05E7\u05D1\u05D9\u05E2\u05D4 \u05DB\u05D1\u05E8\u05D9\u05E8\u05EA \u05DE\u05D7\u05D3\u05DC")}`;
     },
     settings() {
@@ -23455,8 +23464,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   };
   const emoFavs = () => {
-    var _a2;
-    return Array.isArray((_a2 = META.emoFav) == null ? void 0 : _a2.list) ? META.emoFav.list : [];
+    var _a;
+    return Array.isArray((_a = META.emoFav) == null ? void 0 : _a.list) ? META.emoFav.list : [];
   }, isEmoFav = (e) => emoFavs().some((x) => x.e === e);
   const emoFavPut = (list) => {
     META.emoFav = { t: Date.now(), list };
@@ -23553,8 +23562,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   const SYMSTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/></svg>';
   const symFavs = () => {
-    var _a2;
-    return Array.isArray((_a2 = META.symFav) == null ? void 0 : _a2.list) ? META.symFav.list : [];
+    var _a;
+    return Array.isArray((_a = META.symFav) == null ? void 0 : _a.list) ? META.symFav.list : [];
   }, isSymFav = (id) => symFavs().some((x) => String(x.id) === String(id));
   const symFavPut = (list) => {
     META.symFav = { t: Date.now(), list };
@@ -23562,7 +23571,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   };
   function favPull() {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       let all = [], got = false;
       try {
         all = yield L.all("meta");
@@ -23570,7 +23579,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       for (const [id, key] of [["symfav", "symFav"], ["emofav", "emoFav"], ["mediafav", "mediaFav"]]) {
         const x = all.find((m) => m.id === id);
-        if (x && Array.isArray(x.list) && (x.t || 0) > (((_a2 = META[key]) == null ? void 0 : _a2.t) || 0)) {
+        if (x && Array.isArray(x.list) && (x.t || 0) > (((_a = META[key]) == null ? void 0 : _a.t) || 0)) {
           META[key] = { t: x.t, list: x.list };
           got = true;
         }
@@ -23586,8 +23595,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const symSection = (cat, items, id = cat) => `<section class="emoji-section" data-sym-section="${esc(id)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join("")}</div></section>`;
   let symFavAll = false;
   const symFavHTML = () => {
-    var _a2;
-    const list = symFavs(), two = Math.max(6, 2 * Math.floor(((((_a2 = $("#symgrid")) == null ? void 0 : _a2.clientWidth) || 300) + 4) / 96)), cut = symFor && !symFavAll && list.length > two;
+    var _a;
+    const list = symFavs(), two = Math.max(6, 2 * Math.floor(((((_a = $("#symgrid")) == null ? void 0 : _a.clientWidth) || 300) + 4) / 96)), cut = symFor && !symFavAll && list.length > two;
     return list.length ? symSection("\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E9\u05DC\u05D9", cut ? list.slice(0, two) : list, "fav") + (cut ? `<button class="btn w symfav-all" data-symfav-all>\u05DB\u05DC \u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD (${list.length})</button>` : "") : `<p class="symfav-tip">${SYMSTAR}<span>\u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05E2\u05DC \u05E1\u05DE\u05DC \u05D5\u05D0\u05D6 \u05E2\u05DC \u05D4\u05DB\u05D5\u05DB\u05D1, \u05D5\u05D4\u05D5\u05D0 \u05D9\u05D7\u05DB\u05D4 \u05DC\u05DB\u05DD \u05DB\u05D0\u05DF.</span></p>`;
   };
   let symPainted = null;
@@ -23666,8 +23675,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let mFolder = "", mQuery = "";
   const storageFolderIcon = '<svg viewBox="0 0 72 58" fill="none" aria-hidden="true"><path d="M5 12a6 6 0 0 1 6-6h17l7 8h26a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6Z" fill="#e6b75e"/><rect x="5" y="19" width="62" height="36" rx="6" fill="#ffdda0"/></svg>';
   const mediaFavIds = () => {
-    var _a2;
-    return Array.isArray((_a2 = META.mediaFav) == null ? void 0 : _a2.list) ? META.mediaFav.list : [];
+    var _a;
+    return Array.isArray((_a = META.mediaFav) == null ? void 0 : _a.list) ? META.mediaFav.list : [];
   }, isMediaFav = (id) => mediaFavIds().includes(id);
   const mediaFavPut = (list) => {
     META.mediaFav = { t: Date.now(), list };
@@ -23704,13 +23713,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (!e.target.closest(".storage-context,[data-storage-add-menu]")) closeStorageMenu2();
   }, true);
   document.addEventListener("keydown", (e) => {
-    var _a2;
+    var _a;
     const menu = mdz.querySelector(".storage-context");
     if (e.key === "Escape" && menu) {
       e.preventDefault();
       e.stopImmediatePropagation();
       closeStorageMenu2();
-      (_a2 = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _a2.focus();
+      (_a = mdz.querySelector("[data-storage-add-menu]")) == null ? void 0 : _a.focus();
     } else if (menu && ["ArrowDown", "ArrowUp"].includes(e.key)) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -23793,8 +23802,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         } else if (g.type === "match") {
           const set = (kind, title, cells) => `<section class="cut-set" data-card-set="${kind}"><h2>${title}</h2><div class="cards" data-columns="${per}" style="--per:${per}">${cells.map((c) => `<div class="card">${c.v}${c.t ? `<b class="${c.v ? "" : "only"}">${esc(c.t)}</b>` : ""}</div>`).join("")}</div></section>`;
           body = set("pictures", "\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D5\u05EA", its.map((it) => ({ v: V(it, 1), t: hasVis(it) ? txt ? it.text : "" : it.text }))) + set("words", "\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9 \u05DE\u05D9\u05DC\u05D9\u05DD", its.map((it) => {
-            var _a2;
-            return { v: "", t: ((_a2 = it.b) == null ? void 0 : _a2.text) || it.text || "" };
+            var _a;
+            return { v: "", t: ((_a = it.b) == null ? void 0 : _a.text) || it.text || "" };
           }));
         } else if (g.type === "clock") cards = g.items.map((it) => ({ v: printClock2(it.time), t: it.text }));
         else cards = its.map((it) => ({ v: V(it, 1), t: it.type === "match" ? it.b.text : g.type === "match" ? it.b.text || it.text : it.text }));
@@ -23927,8 +23936,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (g.type === "puzzle" && mode === "cards") {
         const parsed = new DOMParser().parseFromString(body, "text/html");
         body = [...parsed.querySelectorAll(".pz")].map((puzzle) => {
-          var _a2;
-          return '<section class="pz-page">' + puzzle.outerHTML + (((_a2 = puzzle.nextElementSibling) == null ? void 0 : _a2.classList.contains("cap")) ? puzzle.nextElementSibling.outerHTML : "") + "</section>";
+          var _a;
+          return '<section class="pz-page">' + puzzle.outerHTML + (((_a = puzzle.nextElementSibling) == null ? void 0 : _a.classList.contains("cap")) ? puzzle.nextElementSibling.outerHTML : "") + "</section>";
         }).join("");
       }
       const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(g.title || T[g.type].n)} \u05DC\u05D4\u05D3\u05E4\u05E1\u05D4</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&display=swap" rel="stylesheet"><style>${css}
@@ -23940,9 +23949,9 @@ ${printCSS}</style>
   }
   function printWord(html) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const doc = new DOMParser().parseFromString(html, "text/html");
-      (_a2 = doc.querySelector(".pbtn")) == null ? void 0 : _a2.remove();
+      (_a = doc.querySelector(".pbtn")) == null ? void 0 : _a.remove();
       const encode = new TextEncoder(), assets = [], relationships = [];
       const xml = (text) => esc(String(text || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
       const paragraph = (text, heading = false) => `<w:p><w:pPr><w:bidi/><w:spacing w:after="100"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rtl/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${heading ? "<w:b/>" : ""}<w:sz w:val="${heading ? 32 : 24}"/></w:rPr><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`;
@@ -23996,7 +24005,7 @@ ${printCSS}</style>
       }
       function convert(node, width) {
         return __async(this, null, function* () {
-          var _a3, _b2;
+          var _a2, _b;
           if (node.nodeType === 3) return node.textContent.trim() ? paragraph(node.textContent.trim()) : "";
           if (node.nodeType !== 1 || ["STYLE", "SCRIPT", "BUTTON"].includes(node.tagName)) return "";
           if (node.matches("img")) return image(node.src, width, node.alt);
@@ -24024,7 +24033,7 @@ ${printCSS}</style>
               ctx.font = '260px "Segoe UI Emoji",Arial';
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
-              ctx.fillText(((_a3 = node.querySelector(".pze")) == null ? void 0 : _a3.textContent) || "", 300, 370);
+              ctx.fillText(((_a2 = node.querySelector(".pze")) == null ? void 0 : _a2.textContent) || "", 300, 370);
             }
             ctx.setLineDash([8, 6]);
             ctx.strokeStyle = "#222";
@@ -24046,7 +24055,7 @@ ${printCSS}</style>
           if (node.matches(".cut-set")) {
             let content2 = "";
             for (const child of node.childNodes) content2 += yield convert(child, width);
-            return (((_b2 = node.previousElementSibling) == null ? void 0 : _b2.classList.contains("cut-set")) ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : "") + content2;
+            return (((_b = node.previousElementSibling) == null ? void 0 : _b.classList.contains("cut-set")) ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : "") + content2;
           }
           if (node.matches(".cards")) {
             const list = [...node.querySelectorAll(".card")], per = +(node.dataset.columns || node.style.getPropertyValue("--per")) || 3, rows = [];
@@ -24120,8 +24129,8 @@ ${printCSS}</style>
   });
   const ed = $("#editor");
   ed.addEventListener("toggle", (e) => {
-    var _a2;
-    if (e.target.matches("details[data-tone]")) activeTone = ((_a2 = ed.querySelector("[data-tone][open]")) == null ? void 0 : _a2.dataset.tone) || "";
+    var _a;
+    if (e.target.matches("details[data-tone]")) activeTone = ((_a = ed.querySelector("[data-tone][open]")) == null ? void 0 : _a.dataset.tone) || "";
   }, true);
   const DESIGNS = {
     shop: [["", "\u05D7\u05E0\u05D5\u05EA \u05E9\u05DC\u05DE\u05D4", '<path d="M8 18h44v24H8z" fill="#f6ead9"/><path d="M5 9h50l3 10H2z" fill="#e5484d"/><path d="M15 9h9l-1 10h-10zM35 9h9l3 10H37z" fill="#fff"/><path d="M13 24h13v12H13zM34 24h10v18H34z" fill="#a9dcfb"/>'], ["classic", "\u05EA\u05E6\u05D5\u05D2\u05D4 \u05E4\u05E9\u05D5\u05D8\u05D4", '<rect x="4" y="6" width="36" height="34" rx="4" fill="#f4dfc2" stroke="#b5713a" stroke-width="3"/><path d="M5 23h34" stroke="#b5713a" stroke-width="3"/><circle cx="15" cy="16" r="4" fill="#ff6b6b"/><circle cx="29" cy="16" r="4" fill="#58cc02"/><rect x="44" y="6" width="13" height="20" rx="3" fill="#fff" stroke="#b8c9d3" stroke-width="2"/>']],
@@ -24175,13 +24184,13 @@ ${printCSS}</style>
     odd: { size: "\u05D2\u05D5\u05D3\u05DC \u05D4\u05D0\u05E8\u05D2\u05D6\u05D9\u05DD", words: "\u05D2\u05D5\u05D3\u05DC \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05E2\u05DC \u05D4\u05D0\u05E8\u05D2\u05D6\u05D9\u05DD", pics: "\u05D2\u05D5\u05D3\u05DC \u05D4\u05D0\u05E8\u05D2\u05D6\u05D9\u05DD", sum: "\u05D2\u05D5\u05D3\u05DC \u05D4\u05DE\u05D9\u05DC\u05D9\u05DD \u05D5\u05D4\u05D0\u05E8\u05D2\u05D6\u05D9\u05DD" }
   };
   const sceneWord = (g, k, old) => {
-    var _a2;
-    return isWorld(g) && ((_a2 = SCENE_WORDS[g.type]) == null ? void 0 : _a2[k]) || old;
+    var _a;
+    return isWorld(g) && ((_a = SCENE_WORDS[g.type]) == null ? void 0 : _a[k]) || old;
   };
   const NO_SWITCH = { wheel: ["hints"], vanish: ["shuffle"], more: ["showText", "shuffle"], pattern: ["shuffle"], clock: ["shuffle", "showText"], listen: ["showText"], odd: ["shuffle"] }, NO_SWITCH_WORLD = { spell: ["showText"], flash: ["showText", "hints"], count: ["showText"], math: ["showText"] };
   const noSwitch = (g, k) => {
-    var _a2, _b2;
-    return !!(((_a2 = NO_SWITCH[g.type]) == null ? void 0 : _a2.includes(k)) || isWorld(g) && ((_b2 = NO_SWITCH_WORLD[g.type]) == null ? void 0 : _b2.includes(k)));
+    var _a, _b;
+    return !!(((_a = NO_SWITCH[g.type]) == null ? void 0 : _a.includes(k)) || isWorld(g) && ((_b = NO_SWITCH_WORLD[g.type]) == null ? void 0 : _b.includes(k)));
   };
   const NAME_SWITCH = { vanish: "\u05E9\u05DD \u05DE\u05EA\u05D7\u05EA \u05DC\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA", pattern: "\u05E9\u05DD \u05DE\u05EA\u05D7\u05EA \u05DC\u05DB\u05DC \u05D7\u05E8\u05D5\u05D6 \u05E9\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD", shadow: "\u05E9\u05DD \u05DE\u05EA\u05D7\u05EA \u05DC\u05EA\u05DE\u05D5\u05E0\u05D4", find: "\u05E9\u05DD \u05DE\u05EA\u05D7\u05EA \u05DC\u05EA\u05DE\u05D5\u05E0\u05D4", odd: "\u05D8\u05E7\u05E1\u05D8 \u05DE\u05EA\u05D7\u05EA \u05DC\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA" };
   const worldDesign = (type) => type === "sort" || type === "shop" ? "" : "world";
@@ -24196,11 +24205,11 @@ ${printCSS}</style>
     return `<button type="button" class="dsg ${on ? "on" : ""}" aria-pressed="${on}" ${attr(v)}><svg viewBox="0 0 60 46" aria-hidden="true">${art}</svg><b>${l}</b></button>`;
   }).join("")}</div>${["hc", "min"].includes(g.theme) ? '<p class="dsg-note">\u05D1\u05E2\u05E8\u05DB\u05EA \u05D4\u05E6\u05D1\u05E2\u05D9\u05DD \u05E9\u05D1\u05D7\u05E8\u05EA\u05DD \u05D4\u05DE\u05E9\u05D7\u05E7 \u05DE\u05D5\u05E6\u05D2 \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05E4\u05E9\u05D5\u05D8\u05D4.</p>' : wizard ? "" : `<p class="dsg-note">${g.type === "shop" ? g.design ? "\u05D8\u05E4\u05D8 \u05D0\u05D5 \u05E6\u05D1\u05E2 \u05E8\u05E7\u05E2 \u05DE\u05E9\u05E0\u05D9\u05DD \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DE\u05D0\u05D7\u05D5\u05E8\u05D9 \u05D4\u05DE\u05D3\u05E3." : "\u05D4\u05D7\u05E0\u05D5\u05EA \u05DE\u05D1\u05D9\u05D0\u05D4 \u05D0\u05D9\u05EA\u05D4 \u05D0\u05EA \u05D4\u05E8\u05E7\u05E2 \u05E9\u05DC\u05D4, \u05DE\u05D4\u05E8\u05D7\u05D5\u05D1 \u05D5\u05E2\u05D3 \u05D4\u05E7\u05D5\u05E4\u05D4." : isWorld(g) ? WORLD_WALL[g.type] : "\u05D8\u05E4\u05D8 \u05D0\u05D5 \u05E6\u05D1\u05E2 \u05E8\u05E7\u05E2 \u05DE\u05E9\u05E0\u05D9\u05DD \u05D0\u05EA \u05DB\u05DC \u05D4\u05E8\u05E7\u05E2 \u05E9\u05DC \u05D4\u05DE\u05E9\u05D7\u05E7."}</p>`}`;
   ed.addEventListener("toggle", (e) => {
-    var _a2;
+    var _a;
     const menu = e.target;
     if (!menu.classList.contains("row-pop")) return;
     const open = menu.matches(":popover-open");
-    (_a2 = ed.querySelector('[popovertarget="' + menu.id + '"]')) == null ? void 0 : _a2.setAttribute("aria-expanded", String(open));
+    (_a = ed.querySelector('[popovertarget="' + menu.id + '"]')) == null ? void 0 : _a.setAttribute("aria-expanded", String(open));
     if (open) positionRowMenu2(menu);
   }, true);
   const nativeRowMenu = "showPopover" in HTMLElement.prototype;
@@ -24228,8 +24237,8 @@ ${printCSS}</style>
       }
     });
     ed.addEventListener("keydown", (e) => {
-      var _a2;
-      if (e.key === "Escape") (_a2 = closeRowMenu()) == null ? void 0 : _a2.focus();
+      var _a;
+      if (e.key === "Escape") (_a = closeRowMenu()) == null ? void 0 : _a.focus();
     });
   }
   window.addEventListener("resize", alignRowMenu2);
@@ -24308,7 +24317,7 @@ ${printCSS}</style>
     }
   });
   ed.addEventListener("click", (e) => {
-    var _a2, _b2, _c2, _d2, _e2;
+    var _a, _b, _c2, _d2, _e2;
     if (!E) return;
     const acc = e.target.closest("[data-acc]");
     if (acc) {
@@ -24337,7 +24346,7 @@ ${printCSS}</style>
       edTab = tb.dataset.tab;
       rememberStep2();
       renderEd2();
-      (_a2 = edTab === "pv" ? ed.querySelector(".pvfab") : ed.querySelector(".maker-heading h2")) == null ? void 0 : _a2.focus({ preventScroll: true });
+      (_a = edTab === "pv" ? ed.querySelector(".pvfab") : ed.querySelector(".maker-heading h2")) == null ? void 0 : _a.focus({ preventScroll: true });
       if (edTab === "pv") setTimeout(fitPv2, 30);
       window.scrollTo({ top: 0 });
       return;
@@ -24359,8 +24368,8 @@ ${printCSS}</style>
       renderEd2();
       if (SHARE_SUB === "send") setTimeout(drawQR2, 0);
       setTimeout(() => {
-        var _a3;
-        return (_a3 = document.querySelector(".sp-panel:not([hidden])")) == null ? void 0 : _a3.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        var _a2;
+        return (_a2 = document.querySelector(".sp-panel:not([hidden])")) == null ? void 0 : _a2.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 60);
       return;
     }
@@ -24400,7 +24409,7 @@ ${printCSS}</style>
       }
       if (k === "memPair" && c.closest(".pair-summary")) {
         change2();
-        (_b2 = ed.querySelector(".pair-summary summary")) == null ? void 0 : _b2.focus({ preventScroll: true });
+        (_b = ed.querySelector(".pair-summary summary")) == null ? void 0 : _b.focus({ preventScroll: true });
         return;
       }
       return change2();
@@ -24508,8 +24517,8 @@ ${printCSS}</style>
         change2();
       });
       setTimeout(() => {
-        var _a3;
-        const l = E && ed.querySelector(`[data-rid="${(_a3 = E.items[E.items.length - 1]) == null ? void 0 : _a3.id}"]`), ins = l ? l.querySelectorAll(".inp") : [];
+        var _a2;
+        const l = E && ed.querySelector(`[data-rid="${(_a2 = E.items[E.items.length - 1]) == null ? void 0 : _a2.id}"]`), ins = l ? l.querySelectorAll(".inp") : [];
         ins.length && ins[QUIZLIKE(E.type) ? 0 : ins.length - 1].focus();
       }, 30);
       return;
@@ -24617,8 +24626,8 @@ ${printCSS}</style>
     if (["up", "dn", "del", "dupi"].includes(a)) {
       const ks = p.split("."), i = +ks.pop(), arr = getP(E, ks.join(".")), id = arr[i] && arr[i].id;
       const focusRow = (index) => {
-        var _a3;
-        return (_a3 = ed.querySelector('[popovertarget="' + menuId("actions", ks.concat(index).join(".")) + '"]')) == null ? void 0 : _a3.focus({ preventScroll: true });
+        var _a2;
+        return (_a2 = ed.querySelector('[popovertarget="' + menuId("actions", ks.concat(index).join(".")) + '"]')) == null ? void 0 : _a2.focus({ preventScroll: true });
       };
       if (a === "del") {
         const row = b.closest("[data-rid]");
@@ -24784,9 +24793,9 @@ ${printCSS}</style>
     addFiles(e.dataTransfer.files);
   });
   document.addEventListener("paste", (e) => {
-    var _a2;
+    var _a;
     if (view !== "editor" || !$("#modal").hidden || !$("#play").hidden) return;
-    const fs = [...((_a2 = e.clipboardData) == null ? void 0 : _a2.files) || []].filter((f) => f.type.startsWith("image/"));
+    const fs = [...((_a = e.clipboardData) == null ? void 0 : _a.files) || []].filter((f) => f.type.startsWith("image/"));
     if (fs.length) {
       e.preventDefault();
       addFiles(fs);
@@ -24845,7 +24854,7 @@ ${printCSS}</style>
     const vis = isSym(s) ? symImg(o, "em", o.text || "") : s ? `<img src="${esc(s)}" alt="${esc(o.text || "")}" draggable="false">${vbadge(s)}` : o.emoji ? `<span class="em">${esc(o.emoji)}</span>` : "";
     const showT = txt && o.text && (!vis || !S.g || S.g.showText !== false);
     const tx = showT ? `<span class="tx">${esc(o.text)}</span>` : "";
-    return `<div class="fc ${vis ? "" : "only"}">${vis}${tx}</div>`;
+    return `<div class="fc ${vis ? "" : "only"}${!vis && /^[א-תA-Za-z0-9]$/.test(o.text || "") ? " lt1" : ""}">${vis}${tx}</div>`;
   };
   const praise = () => {
     const l = String(S.g.praise || "").split(/[,،]/).map((s) => s.trim()).filter(Boolean);
@@ -24971,8 +24980,8 @@ ${printCSS}</style>
     const sx = e.clientX, sy = e.clientY, r = it.getBoundingClientRect();
     let gh = null, over = null, lx = sx, ly = sy, raf = 0, px = sx, tilt = 0;
     const st = $("#stage"), hit = () => {
-      var _a2;
-      const t = (_a2 = document.elementFromPoint(lx, ly)) == null ? void 0 : _a2.closest(".dt");
+      var _a;
+      const t = (_a = document.elementFromPoint(lx, ly)) == null ? void 0 : _a.closest(".dt");
       if (t !== over) {
         over && over.classList.remove("over");
         over = t;
@@ -24993,7 +25002,7 @@ ${printCSS}</style>
       }
     };
     const mv3 = (ev) => {
-      var _a2;
+      var _a;
       lx = ev.clientX;
       ly = ev.clientY;
       if (gh && !raf) raf = requestAnimationFrame(auto);
@@ -25023,7 +25032,7 @@ ${printCSS}</style>
           px = ev.clientX;
           gh.style.transform = `translate(${dx / playZoom()}px,${dy / playZoom()}px) rotate(${tilt.toFixed(1)}deg) scale(1.14)`;
         } else gh.style.transform = `translate(${dx / playZoom()}px,${dy / playZoom()}px) rotate(-2deg) scale(1.05)`;
-        const t = (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
+        const t = (_a = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a.closest(".dt");
         if (t !== over) {
           over && over.classList.remove("over");
           over = t;
@@ -25032,7 +25041,7 @@ ${printCSS}</style>
       }
     };
     const up = (ev) => {
-      var _a2;
+      var _a;
       window.removeEventListener("pointermove", mv3);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
@@ -25043,7 +25052,7 @@ ${printCSS}</style>
         const gr = S.world ? gh.getBoundingClientRect() : null;
         gh.remove();
         it.classList.remove("lift");
-        const t = ev.type === "pointercancel" ? null : (_a2 = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a2.closest(".dt");
+        const t = ev.type === "pointercancel" ? null : (_a = document.elementFromPoint(ev.clientX, ev.clientY)) == null ? void 0 : _a.closest(".dt");
         S.gr = gr;
         if (t && S.drop) S.drop(it, t);
         if (S.gr && S.goHome && it.isConnected) S.goHome(it, S.gr);
@@ -26287,9 +26296,9 @@ ${printCSS}</style>
               S.done++;
               prog2();
               setTimeout(() => {
-                var _a2, _b2;
-                (_a2 = st.querySelector(".pzb")) == null ? void 0 : _a2.classList.add("pzdone");
-                (_b2 = st.querySelector(".pzside")) == null ? void 0 : _b2.classList.add("out");
+                var _a, _b;
+                (_a = st.querySelector(".pzb")) == null ? void 0 : _a.classList.add("pzdone");
+                (_b = st.querySelector(".pzside")) == null ? void 0 : _b.classList.add("out");
               }, 350);
               if (it.text) setTimeout(() => say2(it.text, true), 500);
               setTimeout(() => {
@@ -27014,13 +27023,13 @@ ${printCSS}</style>
         d.style.left = it.x + "%";
         d.style.top = it.y + "%";
       }, up2 = () => {
-        var _a2;
+        var _a;
         removeEventListener("pointermove", go);
         removeEventListener("pointerup", up2);
         removeEventListener("pointercancel", up2);
         d.classList.remove("mv");
         if (mv3) change2();
-        else (_a2 = document.querySelector(`${WZ ? "#wiz" : "#editor"} [data-rid="${it.id}"] .inp`)) == null ? void 0 : _a2.focus();
+        else (_a = document.querySelector(`${WZ ? "#wiz" : "#editor"} [data-rid="${it.id}"] .inp`)) == null ? void 0 : _a.focus();
       };
       addEventListener("pointermove", go);
       addEventListener("pointerup", up2);
@@ -27039,9 +27048,9 @@ ${printCSS}</style>
       sfx2("tap");
       change2();
       setTimeout(() => {
-        var _a2;
+        var _a;
         const r = document.querySelector(`${WZ ? "#wiz" : "#editor"} [data-rid="${it.id}"]`);
-        r && (r.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }), (_a2 = r.querySelector(".inp")) == null ? void 0 : _a2.focus({ preventScroll: true }));
+        r && (r.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }), (_a = r.querySelector(".inp")) == null ? void 0 : _a.focus({ preventScroll: true }));
       }, 60);
     }, no = () => {
       removeEventListener("pointerup", up);
@@ -27792,7 +27801,7 @@ ${printCSS}</style>
     return true;
   };
   ENG.draw = function(g, st) {
-    var _a2;
+    var _a;
     S.total = 0;
     {
       const b = $("#play .bar");
@@ -27819,7 +27828,7 @@ ${printCSS}</style>
     const keep = DW && DW.keep && DW.gid === S.base.id;
     if (keep) DW.keep = false;
     else DW = fresh();
-    let pen = DW.pen && pens.some((p) => p[0] === DW.pen) ? DW.pen : "marker", col = DW.col && cols.some((c) => c[0] === DW.col) ? DW.col : "#2b5fd9", size = few ? 1 : (_a2 = DW.size) != null ? _a2 : 1, picture = null, picN = 0, bakeCv = document.createElement("canvas"), baked = 0;
+    let pen = DW.pen && pens.some((p) => p[0] === DW.pen) ? DW.pen : "marker", col = DW.col && cols.some((c) => c[0] === DW.col) ? DW.col : "#2b5fd9", size = few ? 1 : (_a = DW.size) != null ? _a : 1, picture = null, picN = 0, bakeCv = document.createElement("canvas"), baked = 0;
     const alive = () => box.isConnected;
     const canvases = () => {
       baked = 0;
@@ -28367,7 +28376,7 @@ ${printCSS}</style>
   let accountBooted = false, localCacheReady = false, pendingAccountSync = null;
   function start(hot) {
     return __async(this, null, function* () {
-      var _a2;
+      var _a;
       const emb = document.getElementById("emb");
       if (emb) {
         try {
@@ -28412,7 +28421,7 @@ ${printCSS}</style>
         if ((AUTH == null ? void 0 : AUTH.uid) === u.uid) syncAll(F.db);
       }
       try {
-        if (!localStorage.getItem("mk_slang") && LANGS[(_a2 = aacBoard2()) == null ? void 0 : _a2.language]) SLANG = META.communicationBoard.language;
+        if (!localStorage.getItem("mk_slang") && LANGS[(_a = aacBoard2()) == null ? void 0 : _a.language]) SLANG = META.communicationBoard.language;
       } catch (e) {
       }
       renderHome2();
@@ -28443,10 +28452,10 @@ ${printCSS}</style>
         return !!(window.Sync && (yield Sync.file(id)));
       }))().then((x) => p.postMessage(x), () => p.postMessage(false));
     });
-    (_f = (_e = navigator.serviceWorker).startMessages) == null ? void 0 : _f.call(_e);
+    (_h = (_g = navigator.serviceWorker).startMessages) == null ? void 0 : _h.call(_g);
   }
   if (SHELL) {
-    let _g, _h, _i;
+    let _i, _j, _k;
     const on = [];
     let wait = 0, what = /* @__PURE__ */ new Set();
     const tell = (k, v) => {
@@ -28858,8 +28867,8 @@ ${printCSS}</style>
         };
       },
       fav: () => {
-        var _a2, _b2;
-        return { sym: ((_a2 = META.symFav) == null ? void 0 : _a2.list) || [], emo: ((_b2 = META.emoFav) == null ? void 0 : _b2.list) || [], media: mediaFavIds() };
+        var _a, _b;
+        return { sym: ((_a = META.symFav) == null ? void 0 : _a.list) || [], emo: ((_b = META.emoFav) == null ? void 0 : _b.list) || [], media: mediaFavIds() };
       },
       setFav: (k, list) => {
         META[{ sym: "symFav", emo: "emoFav", media: "mediaFav" }[k]] = { t: Date.now(), list };
@@ -28985,8 +28994,8 @@ ${printCSS}</style>
         META.sinfo = si;
         if (META.studentBoards) delete META.studentBoards[n];
         META.shortcuts = (META.shortcuts || []).filter((x) => {
-          var _a2;
-          return ((_a2 = x.target) == null ? void 0 : _a2.scope) !== n;
+          var _a;
+          return ((_a = x.target) == null ? void 0 : _a.scope) !== n;
         });
         metaPut2();
         logsDrop(mine);
@@ -29068,24 +29077,24 @@ ${printCSS}</style>
         return studentResourceAdd2(t, r) ? clone(r) : null;
       },
       dropFile(t, id) {
-        var _a2, _b2;
-        const rec = workspaceRecord2(t), r = (_a2 = rec == null ? void 0 : rec.resources) == null ? void 0 : _a2.find((x) => x.id === id), at = (_b2 = rec == null ? void 0 : rec.resources) == null ? void 0 : _b2.indexOf(r);
+        var _a, _b;
+        const rec = workspaceRecord2(t), r = (_a = rec == null ? void 0 : rec.resources) == null ? void 0 : _a.find((x) => x.id === id), at = (_b = rec == null ? void 0 : rec.resources) == null ? void 0 : _b.indexOf(r);
         if (!r) return () => {
         };
         workspacePatch2(t, { resources: rec.resources.filter((x) => x.id !== id) });
         const k = setTimeout(() => forgetWorkspaceResources2({ resources: [r] }), 9e3);
         return () => {
-          var _a3;
+          var _a2;
           clearTimeout(k);
-          const l = [...((_a3 = workspaceRecord2(t)) == null ? void 0 : _a3.resources) || []];
+          const l = [...((_a2 = workspaceRecord2(t)) == null ? void 0 : _a2.resources) || []];
           l.splice(at, 0, r);
           workspacePatch2(t, { resources: l });
         };
       },
       openFile(t, id) {
         return __async(this, null, function* () {
-          var _a2, _b2;
-          const r = (_b2 = (_a2 = workspaceRecord2(t)) == null ? void 0 : _a2.resources) == null ? void 0 : _b2.find((x) => x.id === id);
+          var _a, _b;
+          const r = (_b = (_a = workspaceRecord2(t)) == null ? void 0 : _a.resources) == null ? void 0 : _b.find((x) => x.id === id);
           if (!r) return false;
           if (r.kind === "link") {
             window.open(r.url, "_blank", "noopener,noreferrer");
@@ -29324,8 +29333,8 @@ ${printCSS}</style>
       },
       download: (id, toLib) => communityDownload(id, toLib),
       report: (p, why, text, mail) => {
-        var _a2;
-        return SiteLegal.send({ subject: "\u{1F6A9} \u05D3\u05D9\u05D5\u05D5\u05D7 \u05E2\u05DC \u05EA\u05D5\u05DB\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4: " + why, message: "\u05E1\u05D9\u05D1\u05D4: " + why + "\n\u05EA\u05D5\u05DB\u05DF: " + (p.title || "") + " (" + (p.what || "") + ")\n\u05DE\u05D6\u05D4\u05D4: " + p.id + "\n\u05E9\u05D9\u05EA\u05E3: " + (((_a2 = p.author) == null ? void 0 : _a2.name) || "") + "\n\n" + (text || ""), name: (AUTH == null ? void 0 : AUTH.displayName) || "", email: (AUTH == null ? void 0 : AUTH.email) || mail || "" });
+        var _a;
+        return SiteLegal.send({ subject: "\u{1F6A9} \u05D3\u05D9\u05D5\u05D5\u05D7 \u05E2\u05DC \u05EA\u05D5\u05DB\u05DF \u05D1\u05E7\u05D4\u05D9\u05DC\u05D4: " + why, message: "\u05E1\u05D9\u05D1\u05D4: " + why + "\n\u05EA\u05D5\u05DB\u05DF: " + (p.title || "") + " (" + (p.what || "") + ")\n\u05DE\u05D6\u05D4\u05D4: " + p.id + "\n\u05E9\u05D9\u05EA\u05E3: " + (((_a = p.author) == null ? void 0 : _a.name) || "") + "\n\n" + (text || ""), name: (AUTH == null ? void 0 : AUTH.displayName) || "", email: (AUTH == null ? void 0 : AUTH.email) || mail || "" });
       },
       /* ----- help ----- */
       feedback(type, t) {
@@ -29444,7 +29453,7 @@ ${printCSS}</style>
     }
   }
   try {
-    (_l = (_k = (_j = window.claude) == null ? void 0 : _j.hot) == null ? void 0 : _k.snapshot) == null ? void 0 : _l.call(_k, () => ({ v: view, id: E ? E.id : null }));
+    (_n = (_m = (_l = window.claude) == null ? void 0 : _l.hot) == null ? void 0 : _m.snapshot) == null ? void 0 : _n.call(_m, () => ({ v: view, id: E ? E.id : null }));
   } catch (e) {
   }
   const H = window.claude && window.claude.hot;
