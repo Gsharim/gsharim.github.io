@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="39ebaf3a67"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="9edfdd30db"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -2938,6 +2938,8 @@ html body #play .wi.wph img{min-width:calc(var(--s)*.5)!important;min-height:cal
 .wl2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);max-width:118%;width:max-content;box-sizing:border-box;overflow-wrap:anywhere;padding:2px 9px 0;border-bottom:3px solid transparent;background:#fffaf0;border-radius:7px;box-shadow:0 2px 4px rgba(60,35,10,.28);font-weight:800;font-size:calc(clamp(15px,calc(var(--s)*.21),30px)*var(--wt,1));line-height:1.15;text-align:center;z-index:3}
 @media(hover:hover){.shr .wi:hover .wv{transform:translateY(-5px) scale(1.04)}}
 .srt .wi.sel .wv{transform:translateY(-10px) scale(1.1)}
+.wl2.one{white-space:nowrap;display:block}
+@media(max-height:430px){html body .wl2{padding-inline:3px;-webkit-line-clamp:3}}
 .srt .wi.sel .wl2{background:#1c7fb8;color:#fff}
 .srt .wi:focus-visible{outline:4px solid #1c7fb8!important;outline-offset:4px;border-radius:13px!important}
 .srt .dr.lift{opacity:0!important}
@@ -4465,8 +4467,9 @@ html body #play #stage .sjr.no{border-color:#ff9a5c}
 html body #play #stage .sjg .btn{min-height:60px;padding:0 28px;font-size:22px;white-space:nowrap}html body #play #stage .sjg .sjw{width:60px;height:60px;flex:none}
 @media(max-width:900px){.sjt{font-size:calc(22px*var(--fs))}html body #play #stage .sja{font-size:calc(20px*var(--fs));min-height:72px}.sjx{font-size:calc(18px*var(--fs))}.sjm{width:46px;height:46px}.sjm svg{width:28px;height:28px}}
 @media(min-width:1500px){.sjt{font-size:calc(34px*var(--fs))}.sjx{font-size:calc(28px*var(--fs))}html body #play #stage .sja{font-size:calc(30px*var(--fs))}.sjas{width:min(860px,100%)}html body #play #stage .sjg .btn{font-size:26px;min-height:68px}}
-.sj.sjtall .sjv{flex:none;height:min(62.5vw,56%)}.sj.sjtall{justify-content:flex-start;gap:18px!important}html body #play #stage .sj.sjtall .sjb{flex:none;min-height:0;justify-content:center}
+.sj.sjtall .sjv{flex:0 1 min(62.5vw,56%);min-height:120px}.sj.sjtall{justify-content:flex-start;gap:18px!important}html body #play #stage .sj.sjtall .sjb{flex:none;min-height:0;justify-content:center}
 html body #play #stage .sj.sjtall .sja{flex-direction:column;min-height:120px;gap:6px}html body #play #stage .sj.sjtall .sjr{flex:none;flex-direction:column;text-align:center;padding:18px 16px;margin:0}.sjtall .sjx{flex:none;font-size:calc(20px*var(--fs))}
+@media(max-height:720px){html body #play #stage .sj.sjtall .sjr{gap:6px;padding:10px 14px 12px}.sjtall .sjm{width:32px;height:32px}.sjtall .sjm svg{width:20px;height:20px}html body #play #stage .sj.sjtall .sjg .btn,html body #play #stage .sj.sjtall .sjg .sjw{min-height:52px;height:52px}}
 html body #play #stage .sj.sjlow{flex-direction:row;gap:14px;padding:4px 12px 8px}html body #play #stage .sj.sjlow .sjb{width:36%;min-width:230px;min-height:0;margin:0;align-self:center;padding:10px}.sjlow .sjas{grid-template-columns:1fr;gap:8px}.sjlow .sjt{font-size:19px}
 html body #play #stage .sj.sjlow .sja{min-height:60px;font-size:18px}html body #play #stage .sj.sjlow .sjr{flex-direction:column;gap:8px;padding:10px;align-self:center;text-align:center}.sjlow .sjm{display:none}.sjlow .sjx{flex:none;font-size:16px}
 .t-hc .sjp{box-shadow:0 0 0 4px #fff}html body #play.t-hc #stage .sja,html body #play.t-hc #stage .sjb,html body #play.t-hc #stage .sjr{background:#000;color:#fff}.t-hc .sjt{color:#fff}html body #play.t-hc #stage .sja.pick{background:#333}
