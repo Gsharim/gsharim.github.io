@@ -3751,6 +3751,8 @@ function webSay(t,lang='he',retry){try{
 /* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
 const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
 const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'}};
+/* Arabic is read aloud, but it is not a language of the boards */
+const VLANG={...LANGS,ar:{v:'ar-XA',name:'ar-XA-Wavenet-A'}};
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 /* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
 const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
@@ -3761,7 +3763,7 @@ async function trText(t,to){if(window.Private&&Private.named(t))return t;const k
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
 const voiceKey=(t,lang,rt)=>'https://tts.cache/'+encodeURIComponent(lang+'|'+rt+'|'+t);
-async function voiceFetch(t,lang,rt){if(window.Private&&Private.named(t))throw Error('name'); /* a pupil's name is read by the device, never by the cloud voice */const L=LANGS[lang];
+async function voiceFetch(t,lang,rt){if(window.Private&&Private.named(t))throw Error('name'); /* a pupil's name is read by the device, never by the cloud voice */const L=VLANG[lang];
  const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
  if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  return new Blob([a],{type:'audio/mpeg'})}
@@ -3775,13 +3777,33 @@ async function cloudAudio0(t,lang,rt,still){const k=lang+'|'+rt+'|'+t;
 /* keeps a word for later without playing it; true when it is on the device */
 async function voiceSave(t,lang,rt){if(window.Private&&Private.named(t))return true;const c=await caches.open('mk-voice'),ck=voiceKey(t,lang,rt);if(await c.match(ck))return true;await c.put(ck,new Response(await voiceFetch(t,lang,rt)));return true}
 /* words the voice tends to misread; niqqud is added for the voice only, the screen text stays as is */
-const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ'],['גררו','גִּרְרוּ'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
-function heFix(t){HEFIX.forEach(([w,r])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])','g'),'$1'+r)});return t}
+const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ','(?!\\s+(?:לנו|לי|על|מה|איך|למה|מי|לחבר|לכיתה|סיפור))'],['גררו','גִּרְרוּ'],['סדרו','סַדְּרוּ'],['סובבו','סוֹבְבוּ'],['ציירו','צַיְּרוּ'],['כשקר','כְּשֶׁקַּר'],['מרים יד','מֵרִים יָד'],['ברד','בָּרָד'],['מברשות','מִבְרְשׁוֹת'],['אף, פה','אף, פֶּה'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
+/* a word that is alone */
+const HEONE={'המורה':'הַמּוֹרָה','פה':'פֶּה'};
+/* a third part: only where this does not follow (ספרו as count and as tell) */
+/* "2 שקלים" is read "shnayim shkalim", and "7 - 2" as "seven until two": numbers beside a noun and plain sums are written out */
+const HE2F='שנים מילים פעמים ביצים נשים ערים דרכים אבנים עיניים רגליים ידיים אוזניים שיניים נעליים'.split(' '),HE2M='שולחנות כיסאות כסאות ארונות מקומות חלונות עפרונות אבות לוחות קולות רחובות שמות מזלגות סולמות נרות וילונות מטבעות לילות כוחות זנבות'.split(' ');
+function heNum(t){
+ if(/^[\d\s+\-−–×÷=?.]+$/.test(t)&&/\d\s*[+\-−–×÷]\s*\d/.test(t))t=t.replace(/\s*\+\s*/g,' ועוד ').replace(/\s*[-−–]\s*/g,' פחות ').replace(/\s*×\s*/g,' כפול ').replace(/\s*÷\s*/g,' חלקי ').replace(/\s*=\s*/g,' שווה ').trim();
+ return t.replace(/(^|[^\d.,:\/\u05d0-\u05ea-])(?:([לבמהוש])-?)?2 ([\u05d0-\u05ea]+(?:ים|ות))(?![\u05d0-\u05ea])/g,(m,b,p,w)=>w==='פחות'?m:b+(p||'')+((/ות$/.test(w)?!HE2M.includes(w):HE2F.includes(w))?'שתי ':'שני ')+w);
+}
+function heFix(t){t=heNum(t);HEFIX.forEach(([w,r,not])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])'+(not||''),'g'),'$1'+r)});return HEONE[t]||t}
+/* words in another language are read by a voice of that language. A sentence that mixes languages is cut into parts, and numbers and marks stay with the words before them. A single Latin letter or a short name in capitals inside a Hebrew sentence stays with the Hebrew voice */
+const SCRIPT=[['he',/[\u05d0-\u05ea]/g],['en',/[A-Za-z\u00c0-\u024f]/g],['ru',/[\u0400-\u04ff]/g],['ar',/[\u0620-\u064a\u066e-\u06d3]/g]];
+function voiceParts(t,base='he'){t=String(t||'');if(base!=='he')return [[t,base]];
+ const of=w=>{let b='',n=0;for(const [l,r] of SCRIPT){const c=(w.match(r)||[]).length;if(c>n){n=c;b=l}}return b},all=SCRIPT.filter(([,r])=>t.search(r)>=0).map(x=>x[0]);
+ if(all.length<2)return [[t,all[0]||'he']];
+ const he=all.includes('he'),W=t.replace(/([\u05d0-\u05ea][-\u05be])(?=[\u0400-\u04ff\u0620-\u06d3])/g,'$1 ').split(/(\s+)/).filter(Boolean).map(w=>[w,/[\u05d0-\u05ea][-\u05be][A-Za-z]/.test(w)?'he':of(w)]),R=W.filter(x=>x[1]),
+  few=x=>!!x&&x[1]==='en'&&/^[^A-Za-z]*([A-Za-z]|[A-Z]{2,4})[^A-Za-z]*$/.test(x[0]);if(he)R.map((x,i)=>few(x)&&![R[i-1],R[i+1]].some(y=>y&&y[1]==='en'&&!few(y))).forEach((s,i)=>{if(s)R[i][1]='he'});
+ const out=[];let lead='';for(const [w,l] of W){const p=out[out.length-1];if(!l){if(p)p[0]+=w;else lead+=w}else if(p&&p[1]===l)p[0]+=w;else{out.push([lead+w,l]);lead=''}}
+ return out.map(([w,l])=>[w.trim(),l]).filter(x=>x[0])}
 async function cloudSay(t,raw){CPEND++;try{return await cloudSay0(t,raw)}finally{CPEND=Math.max(0,CPEND-1)}}
 async function cloudSay0(t,raw){const my=++CSEQ,lang=raw?'he':nowLang(),rt=Math.max(.7,Math.min(1.4,.95*rate()));
- let spoken=t;
- try{spoken=raw?t:(lang==='he'?heFix(t):await translateContent(t,lang));if(my!==CSEQ)return;const u=await cloudAudio(spoken,raw?'he':lang,+rt.toFixed(2),()=>my===CSEQ);if(my!==CSEQ)return;
-  if(CAUD)CAUD.pause();CAUD=new Audio(u);await CAUD.play()}catch(e){if(my===CSEQ)webSay(spoken,/[\u0590-\u05ff]/.test(spoken)?'he':lang)}}
+ let left=[[t,lang]];
+ try{left=voiceParts(raw||lang==='he'?t:await translateContent(t,lang),lang);if(my!==CSEQ)return;
+  while(left.length){const [w,l]=left[0],u=await cloudAudio(l==='he'&&!raw?heFix(w):w,l,+rt.toFixed(2),()=>my===CSEQ);if(my!==CSEQ)return;
+   if(CAUD)CAUD.pause();const a=CAUD=new Audio(u);await a.play();left.shift();
+   if(left.length){await new Promise(r=>{a.onended=a.onpause=a.onerror=r});if(my!==CSEQ)return}}}catch(e){if(my===CSEQ)webSay(left.map(x=>x[0]).join(' '),left[0][1])}}
 function setSlang(l){
  if(!LANGS[l]||l===SLANG)return;cancelBoardTypingQueue();SLANG=l;hush();
  try{localStorage.setItem('mk_slang',l)}catch(e){}
@@ -3794,8 +3816,10 @@ function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.crea
  document.body.append(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,r.left)+'px';
  m.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setSlang(b.dataset.l);m.remove()};
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#lmenu,.plang')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0)}
+/* pictures are not read. An old iPad does not know this kind of search, and there nothing is taken out */
+let NOSAY=/\uFE0F/g;try{NOSAY=new RegExp('[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u200D\\u20E3]','gu')}catch(e){}
 function say(t,force,raw){
- t=String(t||'').replace(/_{2,}/g,' ... ').trim();if(!t||MUTE)return;
+ t=String(t||'').replace(/_{2,}/g,' ... ').replace(NOSAY,' ').replace(/([?!])\s*\.(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();if(!t||MUTE||!/[0-9A-Za-z\u00c0-\u06ff]/.test(t))return;
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
  if(A11Y.voice===false&&!ASKED)return;
@@ -8310,7 +8334,7 @@ function worldSweep(g,root,els){let t=0,hand=null,touched=false;
   h.animate(fr,{duration:900+n*650,easing:'ease-in-out'}).onfinish=()=>{h.remove();if(hand===h){hand=null;t=setTimeout(show,9000)}}};
  root.addEventListener('pointerdown',stop,true);root.addEventListener('keydown',stop,true);t=setTimeout(show,1300);return stop}
 /* a world's own sounds: same mute, volume and calm rules as wfx */
-function wplaySound(fn){const g=S.g;if(MUTE||(g&&g.sound===false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(g&&g.theme==='calm'?.45:1)}catch(e){}}
+function wplaySound(fn){const g=S.g;if(QUIET()||(g&&g.sound===false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(g&&g.theme==='calm'?.45:1)}catch(e){}}
 /* a hand taps the thing to press, once in a while, until the first touch */
 function worldTapHand(g,root,pick){let t=0,hand=null,touched=false;
  const stop=()=>{touched=true;clearTimeout(t);if(hand){hand.remove();hand=null}};
@@ -8327,7 +8351,7 @@ function worldLines(t,f,w){const F=getComputedStyle($('#stage')).fontFamily,c=wo
 function worldFont(t,f,w,max=2){let s=f;while(s>12&&worldLines(t,s,w)>max)s-=.5;while(s>11&&worldLines(t,s,w)===Infinity)s-=.5;let n=worldLines(t,s,w);
  if(n===Infinity){s=Math.max(12,Math.min(f,14));n=String(t).trim().split(/\s+/).reduce((a,p)=>{const l=worldLines(p,s,w);if(l<9)return a+1;let k=2;while(k<40&&worldLines('x',s,1e6)&&worldLines.m.get(worldLines.k+p)*s>w*.92*k)k++;return a+k},0)}return [s,n]}
 /* a scene's own quiet sounds: respects mute, the game's sound setting and the calm theme */
-function worldSnd(g,fn){if(MUTE||!g||g.sound===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(g.theme==='calm'?.45:1)}catch(e){}}
+function worldSnd(g,fn){if(QUIET()||!g||g.sound===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(g.theme==='calm'?.45:1)}catch(e){}}
 /* screen pixels per page pixel: the accessibility size zooms the whole page */
 function worldZoom(el){return el&&el.offsetWidth&&el.getBoundingClientRect().width/el.offsetWidth||1}
 /* a rect in page pixels: the accessibility size zooms the page, and rects are measured on the screen */
@@ -8351,7 +8375,7 @@ const textFit=(s,w,h,max,min=11)=>{const t=String(s||'').trim();if(!t)return max
 /* a picture that does not load leaves its word (or a frame), never an empty card */
 const imgBack=(el,it)=>el.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>{const s=document.createElement('span'),x=it.emoji||(String(it.text||'').trim()?'':'🖼️');s.className=x?'em':'tx';s.textContent=x||it.text;const f=i.parentElement;if(f&&f.querySelector('.tx'))return i.remove();i.replaceWith(s)},{once:true}));
 /* shared by the number worlds (count, math): their own small sounds */
-function numFx(k,n=0){const g=S.g;if(MUTE||(g&&g.sound===false))return;
+function numFx(k,n=0){const g=S.g;if(QUIET()||(g&&g.sound===false))return;
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const v=g&&g.theme==='calm'?.45:1;
   if(k==='pluck'){wtone(380+n*26,760+n*40,0,.12,.13*v);wrustle(0,.05,.1*v,3400)}
   else if(k==='grow'){wtone(240,430,0,.2,.05*v)}
@@ -8568,7 +8592,7 @@ function wheelWorld(g,st){
  const root=st.firstElementChild,wrap=root.querySelector('.fww'),spinG=root.querySelector('.fwspin'),ptr=root.querySelector('.fwptr'),card=root.querySelector('.fwcard'),btn=root.querySelector('.fwgo'),side=root.querySelector('.fwside'),cnt=root.querySelector('.fwcnt');
  let pool=mix(all()),rot=0,busy=false,won=-1,D=300,raf=0,lean=0;
  const cx=document.createElement('canvas').getContext('2d');
- const tone=(...a)=>{if(MUTE||g.sound===false||!AC)return;try{wtone(...a)}catch(e){}};
+ const tone=(...a)=>{if(QUIET()||g.sound===false||!AC)return;try{wtone(...a)}catch(e){}};
  /* text: the biggest size at which every line stays inside its slice. across the slice, or along it when slices are narrow */
  const meas=(s,f)=>cx.measureText(s).width/100*f;
  const wraps=t=>{const w=t.trim().split(/\s+/),out=[[w.join(' ')]];if(w.length>1){let b=null;for(let i=1;i<w.length;i++){const l=[w.slice(0,i).join(' '),w.slice(i).join(' ')],m=Math.max(...l.map(x=>x.length));if(!b||m<b.m)b={m,l}}out.push(b.l)}
@@ -8749,7 +8773,7 @@ function snakesWorld(g,st){
  const stopDemo=worldTapHand(g,root,()=>dice);
 }
 /* a short sound of this world, only when the game is not muted */
-function slSnd(g,f){if(MUTE||g.sound===false||!AC)return;try{f()}catch(e){}}
+function slSnd(g,f){if(QUIET()||g.sound===false||!AC)return;try{f()}catch(e){}}
 /* flash cards: a wooden card box. the front card turns over, then goes round to the back of the pack */
 function flashWorld(g,st){
  const src=g.items.filter(hasFace),cs=g.shuffle?shuffle(src.slice()):src,n=cs.length,calm=g.theme==='calm';
@@ -8827,7 +8851,7 @@ function flashWorld(g,st){
 /* balloons: an open sky. what is inside a right balloon parachutes into the basket of a hot-air balloon,
    which fills up with every one and flies away at the end. a wrong balloon loses its air and escapes */
 const SKY_COLORS=['#f0575c','#ff9f1c','#ffc928','#4fb83a','#1ea7e8','#8b63e0','#f0609e'];
-function skyfx(k,n=0){const g=S.g;if(MUTE||(g&&g.sound===false))return;wfx('');if(!AC)return;
+function skyfx(k,n=0){const g=S.g;if(QUIET()||(g&&g.sound===false))return;wfx('');if(!AC)return;
  try{const v=g&&g.theme==='calm'?.45:1;
   if(k==='pop'){wrustle(0,.07,.5*v,1900);wtone(420,120,0,.09,.22*v)}
   else if(k==='whizz'){[0,1,2,3].forEach(i=>wtone(520-i*70+(i%2)*110,300-i*40,i*.15,.17,.06*v,'triangle'));wrustle(0,.6,.12*v,2600)}
@@ -8891,7 +8915,7 @@ function balloonWorld(g,st){
   const dx=to.left+to.width/2-f.left-f.width/2,dy=to.top-f.top-f.height*.55,ms=Math.min(1500,900+Math.hypot(dx,dy)*.6)*(calm?1.2:1),fr=[];
   for(let i=0;i<=16;i++){const t=i/16,e=t*t*(3-2*t);fr.push({transform:`translate(${dx*e+Math.sin(t*9)*12*(1-t)}px,${dy*Math.pow(t,1.5)-26*Math.sin(Math.min(1,t*3)*Math.PI)*(t<.34?1:0)}px) rotate(${Math.sin(t*9)*7*(1-t)}deg) scale(${1-.62*e})`})}
   skyfx('chute');let once=false;const end=()=>{if(once)return;once=true;d.remove();if(S.g===g)basket(it)};d.animate(fr,{duration:ms,fill:'forwards'}).onfinish=end;setTimeout(end,ms+300)};
- const wrong=b=>{const {el,it}=b;misses++;streak=0;miss(null,null);if(word(it)&&g.speak)say(word(it)+' לא מתאים');
+ const wrong=b=>{const {el,it}=b;misses++;streak=0;miss(null,null);if(word(it)&&g.speak)say(word(it)+', לא מתאים');
   if(quiet){el.classList.add('skb-nope');if(!g.hints)setTimeout(()=>el.classList.remove('skb-nope'),1200);wfx('boing')}
   else{if(el===document.activeElement)refocus(b);drop(b);skyfx('whizz');el.classList.add('skb-esc');const x=b.x,y=b.y,s=x>W/2?-1:1;
    const a=el.animate(calm?[{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+s*30}px,${y-H*.25}px) scale(.35)`,opacity:0}]:[{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+s*14}px,${y+6}px) rotate(${-s*14}deg) scale(1.06,.94)`,offset:.12},{transform:`translate(${x+s*bw*.9}px,${y-bh*.4}px) rotate(${s*70}deg) scale(.74)`,offset:.36},{transform:`translate(${x-s*bw*.2}px,${y-bh*.8}px) rotate(${-s*60}deg) scale(.5)`,offset:.58},{transform:`translate(${x+s*bw*1.1}px,${y-bh*1.5}px) rotate(${s*150}deg) scale(.3)`,opacity:1,offset:.8},{transform:`translate(${x+s*bw*1.8}px,${y-bh*2.6}px) rotate(${s*300}deg) scale(.08)`,opacity:0}],{duration:calm?1100:1050,easing:'linear',fill:'forwards'});
@@ -9213,7 +9237,7 @@ function clockWorld(g,st){
  const root=st.firstElementChild,wall=root.querySelector('.rmcwall'),ask=root.querySelector('.rmcask'),clk=root.querySelector('.rmcclk'),hh=root.querySelector('.rmchh'),mh=root.querySelector('.rmcmh'),win_=root.querySelector('.rmcwin'),box=root.querySelector('.rmcopts');
  let ri=0,opts=[],right='',hour=0,min=0,s={busy:false,m:0},turn=null,timers=[],hand=null,touched=false;
  const later=(f,ms)=>{const t=setTimeout(()=>{if(S.g===g&&root.isConnected)f()},ms);timers.push(t);return t};
- const snd=f=>{if(MUTE||g.sound===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();f(calm?.45:1)}catch(e){}};
+ const snd=f=>{if(QUIET()||g.sound===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();f(calm?.45:1)}catch(e){}};
  const ring=()=>snd(v=>{for(let i=0;i<6;i++)wtone(i%2?1318:1568,i%2?1318:1568,i*.075,.12,.055*v,'triangle')}),tick=n=>snd(v=>{for(let i=0;i<n;i++)wtone(i%2?900:1150,i%2?900:1150,i*.11,.035,.05*v,'triangle')});
  /* hands only ever move forward, like on a real clock */
  const setTime=t=>{const prev=turn;let v=t%720;if(prev!=null){v+=Math.floor(prev/720)*720;while(v<=prev)v+=720}turn=v;hh.style.transform=`rotate(${v/2}deg)`;mh.style.transform=`rotate(${v*6}deg)`};
@@ -9446,7 +9470,7 @@ const LSN_RADIO=(()=>{let ticks='',holes='';for(let i=0;i<=20;i++)ticks+=`<path 
  <rect x="106" y="54" width="164" height="36" rx="9" fill="#ffe7a8" stroke="#a8652f" stroke-width="3"/>${ticks}<g class="lsnndl"><path d="M112 58v28" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/></g>
  <g class="lsnbtn"><circle cx="164" cy="121" r="25" fill="#c98f00"/><circle cx="164" cy="118" r="25" fill="#ffc21a"/><path d="M151 112v12h8l10 8v-28l-10 8z" fill="#4a3300"/><path d="M174 111a10 10 0 0 1 0 14M179 106a17 17 0 0 1 0 24" fill="none" stroke="#4a3300" stroke-width="3.4" stroke-linecap="round"/></g>
  <circle class="lsnlamp" cx="211" cy="118" r="8"/><circle cx="247" cy="119" r="17" fill="#7a4a22"/><g class="lsnknob"><circle cx="247" cy="117" r="14" fill="#e9cfa4"/><path d="M247 106v9" stroke="#7a4a22" stroke-width="4" stroke-linecap="round"/></g></svg>`})();
-function lsnFx(k,n=0){const g=S.g;if(MUTE||(g&&g.sound===false))return;wfx('init');
+function lsnFx(k,n=0){const g=S.g;if(QUIET()||(g&&g.sound===false))return;wfx('init');
  try{const v=g&&g.theme==='calm'?.45:1;
   if(k==='tune'){wrustle(0,.22,.07*v,1700);wtone(520,900,.02,.16,.028*v);wtone(900,700,.14,.12,.022*v)}
   else if(k==='press'){wtone(300,210,0,.07,.12*v);wrustle(0,.04,.08*v,2200)}
@@ -9517,7 +9541,7 @@ const ODF_GEAR=(()=>{let t='';for(let i=0;i<10;i++)t+=`<rect x="43" y="2" width=
 const ODF_CLAW='<svg viewBox="0 0 80 60"><rect x="33" y="0" width="14" height="16" rx="3" fill="#65717d"/><rect x="17" y="12" width="46" height="13" rx="6" fill="#f5b81f" stroke="#a87400" stroke-width="2.5"/><path class="odfl" d="M24 22 12 38l9 17" fill="none" stroke="#4a5663" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="odfr" d="M56 22l12 16-9 17" fill="none" stroke="#4a5663" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ODF_TRUCK=(()=>{const w=x=>`<g class="odfwh"><circle cx="${x}" cy="138" r="17" fill="#2d2a33"/><circle cx="${x}" cy="138" r="8" fill="#dfe5ea"/><path d="M${x-12} 138h24M${x} 126v24" stroke="#8a93a0" stroke-width="2.5"/></g>`;
  return `<svg viewBox="0 0 320 158" aria-hidden="true"><rect x="8" y="118" width="304" height="13" rx="4" fill="#3b3542"/><path d="M86 122H18a8 8 0 0 1-8-8V86l20-38a10 10 0 0 1 9-5h47z" fill="#2f9fd8"/><path d="M76 54H42L27 84h49z" fill="#dff4ff" stroke="#1b6f9e" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="103" r="6" fill="#ffe679" stroke="#1b6f9e" stroke-width="2"/><path d="M66 94h12" stroke="#1b6f9e" stroke-width="4" stroke-linecap="round"/><rect x="92" y="10" width="220" height="110" rx="9" fill="#f5b81f"/><rect x="101" y="19" width="202" height="92" rx="5" fill="#7a5a16"/>${w(50)}${w(226)}${w(272)}</svg>`})();
-function odfFx(k,n=0){const g=S.g;if(MUTE||(g&&g.sound===false))return;wfx('init');
+function odfFx(k,n=0){const g=S.g;if(QUIET()||(g&&g.sound===false))return;wfx('init');
  try{const v=g&&g.theme==='calm'?.45:1;
   if(k==='belt'){for(let i=0;i<5;i++)wrustle(i*.11,.09,.055*v,520);wtone(88,96,0,.6,.06*v)}
   else if(k==='claw'){wtone(250,480,0,.2,.05*v,'triangle');wrustle(.2,.05,.13*v,3000);wtone(900,760,.2,.07,.05*v)}
@@ -9896,7 +9920,7 @@ function plateWorld(g,st){
   if(!step)return smile();
   els.forEach((e,i)=>later(()=>{wfx('munch');e.style.zIndex=9;const b=k=>`translate(0,0) rotate(${k*9}deg) `;e.animate([{transform:b(0)+'scale(1.12)'},{transform:b(-1)+'scale(.86)',offset:.34},{transform:b(1)+'scale(.92)',offset:.45},{transform:b(-1)+'scale(.5)',offset:.72},{transform:b(0)+'scale(0)'}],{duration:420,easing:'ease-out',fill:'forwards'})},i*step));later(smile,els.length*step+420)};
  const stays=(el,home)=>{S.mist++;misses++;streak=0;const f=item(el);wfx('boing');react(bin,'nope',520);if(S.team)setTimeout(nextTurn,600);
-  const own=S.g.tryMsg&&S.g.tryMsg!=='כמעט! נסו שוב'?S.g.tryMsg:'';bubble(own||'המאכל הזה נשאר בצלחת');if(f.text)say(own||f.text+' הוא מאכל בריא, הוא נשאר בצלחת');
+  const own=S.g.tryMsg&&S.g.tryMsg!=='כמעט! נסו שוב'?S.g.tryMsg:'';bubble(own||'המאכל הזה נשאר בצלחת');if(f.text)say(own||f.text+'. זה מאכל בריא, הוא נשאר בצלחת');
   if(!home&&!still()){const a=el.getBoundingClientRect(),b=mouth(),z=pmZoom(),dx=(b.left-a.left)*.3/z,dy=(b.top-a.top)*.3/z-24;el.style.zIndex=8;el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) rotate(10deg)`,offset:.4,easing:'ease-in'},{transform:'translate(0,4%) scale(1.1,.9)',offset:.8},{transform:'translate(0,0)'}],{duration:560,easing:'ease-out'}).onfinish=()=>{el.style.zIndex=''}}
   const goal=pl.querySelector('.pcf[data-ok="0"]:not(.gone)');if(!goal)return;
   if(+S.g.autoSolve&&misses>=+S.g.autoSolve){misses=0;busy=true;return later(()=>{busy=false;bubble('ככה זה נכון',true);throwOut(goal,true)},900)}
@@ -10005,7 +10029,7 @@ function mealWorld(g,st){
 }
 /* ---- shared by the worlds that ask one question at a time (quiz, true or false) ---- */
 /* quiet sounds of their own, on top of wfx */
-function askFx(k,n=0){const g=S.g;if(MUTE||(g&&g.sound===false))return;wfx('');
+function askFx(k,n=0){const g=S.g;if(QUIET()||(g&&g.sound===false))return;wfx('');
  try{const v=g&&g.theme==='calm'?.45:1;
   if(k==='cloth')wrustle(0,.75,.13*v,650);
   else if(k==='spot'){wrustle(0,.03,.3*v,3400);wtone(110,82,0,.18,.2*v);[0,2,4].forEach((s,i)=>{const f=WSCALE[(n+s)%WSCALE.length];wtone(f,f,.07+i*.06,.45,.12*v)})}
@@ -10740,7 +10764,7 @@ const ENG={
    const s={busy:false};
    /* a press takes the food out, and so does dragging it off the plate */
    const out=b=>{if(!b||b.classList.contains('out')||s.busy)return;
-    if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');{const f=its.find(x=>x.id===b.dataset.k);bubble('זה מאכל בריא, הוא נשאר בצלחת');if(f&&f.text)say(f.text+' הוא מאכל בריא, הוא נשאר בצלחת')}return}
+    if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');{const f=its.find(x=>x.id===b.dataset.k);bubble('זה מאכל בריא, הוא נשאר בצלחת');if(f&&f.text)say(f.text+'. זה מאכל בריא, הוא נשאר בצלחת')}return}
     sfx('flip');b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');const h=bin.querySelector('i:not(.on)');if(h){h.className='on';h.innerHTML=face(its.find(x=>x.id===b.dataset.k),false)}}
     const f=its.find(x=>x.id===b.dataset.k);if(f&&f.text)say(f.text);setTimeout(()=>b.remove(),700);left--;upd();
     if(left<=0){s.busy=true;setTimeout(()=>{const w=$('#plw');w&&w.classList.add('done');good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},450)}};
@@ -10787,7 +10811,7 @@ const ENG={
   spawn(true);S.timer=setInterval(()=>spawn(),Math.round(dur*170));
   sky.onclick=e=>{const b=e.target.closest('.bal');if(!b||b.classList.contains('pop'))return;const it=its.find(x=>x.id===b.dataset.k);
    if(b.dataset.ok==='1'){const col=getComputedStyle(b).getPropertyValue('--bc').trim()||'#ff6f3c';const bb=b.querySelector('.bb');const tf=getComputedStyle(b).transform;b.style.animation='none';b.style.transform=tf;b.classList.add('pop');sfx('pop');burst(bb||b,18,[col,'#fff',col,'#ffd23f'],'★');good(null);if(it&&it.text)say(it.text);left.delete(b.dataset.k);S.done=S.total-left.size;prog();setTimeout(()=>b.remove(),420);if(!left.size){clearInterval(S.timer);setTimeout(()=>win(),600)}}
-   else{s.m++;b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),500);miss(b,null);if(it&&it.text&&g.speak)say(it.text+' לא מתאים')}};
+   else{s.m++;b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),500);miss(b,null);if(it&&it.text&&g.speak)say(it.text+', לא מתאים')}};
  },
  more(g,st){
   if(isWorld(g))return moreWorld(g,st);
@@ -11682,6 +11706,7 @@ if(SHELL){
   translate:(t,l)=>translateContent(t,l),known:(t,l)=>knownTranslation(t,l),
   /* ----- voice ----- */
   async voice(t,lang='he',rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(lang==='he'?heFix(t):t,lang,rt)}catch(e){return ''}},
+  parts:(t,l)=>voiceParts(t,l),
   named:t=>Private.named(t),sayName:t=>sayName(t),
   /* ----- pupils and groups ----- */
   people:()=>({names:[...(META.students||[])],info:clone(META.sinfo||{}),groups:clone(studentGroups())}),
