@@ -8166,7 +8166,7 @@ function moneyWorld(g,st){
  st.innerHTML=`<div class="grc${calm?' calm':''}"><div class="shawn" aria-hidden="true"></div><div class="shtop"><div class="shbag" aria-hidden="true"><div class="shbagin"></div><div class="shbagf"></div></div><div class="shprod"></div><div class="shreg"><div class="shscr" aria-live="polite"></div><div class="shkeys" aria-hidden="true"></div><div class="shdraw" aria-hidden="true"></div></div></div><div class="shcnt"><div class="shmat" aria-label="הכסף ששילמתם"></div></div><div class="shfront"><div class="shwal" aria-label="הארנק">${den.map(v=>`<button class="shw" data-v="${v}" aria-label="${v} שקלים">${cn(v)}</button>`).join('')}</div></div></div>`;
  const root=st.firstElementChild,prod=root.querySelector('.shprod'),mat=root.querySelector('.shmat'),scr=root.querySelector('.shscr'),reg=root.querySelector('.shreg'),bag=root.querySelector('.shbag'),bagin=root.querySelector('.shbagin'),wal=root.querySelector('.shwal');
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;const k=(+S.g.imgScale||1)*([1,.86,1,1.14][+S.g.size||2]||1),small=W<640;
-  const short=H<430,per=Math.min(den.length,small?4:8),u=Math.max(short?38:44,Math.min(H*(short?.13:.105)*k,(W-(small?96:150))/per-12,92*k)),rw=Math.max(short?76:92,Math.min(W*(small?.27:.2),H*(short?.26:.32),230)),pr=Math.max(short?54:64,Math.min(H*(short?.2:.3),W*(small?.34:.24),240)*k);root.classList.toggle('short',short);
+  const short=H<430,per=Math.min(den.length,small?4:8),u=Math.max(short?38:44,Math.min(H*(short?.13:.105)*k,(W-(small?96:150))/per-12,92*k)),rw=Math.max(short?76:92,Math.min(W*(small?.27:.2),H*(short?.26:.32),230)),pr=Math.max(short?54:64,Math.min(H*(short?.27:.3),W*(small?.34:.24),240)*k);root.classList.toggle('short',short);
   const set=(u,rw,pr)=>{root.style.setProperty('--u',u.toFixed(0)+'px');root.style.setProperty('--mu',(u*.82).toFixed(0)+'px');root.style.setProperty('--rw',rw.toFixed(0)+'px');root.style.setProperty('--pr',pr.toFixed(0)+'px')};
   /* large sizes on a small screen: shrink until the wallet and the register are on screen */
   /* only boxes that stand still are measured: the product is still sliding in */
@@ -8256,7 +8256,7 @@ function orderWorld(g,st){
  const engine=document.createElement('div');engine.className='treng';engine.setAttribute('aria-hidden','true');engine.innerHTML=TRAIN_ENGINE+'<i class="trsm"></i><i class="trsm"></i><i class="trsm"></i>';
  /* the biggest size at which the whole train and the platform fit the screen; a long train runs on more tracks */
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
-  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:1,room=Math.min(W,1240);
+  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:/* a picture above its words: a taller card, so the words do not squeeze the picture */its.some(i=>i.text&&safeSrc(i.img))?(small?1.32:low?1:1.16):1,room=Math.min(W,1240);
   const maxS=Math.min(small?118:words?140:176,H*(low?.3:.24))*scale,minS=low?40:small?52:62,chkH=check?60:0,side=small?70:124,vpad=low?7:20;
   const geo=(s,r,tm=2)=>{const iw=s*wf,ih=s*hf,p=Math.max(4,s*.07),cw=iw+p*2,gap=Math.max(7,s*.11),ew=s*1.15,per=Math.ceil((n+1)/r),carH=ih+p*2+s*(g.showNums?.5:.38),
     cols=Math.max(1,Math.floor((room-side+8)/(iw+10))),all=Math.ceil(n/cols),tr=Math.min(tm,all),pfH=tr*ih+(tr-1)*14+vpad*2+(all>tm?18:0);
@@ -11928,7 +11928,7 @@ html body #play .mc.mkc .mf .fc:has(.tx) .em{font-size:calc(47cqmin*min(1.25,var
 .grc.short .shscr small{font-size:10px}
 .grc.short .shscr b,.grc.short .shscr i{font-size:15px}
 .grc.short .shkeys{height:14px}
-.grc.short .shtop{padding-top:0}
+.grc.short .shtop{padding-top:0}.grc.short .shprod{margin-inline-end:62px}html body #play .grc.short .shtag{inset-inline-end:auto;inset-inline-start:calc(100% + 2px);top:16%;font-size:16px;padding:3px 9px 5px}
 .shbag,.shreg{flex:none;width:var(--rw);position:relative}
 .shprod{flex:none;min-width:var(--pr);display:flex;justify-content:center}
 .shit{display:flex;flex-direction:column;align-items:center;padding-bottom:6px}
@@ -12962,7 +12962,7 @@ html body #play #stage .rmc .rmcopt.ringing{animation:rmcring .85s linear}
 .tslbox{position:absolute;left:calc((var(--fw) - var(--s))/2);top:0;width:var(--s);height:var(--s);transform-origin:50% 100%}
 .tslsil{position:absolute;inset:0;transition:opacity .45s;container-type:size;opacity:.86}
 .tslsil:before{content:"";position:absolute;left:calc(50% - 2.5px);width:5px;top:88%;height:calc(12% + var(--fl));background:#000;border-radius:3px}
-.tslsil .em,.tslsil img{filter:brightness(0)}
+.tslsil .em,.tslsil img{filter:brightness(0)}img.symp:is(.tslsil *,.tslf *,.tslpp.dim *,.vnpeek *){background:none!important}
 .tslword{display:grid;place-items:center;width:88%;height:62%;box-sizing:border-box;padding:4px;border-radius:12px;background:#fffaf0;color:#3b2214;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere;overflow:hidden}.tslsil .tslword{background:#1b1410;color:#fff}
 .tslsil.dark img{filter:grayscale(1) contrast(1.9) brightness(.3)}
 .tslsil .vplay,.tslpp .vplay{display:none!important}
@@ -12984,6 +12984,8 @@ html body #play #stage .tsl .tslslot .dr.tslpp{width:100%;height:100%;cursor:inh
 .tslsil:has(img):before{top:50%;height:calc(50% + var(--fl))}
 .tslpp:has(img):before{top:50%;height:calc(50% + var(--stick,12px))}
 .tslslot .tslpp:has(img):before{height:calc(50% + var(--fl))}
+/* a symbol has gaps inside: the stick starts at its feet, so it does not show through */
+.tslsil:has(img.symp):before{top:84%;height:calc(16% + var(--fl))}.tslpp:has(img.symp):before{top:84%;height:calc(16% + var(--stick,12px))}.tslslot .tslpp:has(img.symp):before{height:calc(16% + var(--fl))}
 .tslslot .tslpp:not(:has(img)):before{height:calc(14% + var(--fl))}
 .tslslot .dr.tslpp:not(.done):before,.whand .tslpp:before{display:none}
 .tslpp .tslpic{filter:drop-shadow(0 3px 2px rgba(60,30,5,.3));transition:transform .16s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
@@ -13509,7 +13511,7 @@ html body #play #stage .kcn.kcdone .kcbrd{opacity:0;transform:translateY(40px);p
 .kt .kcl,.ktl .kcl,.ktr .kcl{bottom:4px}.kb .kcl,.kbl .kcl,.kbr .kcl{top:4px}.kf .kcl{bottom:10%}
 .kcn.tiny .kcl{padding:1px 6px 2px;border-width:2px;max-width:94%;max-height:58%}
 .kclt{min-width:0;overflow-wrap:break-word}
-.kcli{flex:none;line-height:1;font-size:1.15em}.kcli img{display:block;width:auto;height:1.7em;max-width:3em;object-fit:contain;border-radius:5px}.kcli:has(img){flex:0 1000 auto;min-width:0;max-width:3em}.kcli:has(img) img{max-width:100%}
+.kcli{flex:none;line-height:1;font-size:1.15em}.kcli img{display:block;width:auto;height:1.7em;max-width:3em;object-fit:contain;border-radius:5px}.kcli:has(img){flex:0 1000 auto;min-width:1.6em;max-width:3em}.kcli:has(img) img{max-width:100%}
 html body #play #stage .kcn .dt.over{box-shadow:none!important}
 .kcs.over{background:color-mix(in srgb,var(--c) 42%,#fffdf7)}
 .kcs.over .kcwell{box-shadow:inset 0 0 0 6px var(--c)}

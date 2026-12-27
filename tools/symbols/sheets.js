@@ -16,7 +16,7 @@ srv.listen(0, '127.0.0.1', async () => {
     const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = n * cell; k.height = Math.ceil(urls.length / n) * cell; const bad = [];
     await Promise.all(urls.map(async (u, i) => { if (!u) return bad.push(i); const im = new Image; im.src = u.startsWith('blob') ? u : u.replace(/#.*$/, ''); try { await im.decode(); } catch (e) { return bad.push(u); }
       const s = (cell - pad * 2) / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; x.drawImage(im, i % n * cell + (cell - w) / 2, Math.floor(i / n) * cell + (cell - h) / 2, w, h); }));
-    if (ink) { const d = x.getImageData(0, 0, k.width, k.height), q = d.data; for (let i = 0; i < q.length; i += 4) { const v = 1 - (.3 * q[i] + .59 * q[i + 1] + .11 * q[i + 2]) / 255; q[i + 3] *= v; q[i] = 37; q[i + 1] = 92; q[i + 2] = 21; } x.putImageData(d, 0, 0); }
+    if (ink) { const d = x.getImageData(0, 0, k.width, k.height), q = d.data; for (let i = 0; i < q.length; i += 4) { const v = 1 - (.3 * q[i] + .59 * q[i + 1] + .11 * q[i + 2]) / 255; /* towards the bottom of each picture it fades, so that a figure drawn down to its waist does not end in a line */ const y = Math.floor(i / 4 / k.width) % cell / cell, f = Math.min(1, Math.max(0, (.95 - y) / .42)); q[i + 3] *= v * f * f * (3 - 2 * f); q[i] = 37; q[i + 1] = 92; q[i + 2] = 21; } x.putImageData(d, 0, 0); }
     return [k.toDataURL('image/webp', .86).split(',')[1], bad]; }; });
   let size = 0; const say = [];
   for (const id of ids) {
