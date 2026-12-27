@@ -17,7 +17,7 @@ const dots3='<svg class="i dt" viewBox="0 0 24 24" aria-hidden="true"><circle cx
 /* which part of each background its circle shows */
 const THX={park:100,farm:100,kitchen:100,home:100,spring:100,sand:100,city:100,party:0,night:100,forest:100};
 /* a row that goes on past its edge fades there, and turns with the wheel of a mouse */
-const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(e.deltaY&&!e.deltaX&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
+const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
 /* my presentations: a ready one that was kept, or a new one that was built here */
 const MYD=[],keepD=()=>DM.keep();
 const mworld=m=>m.sl?sworld(m):m.ks?kworld(m.ks,'#8a7bf0 #dcd5ff'):dworld(DECKS[m.d]);
