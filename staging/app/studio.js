@@ -7,7 +7,11 @@ const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>in
  const fb=document.createElement('button');fb.className='st-fd';fb.type='button';md.append(fb);
  const fold=y=>{d.classList.toggle('fld',!!y);const t=y?'להציג את האפשרויות':'להסתיר את האפשרויות';fb.innerHTML=`${ic('st_fd')}<small aria-hidden="true">${y?'להציג':'להסתיר'}</small>`;fb.setAttribute('aria-label',t);fb.setAttribute('aria-expanded',!y);fb.title=t};fold(0);
  fb.addEventListener('click',e=>{e.stopPropagation();fold(!d.classList.contains('fld'))});
- const fit=()=>{const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}};addEventListener('resize',()=>d.open&&fit());
+ /* on a screen of 1920 everything is drawn at four fifths, so the editor has the room it has on a screen of 2560, and up to there it grows back. Only with a mouse, and never for someone who asked for larger writing */
+ const size=()=>{const w=innerWidth;return w<1280||w>=2560||A11y.S.size!=100||!matchMedia('(pointer:fine)').matches?1:Math.round((w<1920?.88-(w-1280)*.08/640:.8+(w-1920)*.2/640)*100)/100};
+ let top0=0,nz=1;const near=k=>{if(k==nz)return;nz=k;if(k!=1&&!top0)top0=scrollY+1;A11y.near(k);if(k==1&&top0){scrollTo({top:top0-1,behavior:'instant'});top0=0}},shut0=d.close.bind(d);d.close=v=>{near(1);shut0(v)};
+ const fit=()=>{near(d.open&&d.classList.contains('ed')?size():1);const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}};addEventListener('resize',()=>d.open&&fit());
+ d.addEventListener('close',()=>near(1));
  /* the button of the browser or of the phone that goes back leaves the editor, and not the site. A small window that is open above it closes first */
  const mine=()=>history.state&&history.state.st;let live=0,ret=null;
  const on=()=>{ret=null;fold(0);fit();live=1;if(!mine())history.pushState({st:1},'')};

@@ -963,7 +963,7 @@ main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film)
 @media(max-width:1000px){main .first:has(>.film){grid-template-columns:1fr}main .first>.film{max-width:660px;margin:auto}}
 @media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}main .first>.film{border-radius:28px}.wz-hd:has(>.hw){padding-left:220px}.wz-hd>.hw{top:11px;left:66px;min-height:44px;font-size:16px;padding:0 12px 0 11px}.ed .wz-hd>.hw{top:9px;left:62px;width:44px;min-height:44px}.ed .wz-hd:has(>.hw){padding-left:110px}}
 /* editing is a whole page (studio.js). First the frame on every screen, then .wdt: the columns, where there is room for them */
-#wz.ed,#dw.ed{position:fixed;inset:0;margin:0;width:calc(100*var(--vw));max-width:none;height:calc(100*var(--vh));border-radius:0;box-shadow:none}#wz.ed[open],#dw.ed[open]{animation:fsin .26s cubic-bezier(.2,.8,.3,1)}
+#wz.ed,#dw.ed{position:fixed;inset:0;margin:0;width:calc(100*var(--vw));max-width:none;height:calc(100*var(--vh));border-radius:0;box-shadow:none}#wz.ed::backdrop,#dw.ed::backdrop{background:#fff!important;animation:none}#wz.ed[open],#dw.ed[open]{animation:fsin .26s cubic-bezier(.2,.8,.3,1)}
 .ed .wz-hd>.dx,.ed .wz-ft>.wz-sv{display:none}:is(#wz,#dw):not(.ed)>.wz-hd .st-bk,:is(#wz,#dw):not(.wdt)>.wz-md>.st-fd{display:none}
 .st-bk{display:flex;align-items:center;justify-content:center;gap:9px;flex:none;height:48px;padding:0 13px 0 18px;border-radius:24px;background:#eef4fb;color:#33507c;font-size:17px;font-weight:700}.st-bk:hover{background:#e0ebf7}.st-bk .i{width:23px;height:23px}
 #wz.ed .wz-hd,#dw.ed .wz-hd{padding-left:88px}#wz.ed .wz-hd>.hw,#dw.ed .wz-hd>.hw{left:28px}
