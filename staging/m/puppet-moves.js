@@ -35,7 +35,7 @@
   add('go', 'legs', 'ישיבה ונדנוד רגליים', 1.2, function (c) { return c.sd ? [c.S({ ll: [-88, 60], rl: [-86, 104], ra: [10, -24], la: [6, -24] }), c.S({ ll: [-88, 104], rl: [-86, 60], ra: [10, -24], la: [6, -24] })] : [c.S({ ll: [6, 4, .36], rl: [-6, -4, .36], b: -2 }), c.S({ ll: [6, -14, .36], rl: [-6, 14, .36], b: 2 })]; });
 
   /* ---------- every day ---------- */
-  add('day', 'brush', 'צחצוח שיניים', .5, function (c) { var x = c.sd ? 74 : 49, y = c.m + 3; return [mix(c.R(x, y), { h: c.sd ? 0 : -2 }), mix(c.R(x - (c.sd ? 9 : 15), y + 2), { h: c.sd ? 0 : 2 })]; }, { it: ['brush'], face: { m: 'grit', e: 'open', b: 'none' }, fx: 'foam', at: 'mouth' });
+  add('day', 'brush', 'צחצוח שיניים', .5, function (c) { var x = c.sd ? 81 : 53, y = c.m + 11; return [mix(c.R(x, y), { h: c.sd ? 0 : -2 }), mix(c.R(x - (c.sd ? 9 : 14), y + 2), { h: c.sd ? 0 : 2 })]; }, { it: ['brush'], hz: .8, hs: .8, face: { m: 'grit', e: 'open', b: 'none' }, fx: 'foam', at: 'mouth' });
   add('day', 'comb', 'סירוק שיער', 1.5, function (c) { return c.sd ? [mix(c.R(-14, c.y - 44), { ir: 14, h: 6 }), mix(c.R(-46, c.y + 6), { ir: -70, h: 2 })] : [mix(c.R(22, c.y - 46), { ir: 16, h: -5 }), mix(c.R(54, c.y - 8), { ir: 80, h: -2 })]; }, { it: ['comb', 'hbr'] });
   add('day', 'wash', 'שטיפת ידיים', .7, function (c) { var y = -c.H * .42; return c.sd ? [mix(c.R(46, y), c.L(52, y + 6), { h: 8 }), mix(c.R(54, y + 6), c.L(46, y - 2), { h: 8 })] : [mix(c.R(10, y - 4), c.L(-7, y + 8), { h: 5 }), mix(c.R(4, y + 9), c.L(-13, y - 5), { h: 5 })]; }, { fx: 'bubble', at: 'hand', w: ['soap'] });
   add('day', 'dry', 'ניגוב במגבת', .8, function (c) { return c.sd ? [mix(c.R(34, c.y + 14), { h: 4 }), mix(c.R(26, c.y - 8), { h: -4 })] : [mix(c.R(26, c.y + 18), { h: -5 }), mix(c.R(8, c.y + 4), { h: 5 })]; }, { it: ['towel'], hs: .62, face: { e: 'rest', m: 'smile' } });
@@ -88,6 +88,9 @@
   add('talk', 'kiss', 'נשיקה באוויר', 1.8, function (c) { return c.sd ? [c.R(44, c.m + 2), { ra: [-86, -8] }] : [c.R(10, c.m + 5), { ra: [-60, -46] }]; }, { face: { m: 'kiss', e: 'joy' }, fx: 'heart', at: 'mouth' });
   add('talk', 'sad', 'הליכה בעצב', 1.8, function (c) { return c.sd ? [{ h: 18, b: 10, ll: [14, 6], rl: [-14, 4], ra: [6, -6], la: [-6, -6] }, { h: 20, b: 12, ll: [-14, 4], rl: [14, 6], ra: [-6, -6], la: [6, -6] }] : [{ h: 12, ra: [-2, 2], la: [2, -2], rl: [0, 0, .9] }, { h: 14, ra: [-2, 2], la: [2, -2], ll: [0, 0, .9] }]; }, { face: { e: 'rest', m: 'sad', b: 'sad' } });
   /* which movements fit what a hand holds: the first is offered first */
+  /* what a hand can really hold: what a movement asks for, and small things. Furniture, trees and cars are not given to a hand */
+  var CAN = /^(kettle|pan|pillow|blank|clock|broom|bucket|soap|towel|mop|tpaper|cupB|hoop|flower|basket|buoy|parcel|shell|balloon|gift|crown|candle|bunch|dreid|sofar|grog|maskP|matza|chal|kidd|flagI|ball|teddy|robot|die|tab|phone|book|nb|pencil|paint|cup1|mic|paper|popit|spinr|drum|guitar|doll|toyCar|truck|kite|puzz|bell|bird|butt|lady|chick|snail|heart|star|yes|no|stop|q|calX)$/, NOT = /^(pot|cake|wchair|walker)$/;
+  P.holds = function (n) { var t = (window.PUPA || { T: {} }).T[n]; return !!t && !NOT.test(n) && (CAN.test(n) || t.g == 'food' || t.g == 'mine'); };
   P.fits = function (n) { return Object.keys(A).filter(function (k) { return (A[k].it || []).indexOf(n) >= 0 || (A[k].w || []).indexOf(n) >= 0; }); };
   P.acts = function () { return Object.keys(A); };
 })();
