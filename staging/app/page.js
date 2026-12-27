@@ -6,7 +6,7 @@ ${filmB('games')}
 ${rdyB()}
 <section class="types" id="types"><h2>מה רוצים ${pill('ללמד?')}</h2><div class="seg" role="tablist" aria-label="נושאים"><i></i>${CAT.map((c,i)=>`<button role="tab" id="t${i}" aria-controls="panel" aria-selected="${!i}" tabindex="${i?-1:0}">${c[0]}</button>`).join('')}</div><ul class="g3" id="panel" role="tabpanel" aria-labelledby="t0">${cards(0)}</ul></section></main>
 ${tplPage()}${tmPage()}${cmPage()}${bdPage()}${slPage()}
-${wzPage()}${gePage()}${dwPage()}${lnPage()}${npPage()}${pfPages()}${adPage()}${stPages()}<div class="mnu smn" id="gmn" role="menu" hidden></div><div class="undo" id="undo" role="status" inert></div>
+${wzPage()}${gePage()}${dwPage()}${mkPage()}${lnPage()}${npPage()}${pfPages()}${adPage()}${stPages()}<div class="mnu smn" id="gmn" role="menu" hidden></div><div class="undo" id="undo" role="status" inert></div>
 ${shPages()}<nav class="low" aria-label="ראשי">${NAVB(1)}</nav>${shPops()}<div class="toast" role="status" popover="manual"></div>`;
 const $=q=>document.querySelector(q),panel=$('#panel'),tabs=[...document.querySelectorAll('#games .seg [role=tab]')],mark=$('#games .seg i');let at=0;
 /* playing: the one under the pointer plays as long as it is there. Otherwise the pictures on screen play one after another, once each, and then rest */
@@ -51,6 +51,6 @@ const ORD=['home','games','templates','boards','slides','lessons','timer','commu
  m.querySelector('h1 .sg')?.animate([{transform:'scale(.3) rotate(-16deg)'},{transform:'scale(1.12) rotate(4deg)',offset:.6},{transform:'none'}],{duration:560,delay:110,easing:'cubic-bezier(.3,.7,.3,1)',fill:'backwards'});
  const c=$('.chip');if(!c.hidden)c.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})};
 let going=false;const goTo=k=>{if(cur()==k){if(k=='home')try{$('#home iframe').contentWindow.scrollTo({top:0,behavior:calm.matches?'instant':'smooth'})}catch{}else scrollTo({top:0});if(SOON[k]||k=='info')show();return}going=true;location.hash=k};window.SITEOF=()=>SITE;
-startShell();startTimer();startCommunity();startWizard();startDeckWizard();startLessons();startPupils();startPrefs();startAdmin();startStates();startLive();redeck();SITE.go=goTo;
+startShell();startTimer();startCommunity();startWizard();startDeckWizard();startMaker();startLessons();startPupils();startPrefs();startAdmin();startStates();startLive();redeck();SITE.go=goTo;
 addEventListener('hashchange',()=>{const g=going;going=false;show(!g)});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go)});show();$('#home iframe').addEventListener('load',()=>{sbw();A11y.media()});addEventListener('resize',sbw);setTimeout(()=>warmP(()=>warm()),900);
 window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}if(r)BOOT.up();else{f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000);/* the words and the look are here: on a slow line the drawings come while people already read */let n=0;const w=setInterval(()=>{let d=0;try{d=f.contentWindow.location.href!='about:blank'&&f.contentDocument.readyState!='loading'}catch{}if(d&&++n>7){clearInterval(w);BOOT.up()}},250)}}else document.fonts.ready.then(()=>BOOT.up());
