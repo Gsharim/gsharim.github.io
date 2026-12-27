@@ -5802,7 +5802,7 @@ const howB=(k,c='hw')=>HOWF[k]?`<button class="${c}" data-how="${k}" aria-label=
 const howIn=k=>{const {n,f,v,len}=HOWF[k];return `<div class="film" role="group" data-film="${k}" aria-label="סרטון: ${n}"><img class="f-pic" src="h/film/${f}.webp?v=${v}" alt="" width="1280" height="720"><button class="f-big" aria-label="להפעיל את הסרטון: ${n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l11-6.500a1 1 0 0 0 0-1.720l-11-6.500A1 1 0 0 0 8 5.500Z" fill="currentColor"/></svg></button><span class="f-lab" dir="ltr">${len}</span></div>`};
 const filmB=k=>HOWF[k]?howIn(k):'';
 {let d,busy;const got={};const add=(t,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(t),o);e.onload=y;e.onerror=()=>{e.remove();n()};document.head.append(e)});
- const one=(k,f)=>got[k]=got[k]||f().catch(e=>{delete got[k];throw e}),PV='4';
+ const one=(k,f)=>got[k]=got[k]||f().catch(e=>{delete got[k];throw e}),PV='5';
  const need=k=>Promise.all([one('js',()=>add('script',{src:'h/film.js?v='+PV})),one(k,()=>add('script',{src:`h/film/${HOWF[k].f}.js?v=${HOWF[k].v}`}))]);
  const player=async b=>{const k=b.dataset.film;await need(k);return b._p||(b._p=filmPlayer(b,window['FILM_'+k],HOWF[k].f+'-'))};
  const sorry=()=>say('הסרטון לא נטען. בודקים את החיבור לאינטרנט ולוחצים שוב.');
