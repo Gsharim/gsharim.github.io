@@ -17,11 +17,12 @@ const lnGames=new Map;
 /* one game out of the words of the lesson. null when these words do not fit that kind */
 const lnGame=(T,W,lv,t)=>{const key=JSON.stringify([T.id,T.n,W,lv,t]);if(lnGames.has(key))return cp(lnGames.get(key));let g=null;const few=T.st?W:W.slice(0,lv?6:4),B=(T.st?T.vs:T.so?.[3])||null,A=T.so?.[2]&&T.w?T.so[2]:few,f=w=>{const{text,emoji='',img=''}=lnIt(w);return{text,emoji,img}};
  const fake={type:'memory',title:T.n,cols:T.so?[{title:T.so[0]},{title:T.so[1]}]:T.st?[{title:T.n},{title:'אחר'}]:null};
- try{if(t=='order'){if(T.st&&W.length>2){g=gnew('order');g.items=W.map(w=>({id:nid(),...f(w)}))}}
+ try{if(t=='tf'){/* situations where the pupil decides, and sees what happens. Of one kind only, so the two answers stay the same */const K=(T.sc||'').split(' ').filter(Boolean),c=K.filter(k=>k.startsWith('c-')),j=K.filter(k=>!k.startsWith('c-')),go=j.length<3&&c.length>j.length,l=(go?c:j).slice(0,lv?8:5);if(l.length>1){const r=ROAD.G.find(x=>x.id==(go?'b-rd-go':'b-rd-cross')),{id,items,title,...set}=cp(r);g={...gnew('tf'),...set};g.items=l.map(k=>({id:nid(),...cp(go?ROAD.Q(k.slice(2)):ROAD.J(k))}))}}
+  else if(t=='order'){if(T.st&&W.length>2){g=gnew('order');g.items=W.map(w=>({id:nid(),...f(w)}))}}
   else if(t=='quiz'&&T.st){if(W.length>2){g=gnew('quiz');g.items=W.slice(0,-1).map((w,i)=>{const o=lnMix([W[i+1],lnMix(W.filter((x,n)=>n!=i&&n!=i+1),T.n+i)[0]],T.n+'q'+i);return{id:nid(),...f(w),text:`${w[1]}. ומה אחר כך?`,opts:o.map(x=>f(x)),ans:o.indexOf(W[i+1])}})}}
   else if(['sort','find','odd','balloon'].includes(t)){if(B&&!(t=='sort'&&T.st))g=convG(t,[...A.map(w=>({...f(w),grp:0})),...B.map(w=>({...f(w),grp:1}))],fake);if(g&&T.st)g.instr='לחצו על מה ששייך'}
   else{const l=t=='match'&&!lv?few.slice(0,3):t=='puzzle'?few.slice(0,3):few;g=convG(t,l.map(f),fake)}}catch(e){g=null}
- if(g){g.title=`${NAME[t]}: ${T.n}`;delete g.src}lnGames.set(key,g||null);return g?cp(g):null};
+ if(g){g.title=t=='tf'?((g.tfYes.includes('חוצים')?'לחצות עכשיו? ':'עשו כמו שצריך? ')+(T.id=='rightway'?'':T.n)).trim():`${NAME[t]}: ${T.n}`;delete g.src}lnGames.set(key,g||null);return g?cp(g):null};
 /* everything this topic can give, each with a name of its own */
 const lnPool=(S)=>{const M=S.T,lv=S.lv,ps=lnPs(M),mix=ps.length>1,P=new Map,TS=new Set,put=(k,p,m,s,q=0)=>{if(mix&&s&&/^(question|truefalse|sentence|quiet)$/.test(s.type)){if(TS.has(s.title))return;TS.add(s.title)}P.set(k,{k,p,m,s,q})},em=(T,W)=>lnU(T.ei||T.e)||lnU(W[0]?.[0])||'⭐';
  put('title',0,1,smp('title',{title:M.n,sub:'',emoji:em(M,S.W)}));put('plan',0,1,null);put('kids',0,2,smp('kidsin'));put('song',0,3,smp('music'));
@@ -29,8 +30,10 @@ const lnPool=(S)=>{const M=S.T,lv=S.lv,ps=lnPs(M),mix=ps.length>1,P=new Map,TS=n
  ps.forEach((T,pi)=>{const W=lnPw(S,pi),st=!!T.st,add=(k,p,m,s)=>put(k+lnZ(pi),p,m,s,pi);
  if(mix&&!st&&T.n!=M.n)add('open',1,1,smp('title',{title:T.n,sub:'',emoji:em(T,W)}));
  if(T.hi=='feel')add('ask',0,2,smp('feel',{title:T.ask}));else if(T.hi=='outside')add('ask',0,2,smp('outside'));else if(T.ask)add('ask',0,2,smp('sentence',{title:T.ask,emoji:'💬'}));
- if(st){add('flow',1,2,smp('flow',{title:T.n,items:W.map(w=>({e:lnU(w[0]),t:w[1]}))}));W.forEach((w,i)=>add('w:'+w[1],1,1,smp('steps',{title:w[1],emoji:lnU(w[0]),num:i+1,of:W.length})))}
- else{W.forEach(w=>add('w:'+w[1],1,1,smp('word',{title:w[1],emoji:lnU(w[0])})));if(W.length>3)add('three',1,1.5,smp('three',{title:T.n,items:W.slice(0,3).map(w=>({e:lnU(w[0]),t:w[1]}))}))}
+ const sn=w=>/^@road-/.test(w[0]),big=w=>smp('story',{title:w[1],items:[{t:w[1],e:lnU(w[0])}]});
+ (T.sc||'').split(' ').filter(Boolean).forEach((k,i)=>add('jd'+i,2,1.5,smp('judge',ROAD.slides([k.startsWith('c-')?ROAD.qS(k.slice(2)):ROAD.jS(k)],x=>PIC[x])[0])));
+ if(st){add('flow',1,2,smp(W.filter(sn).length>1?'story':'flow',{title:T.n,items:W.map(w=>({e:lnU(w[0]),t:w[1]}))}));W.forEach((w,i)=>add('w:'+w[1],1,1,sn(w)?big(w):smp('steps',{title:w[1],emoji:lnU(w[0]),num:i+1,of:W.length})))}
+ else{W.forEach(w=>add('w:'+w[1],1,1,sn(w)?big(w):smp('word',{title:w[1],emoji:lnU(w[0])})));if(W.length>3)add('three',1,1.5,smp('three',{title:T.n,items:W.slice(0,3).map(w=>({e:lnU(w[0]),t:w[1]}))}))}
  (T.s||[]).forEach((s,i)=>add('s'+i,1,1,smp('sentence',{title:s[1],emoji:lnU(s[0])})));
  if(T.tm)add('timer',2,2,smp('timer',{title:T.tm[0],secs:T.tm[1]}));if(T.br)add('breath',2,2,smp('quiet',{title:'נושמים לאט',emoji:'😮‍💨'}));
  (T.q||[]).forEach((q,i)=>add('q'+i,2,1.5,smp('question',{title:q[1],opts:lnMix(q[2].slice(0,lv?3:2).map((o,n)=>({t:o[1],e:lnU(o[0]),...(n?{}:{ok:true})})),T.n+q[1])})));
@@ -42,9 +45,9 @@ const lnPool=(S)=>{const M=S.T,lv=S.lv,ps=lnPs(M),mix=ps.length>1,P=new Map,TS=n
  put('calm',3,1,smp('quiet'));put('learned',3,1.5,smp('learned',{title:'מה למדנו?',items:lnWv(ps.map((_,i)=>lnPw(S,i))).slice(0,4).map(w=>({e:lnU(w[0]),t:w[1]}))}));put('done',3,1,smp('done'));return P};
 /* what stands in the lesson, and in what order */
 const lnBuild=S=>{const P=lnPool(S),L=S.len,lv=S.lv,only=S.gm=='only',gs=S.gm=='none'?[]:S.gs.map(t=>({k:'g:'+t,p:2,m:5,g:lnGameS(S,t)})).filter(x=>x.g),I=[],sum=()=>I.reduce((a,x)=>a+x.m,0)+gs.reduce((a,x)=>a+x.m,0),has=k=>I.some(x=>x.k==k),add=k=>{const x=P.get(k);if(x&&!has(k))I.push(x);return!!x};
- add('title');add('done');if(!only){if(L>=20)add('plan');lnPs(S.T).forEach((T,i,a)=>{if(T.st)add('flow'+lnZ(i));else if(a.length>1&&L>=20)add('open'+lnZ(i));lnPw(S,i).forEach(w=>{if(!T.st||L>=20||S.gm=='none')add(lnKw(S,w))})});if(L>=20)add('learned')}if(L>=40&&!only)add('move');
- const fit=k=>{const x=P.get(k);if(x&&!has(k)&&sum()+x.m<=L+.5)I.push(x)};
- if(!only){const O=[['timer','breath','next','where0','q0','ask','tf0','where1','sort','s0','where2','tf1','q1','three','s1','wheel'],['timer','breath','q0','next','ask','s0','tf0','where0','sort','q1','tf1','three','where1','s1','s2','wheel'],['timer','breath','q0','s0','s1','tf0','next','ask','sort','q1','tf1','s2','where0','three','wheel']][lv];const n=lnPs(S.T).length;(n<2?O:[O[2],'xsort',...O].filter((k,i,a)=>a.indexOf(k)==i).flatMap(k=>k=='xsort'||k=='wheel'?[k]:lnPs(S.T).map((_,i)=>k+lnZ(i)))).forEach(k=>{if(/^x?sort/.test(k)&&gs.some(x=>x.k=='g:sort')||k[0]!='x'&&/^sort/.test(k)&&has('xsort'))return;fit(k)})}else if(L>=40)add('move');
+ add('title');add('done');if(!only){if(L>=20)add('plan');lnPs(S.T).forEach((T,i,a)=>{if(T.st)add('flow'+lnZ(i));else if(a.length>1&&L>=20)add('open'+lnZ(i));lnPw(S,i).forEach(w=>{if(!T.st||(L>=20||S.gm=='none')&&P.get('flow'+lnZ(i)).s.type!='story')add(lnKw(S,w))})});if(L>=20)add('learned')}if(L>=40&&!only)add('move');
+ const fit=k=>{const x=P.get(k);if(x&&!has(k)&&!(x.s?.type=='judge'&&I.some(y=>y.s?.title==x.s.title))&&sum()+x.m<=L+.5)I.push(x)};
+ if(!only){const O=[['timer','breath','next','where0','q0','ask','tf0','where1','sort','s0','where2','tf1','q1','three','s1','wheel'],['timer','breath','q0','next','ask','s0','tf0','where0','sort','q1','tf1','three','where1','s1','s2','wheel'],['timer','breath','q0','s0','s1','tf0','next','ask','sort','q1','tf1','s2','where0','three','wheel']][lv];const n=lnPs(S.T).length;if(lnPs(S.T).some(t=>t.sc))O.unshift('jd0','jd1','jd2','jd3'),O.splice(7,0,'jd4','jd5'),O.push('jd6','jd7','jd8','jd9');(n<2?O:[O[2],'xsort',...O].filter((k,i,a)=>a.indexOf(k)==i).flatMap(k=>k=='xsort'||k=='wheel'?[k]:lnPs(S.T).map((_,i)=>k+lnZ(i)))).forEach(k=>{if(/^x?sort/.test(k)&&gs.some(x=>x.k=='g:sort')||k[0]!='x'&&/^sort/.test(k)&&has('xsort'))return;fit(k)})}else if(L>=40)add('move');
  /* the minutes meet the length that was asked for */
  const all=[...I,...gs],T0=all.reduce((a,x)=>a+x.m,0),fx=all.filter(x=>x.k=='title'||x.k=='done'||x.k=='plan').reduce((a,x)=>a+x.m,0),r=(L-fx)/(T0-fx||1);
  const mk=x=>({id:sid(),k:x.k,p:x.p,m:/^(title|done|plan)$/.test(x.k)?x.m:x.m*r,...(x.g?{g:x.g}:{s:x.s})});
