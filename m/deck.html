@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
+<head><script src="own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
@@ -1120,11 +1120,12 @@ button{font:inherit;color:inherit}
 .pk.sym{height:auto;padding:6px;display:flex;flex-direction:column;gap:2px;background:#fff;border-color:#e6edf1}
 .pk.sym img{width:64px;height:64px;object-fit:contain}.pk.sym small{font-size:12px;font-weight:700;color:var(--ink);line-height:1.2}
 .picnone{color:var(--mute);text-align:center;padding:20px}
-.symcredit{font-size:11.5px;color:var(--mute);margin-top:14px}.symcredit a{color:inherit}
 .picdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:260px;border:3px dashed #c9dfec;border-radius:20px;background:#f7fbfe;cursor:pointer;text-align:center;padding:20px;color:var(--mute);transition:border-color .15s,background .15s}
 .picdrop .ic{width:44px;height:44px;color:var(--blue)}.picdrop b{font-size:19px;color:var(--ink)}
 .picdrop:hover,.picdrop.over{border-color:var(--blue);background:#eef8ff}
 img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:middle;display:inline-block}
+/* a symbol with nothing behind it, on a dark slide: a white card, so dark clothes and lines are seen */
+.slide.dk .sc>div>img.sy1{background:#fff;border-radius:.16em;padding:.05em;box-sizing:border-box;height:1.14em;box-shadow:0 .04em .12em rgba(0,0,0,.25)}
 .ebtn img.pic,.wke img.pic,.wz-e img.pic,.wz-emo img.pic,.piccur img.pic{height:1.1em}
 .picbtn{flex:1;height:52px;display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:800}
 .picbtn .pv{width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:24px}
@@ -1249,7 +1250,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -1967,7 +1968,7 @@ function renderSlide(s, mode, thKey, stArg){
     });
   }
   else if (s.type === 'judge' || s.type === 'story') {
-    SCN[s.type](s, C, { live, esc, say, burst, isPic, pic:v => picHTML(v), face:avPic, calm:calmNow, hush:() => hushSay() });
+    SCN[s.type](s, C, { live, esc, say, burst, isPic, pic:v => picHTML(v), face:avPic, calm:calmNow, hush:() => hushSay(), url:v => isPic(v) ? picBase(v) : '', from:live && window.PUP && PUP.from });
   }
   else if (s.type === 'reveal') {
     C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>';
@@ -2376,9 +2377,9 @@ function elFrame(){
   put(); f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
   f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
+    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' || el.kind === 'pup' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
     const mv = ev => { const dw = (ev.clientX - sx) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
-      el[key] = Math.round(Math.max(key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
+      el[key] = Math.round(Math.max(el.kind === 'pup' ? 60 : key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
       const nn = renderEl(slide(), el, 'edit'); n.innerHTML = nn.innerHTML; put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
     const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); save(); draw(); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
@@ -2412,6 +2413,8 @@ function askVideo(old, done){
   m.querySelector('#vurl').onkeydown = e => { if (e.key === 'Enter') m.querySelector('[data-ok]').click(); };
 }
 
+function pupHTML(el, live, mode){ if (!window.PUP || !el.sc || !Array.isArray(el.sc.o)) return ''; const b = PUP.fit(el.sc), w = el.w || 360, calm = typeof calmNow === 'function' && calmNow();
+  return '<div class="epup" style="width:' + w + 'px;height:' + Math.round(w * b[3] / b[2]) + 'px">' + PUP.svg(el.sc, { nobg:1, vb:b.join(' '), still:!live, act:mode === 'edit' && !calm, mid:mode !== 'edit' && !live, bare:!live && mode !== 'edit', pic:v => isPic(v) ? picBase(v) : '', alt:el.text || 'ציור' }) + '</div>'; }
 let justAdded = null;
 function renderEl(s, el, mode){
   const d = document.createElement('div');
@@ -2429,6 +2432,9 @@ function renderEl(s, el, mode){
   } else if (el.kind === 'video') {
     d.innerHTML = vidHTML(el);
     if (live) d.onclick = e => { e.stopPropagation(); vidPlay(d, el); };
+  } else if (el.kind === 'pup') {
+    /* people and things that are drawn (puppet.js), standing on the slide itself */
+    d.innerHTML = pupHTML(el, live, mode);
   } else if (el.kind === 'sticker') {
     d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
   } else if (el.kind === 'shape') {
@@ -2486,7 +2492,7 @@ function chime(){ if (sOff() || present && pMuted()) return; try { const A = chi
     o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
 /* what a click on an object does, in presenting (and with "לנסות" in the editor) */
 let pHist = [];
-function elName(el){ if (!el) return ''; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
+function elName(el){ if (!el) return ''; if (el.kind === 'pup') return el.text || 'הציור'; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
   if (el.kind === 'shape') return el.shape === 'circle' ? 'עיגול' : el.shape === 'arrow' ? 'חץ' : 'מלבן'; return el.text || 'כיתוב'; }
 function slideById(id){ return D ? D.slides.findIndex(x => x.id === id) : -1; }
 function goSlide(i, test){
@@ -4154,7 +4160,8 @@ function placeBar(){
   const bar = document.createElement('div'); bar.className = 'fbar' + (wasFor === el.id ? ' still' : ''); bar._for = el.id;
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
-  if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
+  if (el.kind === 'pup') { B('+', () => { el.w = Math.min((el.w || 360) + 60, 960); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 360) - 60, 60); up(); }, 'קטן יותר'); }
+  else if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
     B('+', () => { el.w = Math.min((el.w || 420) + 60, 900); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 420) - 60, 160); up(); }, 'קטן יותר'); }
   else {
   B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
@@ -4171,7 +4178,7 @@ function placeBar(){
   if (fbarFor !== el.id) { fbarFor = el.id; fbarOpen = null; }
   const tog = k => { fbarOpen = fbarOpen === k ? null : k; placeBar(); };
   let sw = null, more = null;
-  if (el.kind !== 'sticker' && el.kind !== 'video') {
+  if (!/^(sticker|video|pup)$/.test(el.kind)) {
     const cb = B('<i class="fcol" style="background:' + (el.color || PALETTE[0]) + '"></i><span class="fbl">צבע</span>', () => tog('color'), 'צבע');
     cb.setAttribute('aria-expanded', fbarOpen === 'color'); if (fbarOpen === 'color') cb.classList.add('on');
     if (fbarOpen === 'color') { sw = document.createElement('div'); sw.className = 'fcols'; bar.appendChild(sw);
@@ -5550,7 +5557,10 @@ function presentSlide(p){
   const s = D.slides[pIdx], oldSl = p._holder, oldR = oldSl && oldSl.getBoundingClientRect();
   const holder = document.createElement('div'); holder.className = 'pslide ' + pDir;
   holder.style.cssText = 'position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)';
-  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node);
+  /* from one drawn scene to the next: the picture stays, and whoever is in it moves (m/puppet.js) */
+  const drawn = q => q && q.type === 'story' && q.items && q.items.length === 1 && q.items[0].sc, glide = oldSl && p._s !== s && drawn(p._s) && drawn(s) && (p._s.th || '') === (s.th || '') && !calmNow();
+  if (window.PUP) PUP.from = glide ? p._s.items[0].sc : null; if (glide) holder.className += ' pstay';
+  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node); if (window.PUP) PUP.from = null;
   p._holder = holder; p._s = s; p._i = pIdx; presentFit(p);
   /* like PowerPoint: a click on an empty spot of the slide moves on. Anything that does something keeps its own click */
   let pdn = null; holder.addEventListener('pointerdown', e => { pdn = [e.clientX, e.clientY, Date.now()]; }, true);
@@ -5561,9 +5571,9 @@ function presentSlide(p){
     if (!window.__rt) presentGo(1); });
   /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
   if (oldSl) { oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove());
-    if (oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' }); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
+    if (oldR.width && !glide) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' }); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
     if (oldSl.isConnected) oldSl.after(holder); else p.insertBefore(holder, p.firstChild);
-    if (!oldR.width) oldSl.remove(); }
+    if (!oldR.width || glide) oldSl.remove(); }
   else p.insertBefore(holder, p.firstChild);
 }
 function presentTools(p){
@@ -6255,7 +6265,7 @@ function mdb(){
 /* AAC symbols, and card pictures an older version filed from imported boards, are not the teacher's files: they stay saved but are not shown.
    The same rule as lib() in the site */
 function mediaOwn(all, meta){
-  const IMP = 'לוחות מיובאים', COMM = 'מהקהילה', cards = new Set(), burst = new Set(), sym = /^https:\/\/(static\.arasaac\.org|gesher-ronaramon\.github\.io\/vendor\/sym)\//;
+  const IMP = 'לוחות מיובאים', COMM = 'מהקהילה', cards = new Set(), burst = new Set(), sym = { test:u => OWN.is(u) || /^https:\/\/static\.arasaac\.org\//.test(u) };
   [meta.communicationBoard, ...Object.values(meta.studentBoards || {})].forEach(b => ((b && b.categories) || []).forEach(c => { if (c.source) (c.items || []).forEach(i => { if (i.img) cards.add(i.img + '\n' + (i.text || 'תמונה').slice(0, 40)); }); }));
   const filed = all.filter(m => m.folder === IMP).sort((a, b) => (a.created || 0) - (b.created || 0));
   filed.forEach((m, i) => { const n = filed[i + 1]; if (n && m.created && n.created - m.created <= 3) { burst.add(m); burst.add(n); } });
@@ -6280,7 +6290,7 @@ function shrinkPic(f, max){
     im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
 }
 /* a photo can carry how it sits in its frame: address#c=cx,cy,zoom,photo shape,frame shape. The photo itself is never changed */
-const isPhotoV = v => isPic(v) && !/^https:\/\/static\.arasaac\.org\//.test(v);
+const isPhotoV = v => isPic(v) && !OWN.is(v) && !/^https:\/\/static\.arasaac\.org\//.test(v);
 const picBase = v => String(v || '').replace(/#c=[0-9.,]*$/, '');
 function picCut(v){ const m = /#c=([0-9.,]+)$/.exec(v || ''); if (!m) return null; const [cx, cy, cz, ca, F] = m[1].split(',').map(Number);
   return F > 0 && ca > 0 ? { cx:isFinite(cx) ? cx : .5, cy:isFinite(cy) ? cy : .5, cz:Math.max(1, Math.min(4, cz || 1)), ca, F } : null; }
@@ -6289,7 +6299,7 @@ function cutBox(c){ const a = c.ca, F = c.F, z = c.cz, w = (a > F ? a / F : 1) *
 /* the gender-neutral teacher is missing on Windows 10 and splits into two pictures: old decks get one that shows everywhere */
 const emoFix = v => typeof v === 'string' && v.indexOf('\u{1F9D1}\u200D\u{1F3EB}') > -1 ? v.split('\u{1F9D1}\u200D\u{1F3EB}').join('\u{1F471}\u200D\u2640\uFE0F') : v;
 /* a photo that fills a whole round frame (who is here): its own crop is kept, then it covers the circle */
-function avPic(v, size){ v = emoFix(v); if (!isPic(v) || /arasaac\.org/.test(v)) return '';
+function avPic(v, size){ v = emoFix(v); if (!isPic(v) || OWN.is(v) || /arasaac\.org/.test(v)) return '';
   const c = picCut(v); if (!c) return '<span class="avpic"><img src="' + v + '" alt=""></span>';
   const fs = c.F >= 1 ? size : size / c.F;
   return '<span class="avpic" data-k="' + (c.F >= 1 ? 1 : 1 / c.F).toFixed(3) + '" style="font-size:' + fs.toFixed(1) + 'px">' + picHTML(v) + '</span>'; }
@@ -6307,14 +6317,13 @@ function pplFit(g, t){
       const ph = v.querySelector('.avpic[data-k]'); if (ph) ph.style.fontSize = ((a - 10) * +ph.dataset.k).toFixed(1) + 'px'; }
     const nm = c.querySelector('.pn'); if (nm) nm.style.fontSize = fs + 'px'; });
 }
-/* symbols are drawn from the 500px file, sharp on a projector; offline, the 300px one already seen comes back */
-function hiPic(u){ return /static\.arasaac\.org\/pictograms\/\d+\/\d+_300\.png$/.test(u) ? u.replace(/_300\.png$/, '_500.png') : u; }
-function hiBack(u){ const h = hiPic(u); return h === u ? '' : ' onerror="this.onerror=null;this.src=\'' + u + '\'"'; }
+/* a symbol is shown by our own drawing (m/own.js). What is saved stays the address it always had */
+const hiPic = u => OWN.pic(u);
 function picHTML(v, fb){ v = emoFix(v); if (!isPic(v)) return esc(v || fb || ''); const c = picCut(v);
-  if (!c) return '<img class="pic" decoding="sync" src="' + hiPic(v) + '"' + hiBack(v) + ' alt="">';
+  if (!c) return '<img class="pic' + (OWN.is(v) ? ' sy1' : '') + '" decoding="sync" src="' + hiPic(v) + '" alt="">';
   const b = cutBox(c), q = n => (n * 100).toFixed(2) + '%';
-  return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + hiPic(picBase(v)) + '"' + hiBack(picBase(v)) + ' alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
-const symURL = id => 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
+  return '<span class="pic pcut" style="width:' + c.F.toFixed(3) + 'em"><img src="' + hiPic(picBase(v)) + '" alt="" draggable="false" style="width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '"></span>'; }
+const symURL = id => /^\d+$/.test(id) ? 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png' : OWN.at(id);
 const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 25249|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
 'רגשות':'שמח 3250 3245|עצוב 31939 2606|כועס 31884 21820|מפחד 31896 2261|מופתע 32170|משועמם 31744|עצבני 38930 37176|רגוע 37828|מתבייש 31750|ביישן 8707|גאה 31408|מאוהב 31995|מבולבל 31855|מודאג 26985|בודד 39247|קנאי 30630|נרגש 39090|לבכות 32298 28645|לצחוק 13354|לצעוק 4686 31125',
 'צרכים ובקשות':'עזרה 12252 19524|לעזור 32648|לשתות 2276 29716|לאכול 2349 28641|שירותים 2430 33936|להשתין 3429|רעב 31890|צמא 32140|לישון 2369 28623|הפסקה 27339|לחכות 28677 16697|להפסיק 37185|די 28429|עוד 26913|כן 5584 31973 34521|לא 5526 31859|אני רוצה 5441|אני לא רוצה 6156|שקט 5936 25453|רעש 24832|להקשיב 2381 28659|להסתכל 2474 28673|חיבוק 4550|לחבק 6023|לבד 7253 39247|ביחד 39181|לסיים 32814|לא יודע 7180|תודה 8128 31206|בבקשה 8194 38907|סליחה 38361 38360|שלום 34567 6009',
@@ -6322,53 +6331,20 @@ const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ר
 'להתלבש':'להתלבש 6627|להתפשט 11233|חולצה 2309 13640|מכנסיים 2565 7193|גרביים 2298|נעליים 24801|לנעול נעליים 37934|מעיל 2242 2319|כובע 2572|שמלה 2613|חצאית 2391|תחתונים 2303 2289|פיג\'מה 2522|משקפיים 3329|צעיף 2290|כפפות 2415 2927|סנדלים 2556|בגד ים 2270 2601|תיק 27620',
 'פעולות':'לשחק 2439 23392 35717|לקרוא 28643 31680|לכתוב 2380|לצייר 8088 5574|לצבוע 2348|לגזור 2547|להדביק 2511|לשיר 32015 28657|לרקוד 35747|לרוץ 2719 28439|ללכת 2432|לקפוץ 28447 2804|לשבת 2801 30051|לעמוד 13368|לשחות 6568|לדבר 36544|לחשוב 31847|לפתוח 6875 2637|לסגור 7056 2697|לתת 28431|לקחת 24208|לזרוק 6542 28449|לבשל 3235|לנקות 3351|לסדר 8680|לקנות 8985|לטייל 4670|לנסוע 28173|לבנות 2713|לחפש 6946|לצלם 7108|להתקשר 38375|לצפות בטלוויזיה 2782 28661',
 'בית הספר':'בית ספר 3082 32446|כיתה 9911 33072|מורה 28003 28002|תלמיד 5900 32666|מחברת 2359|ספר 25191 2450|עיפרון 2440|מחק 2409|מספריים 6664|דבק 2510 2709|קלמר 8575|ילקוט 2475|לוח 2526|מחשב 7190|טאבלט 28099|חצר 33064 33065|הפסקה 36109|שיעור 30030|התעמלות 13036|מתמטיקה 36373|להרים יד 28420 28421|לעבוד 2599 34393|מפגש 27575 34325|חבר 8487|חברים 2255|אוטובוס 2262 2263',
-'אנשים':'אמא 31148|אבא 2497 31146|אח 2423|אחות 2422|סבא 23718 2244|סבתא 23710 2243|תינוק 2275|ילד 7176 2485|ילדה 27509 2484|משפחה 2392 11728|חבר 8487|חברה 8486|אני 7309|אתה 31801 7289|אנחנו 31672|מורה 28003 28002|רופא 2467|נהג 3019|שוטר 5547|כבאי 2664|קלינאית תקשורת 2454|פיזיותרפיסט 38688|פסיכולוג 32976|מטפל 15992',
+'אנשים':'אמא 31148|אבא 2497 31146|אח 2423|אחות 2422|סבא 23718 2244|סבתא 23710 2243|תינוק 2275|ילד 7176 2485|ילדה 27509 2484|משפחה 2392 11728|חבר 8487|חברה 8486|אני 7309|אתה 7289|אנחנו 31672|מורה 28003 28002|רופא 2467|נהג 3019|שוטר 5547|כבאי 2664|קלינאית תקשורת 2454|פיזיותרפיסט 38688|פסיכולוג 32976|מטפל 15992',
 'אוכל ושתייה':'מים 2248|מיץ 11461|חלב 2445|לחם 2494 38732|כריך 2281 3383|אורז 39387|פסטה 8652|מרק 2573|עוף 26547|בשר 24807|דג 2520|ביצה 2427|יוגורט 2618|סלט 2377|תפוח 2462 13644|בננה 2530|תפוז 2483|ענבים 3247|אבטיח 2557|תות 2400|מלפפון 2847|גזר 2619|פיצה 2527|צ\'יפס 8653|המבורגר 2419|עוגה 2579 2502|שוקולד 2334|גלידה 34092|ארוחת בוקר 4626|ארוחת צהריים 4611|ארוחת ערב 4592|חומוס 36015|פלאפל 36097',
 'מקומות':'בית 6964|פארק 2859 30609|גן שעשועים 39627|ים 2925|חוף 2826|בריכה 30516|סופרמרקט 3389|חנות 35695|בית חולים 3116 36210|מרפאה 37341|מסעדה 10283|גן חיות 4773|קולנוע 32484|רחוב 2299|יער 2666|מטבח 33070|חדר שינה 5988|סלון 6211 33074|חדר אמבטיה 33954|תחנת אוטובוס 2499|מגרש משחקים 33064|בית כנסת 30405|מכונית 2339|רכבת 7282|מונית 2580',
 'גוף':'ראש 2673|עין 6573|עיניים 2876|אוזן 2871|אף 2887|פה 2663|לשון 2944|יד 2928|ידיים 9830|אצבע 3298|רגל 8666|כף רגל 25327|ברך 2810|בטן 2786|גב 2748|כתף 2977|מרפק 2707|צוואר 2727|פנים 31915|גוף 6473'};
-const SYMS = []; for (const [c, v] of Object.entries(SYMSRC)) for (const x of v.split('|')) { const parts = x.split(' '), ids = parts.filter(p => /^\d+$/.test(p)); const n = parts.filter(p => !/^\d+$/.test(p)).join(' '); ids.forEach(id => SYMS.push({ id:+id, n, c })); }
-const SYM_CREDIT = 'סמלים: סרחיו פלאו, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון CC BY-NC-SA';
-const symCache = new Map();
-async function symSearch(q){
-  if (window.Private && Private.named(q)) return [];
-  if (symCache.has(q)) return symCache.get(q);
-  try { const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(q));
-    if (r.status === 404) { symCache.set(q, []); return []; } if (!r.ok) return null;
-    const j = await r.json(), out = [];
-    j.forEach(p => { if (!p || p.violence || p.sex) return; const ns = (p.keywords || []).map(k => k.keyword).filter(Boolean); out.push({ id:p._id, n:ns.find(n => n === q) || ns[0] || q }); });
-    symCache.set(q, out.slice(0, 60)); return symCache.get(q);
-  } catch (e) { return null; }
-}
-/* the whole ARASAAC library, by topic: loaded once when asked for, kept small on this computer */
-const SYMGRP = [['רגשות','feeling|expression|human response'],['פעולות','verb|usual verbs'],['שגרה ובית הספר','routine|educational material|educational task|special education'],
-  ['אנשים ומשפחה','family|professional|health personnel|sanitary professional'],['אוכל ושתייה','food|fruit|vegetable|beverage|gastronomy|cookery|baking|processed food|ultra-processed food|dried fruit'],
-  ['היגיינה','hygiene product|corporal hygiene'],['בגדים','clothes|accessories'],['גוף ובריאות','human anatomy|human body|symptom|disease|body sensation|senses|medical procedure'],
-  ['בעלי חיים','terrestrial animal|wild animal|mammal|oviparous|bird|insect|sea and oceans|carnivorous'],['תחבורה','land transport|vehicle component'],
-  ['ספורט ומשחקים','sport modality|physical exercise|sport material|toy|game|traditional game|board game'],['מוזיקה ואמנות','musical art|percussion instrument|wind instrument|string instrument|musical instrument|visual art|art|scenic art'],
-  ['בית וחפצים','furniture|building room|electrical appliance|utensil|residential building|work tool'],['מקומות','commercial building|building facility|place|core vocabulary-place|city|workplace'],
-  ['זמן ועונות','day hours|day time|unit of time|month|season|calendar|core vocabulary-time'],['מספרים, צבעים וצורות','number|color|shape|numeral adjective'],
-  ['תיאורים','qualifying adjective'],['מילות יסוד','core vocabulary-communication|core vocabulary-object|core vocabulary-knowledge|core vocabulary-living being|core vocabulary-leisure'],
-  ['התנהגות','disruptive behavior'],['שלטים וסימנים','signaling system']].map(([n, c]) => ({ n, c:new Set(c.split('|')) }));
-let SYMALL = null, symAllP = null;
-const SYMK = 'gesher-arasaac-he-v1';
-function symAll(){
-  if (SYMALL) return Promise.resolve(SYMALL);
-  try { const c = JSON.parse(localStorage.getItem(SYMK) || 'null'); if (c && c.length > 1000) return Promise.resolve(SYMALL = c); } catch (_) {}
-  if (symAllP) return symAllP;
-  symAllP = fetch('https://api.arasaac.org/v1/pictograms/all/he').then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) return null;
-    const out = []; j.forEach(p => { if (!p || p.violence || p.sex) return; const n = ((p.keywords || [])[0] || {}).keyword; if (!n) return;
-      const g = SYMGRP.map((G, k) => (p.categories || []).some(c => G.c.has(c)) ? k : -1).filter(k => k >= 0); out.push([p._id, n, g]); });
-    out.sort((a, b) => a[0] - b[0]); SYMALL = out;
-    try { localStorage.setItem(SYMK, JSON.stringify(out)); } catch (_) {}
-    return out; }).catch(() => null).finally(() => { symAllP = null; });
-  return symAllP;
-}
+const SYMS = []; for (const [c, v] of Object.entries(SYMSRC)) for (const x of v.split('|')) { const parts = x.split(' '), ids = parts.filter(p => /^\d+$/.test(p)); const n = parts.filter(p => !/^\d+$/.test(p)).join(' '); ids.filter((id, i) => ids.findIndex(y => OWN.id(y) === OWN.id(id)) === i).forEach(id => SYMS.push({ id:+id, n, c })); }
+/* every drawing there is, by its words. Nothing leaves the computer */
+const symAll = async () => symAll.l || (symAll.l = OWN.list.filter(o => o.w.length).map(o => [/^\d+$/.test(o.id) ? +o.id : o.id, o.w[0]]).sort((a, b) => a[1].localeCompare(b[1], 'he')));
+async function symSearch(q){ const at = w => w === q ? 0 : w.startsWith(q) ? 1 : (' ' + w).includes(' ' + q) ? 2 : w.includes(q) ? 3 : 9;
+  return OWN.list.map(o => { const w = o.w.slice().sort((a, b) => at(a) - at(b))[0] || ''; return [at(w), { id:/^\d+$/.test(o.id) ? +o.id : o.id, n:w }]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 60).map(x => x[1]); }
 let symView = null;
 /* the symbols picked lately, newest first, kept on this device */
 const SYMREC = 'gesher-sym-recent';
 function symRecent(){ try { const L = JSON.parse(localStorage.getItem(SYMREC) || '[]'); return Array.isArray(L) ? L.filter(x => Array.isArray(x) && /^\d+$/.test(String(x[0]))) : []; } catch (e) { return []; } }
-function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(String(v || '')); if (!m) return;
+function symRemember(v, n){ const m = /arasaac\.org\/pictograms\/(\d+)\//.exec(OWN.key(String(v || ''))); if (!m) return;
   const id = +m[1], L = symRecent().filter(x => +x[0] !== id); L.unshift([id, String(n || '').slice(0, 40)]);
   try { localStorage.setItem(SYMREC, JSON.stringify(L.slice(0, 40))); } catch (e) {} }
 /* the symbols the teacher starred: the same list as in the rest of the site. The site keeps it in meta/main (symFav) and syncs it;
@@ -6525,14 +6501,14 @@ function openPic(o){
       return;
     }
     B.innerHTML = '<label class="picq">' + ic('search') + '<input type="search" placeholder="' + (picTab === 'emo' ? 'חיפוש, למשל: שמש' : 'חיפוש סמל, למשל: לאכול') + '" aria-label="חיפוש"></label><div class="picgrid" aria-live="polite"></div>' +
-      (picTab === 'sym' ? '<p class="symcredit">' + SYM_CREDIT + '</p>' : '');
+      '';
     const G = B.querySelector('.picgrid'), I = B.querySelector('input');
     const sec = (n, html) => '<section><h4>' + esc(n) + '</h4><div class="pgr">' + html + '</div></section>';
     /* on a starred emoji the star is only a mark; it can be pressed when the emoji is chosen, pointed at or focused */
     const emoBtn = x => { const on = isEmoFav(x.e); return '<div class="symw emow"><button class="pk" data-v="' + esc(x.e) + '" data-sid="' + esc(x.e) + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><span>' + esc(x.e) + '</span></button>' +
       '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + esc(x.e) + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
     const emo = picTab === 'emo', favBtn = x => emo ? emoBtn(x) : symBtn(x), favList = () => emo ? emoFavs() : symFavs(), isFav = id => emo ? isEmoFav(id) : isSymFav(id), favPut = L => emo ? emoFavPut(L) : symFavPut(L);
-    const symBtn = x => { const on = isSymFav(x.id); return '<div class="symw"><button class="pk sym" data-v="' + symURL(x.id) + '" data-sid="' + x.id + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><img src="' + symURL(x.id) + '" alt="" loading="lazy" draggable="false" onerror="this.closest(\'.symw\').hidden=true"><small>' + esc(x.n) + '</small></button>' +
+    const symBtn = x => { const on = isSymFav(x.id); return '<div class="symw"><button class="pk sym" data-v="' + symURL(x.id) + '" data-sid="' + x.id + '" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '"><img src="' + OWN.pic(symURL(x.id)) + '" alt="" loading="lazy" draggable="false" onerror="this.closest(\'.symw\').hidden=true"><small>' + esc(x.n) + '</small></button>' +
       '<button type="button" class="symstar' + (on ? ' on' : '') + '" data-symfav="' + x.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.n) + ', מועדפים" title="' + (on ? 'הסרה מהמועדפים' : 'שמירה במועדפים') + '">' + ic('star') + '</button></div>'; };
     /* favourites: always first in the emoji tab and in the symbols tab */
     let favAll = false;
@@ -6558,7 +6534,7 @@ function openPic(o){
       if (!t) {
         /* topics to pick: the ready ones, every topic of the whole library, and all of it, scrolled endlessly */
         const REC = symRecent(); if (symView === null || (symView === 'recent' && !REC.length)) symView = REC.length ? 'recent' : 'ready';
-        const chips = '<div class="symchips" role="tablist" aria-label="נושאים">' + (REC.length ? [['recent','\u{1F552} לאחרונה']] : []).concat([['ready','מוכנים'], ...SYMGRP.map((g, k) => [String(k), g.n]), ['all','הכול']]).map(([k, n]) =>
+        const chips = '<div class="symchips" role="tablist" aria-label="נושאים">' + (REC.length ? [['recent','\u{1F552} לאחרונה']] : []).concat([['ready','מוכנים'], ['all','הכול']]).map(([k, n]) =>
           '<button type="button" role="tab" class="b' + (symView === k ? ' on' : '') + '" aria-selected="' + (symView === k) + '" data-sv="' + k + '">' + esc(n) + '</button>').join('') + '</div>';
         if (symView === 'recent') { G.innerHTML = favBox() + chips + sec('בחרתם לאחרונה', REC.map(x => symBtn({ id:x[0], n:x[1] })).join('')) +
             '<p class="symrecx"><button type="button" class="b" data-recx>לנקות את הרשימה</button></p>';
@@ -6569,7 +6545,7 @@ function openPic(o){
           const L0 = await symAll(); if (my !== seq || !G.isConnected) return;
           if (!L0) { G.querySelector('.picnone').textContent = 'כל המאגר צריך אינטרנט. בינתיים אפשר לבחור מהסמלים המוכנים.'; }
           else {
-            const L = symView === 'all' ? L0 : L0.filter(x => x[2].includes(+symView)), nm = symView === 'all' ? 'כל הסמלים' : SYMGRP[+symView].n;
+            const L = L0, nm = 'כל הסמלים';
             G.innerHTML = favBox() + chips + '<section><h4>' + esc(nm) + ' <small class="symn">' + L.length.toLocaleString('he') + '</small></h4><div class="pgr"></div><div class="symmore" aria-hidden="true"></div></section>';
             const pg = G.querySelector('.pgr'), more = G.querySelector('.symmore'); let k = 0;
             const add = () => { if (k >= L.length) { more.remove(); return; } pg.insertAdjacentHTML('beforeend', L.slice(k, k + 90).map(x => symBtn({ id:x[0], n:x[1] })).join('')); k += 90; };
@@ -6578,11 +6554,11 @@ function openPic(o){
         }
         G.querySelectorAll('[data-sv]').forEach(b => b.onclick = e => { e.stopPropagation(); symView = b.dataset.sv; paint(); });
         return; }
-      const local = SYMS.filter((x, i, a) => x.n.includes(t) && a.findIndex(y => y.id === x.id) === i);
+      const local = SYMS.filter((x, i, a) => x.n.includes(t) && a.findIndex(y => OWN.id(y.id) === OWN.id(x.id)) === i);
       G.innerHTML = (local.length ? sec('תוצאות', local.map(symBtn).join('')) : '') + '<p class="picnone">מחפשים עוד סמלים…</p>';
       await new Promise(r => setTimeout(r, 300)); if (my !== seq || !G.isConnected) return;
       const found = await symSearch(t); if (my !== seq || !G.isConnected) return;
-      const ids = new Set(local.map(x => x.id)), all = local.concat((found || []).filter(x => !ids.has(x.id)));
+      const ids = new Set(local.map(x => OWN.id(x.id))), all = local.concat((found || []).filter(x => !ids.has(OWN.id(x.id))));
       G.innerHTML = all.length ? sec('תוצאות', all.map(symBtn).join('')) : '<p class="picnone">' + (found ? 'לא נמצא סמל. נסו מילה קצרה או אחרת.' : 'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.') + '</p>';
     }
     I.oninput = () => { q = I.value; paint(); };
@@ -6791,7 +6767,7 @@ function renderClass(C, s, th, live0, wrap){
   const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
   C.style.gap = '14px';
   C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
-  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, big - 10) || '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
+  const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + OWN.pic(p.img) + '" alt="">' : avPic(p.e, big - 10) || '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
     '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
     g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
@@ -6810,7 +6786,7 @@ function renderClass(C, s, th, live0, wrap){
     const L = document.createElement('div'); L.className = 'plist'; L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,' + (cols === 1 ? 520 : cols === 2 ? 380 : 270) + 'px))';
     ppl.forEach(p => { const r = document.createElement('div'); r.className = 'prow2' + (live ? ' away' : '');
       r.innerHTML = '<span class="pbox" aria-hidden="true">' + CHK + '</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
-        (p.img ? '<img src="' + p.img + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
+        (p.img ? '<img src="' + OWN.pic(p.img) + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
         r.onclick = () => { const here = r.classList.toggle('here'); r.classList.toggle('away', !here); r.setAttribute('aria-checked', here);
           if (here) { sayName(p.n); const q = inSlide(wrap, r); if (s.fx !== '0') sprinkle(wrap, q.x + 30, q.y, ['💛','✨'], 4, 'a-here'); } cnt(); };
@@ -6946,7 +6922,7 @@ function albumPicHTML(v, w, h, i){
   const c = picCut(v);
   if (!c) return '<img class="albcov" src="' + picBase(v) + '" alt="" draggable="false">';
   const b = cutBox(Object.assign({}, c, { F:w / h })), q = n => (n * 100).toFixed(2) + '%';
-  return '<img src="' + hiPic(picBase(v)) + '"' + hiBack(picBase(v)) + ' alt="" draggable="false" style="position:absolute;width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '">';
+  return '<img src="' + hiPic(picBase(v)) + '" alt="" draggable="false" style="position:absolute;width:' + q(b.w) + ';height:' + q(b.h) + ';left:' + q(b.x) + ';top:' + q(b.y) + '">';
 }
 /* the ready pictures that wait in an empty place: soft little landscapes, each one different */
 function albumPH(i){
@@ -7291,8 +7267,6 @@ renderSlide = function(s, mode, thKey, stArg){
   if (s.type === 'title') wrap.classList.add('t-title');
   /* the same content in another mood: each type may offer looks (SOPTS vb) that only change how it is dressed */
   wrap.classList.add('ty-' + s.type); if (s.vb && s.vb !== 'card') wrap.classList.add('vb-' + s.vb); if (s.vb === 'giant' && String(s.title || '').length > 22) wrap.classList.add('vb-long');
-  /* symbols from ARASAAC carry their credit wherever they are shown */
-  if (mode !== 'thumb' && wrap.querySelector('img[src*="arasaac"]')) { const cr = document.createElement('div'); cr.className = 'symnote'; cr.textContent = 'סמלים: ARASAAC, סרחיו פלאו. CC BY-NC-SA'; wrap.appendChild(cr); }
   return wrap;
 };
 
@@ -7596,7 +7570,7 @@ function moreFields(s, out){
           g.onkeydown = ev => { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); mvP(k, k + (ev.key === 'ArrowUp' ? -1 : 1)); } };
           r.appendChild(g); }
         const e = document.createElement('button'); e.className = 'b ebtn'; e.setAttribute('aria-label', 'החלפת ציור');
-        if (pp.img) e.innerHTML = '<img src="' + pp.img + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">'; else e.innerHTML = picHTML(pp.e, '🙂');
+        if (pp.img) e.innerHTML = '<img src="' + OWN.pic(pp.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">'; else e.innerHTML = picHTML(pp.e, '🙂');
         e.onclick = () => { if (pp.img) { delete pp.img; save(); draw(); } else emojiPop(e, s, 'people.' + i + '.e'); };
         if (pp.img) e.title = 'לחיצה מסירה את התמונה';
         const cam = document.createElement('button'); cam.className = 'b ix cam'; cam.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -7821,7 +7795,7 @@ function hQwDraw(){
   const a = hA(), Q = hQ();
   sh.innerHTML = '<div class="qws-h"><b>מילים קבועות</b><span><button type="button" data-qwsnd class="' + (a.qwSound ? '' : 'off') + '" aria-label="' + (a.qwSound ? 'כיבוי קול' : 'הפעלת קול') + '" title="' + (a.qwSound ? 'כיבוי קול' : 'הפעלת קול') + '">' + hic(a.qwSound ? 'snd' : 'mute') + '</button>' +
     '<button type="button" data-qwedit class="' + (hQwEdit ? 'on' : '') + '" aria-label="' + (hQwEdit ? 'סיום עריכה' : 'עריכה') + '">' + hic(hQwEdit ? 'chk' : 'edit') + '</button><button type="button" data-qwclose aria-label="סגירה">' + hic('x') + '</button></span></div>' +
-    '<div class="qws-g">' + (Q.map((q, i) => '<div class="qwc"><button type="button" class="qwb" data-qwf="' + i + '"><span aria-hidden="true">' + (q.img && /^https:\/\//.test(q.img) ? '<img class="qwimg" src="' + q.img.replace(/"/g, '%22') + '" alt="">' : esc(q.e || '')) + '</span><b>' + esc(q.t) + '</b></button>' +
+    '<div class="qws-g">' + (Q.map((q, i) => '<div class="qwc"><button type="button" class="qwb" data-qwf="' + i + '"><span aria-hidden="true">' + (q.img && /^https:\/\//.test(q.img) ? '<img class="qwimg" src="' + OWN.pic(q.img).replace(/"/g, '%22') + '" alt="">' : esc(q.e || '')) + '</span><b>' + esc(q.t) + '</b></button>' +
       (hQwEdit ? '<button type="button" class="qwx" data-qwdel="' + i + '" aria-label="מחיקה">' + hic('x') + '</button>' : '') + '</div>').join('') || '<small class="hint">אין עדיין מילים. לחצו על העיפרון כדי להוסיף.</small>') + '</div>' +
     (hQwEdit ? '<div class="qws-add"><input id="qw-e" maxlength="4" value="🙂" aria-label="אימוג׳י"><input id="qw-t" maxlength="30" placeholder="מילה או משפט" aria-label="מילה"><button type="button" class="pri" data-qwadd>הוספה</button></div><button type="button" class="qws-r" data-qwreset>' + (hQwOld ? 'החזרת המילים שלי' : 'חזרה למילים המקוריות') + '</button>' : '');
   sh.onclick = e => {
@@ -8582,6 +8556,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 @keyframes pGone{to{opacity:0;transform:scale(.985)}}
 .pslide.next{animation:inNext2 .32s cubic-bezier(.2,.85,.25,1) both}
 .pslide.prev{animation:inPrev2 .32s cubic-bezier(.2,.85,.25,1) both}
+.pslide.pstay,.pslide.pstay :is(.scp,.scl){animation:none!important}.pslide.pstay .sct{animation:pStay .5s ease both}@keyframes pStay{from{color:transparent}}
 @keyframes inNext2{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes inPrev2{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pslide.next,.pslide.prev,.present .pslide.pgone{animation:none}}
@@ -8960,7 +8935,7 @@ body.presenting .offpill,body:has(.present) .offpill{display:none}
 .slide .lbar button{display:flex;align-items:center;gap:5px;height:36px;min-width:36px;padding:0 10px;border:0;border-radius:10px;background:#354855;color:#fff;font:800 17px Rubik,Arial,sans-serif;cursor:pointer}
 .slide .lbar button span{font-size:14px}.slide .lbar button .ic{width:18px;height:18px}
 .slide .lbar button:hover{background:#46606f}
-.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
+.slide .epup>svg{overflow:visible}.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
 .slide .evid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .evid .evp{position:relative;z-index:1;width:22%;max-width:86px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .slide .evid .evp svg{width:44%;height:44%;fill:#22323c;margin-left:6%}
@@ -9372,7 +9347,7 @@ const C0=()=>stage._holder;
 const act=async()=>{const my=++run,go=()=>my===run&&!mine;await wait(900);if(!go()||calm)return;const k=cur1()[shown].type;try{if(!PLAY[k])await wait(k==='title'?300:900);else await PLAY[k](s=>C0().querySelectorAll(s),go)}catch(e){}if(!go())return;hand.classList.remove('on');await wait(1100);if(go())up({done:shown})};
 /* a small picture of a slide, for the row of slides and for the cards of my presentations */
 /* a picture inside the small picture has to be written in it */
-const INL=new Map,inl=n=>Promise.all([...n.querySelectorAll('img[src]')].map(async im=>{const u=im.getAttribute('src');if(/^data:/.test(u))return;im.removeAttribute('onerror');if(!INL.has(u))INL.set(u,(async()=>{if(/\.svg(#|$)/.test(u))try{const g=new Image;g.src=u;await g.decode();const c=document.createElement('canvas');c.width=960;c.height=600;c.getContext('2d').drawImage(g,0,0,960,600);return c.toDataURL('image/webp',.85)}catch(e){}for(const a of u.includes('_500.png')?[u,u.replace('_500.png','_300.png')]:[u])try{const r=await fetch(a,{signal:AbortSignal.timeout?.(6000)});if(!r.ok)continue;const b=await createImageBitmap(await r.blob()).catch(()=>null);if(!b)continue;const k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.85)}catch(e){}return''})());const d=await INL.get(u);d?im.setAttribute('src',d):INL.delete(u)}));
+const INL=new Map,inl=n=>Promise.all([...n.querySelectorAll('img[src],.pup image[href]')].map(async im=>{const at=im.tagName=='IMG'?'src':'href',u=im.getAttribute(at);if(/^data:/.test(u))return;im.removeAttribute('onerror');if(!INL.has(u))INL.set(u,(async()=>{if(/\.svg(#|$)/.test(u))try{const g=new Image;g.src=u;await g.decode();const c=document.createElement('canvas');c.width=960;c.height=600;c.getContext('2d').drawImage(g,0,0,960,600);return c.toDataURL('image/webp',.85)}catch(e){}for(const a of u.includes('_500.png')?[u,u.replace('_500.png','_300.png')]:[u])try{const r=await fetch(a,{signal:AbortSignal.timeout?.(6000)});if(!r.ok)continue;const b=await createImageBitmap(await r.blob()).catch(()=>null);if(!b)continue;const k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.85)}catch(e){}return''})());const d=await INL.get(u);d?im.setAttribute(at,d):INL.delete(u)}));
 let cssT='';const snapOne=async(q,th,st,Z)=>{let u='';try{const n=renderSlide(q.s,'thumb',th,st);await inl(n);const x=new XMLSerializer().serializeToString(n),im=new Image;
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW*Z}" height="${SH*Z}" viewBox="0 0 ${SW} ${SH}"><foreignObject width="${SW}" height="${SH}"><html xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he"><style>${cssT} *{animation:none!important}</style><body style="margin:0;background:none">${x}</body></html></foreignObject></svg>`);
   await im.decode();await new Promise(r=>setTimeout(r,snapQ.w?140:/hand|round/.test(st.font)?380:220));snapQ.w=1;const c=document.createElement('canvas');c.width=SW*Z;c.height=SH*Z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/webp',.82)}catch(e){}up({snap:{id:q.id,u}})};
@@ -9478,7 +9453,7 @@ if(!VIEW){
  const pic=(key,get)=>{if(OUT.has(key))return;OUT.add(key);(async()=>{let u=await get();if(u.length>40000)try{const v=await small(u);if(v.length<u.length)u=v}catch{}U.push([key,u]);wake()})().catch(()=>{})};
  const val=v=>{if(!v||v.length<12)return v;if(v.includes('blob:'))for(const u of v.match(/blob:[^"')\s]+/g)||[])if(BL.has(u))pic(u,()=>read(BL.get(u)));if(v.length>1500&&v.includes(';base64,'))v=v.replace(/data:image\/[\w+.-]+;base64,[A-Za-z0-9+\/=]{1400,}/g,d=>{let k=DT.get(d);if(!k)DT.set(d,k='blob:mir'+DT.size);pic(k,async()=>d);return k});return v};
  const att=n=>{const o={};for(const a of n.attributes)if(!/^on/i.test(a.name))o[a.name]=val(a.value);if(/^(INPUT|TEXTAREA)$/.test(n.tagName))o.value=n.value;return o};
- const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
+ const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.namespaceURI==NS?n.tagName:n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
  const inside=n=>{for(let p=n;p;p=p.parentNode){if(p==document.body)return 1;if(skip(p))return 0}return 0};
  const fresh=()=>({c:new Set,a:new Map,t:new Set,s:new Set});
  const obs=new MutationObserver(l=>{if(!dirty)return;for(const r of l){const n=r.target;if(r.type=='childList')dirty.c.add(n);else if(r.type=='attributes'){let s=dirty.a.get(n);if(!s)dirty.a.set(n,s=new Set);s.add(r.attributeName)}else dirty.t.add(n)}wake()});

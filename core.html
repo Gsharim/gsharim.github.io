@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2794,7 +2794,8 @@ setTimeout(show,9000);
 {
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* esc is on the way of every picture to the page, so a symbol becomes our own drawing here (m/own.js) */
+const esc=s=>String(OWN.pic(s)??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2806,7 +2807,7 @@ function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||li
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 /* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
 const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
-const safeSrc=s=>{const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?s:''};
+const safeSrc=s=>{s=OWN.key(s);const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?OWN.pic(s):''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
 const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
@@ -2901,7 +2902,7 @@ const isPhoto=o=>{const s=safeSrc(o&&o.img);return !!s&&!isSym(s)&&!videoOf(s)};
 /* where the whole photo sits, in parts of the frame (F is the frame's width / height) */
 const cropBox=(it,F,ratio)=>{const a=ratio||+it.ca||F,z=Math.max(1,Math.min(4,+it.cz||1)),w=(a>F?a/F:1)*z,h=(a>F?1:F/a)*z,at=(c,l)=>Math.min(0,Math.max(1-l,.5-(isFinite(c)&&c!==''&&c!=null?+c:.5)*l));return {w,h,x:at(it.cx,w),y:at(it.cy,h)}};
 const cropCss=(it,F)=>{if(!isPhoto(it)||!+it.ca)return '';const b=cropBox(it,F),q=v=>(v*100).toFixed(2)+'%';return `position:absolute;object-fit:fill;max-width:none;max-height:none;width:${q(b.w)};height:${q(b.h)};left:${q(b.x)};top:${q(b.y)}`};
-function norm(g){
+function norm(g){OWN.fit(g);
  g=Object.assign({id:uid()},clone(DEF),{updated:Date.now()},g||{});
  if(!T[g.type])g.type='memory';
  if(!g.instr)g.instr=g.type==='more'?(g.cmode==='less'?'לחצו על הקבוצה שיש בה פחות':g.cmode==='both'?'הקשיבו לשאלה ולחצו על הקבוצה הנכונה':'לחצו על הקבוצה שיש בה יותר'):T[g.type].ins;
@@ -2919,12 +2920,9 @@ function norm(g){
 const DRAW_FACE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 320 320"><g fill="none" stroke="#5b6b76" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M66 150a94 104 0 0 1 188 0v26a94 104 0 0 1-188 0Z"/><path d="M66 148c-24-10-34 38-2 48M254 148c24-10 34 38 2 48"/></g></svg>');
 const mkI=(e,t,x)=>({emoji:e,text:t,...x});
 const TLOOK={"b-wi-friends":["garden","fun"],"b-wi-class":["classroom","sun"],"b-wi-safe":["city","sun"],"b-draw":["classroom","fun"],"b-drawface":["rainbow","fun"],"b-drawgrid":["sky","fun"],"b-mem":["garden","forest"],"b-sort":["garden","forest"],"b-ord":["sky","sun"],"b-sent2":["rainbow","fun"],"b-match":["jungle","forest"],"b-quiz":["rainbow","fun"],"b-sent":["classroom","sun"],"b-tf":["city","sun"],"b-find":["garden","forest"],"b-spell":["classroom","fun"],"b-count":["garden","forest"],"b-flash":["rainbow","fun"],"b-wheel":["party","fun"],"b-move":["party","fun"],"b-money":["party","fun"],"b-math":["rainbow","sun"],"b-math2":["rainbow","sun"],"b-clock":["sky","sun"],"b-puzzle":["garden","forest"],"b-snakes":["rainbow","fun"],"b-colors":["rainbow","fun"],"b-habitat":["jungle","forest"],"b-hands":["sea","sea"],"b-days":["sky","sun"],"b-opp":["snow","calm"],"b-help":["home","candy"],"b-school":["classroom","sun"],"b-trans":["city","sun"],"b-weather":["snow","calm"],"b-feelmem":["party","fun"],"b-body":["beach","sea"],"b-sounds":["farm","forest"],"b-safe":["city","sun"],"b-nums":["rainbow","sun"],"b-veg":["garden","forest"],"b-family":["home","candy"],"b-count2":["garden","forest"],"b-money2":["party","fun"],"b-money3":["party","fun"],"b-clock2":["rainbow","sun"],"b-race":["rainbow","fun"],"b-transpz":["city","sun"],"b-shadow":["jungle","forest"],"b-shadow2":["home","candy"],"b-listen":["garden","forest"],"b-listen2":["home","candy"],"b-pattern":["rainbow","fun"],"b-pattern2":["farm","forest"],"b-odd":["garden","forest"],"b-odd2":["snow","calm"],"b-vanish":["rainbow","sun"],"b-balloon":["sky","sun"],"b-balloon2":["party","fun"],"b-more":["farm","forest"],"b-less":["beach","sea"],"b-seasons":["snow","calm"],"b-dayparts":["sky","sun"],"b-calm":["sea","sea"],"b-feeltf":["home","candy"],"b-bag":["classroom","sun"],"b-sandwich":["kitchen","sun"],"b-emerg":["city","sun"],"b-letters":["classroom","candy"],"b-animoves":["jungle","forest"],"b-animem":["farm","forest"],"b-shapes":["rainbow","fun"],"b-plate":["garden","forest"],"b-plate2":["kitchen","sun"],"b-plate3":["garden","forest"],"b-meal":["farm","forest"],"b-meal2":["kitchen","sun"],"b-ndrink":["beach","sea"],"b-nmatch":["garden","forest"],"b-nquiz":["farm","forest"],"b-ntf":["sky","sun"],"b-nodd":["garden","forest"],"b-nballoon":["sky","sun"],"b-nmem":["garden","forest"],"b-nfind":["farm","forest"],"b-nord":["sea","sea"],"b-ncount":["garden","forest"],"b-nlisten":["farm","forest"]};
-/* AAC symbols (ARASAAC) in games and starter boards. The emoji stays on the item and shows if the picture cannot load */
-/* a name instead of a number is our own combination of ARASAAC symbols, in vendor/sym */
-const SYM_OWN='https://gesher-ronaramon.github.io/vendor/sym/',symURL=id=>typeof id==='string'?SYM_OWN+id+'.png':'https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png',isSym=u=>typeof u==='string'&&(u.startsWith('https://static.arasaac.org/')||u.startsWith(SYM_OWN));
-const usesSym=g=>[...(g.items||[]).flatMap(i=>[i,i.b,...(i.opts||[])]),...(g.cols||[])].some(o=>o&&isSym(o.img));
+/* AAC symbols in games and boards: our own drawings (m/own.js). symURL is the address that is saved, OWN.pic the drawing that is shown. The emoji stays on the item and shows if the picture cannot load */
+const SYM_OWN='https://gesher-ronaramon.github.io/vendor/sym/',symURL=id=>typeof id==='string'?SYM_OWN+id+'.png':'https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png',isSym=OWN.is.bind(OWN);
 const symImg=(o,cls='',alt='')=>`<img class="symp" src="${esc(o.img)}" alt="${esc(alt)}" draggable="false" data-fb="${esc(o.emoji||'')}" data-fc="${cls}" onerror="var s=document.createElement('span');s.className=this.dataset.fc;s.textContent=this.dataset.fb||this.alt;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`;
-const SYM_CREDIT='<p class="sym-credit">סמלים: סרחיו פלאו, <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון CC BY-NC-SA</p>';
 /* template id -> symbol per item, in item order. Only games where the emoji does not show the action, feeling or time of day */
 const SYMTPL={'b-ord':[31857,31880,2781,28667,36473],'b-hands':[2414,8094,36910,8975,2566],'b-nord':[8975,2801,2349,2276,31880],'b-sandwich':[2494,7292,2541,2847,28414],
  'b-calm':[7195,34508,2714,9692,19524],'b-dayparts':[25704,7022,3176,7181],'b-clock':[31857,9911,28669,32162,37222],'b-move':[28447,36682,38053,2596,39713,34377],
@@ -4201,7 +4199,7 @@ async function studentExport(n){const i=stuInfo(n),g=studentGroups().find(g=>g.i
  saveFile('המידע על '+fname(n)+'.html',`<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>המידע על ${esc(n)}</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right;vertical-align:top}td{white-space:pre-wrap}img{max-width:160px;border-radius:12px}</style><h1>המידע ששמור באתר על ${esc(n)}</h1><p>הופק ב־${date(Date.now())} מאתר גשרים.</p>${pic?`<img src="${esc(pic)}" alt="התמונה של ${esc(n)}">`:''}<table>${row('שם או כינוי',esc(n))}${row('קבוצה',esc(g?.name||''))}${row('הערות',esc(i.notes||''))}${row('קבצים וקישורים',(i.resources||[]).map(r=>esc(r.name)+(r.url?'\n'+esc(r.url):'')).join('\n'))}${row('הלוח האישי',(b?.categories||[]).map(c=>'<b>'+esc(c.text)+'</b>: '+(c.items||[]).map(x=>esc(x.text)).join(', ')).join('\n'))}</table><h2>התקדמות במשחקים</h2>${mine.length?`<table><tr><th>תאריך</th><th>משחק</th><th>טעויות</th><th>שניות</th><th>כוכבים</th></tr>${mine.map(l=>`<tr><td>${date(l.date)}</td><td>${esc(l.title||T[l.type]?.n||'')}</td><td>${+l.mist||0}</td><td>${+l.secs||0}</td><td>${+l.stars||0}</td></tr>`).join('')}</table>`:'<p>אין רשומות.</p>'}</html>`)}
 /* ---------- the account: a copy of everything, and leaving for good ---------- */
 function privacySettingsHTML(){const go=(tab,icon,t,sub)=>`<a class="set-act" href="${SiteLegal.url(tab)}" target="_blank" rel="noopener">${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></a>`,act=(attr,icon,t,sub)=>`<button class="set-act" ${attr}>${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></button>`;
- return `<h3>פרטיות וקרדיטים</h3>${window.SiteLegal?`<div class="settings-links">${go('privacy','shield','מדיניות הפרטיות','מה נשמר, איפה, ומי רואה')}${go('terms','copy','תנאי השימוש','מה מותר, ומה באחריות מי')}${go('parents','people','אישור הורים','טופס מוכן, ובקשה לראות או למחוק מידע')}</div>`:''}<h4>קרדיטים</h4><p class="slead">סמלי התת״ח צוירו על ידי סרחיו פלאו (Sergio Palao) עבור <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, בבעלות ממשלת אראגון (Gobierno de Aragón), ומופצים ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>. חלק מהתמונות הן שילוב או ציור שלנו לפי הסמלים האלה, ומופצות באותו רישיון.</p>${window.SiteLegal?`<p>${SiteLegal.link('credits','כל הקרדיטים והרישיונות')}</p>`:''}${AUTH&&window.SiteLegal?`<h4>החשבון שלי</h4><div class="settings-links">${act('data-acc-all','dl','הורדת כל המידע שלי','קובץ עם מה ששמור בחשבון, וקובץ עם מה ששמור כאן')}${act('data-acc-del','del','מחיקת החשבון','מוחקים את החשבון ואת כל מה ששמור בו')}</div>`:''}`}
+ return `<h3>פרטיות וקרדיטים</h3>${window.SiteLegal?`<div class="settings-links">${go('privacy','shield','מדיניות הפרטיות','מה נשמר, איפה, ומי רואה')}${go('terms','copy','תנאי השימוש','מה מותר, ומה באחריות מי')}${go('parents','people','אישור הורים','טופס מוכן, ובקשה לראות או למחוק מידע')}</div>`:''}<h4>קרדיטים</h4><p class="slead">סמלי התת״ח צוירו במיוחד לאתר הזה.</p>${window.SiteLegal?`<p>${SiteLegal.link('credits','כל הקרדיטים והרישיונות')}</p>`:''}${AUTH&&window.SiteLegal?`<h4>החשבון שלי</h4><div class="settings-links">${act('data-acc-all','dl','הורדת כל המידע שלי','קובץ עם מה ששמור בחשבון, וקובץ עם מה ששמור כאן')}${act('data-acc-del','del','מחיקת החשבון','מוחקים את החשבון ואת כל מה ששמור בו')}</div>`:''}`}
 async function accountExport(){try{if(hasPersonal())await saveFile('גשרים-גיבוי-'+generalStamp()+'.gesher',await Private.pack({...personalAll(),at:Date.now()},'',await transferBlobs()))}catch(e){toast('קובץ התלמידים והאחסון לא נוצר')}toast('מכין קובץ…');let decks=[];try{if(DB&&PRIV)decks=((await race(DB.collection(PRIV+'/lists/decks').get())).docs||[]).map(d=>d.data()).filter(d=>!d.deleted)}catch(e){}
  return saveFile('כל המידע שלי בגשרים.json',JSON.stringify({app:'mishakiya',v:2,created:new Date().toISOString(),account:AUTH?{name:AUTH.displayName||'',email:AUTH.email||''}:null,games:[...games.values()].map(cleanDoc),details:cleanDoc(META),progress:[...logs.values()].map(cleanDoc),storage:[...MEDIA.values()].map(cleanDoc),decks},null,1))}
 function accountDelete(){
@@ -4430,7 +4428,7 @@ const READY_SRC=[
  ["numbers","מספרים",2627,"0=2626|1=2627|2=2628|3=2629|4=2630|5=2631|6=2632|7=2633|8=2634|9=2635|10=29254|לספור=2714|קצת=5546|הרבה=5521"],
  ["colors","צבעים",5968,"אדום=2808|כחול=4869|צהוב=2648|ירוק=4887|כתום=2888|סגול=2907|ורוד=2807|חום=2923|שחור=2886|לבן=2662|אפור=3340|צבעוני=5968"],
  ["shapes","צורות",4763,"עיגול=4603|ריבוע=4616|משולש=4763|מלבן=4731|אליפסה=4711|מעוין=4734|מחומש=4715|כוכב=4644|לב=4613"],
- ["position","איפה זה נמצא",5439,"בפנים=5439|בחוץ=5475|מעל=5451|מתחת=5437|לפני=5438|מאחורי=5443|ליד=5367|בין=5449|קרוב=30383|רחוק=30385|למעלה=8226|למטה=8035|ימינה=e:➡️|שמאלה=e:⬅️"],
+ ["position","איפה זה נמצא",5439,"בפנים=5439|בחוץ=5475|מעל=5451|מתחת=5437|לפני=5438|מאחורי=5443|ליד=5367|בין=5449|קרוב=30383|רחוק=30385|למעלה=up|למטה=8035|ימינה=e:➡️|שמאלה=e:⬅️"],
  ["describe","איך זה?",4658,"גדול=4658|קטן=4716|חם=26716|קר=26865|מלא=4688|ריק=4767|נקי=4680|מלוכלך=4750|קל=32302|קשה=31888|מהר=5306|לאט=4676"]]],
 ["העולם סביבי",7202,[
  ["weather","מזג אוויר",7148,"שמש=7252|גשם=7148|ענן=34383|רוח=7259|שלג=7172|ברק=7288|קשת=2986|חם לי=2300|קר לי=35557|מטרייה=2500|מגפיים=2287|מעיל גשם=4927"],
@@ -4702,7 +4700,7 @@ if(!/^[\x00-\x7f]*$/.test(e)){const w=cx.measureText(e).width;if(w>base*1.45||dr
 function boardVisual(o){
  o=o.emoji&&!emojiOK(o.emoji)?{...o,emoji:''}:o;
  if(o.plain&&!safeSrc(o.img))return '';
- return safeSrc(o.img)?(/^https:\/\/static\.arasaac\.org\//.test(o.img)?`<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji||'')}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`:`<img src="${esc(o.img)}" alt="">`):o.emoji?`<span aria-hidden="true">${esc(o.emoji)}</span>`:`<span aria-hidden="true">💬</span>`;
+ return safeSrc(o.img)?(isSym(o.img)?`<img src="${esc(o.img)}" alt="" loading="lazy" data-fb="${esc(o.emoji||'')}" onerror="var s=document.createElement('span');s.textContent=this.dataset.fb;s.setAttribute('aria-hidden','true');this.replaceWith(s)">`:`<img src="${esc(o.img)}" alt="">`):o.emoji?`<span aria-hidden="true">${esc(o.emoji)}</span>`:`<span aria-hidden="true">💬</span>`;
 }
 
 /* ---------- plate games: drawn plates, natural food placement ---------- */
@@ -5104,7 +5102,7 @@ async function exportGeneral(kind){
  /* OBZ: the open format other communication apps read */
  const enc=new TextEncoder(),paths={},files=[],topics=[...new Set(list.filter(c=>!c.parentId).map(topicOf))].map((t,i)=>({id:'topic-'+i,text:t==='mine'?'הלוחות שלי':t,topic:t}));
  const board=(id,title,cards)=>{const columns=Math.max(1,Math.min(6,Math.ceil(Math.sqrt(cards.length)))),rows=Math.max(1,Math.ceil(cards.length/columns)),images=[],path='boards/'+files.length+'.obf';paths[id]=path;
-  const buttons=cards.map((c,i)=>{const b={id:String(i+1),label:c.text};if(c.speech)b.vocalization=c.speech;const m=/^data:([^;,]+);base64,(.*)$/.exec(c.img||'');if(m||/^https:/.test(c.img||'')){b.image_id='i'+(i+1);images.push({id:b.image_id,width:300,height:300,content_type:m?m[1]:'image/png',...(m?{data:c.img}:{url:c.img}),...(isSym(c.img)?{license:{type:'CC BY-NC-SA',author_name:'Sergio Palao / ARASAAC',author_url:'https://arasaac.org'}}:{})})}else if(c.emoji)b.label=c.emoji+' '+c.text;if(c.to)b.load_board={id:c.to};return b});
+  const buttons=cards.map((c,i)=>{const b={id:String(i+1),label:c.text};if(c.speech)b.vocalization=c.speech;const m=/^data:([^;,]+);base64,(.*)$/.exec(c.img||'');if(m||/^https:/.test(c.img||'')){b.image_id='i'+(i+1);images.push({id:b.image_id,width:300,height:300,content_type:m?m[1]:isSym(c.img)?'image/svg+xml':'image/png',...(m?{data:c.img}:{url:OWN.pic(c.img)})})}else if(c.emoji)b.label=c.emoji+' '+c.text;if(c.to)b.load_board={id:c.to};return b});
   files.push([path,{format:'open-board-0.1',id,locale:'he',name:title,buttons,images,sounds:[],grid:{rows,columns,order:Array.from({length:rows},(_,y)=>Array.from({length:columns},(_,x)=>buttons[y*columns+x]?.id||null))}}])};
  board('root','לוח כללי',topics.map(t=>({text:t.text,img:AAC_TOPICS.find(x=>x.id===t.topic)?.img||'',to:t.id})));
  for(const t of topics)board(t.id,t.text,list.filter(c=>!c.parentId&&topicOf(c)===t.topic).map(c=>({text:c.text,img:c.img,emoji:c.emoji,to:c.id})));
@@ -5301,35 +5299,23 @@ async function parseTouchChat(file){
  }finally{db.close()}
 }
 
-/* ---------- matching pictures: ARASAAC (free pictograms, CC BY-NC-SA, Gobierno de Aragón / Sergio Palao) ---------- */
+/* ---------- matching pictures for an imported board: our own drawings, by the word on the card (English by the translations of our boards) ---------- */
 const TC_ABBR={mon:'monday',tues:'tuesday',wed:'wednesday',thur:'thursday',thurs:'thursday',fri:'friday',sat:'saturday',sun:'sunday',jan:'january',feb:'february',mar:'march',apr:'april',jun:'june',jul:'july',aug:'august',sept:'september',sep:'september',oct:'october',nov:'november',dec:'december',strawber:'strawberry',frustrd:'frustrated',uncomf:'uncomfortable',condimnt:'condiment',breakfst:'breakfast',geograph:'geography'};
-async function arasaacPictures(categories,tick){
- const words=new Map();
- for(const category of categories)for(const item of category.items){if(item.img||item.targetCategory&&!item.text)continue;const n=TC_ABBR[normWord(item.text)]||normWord(item.text);if(n.length<1||/^[\W\d_]+$/.test(item.text))continue;const key=(/[\u0590-\u05ff]/.test(item.text)?'he':'en')+'|'+n;if(!words.has(key))words.set(key,[]);words.get(key).push(item)}
- const url=id=>'https://static.arasaac.org/pictograms/'+id+'/'+id+'_300.png',index=new Map();
- for(const lang of new Set([...words.keys()].map(k=>k.slice(0,2)))){const m=new Map();index.set(lang,m);
-  try{const r=await fetch('https://api.arasaac.org/v1/pictograms/all/'+lang,{signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error();
-   for(const p of await r.json()){if(p.violence||p.sex)continue;const base=p.aac?4:0;(p.keywords||[]).forEach((k,i)=>{for(const w of [k.keyword,k.plural]){const n=normWord(w);if(!n)continue;const score=base+(i===0?2:0)+(w===k.keyword?1:0),cur=m.get(n);if(!cur||score>cur.s||score===cur.s&&p._id<cur.id)m.set(n,{id:p._id,s:score})}})}
-  }catch(e){}}
- const misses=[];let found=0;
- for(const [key,items] of words){const hit=index.get(key.slice(0,2))?.get(key.slice(3));if(hit){for(const item of items){item.img=url(hit.id);item.plain=false}found+=items.length}else misses.push(key)}
- tick?.(1,1);
- /* what the word list lacks (phrases, spellings): ask the search once per word, most used first */
- misses.sort((a,b)=>words.get(b).length-words.get(a).length);const todo=misses.slice(0,300);let at=0,done=0;
- await Promise.all(Array.from({length:8},async()=>{while(at<todo.length){const key=todo[at++];let id=0;
-  if(!Private.named(key.slice(3)))try{const r=await fetch('https://api.arasaac.org/v1/pictograms/'+key.slice(0,2)+'/bestsearch/'+encodeURIComponent(key.slice(3)),{signal:AbortSignal.timeout(10000)});if(r.ok){const list=await r.json();id=(list.find(x=>x.aac&&!x.violence&&!x.sex)||list.find(x=>!x.violence&&!x.sex)||{})._id||0}}catch(e){}
-  if(id){for(const item of words.get(key)){item.img=url(id);item.plain=false}found+=words.get(key).length}done++;tick?.(done,todo.length)}}));
- return found;
+async function matchPictures(categories,tick){
+ const by=new Map(),add=(w,id)=>{const n=normWord(w);if(n&&!by.has(n))by.set(n,id)};
+ for(const s of SYMS)add(s.n,s.id);for(const s of SYMS){const t=AAC_TRANSLATIONS[s.n];if(t)add(t[0],s.id)}
+ let found=0;for(const category of categories)for(const item of category.items){if(item.img||item.targetCategory&&!item.text)continue;const n=normWord(item.text),id=by.get(TC_ABBR[n]||n)||by.get(n.replace(/s$/,''));if(id===undefined)continue;item.img=symURL(id);item.plain=false;found++}
+ tick?.(1,1);return found;
 }
 function boardDisplayItems(category){if(!category.layout)return category.items;const seen=new Set(),items=category.layout.map((id,index)=>{const item=category.items.find(i=>i.id===id);if(item)seen.add(item.id);return item||{blank:true,id:'blank-'+index}});return [...items,...category.items.filter(item=>!seen.has(item.id))]}
 function boardImportDialog(){
  if(needAccount('לייבא לוחות'))return;
  const scope=aacScope;let draft=null;
- modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p>${filePick('board-import-file','.ce,.c4v,.zip,.obf,.obz,.json','בחירת קובץ לוח')}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות מתאימות לפי המילה ממאגר הסמלים החופשי ARASAAC (Gobierno de Aragón, רישיון CC BY-NC-SA). Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
+ modal(`<h3>ייבוא לוח קיים</h3><p class="hint">מוסיפים לוחות ללוח ${scope==='general'?'הכללי':'של '+esc(scope)}. הלוחות הקיימים נשארים.</p>${filePick('board-import-file','.ce,.c4v,.zip,.obf,.obz,.json','בחירת קובץ לוח')}<div id="board-import-preview" role="status"></div><progress id="board-import-progress" aria-label="התקדמות ייבוא הלוח" hidden style="width:100%;accent-color:var(--b)"></progress><details class="media-filter"><summary>מאילו אפליקציות אפשר לייבא?</summary><p class="hint">קובצי OBF/OBZ, למשל מ־CoughDrop, Cboard, Board Builder, Sensory Boards, PiCom ו־SayBoard. TouchChat: בוחרים את קובץ הגיבוי (‎.ce, גם מגרסאות ישנות) שמייצאים מ־TouchChat או מ־ChatEditor. התמונות נבחרות לפי המילה, מתוך הסמלים של האתר. Grid ו־Proloquo2Go עדיין דורשים המרה נפרדת.</p><p class="hint">מילים, תמונות מקומיות וקישורים בין לוחות מועברים. הקלטות קול ופעולות מיוחדות אינן מועברות; העיצוב עשוי להשתנות.</p></details><div class="row"><button class="btn g" data-board-import-save disabled>הוספה ללוח</button><button class="btn w" data-close>ביטול</button></div>`,async e=>{
   const button=e.target.closest('[data-board-import-save]');if(!button||!draft||button.disabled)return;const owner=$('#modal .sheet');if(aacScope!==scope)return toast('הלוח הפעיל השתנה. פתחו את הייבוא מחדש.');button.disabled=true;const status=$('#board-import-preview'),input=$('#board-import-file'),progress=$('#board-import-progress');input.disabled=true;progress.hidden=false;progress.max=draft.buttons;progress.value=0;let prepared=0;const tick=p=>{progress.value=prepared+(p||0);status.textContent=`מכין כרטיסים: ${prepared} מתוך ${draft.buttons}`};tick();
   try{
    const categories=clone(draft.categories),imageCache=new Map();let missing=0;
-   if(draft.touchchat){progress.removeAttribute('value');status.textContent='מחפש תמונות מתאימות לכל מילה…';await arasaacPictures(categories,(n,total)=>{status.textContent=n>=total&&total===1?'מתאים תמונות לכל המילים…':`משלים תמונות למילים נוספות: ${n} מתוך ${total}`});progress.max=draft.buttons;progress.value=0;tick()}
+   if(draft.touchchat){progress.removeAttribute('value');status.textContent='מחפש תמונות מתאימות לכל מילה…';await matchPictures(categories,(n,total)=>{status.textContent=n>=total&&total===1?'מתאים תמונות לכל המילים…':`משלים תמונות למילים נוספות: ${n} מתוך ${total}`});progress.max=draft.buttons;progress.value=0;tick()}
    let aborted=false,cursor=0;const all=categories.flatMap(category=>category.items),work=async item=>{
     if(aborted||!owner.isConnected||aacScope!==scope){aborted=true;return}
     if(isSym(item.remoteImage)){item.img=item.remoteImage;delete item.remoteImage}if(isSym(item.img)){if(!item.text)item.text=item.targetCategory?'פתיחת לוח':'תמונה';prepared++;tick();return}const imageKey=item.remoteImage||item.img;try{if(imageKey){let task=imageCache.get(imageKey);if(!task){task=(async()=>{if(item.remoteImage){const response=await fetch(item.remoteImage,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error();const blob=await response.blob();if(!blob.type.startsWith('image/')||blob.size>10*1024*1024)throw Error();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)}const response=await fetch(item.img),blob=await response.blob();return procImg(new File([blob],'import-image',{type:blob.type}),undefined,tick)})();imageCache.set(imageKey,task)}item.img=await task}}catch(error){item.img='';if(!item.emoji)item.emoji='💬';missing++}if(!item.text)item.text=item.targetCategory?'פתיחת לוח':'תמונה';delete item.remoteImage;prepared++;tick();
@@ -5373,7 +5359,7 @@ function offKeepOpen(){
  clearTimeout(offT);if(!offCan()||navigator.onLine===false||navigator.connection?.saveData)return;const id=aacCategory,scope=aacScope;
  offT=setTimeout(async()=>{const c=boardData().find(x=>x.id===id),lang=SLANG;if(!c||aacCategory!==id||aacScope!==scope||view!=='aac'||aacBoard()?.muted)return;
   for(const t of new Set(cardWords(c))){if(aacCategory!==id||view!=='aac')return;try{await voiceSave(await translateContent(t,lang),lang,.95)}catch(e){return}}
-  for(const i of c.items)if(isSym(i.img))fetch(i.img).catch(()=>{})},2500);
+  for(const i of c.items)if(isSym(i.img))fetch(OWN.pic(i.img)).catch(()=>{})},2500);
 }
 /* "save for no internet": every board of this scope, words and symbols */
 async function offSaveAll(){
@@ -5420,20 +5406,19 @@ function boardPrintModal(){
 }
 const PRINT_IC='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v6.5H7Z"/></svg>';
 function boardPrintHTML(title,items,mode,per){
- const card=i=>{const src=safeSrc(i.img);return `<div class="c">${src?`<img src="${esc(src)}" alt="">`:i.emoji&&!i.plain?`<span class="e">${esc(i.emoji)}</span>`:''}<b>${esc(i.text)}</b></div>`},credit=items.some(i=>isSym(i.img))?SYM_CREDIT:'',page=mode==='page',W=277,H=credit?166:172,GAP=4;let body;
+ const card=i=>{const src=safeSrc(i.img);return `<div class="c">${src?`<img src="${esc(src)}" alt="">`:i.emoji&&!i.plain?`<span class="e">${esc(i.emoji)}</span>`:''}<b>${esc(i.text)}</b></div>`},page=mode==='page',W=277,H=172,GAP=4;let body;
  if(page){
   /* as few pages as possible, but never cards under 34 mm */
   const most=Math.floor((W+GAP)/(34+GAP))*Math.floor((H+GAP)/(34+GAP)),pages=Math.ceil(items.length/most),each=Math.ceil(items.length/pages);body='';
   for(let p=0;p<pages;p++){const part=items.slice(p*each,(p+1)*each);let best={s:0};for(let c=1;c<=part.length;c++){const r=Math.ceil(part.length/c),s=Math.min((W-(c-1)*GAP)/c*.92,(H-(r-1)*GAP)/r);if(s>best.s)best={c,r,s}}const h=(H-(best.r-1)*GAP)/best.r;
-   body+=`<section class="pg"><h1>${esc(title)}</h1><div class="g" style="grid-template-columns:repeat(${best.c},1fr);--h:${h.toFixed(1)}mm;--f:${Math.max(4,Math.min(11,best.s*.14)).toFixed(1)}mm">${part.map(card).join('')}</div>${credit}</section>`}
- }else{const h=per===2?84:per===3?60:46;let rows='';for(let i=0;i<items.length;i+=per)rows+=`<div class="r">${items.slice(i,i+per).map(card).join('')}</div>`;body=`<section class="cut" style="--per:${per};--h:${h}mm;--f:${per===2?9:per===3?6.5:5}mm"><h1>${esc(title)}</h1>${rows}${credit}</section>`}
+   body+=`<section class="pg"><h1>${esc(title)}</h1><div class="g" style="grid-template-columns:repeat(${best.c},1fr);--h:${h.toFixed(1)}mm;--f:${Math.max(4,Math.min(11,best.s*.14)).toFixed(1)}mm">${part.map(card).join('')}</div></section>`}
+ }else{const h=per===2?84:per===3?60:46;let rows='';for(let i=0;i<items.length;i+=per)rows+=`<div class="r">${items.slice(i,i+per).map(card).join('')}</div>`;body=`<section class="cut" style="--per:${per};--h:${h}mm;--f:${per===2?9:per===3?6.5:5}mm"><h1>${esc(title)}</h1>${rows}</section>`}
  return `<!DOCTYPE html><html lang="${LANGS[SLANG].v}" dir="${SLANG==='he'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
  @page{size:A4 ${page?'landscape':'portrait'};margin:10mm}*{box-sizing:border-box}html,body{margin:0;background:#fff}body{font-family:Rubik,Arial,"Segoe UI Emoji",sans-serif;color:#1d2b34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  h1{margin:0;height:14mm;line-height:12mm;font-size:8mm;text-align:center;overflow:hidden}
  .c{height:var(--h);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;padding:2mm;break-inside:avoid;overflow:hidden}.c img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.c b{flex:none;font-size:var(--f);line-height:1.12;text-align:center;overflow-wrap:anywhere}.c .e{font-size:calc(var(--h)*.5);line-height:1.1}
  .pg{height:190mm;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}.g{display:grid;gap:4mm}.g .c{border:.7mm solid #b9c9d3;border-radius:4mm}
  .r{display:grid;grid-template-columns:repeat(var(--per),1fr);break-inside:avoid}.cut .c{border:.4mm dashed #8a9aa4;margin:0 0 -.4mm -.4mm}
- .sym-credit{margin:2mm 0 0;font-size:2.6mm;color:#667;text-align:center}.sym-credit a{color:inherit}
  @media screen{body{padding:10mm}.pg+.pg{margin-top:12mm}}</style></head><body>${body}</body></html>`;
 }
 function exitBoardFullscreen(){aacPresenting=false;aac.classList.remove('aac-presenting');document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});fitBoard()}
@@ -6150,7 +6135,7 @@ async function inlineDev(o){const map={};for(const id of Private.ids(o)){const b
  return Private.walk(o,v=>{const at=v.indexOf('#v=');const one=x=>{const m=/^\/_blob\/([\w-]+)(.*)$/.exec(x);return m?map[m[1]]?map[m[1]]+m[2]:'':x};if(at<0)return one(v);let u=v.slice(at+3);try{u=decodeURIComponent(u)}catch(e){}const p=one(v.slice(0,at));u=one(u);return u&&p?p+'#v='+encodeURIComponent(u):p})}
 async function inlineImgs(g){
  const c=await inlineDev(cleanDoc(g));const objs=[];c.items.forEach(it=>objs.push(it,it.b,...(it.opts||[])));(c.cols||[]).forEach(x=>objs.push(x));
- for(const o of objs){if(o&&typeof o.img==='string'&&(isSym(o.img)||o.img.startsWith(SCENE_AT))){try{const bl=await (await fetch(o.img)).blob();o.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)})}catch(e){}}}
+ for(const o of objs){if(o&&typeof o.img==='string'&&(isSym(o.img)||o.img.startsWith(SCENE_AT))){try{const bl=await (await fetch(OWN.pic(o.img))).blob();o.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)})}catch(e){}}}
  return c;
 }
 const fname=n=>(n||'משחק').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'משחק';
@@ -6802,7 +6787,7 @@ function bulkLib(opts={}){
  };
  draw();
 }
-/* ---------- AAC symbols (ARASAAC): ready categories below, and live Hebrew search over the whole collection ---------- */
+/* ---------- AAC symbols: ready categories below, and a search over all of our drawings ---------- */
 const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ראש 28753 28754|כאב אוזניים 28777|כאב גרון 28761 28762|כאב שיניים 28757 28758 10263|כאב גב 28785 28786|כאב 2367|חום 5470 28729|חולה 3308 28741|להקיא 2777 28739|שיעול 35585|להשתעל 3406 26507|להתעטש 35965|נזלת 26384|סחרחורת 35569|בחילה 38403 38404|שלשול 7023|עצירות 7097 28737|דימום 39616|פלסטר 8331|אלרגיה 31662 31823|לנוח 31937 28649|תרופה 2855 30119|לקחת תרופה 30120|רופא 2467|אחות 35307|מדחום 32051|להזיע 8469|קר 35557 26865|חם 28655 26716|עייף 31925',
 'רגשות':'שמח 3250 3245|עצוב 31939 2606|כועס 31884 21820|מפחד 31896 2261|מופתע 32170|משועמם 31744|עצבני 38930 37176|רגוע 38932 37828|מתבייש 31750|ביישן 8707|גאה 31408|מאוהב 31995|מבולבל 31855|מודאג 26985|בודד 39247|קנאי 30630|נרגש 39090|לבכות 32298 28645|לצחוק 35555|לצעוק 4686 31125',
 'צרכים ובקשות':'עזרה 12252 19524|לעזור 32648|לשתות 2276 29716|לאכול 2349 28641|שירותים 2430 33936|להשתין 3429|רעב 31890|צמא 32140|לישון 2369 28623|הפסקה 27339|לחכות 28677 16697|להפסיק 37185|די 28429|עוד 26913|כן 5584 31973 34521|לא 5526 31859|אני רוצה 5441|אני לא רוצה 6156|שקט 5936 25453|רעש 24832|להקשיב 2381 28659|להסתכל 2474 28673|חיבוק 4550|לחבק 6023|לבד 7253 39247|ביחד 39181|לסיים 32814|לא יודע 7180|תודה 8128 31206|בבקשה 8194 38907|סליחה 38361 38360|שלום 34567 6009',
@@ -6810,13 +6795,13 @@ const SYMSRC={'כאב ובריאות':'כאב בטן 28765 28766 10264|כאב ר
 'להתלבש':'להתלבש 6627|להתפשט 11233|חולצה 2309 13640|מכנסיים 2565 7193|גרביים 2298|נעליים 24801|לנעול נעליים 37934|מעיל 2242 2319|כובע 2572|שמלה 2613|חצאית 2391|תחתונים 2303 2289|פיג\'מה 2522|משקפיים 3329|צעיף 2290|כפפות 2415 2927|סנדלים 2556|בגד ים 2270 2601|תיק 2475 27620',
 'פעולות':'לשחק 2439 23392 35717|לקרוא 28643 31680|לכתוב 2380|לצייר 8088 5574|לצבוע 2348|לגזור 2547|להדביק 2511|לשיר 32015 28657|לרקוד 35747|לרוץ 2719 28439|ללכת 2432|לקפוץ 28447 2804|לשבת 2801 30051|לעמוד 13368|לשחות 6568|לדבר 36544|לחשוב 31847|לפתוח 6875 2637|לסגור 7056 2697|לתת 28431|לקחת 24208|לזרוק 6542 28449|לבשל 3235|לנקות 3351|לסדר 8680|לקנות 8985|לטייל 4670|לנסוע 28173|לבנות 2713|לחפש 6946|לצלם 7108|להתקשר 38375|לצפות בטלוויזיה 2782 28661',
 'בית הספר':'בית ספר 3082 32446|כיתה 9911 33072|מורה 28003 28002|תלמיד 5900 32666|מחברת 2359|ספר 25191 2450|עיפרון 2440|מחק 2409|מספריים 6664|דבק 2510 2709|קלמר 8575|ילקוט 2475|לוח 2526|מחשב 7190|טאבלט 28099|חצר 33064 33065|הפסקה 36109|שיעור 30030|התעמלות 13036|מתמטיקה 36373|להרים יד 28420 28421|לעבוד 2599 34393|מפגש 27575 34325|חבר 8487|חברים 2255|אוטובוס 2262 2263',
-'אנשים':'אמא 31148|אבא 2497 31146|אח 2423|אחות 2422|סבא 23718 2244|סבתא 23710 2243|תינוק 2275|ילד 7176 2485|ילדה 27509 2484|משפחה 2392 11728|חבר 8487|חברה 8486|אני 7309|אתה 31801 7289|אנחנו 31672|מורה 28003 28002|רופא 2467|נהג 3019|שוטר 5547|כבאי 2664|קלינאית תקשורת 2454|פיזיותרפיסט 38688|פסיכולוג 32976|מטפל 15992',
+'אנשים':'אמא 31148|אבא 2497 31146|אח 2423|אחות 2422|סבא 23718 2244|סבתא 23710 2243|תינוק 2275|ילד 7176 2485|ילדה 27509 2484|משפחה 2392 11728|חבר 8487|חברה 8486|אני 7309|אתה 7289|אנחנו 31672|מורה 28003 28002|רופא 2467|נהג 3019|שוטר 5547|כבאי 2664|קלינאית תקשורת 2454|פיזיותרפיסט 38688|פסיכולוג 32976|מטפל 15992',
 'אוכל ושתייה':'מים 2248|מיץ 11461|חלב 2445|לחם 2494 38732|כריך 2281 3383|אורז 39387|פסטה 8652|מרק 2573|עוף 26547|בשר 24807|דג 2520|ביצה 2427|יוגורט 2618|סלט 2377|תפוח 2462 13644|בננה 2530|תפוז 2483|ענבים 3247|אבטיח 2557|תות 2400|מלפפון 2847|גזר 2619|פיצה 2527|צ\'יפס 8653|המבורגר 2419|עוגה 2579 2502|שוקולד 2334|גלידה 34092|ארוחת בוקר 4626|ארוחת צהריים 4611|ארוחת ערב 4592|חומוס 36015|פלאפל 36097',
 'מקומות':'בית 6964|פארק 2859 30609|גן שעשועים 39627|ים 2925|חוף 2826|בריכה 30516|סופרמרקט 3389|חנות 35695|בית חולים 3116 36210|מרפאה 37341|מסעדה 10283|גן חיות 4773|קולנוע 32484|רחוב 2299|יער 2666|מטבח 33070|חדר שינה 5988|סלון 6211 33074|חדר אמבטיה 33954|תחנת אוטובוס 2499|מגרש משחקים 33064|בית כנסת 30405|מכונית 2339|רכבת 7282|מונית 2580',
 'גוף':'ראש 2673|עין 6573|עיניים 2876|אוזן 2871|אף 2887|פה 2663|לשון 2944|יד 2928|ידיים 9830|אצבע 3298|רגל 8666|כף רגל 25327|ברך 2810|בטן 2786|גב 2748|כתף 2977|מרפק 2707|צוואר 2727|פנים 31915|גוף 6473'};
-const SYMS=[];for(const [c,v] of Object.entries(SYMSRC))for(const x of v.split('|')){const parts=x.split(' '),ids=parts.filter(p=>/^\d+$/.test(p));const n=parts.filter(p=>!/^\d+$/.test(p)).join(' ');for(const id of ids)SYMS.push({id:+id,n,c})}
-{const have=new Set(SYMS.map(s=>s.id+'|'+s.n));for(const board of READY)for(const item of board.items)if(item.sym&&!have.has(item.sym+'|'+item.text)){have.add(item.sym+'|'+item.text);SYMS.push({id:item.sym,n:item.text,c:''})}}
-const SYM_SKIP=new Set([36426]),symCache=new Map();
+const SYMS=[];for(const [c,v] of Object.entries(SYMSRC))for(const x of v.split('|')){const parts=x.split(' '),ids=parts.filter(p=>/^\d+$/.test(p));const n=parts.filter(p=>!/^\d+$/.test(p)).join(' ');ids.forEach((id,i)=>{if(ids.findIndex(y=>OWN.id(y)===OWN.id(id))===i)SYMS.push({id:+id,n,c})})}
+{const have=new Set(SYMS.map(s=>s.id+'|'+s.n));for(const board of READY)for(const item of board.items)if(item.sym&&!have.has(item.sym+'|'+item.text)){have.add(item.sym+'|'+item.text);SYMS.push({id:item.sym,n:item.text,c:''})}
+ for(const o of OWN.list)for(const n of o.w){const id=symId(o.id);if(!have.has(id+'|'+n)){have.add(id+'|'+n);SYMS.push({id,n,c:''})}}}
 let symQ='',symSeq=0,symFor='';
 /* Hebrew words compared by their root letters, so "כואב לי" also finds "כאב בטן" and "אני רעבה" finds "רעב" */
 const SYM_STOP=['אני','לי','את','של','לא','רוצה','צריך','צריכה','עם','על','אפשר','יש'],SYM_FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
@@ -6825,26 +6810,17 @@ const symRoot=w=>{let x=w;if(x.length>4)x=x.replace(/^(לה|מת|הת|[להמ])/
 function symLocal(q){
  q=q.trim();if(!q)return [];const words=symWords(q),roots=words.map(symRoot),seen=new Set();
  const score=s=>{if(s.n===q)return 9;if((' '+s.n).includes(' '+q))return 7;const nw=symWords(s.n);let n=0;words.forEach((w,i)=>{if(nw.includes(w))n+=3;else if(roots[i].length>2&&nw.some(x=>symRoot(x)===roots[i]))n+=2});return n};
- return SYMS.map((s,i)=>({s,i,v:score(s)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.i-b.i).map(x=>x.s).filter(s=>!seen.has(s.id)&&seen.add(s.id));
+ return SYMS.map((s,i)=>({s,i,v:score(s)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.i-b.i).map(x=>x.s).filter(s=>{const k=OWN.id(s.id)||s.id;return !seen.has(k)&&seen.add(k)});
 }
-async function symFetch(kind,q){if(window.Private&&Private.named(q))return [];try{const r=await fetch('https://api.arasaac.org/v1/pictograms/he/'+kind+'/'+encodeURIComponent(q),{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(r.status===404)return [];if(!r.ok)return null;return await r.json()}catch(e){return null}}
-/* closest first: the exact phrase, then each word of it, then everything that mentions it */
-async function symSearch(q){
- if(symCache.has(q))return symCache.get(q);
- const words=[...new Set(q.split(/\s+/).filter(w=>w.length>1&&!['אני','לי','את','של','לא','רוצה','צריך','צריכה','עם','על'].includes(w)))];
- const [best,all]=await Promise.all([symFetch('bestsearch',q),symFetch('search',q)]);
- let extra=[];if(best&&!best.length&&(words.length>1||words[0]&&words[0]!==q||/^[לבהו]/.test(q)))extra=await Promise.all(words.flatMap(w=>[w,...(w.length>3&&/^[לבהו]/.test(w)?[w.slice(1)]:[])]).slice(0,6).map(w=>symFetch('bestsearch',w)));
- if(!best&&!all)return null;
- const seen=new Set(),out=[];for(const p of [best,...extra,all].flatMap(x=>x||[])){if(!p||p.violence||p.sex||SYM_SKIP.has(p._id)||seen.has(p._id))continue;seen.add(p._id);const names=(p.keywords||[]).map(k=>k.keyword).filter(Boolean);out.push({id:p._id,n:names.find(n=>n===q)||names.find(n=>n.includes(q))||names[0]||q})}
- symCache.set(q,out.slice(0,90));return symCache.get(q);
-}
+/* every drawing there is, by its words. Nothing leaves the computer */
+const symSearch=async q=>symLocal(q).slice(0,90);
 function symHTML(){return `<div class="emoji-controls sym-controls"><div class="lhead"><input class="inp" id="sq" type="search" enterkeyhint="search" placeholder="חיפוש סמל, למשל: כאב בטן" value="${esc(symQ)}" aria-label="חיפוש סמל תת״ח"></div><nav class="emoji-jumps sym-jumps" aria-label="קפיצה לנושא"><button class="symjump-fav" data-sym-jump="fav" ${symFavs().length?'':'hidden'}>${SYMSTAR}המועדפים שלי</button>${Object.keys(SYMSRC).map(cat=>`<button data-sym-jump="${esc(cat)}">${esc(cat)}</button>`).join('')}</nav></div><div class="lgrid emoji-sections sym-grid" id="symgrid" aria-live="polite"></div>`}
 /* the symbols the teacher starred, newest first: META.symFav, so they follow the account. The presentations area keeps its own copy ('symfav' in the same store), the newer one wins */
 const SYMSTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/></svg>';
 const symFavs=()=>Array.isArray(META.symFav?.list)?META.symFav.list:[],isSymFav=id=>symFavs().some(x=>String(x.id)===String(id));
 const symFavPut=list=>{META.symFav={t:Date.now(),list};metaPut()};
 async function favPull(){let all=[],got=false;try{all=await L.all('meta')}catch(e){}for(const [id,key] of [['symfav','symFav'],['emofav','emoFav'],['mediafav','mediaFav']]){const x=all.find(m=>m.id===id);if(x&&Array.isArray(x.list)&&(x.t||0)>(META[key]?.t||0)){META[key]={t:x.t,list:x.list};got=true}}if(got)metaPut();return got}
-const symCard=s=>{const on=isSymFav(s.id),n=esc(s.n);return `<div class="symw"><button class="li sym" data-sym="${s.id}" data-sn="${n}" aria-label="${n}" title="${n}"><img src="${symURL(s.id)}" alt="" loading="lazy" draggable="false" onerror="this.closest('.symw').hidden=true"><small>${n}</small></button><button class="symstar ${on?'on':''}" data-symfav="${s.id}" aria-pressed="${on}" aria-label="${n}, מועדפים" title="${on?'הסרה מהמועדפים':'שמירה במועדפים'}">${SYMSTAR}</button></div>`};
+const symCard=s=>{const on=isSymFav(s.id),n=esc(s.n);return `<div class="symw"><button class="li sym" data-sym="${s.id}" data-sn="${n}" aria-label="${n}" title="${n}"><img src="${esc(symURL(s.id))}" alt="" loading="lazy" draggable="false" onerror="this.closest('.symw').hidden=true"><small>${n}</small></button><button class="symstar ${on?'on':''}" data-symfav="${s.id}" aria-pressed="${on}" aria-label="${n}, מועדפים" title="${on?'הסרה מהמועדפים':'שמירה במועדפים'}">${SYMSTAR}</button></div>`};
 const symSection=(cat,items,id=cat)=>`<section class="emoji-section" data-sym-section="${esc(id)}"><h4>${esc(cat)}</h4><div class="emoji-section-grid">${items.map(symCard).join('')}</div></section>`;
 let symFavAll=false;
 const symFavHTML=()=>{const list=symFavs(),two=Math.max(6,2*Math.floor((($('#symgrid')?.clientWidth||300)+4)/96)),cut=symFor&&!symFavAll&&list.length>two;return list.length?symSection('המועדפים שלי',cut?list.slice(0,two):list,'fav')+(cut?`<button class="btn w symfav-all" data-symfav-all>כל המועדפים (${list.length})</button>`:''):`<p class="symfav-tip">${SYMSTAR}<span>לוחצים על סמל ואז על הכוכב, והוא יחכה לכם כאן.</span></p>`};
@@ -6864,19 +6840,14 @@ function symFavToggle(id,n,anchor){
  toast(on?`״${n}״ נשמר במועדפים`:`״${n}״ הוסר מהמועדפים`,['ביטול',()=>{symFavPut(was);symFavPaint()}]);
 }
 let symPainted=null;
-async function symGrid(){
- const grid=$('#symgrid'),q=symQ.trim(),seq=++symSeq;if(!grid)return;const section=symSection;
+function symGrid(){
+ const grid=$('#symgrid'),q=symQ.trim();if(!grid)return;const section=symSection;
  if(!q){
   const near=symLocal(symFor),fits=list=>list.length?section('מתאים ל״'+symFor+'״',list):'';
   grid.innerHTML=`<div id="symfav">${symFavHTML()}</div><div id="symfits">${fits(near.slice(0,12))}</div>`+Object.keys(SYMSRC).map(cat=>section(cat,SYMS.filter(s=>s.c===cat))).join('');symPainted?.();
-  if(symFor&&near.length<4){const found=await symSearch(symFor),box=$('#symfits');if(seq===symSeq&&box&&found?.length){box.innerHTML=fits([...near,...found.filter(s=>!near.some(n=>n.id===s.id))].slice(0,12));symPainted?.()}}
   return}
- const local=symLocal(q),ready=symCache.get(q);
- const paint=(list,note)=>{const ids=new Set(local.map(s=>s.id)),items=[...local,...list.filter(s=>!ids.has(s.id))];grid.innerHTML=(items.length?section('תוצאות חיפוש',items):'')+(note?`<p class="hint sym-note">${note}</p>`:'');symPainted?.()};
- if(ready)return paint(ready,ready.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
- paint([],'מחפשים סמלים…');await new Promise(r=>setTimeout(r,320));if(seq!==symSeq||!grid.isConnected)return;
- const found=await symSearch(q);if(seq!==symSeq||!grid.isConnected)return;
- paint(found||[],!found?'החיפוש לא זמין כרגע. בדקו שיש חיבור לאינטרנט.':found.length||local.length?'':'לא נמצא סמל. נסו מילה קצרה או אחרת.');
+ const local=symLocal(q);
+ grid.innerHTML=local.length?section('תוצאות חיפוש',local):'<p class="hint sym-note">לא נמצא סמל. נסו מילה קצרה או אחרת.</p>';symPainted?.();
 }
 function bindSym(onPick,painted=null){
  symPainted=painted;symFavAll=false;symGrid();jumpsFade();favPull().then(got=>{if(got)symFavPaint()});
@@ -7257,7 +7228,7 @@ async function buildPrint(g0,mode,per,txt){
  if(mode==='cards'){
   let cards=[];
   if(g.type==='memory')its.forEach(it=>{const split=g.memPair==='split'&&hasVis(it)&&it.text;cards.push({v:V(it,1),t:split?'':it.text},split?{v:'',t:it.text}:g.memPair==='custom'&&hasFace(it.b)?{v:V(it.b,1),t:it.b.text}:{v:V(it,1),t:it.text})});
-  else if(g.type==='puzzle'){const {rows:r,cols:c}=pzGrid(g),cut=it=>cropCss(it,c/r);body=its.filter(hasVis).map(it=>`<div class="pz${cut(it)?' pzc':''}" style="--c:${c};--r:${r}">${safeSrc(it.img)?`<img src="${it.img}" style="${isSym(it.img)?'object-fit:contain':cut(it)}">`:`<span class="pze" style="background:${esc(it.color||'#eef6fb')}">${esc(it.emoji)}</span>`}<div class="pzg">${'<i></i>'.repeat(c*r)}</div></div>${it.text?`<p class="cap">${esc(it.text)}</p>`:''}`).join('')}
+  else if(g.type==='puzzle'){const {rows:r,cols:c}=pzGrid(g),cut=it=>cropCss(it,c/r);body=its.filter(hasVis).map(it=>`<div class="pz${cut(it)?' pzc':''}" style="--c:${c};--r:${r}">${safeSrc(it.img)?`<img src="${esc(it.img)}" style="${isSym(it.img)?'object-fit:contain':cut(it)}">`:`<span class="pze" style="background:${esc(it.color||'#eef6fb')}">${esc(it.emoji)}</span>`}<div class="pzg">${'<i></i>'.repeat(c*r)}</div></div>${it.text?`<p class="cap">${esc(it.text)}</p>`:''}`).join('')}
   else if(g.type==='match'){
    const set=(kind,title,cells)=>`<section class="cut-set" data-card-set="${kind}"><h2>${title}</h2><div class="cards" data-columns="${per}" style="--per:${per}">${cells.map(c=>`<div class="card">${c.v}${c.t?`<b class="${c.v?'':'only'}">${esc(c.t)}</b>`:''}</div>`).join('')}</div></section>`;
    body=set('pictures','כרטיסי תמונות',its.map(it=>({v:V(it,1),t:hasVis(it)?(txt?it.text:''):it.text})))+set('words','כרטיסי מילים',its.map(it=>({v:'',t:it.b?.text||it.text||''})));
@@ -7285,8 +7256,7 @@ async function buildPrint(g0,mode,per,txt){
   if(T2==='math'){const mx=+g.max||10,R=+g.rounds||6;body=`<p class="ins">פתרו את התרגילים</p><div class="mgrid2">${Array.from({length:R},()=>{const op=g.op==='both'?(Math.random()<.5?'+':'-'):g.op;let a,b;if(op==='+'){a=1+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(mx-a))}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1))}return `<div class="mx" dir="ltr">${a} ${op==='+'?'+':'−'} ${b} = <span class="wbox"></span></div>`}).join('')}</div>`}
   if(T2==='more'){const ems=g.items.map(i=>i.emoji).filter(Boolean),EM=ems.length?ems:['🍎','⭐','🎈','🐟'];body=`<p class="ins">${g.cmode==='both'?'הקיפו לפי ההוראה בכל שורה':g.cmode==='less'?'הקיפו את הקבוצה שיש בה פחות':'הקיפו את הקבוצה שיש בה יותר'}</p>`+Array.from({length:+g.rounds||6},(_,round)=>{const mx=+g.max||10;let a=1+Math.floor(Math.random()*mx),b;do{b=1+Math.floor(Math.random()*mx)}while(b===a);const e=EM[Math.floor(Math.random()*EM.length)];return `${g.cmode==='both'?`<p class="ins">${round%2?'איפה יש פחות?':'איפה יש יותר?'}</p>`:''}<div class="orow cmp"><span class="cell">${e.repeat(a)}</span><span class="cell">${e.repeat(b)}</span></div>`}).join('')}
  }
- if(usesSym(g))body+=SYM_CREDIT;
- const css=`@page{size:A4;margin:12mm}.sym-credit{font-size:11px;text-align:center}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:10px}
+ const css=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;direction:rtl;color:#111;margin:0;padding:10px}
  .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:8px;margin-bottom:12px}.top h1{margin:0;font-size:28px}.nm{font-size:16px}
  .pbtn{position:fixed;left:12px;top:12px;font:700 16px Rubik,Arial;padding:10px 18px;border-radius:12px;border:0;background:#58cc02;color:#fff;cursor:pointer}@media print{.pbtn{display:none}}
  .ins{font-size:18px;font-weight:700;margin:6px 0 12px}.focus{background:#fff3c4;border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:10px}
@@ -7391,7 +7361,7 @@ async function printWord(html){
    const img=node.querySelector('img');
    if(img){
     const response=await fetch(img.src);if(!response.ok)throw Error('puzzle media unavailable');
-    const bitmap=await createImageBitmap(await response.blob()),scale=Math.min(600/bitmap.width,740/bitmap.height);
+    const bitmap=await (async b=>{if(b.type!=='image/svg+xml')return createImageBitmap(b);const i=new Image;i.src=img.src;await i.decode();return i})(await response.blob()),scale=Math.min(600/bitmap.width,740/bitmap.height);
     if(own){const at=k=>parseFloat(img.style[k])/100;ctx.drawImage(bitmap,at('left')*600,at('top')*CH,at('width')*600,at('height')*CH)}
     else ctx.drawImage(bitmap,(600-bitmap.width*scale)/2,(740-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale);
     bitmap.close();
@@ -7771,7 +7741,7 @@ function launchGame(g,from){
 }
 /* a game that went out as a link or a file carries its credits with it, on the first screen only */
 const LEGAL_URL='https://gsharim.github.io/'+(window.STAGING?'staging/':'')+'legal/';
-function creditsCard(){modal(`<h3>קרדיטים ופרטיות</h3><p>המשחק נבנה באתר <a href="https://gsharim.github.io/" target="_blank" rel="noopener">גשרים</a>.</p><p>סמלי תת״ח, אם יש במשחק: סרחיו פלאו (Sergio Palao) עבור <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>, ממשלת אראגון. רישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA</a>.</p><p>לא צריך חשבון כדי לשחק, ולא מבקשים פרטים על מי שמשחק.</p><p><a href="${LEGAL_URL}#credits" target="_blank" rel="noopener">כל הקרדיטים</a> &nbsp; <a href="${LEGAL_URL}#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>`)}
+function creditsCard(){modal(`<h3>קרדיטים ופרטיות</h3><p>המשחק נבנה באתר <a href="https://gsharim.github.io/" target="_blank" rel="noopener">גשרים</a>.</p><p>לא צריך חשבון כדי לשחק, ולא מבקשים פרטים על מי שמשחק.</p><p><a href="${LEGAL_URL}#credits" target="_blank" rel="noopener">כל הקרדיטים</a> &nbsp; <a href="${LEGAL_URL}#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>`)}
 function startScreen(){
  const g=S.base,st=$('#stage'),studs=[];S.world='';st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  $('#pinw').hidden=true;S.drop=null;$('#play').classList.add('pre');
@@ -8196,7 +8166,7 @@ function moneyWorld(g,st){
  st.innerHTML=`<div class="grc${calm?' calm':''}"><div class="shawn" aria-hidden="true"></div><div class="shtop"><div class="shbag" aria-hidden="true"><div class="shbagin"></div><div class="shbagf"></div></div><div class="shprod"></div><div class="shreg"><div class="shscr" aria-live="polite"></div><div class="shkeys" aria-hidden="true"></div><div class="shdraw" aria-hidden="true"></div></div></div><div class="shcnt"><div class="shmat" aria-label="הכסף ששילמתם"></div></div><div class="shfront"><div class="shwal" aria-label="הארנק">${den.map(v=>`<button class="shw" data-v="${v}" aria-label="${v} שקלים">${cn(v)}</button>`).join('')}</div></div></div>`;
  const root=st.firstElementChild,prod=root.querySelector('.shprod'),mat=root.querySelector('.shmat'),scr=root.querySelector('.shscr'),reg=root.querySelector('.shreg'),bag=root.querySelector('.shbag'),bagin=root.querySelector('.shbagin'),wal=root.querySelector('.shwal');
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;const k=(+S.g.imgScale||1)*([1,.86,1,1.14][+S.g.size||2]||1),small=W<640;
-  const short=H<430,per=Math.min(den.length,small?4:8),u=Math.max(short?38:44,Math.min(H*(short?.13:.105)*k,(W-(small?96:150))/per-12,92*k)),rw=Math.max(short?76:92,Math.min(W*(small?.27:.2),H*(short?.26:.32),230)),pr=Math.max(short?54:64,Math.min(H*(short?.2:.3),W*(small?.34:.24),240)*k);root.classList.toggle('short',short);
+  const short=H<430,per=Math.min(den.length,small?4:8),u=Math.max(short?38:44,Math.min(H*(short?.13:.105)*k,(W-(small?96:150))/per-12,92*k)),rw=Math.max(short?76:92,Math.min(W*(small?.27:.2),H*(short?.26:.32),230)),pr=Math.max(short?54:64,Math.min(H*(short?.27:.3),W*(small?.34:.24),240)*k);root.classList.toggle('short',short);
   const set=(u,rw,pr)=>{root.style.setProperty('--u',u.toFixed(0)+'px');root.style.setProperty('--mu',(u*.82).toFixed(0)+'px');root.style.setProperty('--rw',rw.toFixed(0)+'px');root.style.setProperty('--pr',pr.toFixed(0)+'px')};
   /* large sizes on a small screen: shrink until the wallet and the register are on screen */
   /* only boxes that stand still are measured: the product is still sliding in */
@@ -8286,7 +8256,7 @@ function orderWorld(g,st){
  const engine=document.createElement('div');engine.className='treng';engine.setAttribute('aria-hidden','true');engine.innerHTML=TRAIN_ENGINE+'<i class="trsm"></i><i class="trsm"></i><i class="trsm"></i>';
  /* the biggest size at which the whole train and the platform fit the screen; a long train runs on more tracks */
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
-  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:1,room=Math.min(W,1240);
+  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:/* a picture above its words: a taller card, so the words do not squeeze the picture */its.some(i=>i.text&&safeSrc(i.img))?(small?1.32:low?1:1.16):1,room=Math.min(W,1240);
   const maxS=Math.min(small?118:words?140:176,H*(low?.3:.24))*scale,minS=low?40:small?52:62,chkH=check?60:0,side=small?70:124,vpad=low?7:20;
   const geo=(s,r,tm=2)=>{const iw=s*wf,ih=s*hf,p=Math.max(4,s*.07),cw=iw+p*2,gap=Math.max(7,s*.11),ew=s*1.15,per=Math.ceil((n+1)/r),carH=ih+p*2+s*(g.showNums?.5:.38),
     cols=Math.max(1,Math.floor((room-side+8)/(iw+10))),all=Math.ceil(n/cols),tr=Math.min(tm,all),pfH=tr*ih+(tr-1)*14+vpad*2+(all>tm?18:0);
@@ -11753,9 +11723,9 @@ if(SHELL){
   defaults:()=>clone(META.defaults||{}),setDefaults:o=>{META.defaults=clone(o);metaPut()},
   meta:k=>META[k]===undefined?undefined:clone(META[k]),setMeta:(k,v)=>{if(v===undefined)delete META[k];else META[k]=clone(v);metaPut()},
   /* ----- boards ----- */
-  general:()=>clone(generalView()).map(c=>({...c,topic1:inScope('general',()=>topicOf(c))})),
+  general:()=>OWN.fit(clone(generalView())).map(c=>({...c,topic1:inScope('general',()=>topicOf(c))})),
   topics:()=>AAC_TOPICS.map(t=>t.id),
-  studentBoards:()=>Object.fromEntries(Object.entries(META.studentBoards||{}).map(([n,b])=>[n,clone(b.categories||[])])),
+  studentBoards:()=>Object.fromEntries(Object.entries(META.studentBoards||{}).map(([n,b])=>[n,OWN.fit(clone(b.categories||[]))])),
   readyBoard:id=>{const c=READY_BY.get(id);return c?clone(c):null},
   boardInfo:scope=>inScope(scope,()=>{const b=aacBoard()||{};return {language:b.language||'he',muted:!!b.muted,strip:b.strip!==false}}),
   setBoardInfo:(scope,o)=>inScope(scope,()=>writeBoard({...(aacBoard()||{version:1,defaultsVersion:3,language:'he',categories:scope&&scope!=='general'?[]:clone(AAC_DEFAULTS)}),...o})),
@@ -11958,7 +11928,7 @@ html body #play .mc.mkc .mf .fc:has(.tx) .em{font-size:calc(47cqmin*min(1.25,var
 .grc.short .shscr small{font-size:10px}
 .grc.short .shscr b,.grc.short .shscr i{font-size:15px}
 .grc.short .shkeys{height:14px}
-.grc.short .shtop{padding-top:0}
+.grc.short .shtop{padding-top:0}.grc.short .shprod{margin-inline-end:62px}html body #play .grc.short .shtag{inset-inline-end:auto;inset-inline-start:calc(100% + 2px);top:16%;font-size:16px;padding:3px 9px 5px}
 .shbag,.shreg{flex:none;width:var(--rw);position:relative}
 .shprod{flex:none;min-width:var(--pr);display:flex;justify-content:center}
 .shit{display:flex;flex-direction:column;align-items:center;padding-bottom:6px}
@@ -12992,7 +12962,7 @@ html body #play #stage .rmc .rmcopt.ringing{animation:rmcring .85s linear}
 .tslbox{position:absolute;left:calc((var(--fw) - var(--s))/2);top:0;width:var(--s);height:var(--s);transform-origin:50% 100%}
 .tslsil{position:absolute;inset:0;transition:opacity .45s;container-type:size;opacity:.86}
 .tslsil:before{content:"";position:absolute;left:calc(50% - 2.5px);width:5px;top:88%;height:calc(12% + var(--fl));background:#000;border-radius:3px}
-.tslsil .em,.tslsil img{filter:brightness(0)}
+.tslsil .em,.tslsil img{filter:brightness(0)}img.symp:is(.tslsil *,.tslf *,.tslpp.dim *,.vnpeek *){background:none!important}
 .tslword{display:grid;place-items:center;width:88%;height:62%;box-sizing:border-box;padding:4px;border-radius:12px;background:#fffaf0;color:#3b2214;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere;overflow:hidden}.tslsil .tslword{background:#1b1410;color:#fff}
 .tslsil.dark img{filter:grayscale(1) contrast(1.9) brightness(.3)}
 .tslsil .vplay,.tslpp .vplay{display:none!important}
@@ -13014,6 +12984,8 @@ html body #play #stage .tsl .tslslot .dr.tslpp{width:100%;height:100%;cursor:inh
 .tslsil:has(img):before{top:50%;height:calc(50% + var(--fl))}
 .tslpp:has(img):before{top:50%;height:calc(50% + var(--stick,12px))}
 .tslslot .tslpp:has(img):before{height:calc(50% + var(--fl))}
+/* a symbol has gaps inside: the stick starts at its feet, so it does not show through */
+.tslsil:has(img.symp):before{top:84%;height:calc(16% + var(--fl))}.tslpp:has(img.symp):before{top:84%;height:calc(16% + var(--stick,12px))}.tslslot .tslpp:has(img.symp):before{height:calc(16% + var(--fl))}
 .tslslot .tslpp:not(:has(img)):before{height:calc(14% + var(--fl))}
 .tslslot .dr.tslpp:not(.done):before,.whand .tslpp:before{display:none}
 .tslpp .tslpic{filter:drop-shadow(0 3px 2px rgba(60,30,5,.3));transition:transform .16s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
@@ -13539,7 +13511,7 @@ html body #play #stage .kcn.kcdone .kcbrd{opacity:0;transform:translateY(40px);p
 .kt .kcl,.ktl .kcl,.ktr .kcl{bottom:4px}.kb .kcl,.kbl .kcl,.kbr .kcl{top:4px}.kf .kcl{bottom:10%}
 .kcn.tiny .kcl{padding:1px 6px 2px;border-width:2px;max-width:94%;max-height:58%}
 .kclt{min-width:0;overflow-wrap:break-word}
-.kcli{flex:none;line-height:1;font-size:1.15em}.kcli img{display:block;width:auto;height:1.7em;max-width:3em;object-fit:contain;border-radius:5px}.kcli:has(img){flex:0 1000 auto;min-width:0;max-width:3em}.kcli:has(img) img{max-width:100%}
+.kcli{flex:none;line-height:1;font-size:1.15em}.kcli img{display:block;width:auto;height:1.7em;max-width:3em;object-fit:contain;border-radius:5px}.kcli:has(img){flex:0 1000 auto;min-width:1.6em;max-width:3em}.kcli:has(img) img{max-width:100%}
 html body #play #stage .kcn .dt.over{box-shadow:none!important}
 .kcs.over{background:color-mix(in srgb,var(--c) 42%,#fffdf7)}
 .kcs.over .kcwell{box-shadow:inset 0 0 0 6px var(--c)}

@@ -112,7 +112,11 @@
   function named(t) { if (inTale(t)) return true; var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
   function words(o) { var re = nameRe(true); return re ? walk(o, function (v) { return swap(v, re); }) : o; }
   function veil(o, extra) { var re = nameRe(false, extra); return re ? walk(o, function (v) { var x = swap(v, re); return x === v ? v : hide(v, x); }) : o; }
-  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); var t = d.style && d.style.tale; if (t && t.n && !MARK.test(t.n)) l.push(t.n); return l; }
+  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); var t = d.style && d.style.tale; if (t && t.n && !MARK.test(t.n)) l.push(t.n); drawn(d, function (o) { if (own(o.nm) && !MARK.test(o.nm) && l.indexOf(o.nm) < 0) l.push(o.nm); }); return l; }
+  /* the characters of a drawing (m/puppet.js), in a story and in any slide. A name that comes with the site is nobody's name */
+  var CAST = ' ילד ילדה נועה עומר אדם מאיה איתי ליה אבא אמא סבא סבתא מורה רופאה תינוק גיבור-על ';
+  function own(n) { return typeof n === 'string' && !!n.trim() && CAST.indexOf(' ' + n.trim().replace(/ /g, '-') + ' ') < 0; }
+  function drawn(d, f) { (d.slides || d.sl || []).forEach(function (s) { if (s) (s.items || []).concat(s.els || []).forEach(function (x) { if (x && x.sc) (x.sc.o || []).forEach(function (o) { if (o && o.k === 'kid') f(o); }); }); }); }
 
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
   var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
@@ -131,6 +135,9 @@
     var t = d.style && d.style.tale, me = t && t.g === 'g' ? 'הילדה' : 'הילד';
     if (share && t && (t.n || t.p)) { var tn = t.n, tp = t.p, re = tn ? new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])([\u05d5\u05e9\u05dc\u05d1\u05db\u05de]{0,2})' + tn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\u05d0-\u05eaA-Za-z0-9])', 'g') : null;
       d = walk(d, function (v) { return tp && v === tp ? '🙂' : re && !/^(https?:|data:|\/_blob\/)/.test(v) ? v.replace(re, '$1$2' + me) : v; }); d.style.tale = { id: t.id, g: t.g }; }
+    /* the same for a character that was drawn: the photo of a face and a name that was written stay here */
+    if (share) { var ns = []; drawn(d, function (o) { if (o.look) delete o.look.ph; if (own(o.nm)) { if (ns.indexOf(o.nm.trim()) < 0) ns.push(o.nm.trim()); o.nm = 'ילד'; } });
+      if (ns.length) { var nr = new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])([\u05d5\u05e9\u05dc\u05d1\u05db\u05de]{0,2})(?:' + ns.sort(function (a, b) { return b.length - a.length; }).map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?=$|[^\u05d0-\u05eaA-Za-z0-9])', 'g'); d = walk(d, function (v) { return /^(https?:|data:|\/_blob\/)/.test(v) ? v : v.replace(nr, '$1$2הילד'); }); } }
     return share ? d : walk(d, function (v) { return pic(v) && v.indexOf('data:') === 0 ? hide(v, '🙂') : v; });
   }
   function pic(v) { return typeof v === 'string' && /^(data:image\/|\/_blob\/)/.test(v); }
