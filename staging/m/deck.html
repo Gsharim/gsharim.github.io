@@ -1249,7 +1249,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -1967,7 +1967,7 @@ function renderSlide(s, mode, thKey, stArg){
     });
   }
   else if (s.type === 'judge' || s.type === 'story') {
-    SCN[s.type](s, C, { live, esc, say, burst, isPic, pic:v => picHTML(v), face:avPic, calm:calmNow, hush:() => hushSay() });
+    SCN[s.type](s, C, { live, esc, say, burst, isPic, pic:v => picHTML(v), face:avPic, calm:calmNow, hush:() => hushSay(), url:v => isPic(v) ? picBase(v) : '', from:live && window.PUP && PUP.from });
   }
   else if (s.type === 'reveal') {
     C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>';
@@ -2376,9 +2376,9 @@ function elFrame(){
   put(); f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
   f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
+    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' || el.kind === 'pup' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
     const mv = ev => { const dw = (ev.clientX - sx) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
-      el[key] = Math.round(Math.max(key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
+      el[key] = Math.round(Math.max(el.kind === 'pup' ? 60 : key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
       const nn = renderEl(slide(), el, 'edit'); n.innerHTML = nn.innerHTML; put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
     const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); save(); draw(); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
@@ -2412,6 +2412,8 @@ function askVideo(old, done){
   m.querySelector('#vurl').onkeydown = e => { if (e.key === 'Enter') m.querySelector('[data-ok]').click(); };
 }
 
+function pupHTML(el, live, mode){ if (!window.PUP || !el.sc || !Array.isArray(el.sc.o)) return ''; const b = PUP.fit(el.sc), w = el.w || 360, calm = typeof calmNow === 'function' && calmNow();
+  return '<div class="epup" style="width:' + w + 'px;height:' + Math.round(w * b[3] / b[2]) + 'px">' + PUP.svg(el.sc, { nobg:1, vb:b.join(' '), still:!live, act:mode === 'edit' && !calm, mid:mode !== 'edit' && !live, bare:!live && mode !== 'edit', pic:v => isPic(v) ? picBase(v) : '', alt:el.text || 'ציור' }) + '</div>'; }
 let justAdded = null;
 function renderEl(s, el, mode){
   const d = document.createElement('div');
@@ -2429,6 +2431,9 @@ function renderEl(s, el, mode){
   } else if (el.kind === 'video') {
     d.innerHTML = vidHTML(el);
     if (live) d.onclick = e => { e.stopPropagation(); vidPlay(d, el); };
+  } else if (el.kind === 'pup') {
+    /* people and things that are drawn (puppet.js), standing on the slide itself */
+    d.innerHTML = pupHTML(el, live, mode);
   } else if (el.kind === 'sticker') {
     d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
   } else if (el.kind === 'shape') {
@@ -2486,7 +2491,7 @@ function chime(){ if (sOff() || present && pMuted()) return; try { const A = chi
     o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
 /* what a click on an object does, in presenting (and with "לנסות" in the editor) */
 let pHist = [];
-function elName(el){ if (!el) return ''; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
+function elName(el){ if (!el) return ''; if (el.kind === 'pup') return el.text || 'הציור'; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
   if (el.kind === 'shape') return el.shape === 'circle' ? 'עיגול' : el.shape === 'arrow' ? 'חץ' : 'מלבן'; return el.text || 'כיתוב'; }
 function slideById(id){ return D ? D.slides.findIndex(x => x.id === id) : -1; }
 function goSlide(i, test){
@@ -4154,7 +4159,8 @@ function placeBar(){
   const bar = document.createElement('div'); bar.className = 'fbar' + (wasFor === el.id ? ' still' : ''); bar._for = el.id;
   const B = (html, fn, title) => { const b = document.createElement('button');
     b.innerHTML = html; b.title = title || ''; b.onclick = e => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
-  if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
+  if (el.kind === 'pup') { B('+', () => { el.w = Math.min((el.w || 360) + 60, 960); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 360) - 60, 60); up(); }, 'קטן יותר'); }
+  else if (el.kind === 'video') { B(ic('link') + '<span class="fbl">הקישור</span>', () => askVideo(el, v => { el.url = v.url; el.text = v.text; up(); }), 'שינוי הקישור לסרטון');
     B('+', () => { el.w = Math.min((el.w || 420) + 60, 900); up(); }, 'גדול יותר'); B('−', () => { el.w = Math.max((el.w || 420) - 60, 160); up(); }, 'קטן יותר'); }
   else {
   B('A<sup style="font-size:10px">+</sup>', () => { el.size = Math.min(el.size + 6, 120); up(); }, 'גדול יותר');
@@ -4171,7 +4177,7 @@ function placeBar(){
   if (fbarFor !== el.id) { fbarFor = el.id; fbarOpen = null; }
   const tog = k => { fbarOpen = fbarOpen === k ? null : k; placeBar(); };
   let sw = null, more = null;
-  if (el.kind !== 'sticker' && el.kind !== 'video') {
+  if (!/^(sticker|video|pup)$/.test(el.kind)) {
     const cb = B('<i class="fcol" style="background:' + (el.color || PALETTE[0]) + '"></i><span class="fbl">צבע</span>', () => tog('color'), 'צבע');
     cb.setAttribute('aria-expanded', fbarOpen === 'color'); if (fbarOpen === 'color') cb.classList.add('on');
     if (fbarOpen === 'color') { sw = document.createElement('div'); sw.className = 'fcols'; bar.appendChild(sw);
@@ -5550,7 +5556,10 @@ function presentSlide(p){
   const s = D.slides[pIdx], oldSl = p._holder, oldR = oldSl && oldSl.getBoundingClientRect();
   const holder = document.createElement('div'); holder.className = 'pslide ' + pDir;
   holder.style.cssText = 'position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)';
-  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node);
+  /* from one drawn scene to the next: the picture stays, and whoever is in it moves (m/puppet.js) */
+  const drawn = q => q && q.type === 'story' && q.items && q.items.length === 1 && q.items[0].sc, glide = oldSl && p._s !== s && drawn(p._s) && drawn(s) && (p._s.th || '') === (s.th || '') && !calmNow();
+  if (window.PUP) PUP.from = glide ? p._s.items[0].sc : null; if (glide) holder.className += ' pstay';
+  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node); if (window.PUP) PUP.from = null;
   p._holder = holder; p._s = s; p._i = pIdx; presentFit(p);
   /* like PowerPoint: a click on an empty spot of the slide moves on. Anything that does something keeps its own click */
   let pdn = null; holder.addEventListener('pointerdown', e => { pdn = [e.clientX, e.clientY, Date.now()]; }, true);
@@ -5561,9 +5570,9 @@ function presentSlide(p){
     if (!window.__rt) presentGo(1); });
   /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
   if (oldSl) { oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove());
-    if (oldR.width) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' }); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
+    if (oldR.width && !glide) { oldSl.className = 'pslide pgone'; Object.assign(oldSl.style, { position:'fixed', left:oldR.left + 'px', top:oldR.top + 'px', margin:0, zIndex:0, pointerEvents:'none' }); holder.style.zIndex = 1; setTimeout(() => oldSl.remove(), 360); }
     if (oldSl.isConnected) oldSl.after(holder); else p.insertBefore(holder, p.firstChild);
-    if (!oldR.width) oldSl.remove(); }
+    if (!oldR.width || glide) oldSl.remove(); }
   else p.insertBefore(holder, p.firstChild);
 }
 function presentTools(p){
@@ -8581,6 +8590,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 @keyframes pGone{to{opacity:0;transform:scale(.985)}}
 .pslide.next{animation:inNext2 .32s cubic-bezier(.2,.85,.25,1) both}
 .pslide.prev{animation:inPrev2 .32s cubic-bezier(.2,.85,.25,1) both}
+.pslide.pstay,.pslide.pstay :is(.scp,.scl){animation:none!important}.pslide.pstay .sct{animation:pStay .5s ease both}@keyframes pStay{from{color:transparent}}
 @keyframes inNext2{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes inPrev2{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pslide.next,.pslide.prev,.present .pslide.pgone{animation:none}}
@@ -8959,7 +8969,7 @@ body.presenting .offpill,body:has(.present) .offpill{display:none}
 .slide .lbar button{display:flex;align-items:center;gap:5px;height:36px;min-width:36px;padding:0 10px;border:0;border-radius:10px;background:#354855;color:#fff;font:800 17px Rubik,Arial,sans-serif;cursor:pointer}
 .slide .lbar button span{font-size:14px}.slide .lbar button .ic{width:18px;height:18px}
 .slide .lbar button:hover{background:#46606f}
-.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
+.slide .epup>svg{overflow:visible}.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
 .slide .evid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .evid .evp{position:relative;z-index:1;width:22%;max-width:86px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .slide .evid .evp svg{width:44%;height:44%;fill:#22323c;margin-left:6%}
@@ -9371,7 +9381,7 @@ const C0=()=>stage._holder;
 const act=async()=>{const my=++run,go=()=>my===run&&!mine;await wait(900);if(!go()||calm)return;const k=cur1()[shown].type;try{if(!PLAY[k])await wait(k==='title'?300:900);else await PLAY[k](s=>C0().querySelectorAll(s),go)}catch(e){}if(!go())return;hand.classList.remove('on');await wait(1100);if(go())up({done:shown})};
 /* a small picture of a slide, for the row of slides and for the cards of my presentations */
 /* a picture inside the small picture has to be written in it */
-const INL=new Map,inl=n=>Promise.all([...n.querySelectorAll('img[src]')].map(async im=>{const u=im.getAttribute('src');if(/^data:/.test(u))return;im.removeAttribute('onerror');if(!INL.has(u))INL.set(u,(async()=>{if(/\.svg(#|$)/.test(u))try{const g=new Image;g.src=u;await g.decode();const c=document.createElement('canvas');c.width=960;c.height=600;c.getContext('2d').drawImage(g,0,0,960,600);return c.toDataURL('image/webp',.85)}catch(e){}for(const a of u.includes('_500.png')?[u,u.replace('_500.png','_300.png')]:[u])try{const r=await fetch(a,{signal:AbortSignal.timeout?.(6000)});if(!r.ok)continue;const b=await createImageBitmap(await r.blob()).catch(()=>null);if(!b)continue;const k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.85)}catch(e){}return''})());const d=await INL.get(u);d?im.setAttribute('src',d):INL.delete(u)}));
+const INL=new Map,inl=n=>Promise.all([...n.querySelectorAll('img[src],.pup image[href]')].map(async im=>{const at=im.tagName=='IMG'?'src':'href',u=im.getAttribute(at);if(/^data:/.test(u))return;im.removeAttribute('onerror');if(!INL.has(u))INL.set(u,(async()=>{if(/\.svg(#|$)/.test(u))try{const g=new Image;g.src=u;await g.decode();const c=document.createElement('canvas');c.width=960;c.height=600;c.getContext('2d').drawImage(g,0,0,960,600);return c.toDataURL('image/webp',.85)}catch(e){}for(const a of u.includes('_500.png')?[u,u.replace('_500.png','_300.png')]:[u])try{const r=await fetch(a,{signal:AbortSignal.timeout?.(6000)});if(!r.ok)continue;const b=await createImageBitmap(await r.blob()).catch(()=>null);if(!b)continue;const k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.85)}catch(e){}return''})());const d=await INL.get(u);d?im.setAttribute(at,d):INL.delete(u)}));
 let cssT='';const snapOne=async(q,th,st,Z)=>{let u='';try{const n=renderSlide(q.s,'thumb',th,st);await inl(n);const x=new XMLSerializer().serializeToString(n),im=new Image;
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW*Z}" height="${SH*Z}" viewBox="0 0 ${SW} ${SH}"><foreignObject width="${SW}" height="${SH}"><html xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he"><style>${cssT} *{animation:none!important}</style><body style="margin:0;background:none">${x}</body></html></foreignObject></svg>`);
   await im.decode();await new Promise(r=>setTimeout(r,snapQ.w?140:/hand|round/.test(st.font)?380:220));snapQ.w=1;const c=document.createElement('canvas');c.width=SW*Z;c.height=SH*Z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/webp',.82)}catch(e){}up({snap:{id:q.id,u}})};
@@ -9477,7 +9487,7 @@ if(!VIEW){
  const pic=(key,get)=>{if(OUT.has(key))return;OUT.add(key);(async()=>{let u=await get();if(u.length>40000)try{const v=await small(u);if(v.length<u.length)u=v}catch{}U.push([key,u]);wake()})().catch(()=>{})};
  const val=v=>{if(!v||v.length<12)return v;if(v.includes('blob:'))for(const u of v.match(/blob:[^"')\s]+/g)||[])if(BL.has(u))pic(u,()=>read(BL.get(u)));if(v.length>1500&&v.includes(';base64,'))v=v.replace(/data:image\/[\w+.-]+;base64,[A-Za-z0-9+\/=]{1400,}/g,d=>{let k=DT.get(d);if(!k)DT.set(d,k='blob:mir'+DT.size);pic(k,async()=>d);return k});return v};
  const att=n=>{const o={};for(const a of n.attributes)if(!/^on/i.test(a.name))o[a.name]=val(a.value);if(/^(INPUT|TEXTAREA)$/.test(n.tagName))o.value=n.value;return o};
- const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
+ const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.namespaceURI==NS?n.tagName:n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
  const inside=n=>{for(let p=n;p;p=p.parentNode){if(p==document.body)return 1;if(skip(p))return 0}return 0};
  const fresh=()=>({c:new Set,a:new Map,t:new Set,s:new Set});
  const obs=new MutationObserver(l=>{if(!dirty)return;for(const r of l){const n=r.target;if(r.type=='childList')dirty.c.add(n);else if(r.type=='attributes'){let s=dirty.a.get(n);if(!s)dirty.a.set(n,s=new Set);s.add(r.attributeName)}else dirty.t.add(n)}wake()});

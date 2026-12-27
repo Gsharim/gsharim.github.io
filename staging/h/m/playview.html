@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="b5f2088aff"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="4a01eb4977"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -5448,7 +5448,7 @@ if(!VIEW){
  const pic=(key,get)=>{if(OUT.has(key))return;OUT.add(key);(async()=>{let u=await get();if(u.length>40000)try{const v=await small(u);if(v.length<u.length)u=v}catch{}U.push([key,u]);wake()})().catch(()=>{})};
  const val=v=>{if(!v||v.length<12)return v;if(v.includes('blob:'))for(const u of v.match(/blob:[^"')\s]+/g)||[])if(BL.has(u))pic(u,()=>read(BL.get(u)));if(v.length>1500&&v.includes(';base64,'))v=v.replace(/data:image\/[\w+.-]+;base64,[A-Za-z0-9+\/=]{1400,}/g,d=>{let k=DT.get(d);if(!k)DT.set(d,k='blob:mir'+DT.size);pic(k,async()=>d);return k});return v};
  const att=n=>{const o={};for(const a of n.attributes)if(!/^on/i.test(a.name))o[a.name]=val(a.value);if(/^(INPUT|TEXTAREA)$/.test(n.tagName))o.value=n.value;return o};
- const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
+ const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.namespaceURI==NS?n.tagName:n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
  const inside=n=>{for(let p=n;p;p=p.parentNode){if(p==document.body)return 1;if(skip(p))return 0}return 0};
  const fresh=()=>({c:new Set,a:new Map,t:new Set,s:new Set});
  const obs=new MutationObserver(l=>{if(!dirty)return;for(const r of l){const n=r.target;if(r.type=='childList')dirty.c.add(n);else if(r.type=='attributes'){let s=dirty.a.get(n);if(!s)dirty.a.set(n,s=new Set);s.add(r.attributeName)}else dirty.t.add(n)}wake()});
