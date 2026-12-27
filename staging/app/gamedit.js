@@ -66,7 +66,7 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
   is('pattern')&&row('pmiss','איפה סימן השאלה',[['last','תמיד בסוף'],['any','בכל מקום']]),
   is('vanish','odd','pattern','plate','meal')&&row('rounds',is('plate','meal')?'כמה צלחות':'כמה סיבובים',[[4],[6],[8],[12]],[1,30]),
   is('balloon')&&row('bspeed','מהירות הבלונים',[['slow','לאט'],['mid','בינוני'],['fast','מהר']]),
-  is('tf')&&row('tfView','איך זה נראה',[['','שערים'],['scene','תמונה גדולה, ורואים מה קורה']]),is('tf')&&g.tfView=='scene'&&g.items.some(q=>q.yes?.soft||q.no?.soft)&&row('soft','אחרי בחירה מסוכנת',[[0,'רואים שנפגעים'],[1,'הרכב עוצר בזמן']]),
+  is('tf')&&row('tfView','איך זה נראה',[['','שערים'],['scene','תמונה גדולה, ורואים מה קורה']]),is('tf')&&g.tfView=='scene'&&g.items.some(q=>q.yes?.soft||q.no?.soft)&&row('soft','אחרי בחירה מסוכנת',[[0,'רואים שנפגעים'],[1,'עוצרים בזמן']]),
   is('spell')&&row('extraLetters','אותיות מיותרות',[[0,'בלי'],[2],[4]],[0,8]),
   is('shop')&&row('listN','כמה מוצרים ברשימה',[[1],[2],[3],[4],[5]],[1,8]),is('shop')&&row('shopList','מה רואים ברשימה',[['pics','תמונה ומילה'],['words','רק מילה']]),is('shop')&&row('shopPay','משלמים בקופה',[[1,'כן, במטבעות'],[0,'בלי תשלום']]),
   is('spot')&&row('spotMode','איך משחקים',[['ask','שואלים, והילד מוצא'],['free','נוגעים ושומעים']]),is('spot')&&val('spotMode')=='ask'&&row('spotDots','סימון המקומות',[[1,'עם עיגולים'],[0,'לחפש לבד']]),

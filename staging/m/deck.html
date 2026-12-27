@@ -1249,7 +1249,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -9319,7 +9319,7 @@ h1,h2,h3,p{text-wrap:pretty}
 const P=(n,e)=>({n,r:'kid',e});
 const KIDS=[P('נועה','👧🏻'),P('אורי','👦🏽'),P('מאיה','👧🏾'),P('דניאל','👦🏼'),P('תמר','👧🏼'),P('יונתן','👦🏻')];
 /* five of the site's own ready decks, whole */
-TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
+TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
 const kidsOf=S=>{S.forEach(x=>{if(x.type==='kidsin'){x.people=KIDS;x.title='מי הגיע היום?'}});return S};
 const DECKS=TPL.map(t=>{let S=t.mk();if(t.n==='מפגש בוקר')S=S.filter(x=>!['music','staffin'].includes(x.type));return{id:t.n,name:t.n,slides:kidsOf(S),theme:t.th,style:t.style||{}}});
 const TH={title:'sky',word:'mint',sentence:'park',three:'farm',compare:'spring',album:'sand',steps:'home',flow:'kitchen',learned:'class',question:'farm',truefalse:'mint',judge:'city',story:'park',reveal:'forest',sort:'kitchen',wheel:'party',dice:'sun',stars:'night',done:'party',feel:'sky',nownext:'class',timer:'calm',quiet:'night',change:'sand',remind:'city',rules:'class',guest:'spring',staffin:'park',class:'class',sgame:'sky',music:'party',kidsin:'class',month:'calm',season:'park',day:'sky',weather:'sun',outside:'sky'};

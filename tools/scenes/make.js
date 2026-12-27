@@ -2,5 +2,5 @@
 /* draws the ready scenes: node tools/scenes/make.js. Writes staging/m/p/<name>.svg. A new name also goes into app/pic-list.js and h/m/play.html (list PIC, "svg") */
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, '../../staging/m/p');
 let n = 0, b = 0;
-for (const f of ['road', 'lang', 'tale'].concat(fs.existsSync(path.join(__dirname, 'more.js')) ? ['more'] : [])) for (const [k, s] of Object.entries(require('./' + f + '.js'))) { if (/NaN|undefined/.test(s)) console.error('broken drawing: ' + k, s.match(/.{60}(NaN|undefined).{40}/)[0]); fs.writeFileSync(path.join(D, k + '.svg'), s); n++; b += s.length; }
+for (const f of ['road', 'lang', 'tale', 'safe'].concat(fs.existsSync(path.join(__dirname, 'more.js')) ? ['more'] : [])) for (const [k, s] of Object.entries(require('./' + f + '.js'))) { if (/NaN|undefined/.test(s)) console.error('broken drawing: ' + k, s.match(/.{60}(NaN|undefined).{40}/)[0]); fs.writeFileSync(path.join(D, k + '.svg'), s); n++; b += s.length; }
 console.log(n + ' scenes', Math.round(b / 1024) + 'KB');
