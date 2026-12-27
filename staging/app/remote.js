@@ -13,7 +13,7 @@ const rcOpen=async s=>{const a=Uint8Array.from(atob(s.slice(1)),c=>c.charCodeAt(
 const RH={dk:null,E:null,g:null,gn:'',loc:null,far:new Map(),id:rcId(),q:0,line:[],tok:50,tt:0,busy:false,pics:new Map,ask:[],sl:null,last:'',z:1,
  any(){return this.loc||this.far.size},
  src(){return this.g?this.g.contentWindow:this.E?.f.contentWindow},
- names(i){const k=this.dk;return(k.sl?k.sl[i].title||k.sl[i].t||STN[k.sl[i].type]:k.custom?STN[k.custom[i]]:STN[DTY[DECKS[k.d].id][i]])||'שקופית'},
+ names(i){const k=this.dk;return(k.sl?k.sl[i].title||k.sl[i].t||k.sl[i].items?.[0]?.t||STN[k.sl[i].type]:k.custom?STN[k.custom[i]]:STN[DTY[DECKS[k.d].id][i]])||'שקופית'},
  kind(i){const k=this.dk;return k.sl?k.sl[i].type:k.custom?k.custom[i]:DTY[DECKS[k.d].id][i]},
  open(dk,step,E){if(this.dk&&this.dk!=dk)this.pics.clear();this.dk=dk;this.go=step;this.E=E;this.sl=null;LINK.me()},
  state(all){const k=this.dk;if(!k)return;this.out({t:'s',n:k.n,at:k.at,k:k.k,g:this.g?this.gn||'משחק':0,...(all?{l:Array.from({length:k.k},(_,i)=>[this.names(i),this.kind(i)])}:{})})},
