@@ -77,10 +77,10 @@ const LINK={st:'wait',hosts:[],ps:new Map,v:rcId(),
  emit(t,d){const s=JSON.stringify(d);if(t=='gu')this.line?.send(s);else for(const p of this.ps.values())p.send?.(s)},
  /* ---- the computer: says that it presents, and answers phones ---- */
  host(live){const k=RH.dk;if(!RC.wire.on())return;RC.wire.put('host',live&&k?{id:RH.id,n:k.n.slice(0,80),w:this.win?1:0,t:Date.now()}:{id:RH.id,x:1,t:Date.now()}).catch(()=>{})},
- me(){const k=RH.dk,on=k&&RC.wire.on();this.st=RC.wire.on()?'ok':'no';clearTimeout(this.mt);
+ me(){const k=RH.dk,on=k&&RC.wire.on();this.st=RC.wire.on()?'ok':'no';
   if(on&&!this.off){this.sweep();this.off=RC.wire.listen('join',m=>this.join(m));this.beat=setInterval(()=>this.host(1),1e5)}
-  if(on){const s=k.n+(this.win?1:0);if(this.was!=s){this.was=s;this.mt=setTimeout(()=>this.host(1),60)}}
-  if(!on&&this.off){this.off();this.off=null;clearInterval(this.beat);this.was='';this.host(0)}
+  if(on){const s=k.n+(this.win?1:0);if(this.was!=s){this.was=s;clearTimeout(this.mt);/* only a newer note replaces a waiting one: a lesson saves while it opens, and me() comes twice */this.mt=setTimeout(()=>this.host(1),60)}}
+  if(!on&&this.off){clearTimeout(this.mt);this.off();this.off=null;clearInterval(this.beat);this.was='';this.host(0)}
   if(!k){const l=[...this.ps.values()];RH.far.clear();/* the goodbye still has to leave */setTimeout(()=>l.forEach(p=>{if(this.ps.get(p.v)==p)this.ps.delete(p.v);p.end()}),900)}this.tell()},
  /* notes that stayed because a window was closed in the middle */
  sweep(){try{const l=(localStorage.getItem('gs-rk')||'').split(' ').filter(Boolean);localStorage.removeItem('gs-rk');for(const k of l)for(const d of['up-','dn-'])RC.wire.drop(d+k)}catch{}},

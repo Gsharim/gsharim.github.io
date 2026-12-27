@@ -37,3 +37,4 @@ put('app.css', css); put('app.js', js);
 put('h/base.css', note('staging/app/ax.css, touch.css') + read('ax.css') + read('touch.css')); put('h/base.js', note('staging/app/a11y.js, touch.js') + read('a11y.js') + read('touch.js'));
 put('index.html', read('index.src.html').replace('/*BOOT*/', () => read('boot.js')).replace(/\?v=V/g, '?v=' + v));
 console.log('built', v, Math.round(js.length / 1024) + 'KB js', Math.round(css.length / 1024) + 'KB css');
+require('./build-view.js').stale(S).forEach(f => console.log('! ' + f + ' (the phone\'s copy) is out of date: node tools/build-view.js'));

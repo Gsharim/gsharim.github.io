@@ -9458,7 +9458,7 @@ if(!VIEW){
  const ser=n=>{if(ids.has(n))return ids.get(n);const id=++num;ids.set(n,id);if(n.nodeType==3)return[id,n.data];if(n.tagName=='CANVAS'){cv.set(n,{d:1});paintSoon()}return[id,n.tagName.toLowerCase(),n.namespaceURI==NS?1:0,att(n),/^(IFRAME|VIDEO)$/.test(n.tagName)?[]:kids(n).map(ser)]};
  const inside=n=>{for(let p=n;p;p=p.parentNode){if(p==document.body)return 1;if(skip(p))return 0}return 0};
  const fresh=()=>({c:new Set,a:new Map,t:new Set,s:new Set});
- const obs=new MutationObserver(l=>{for(const r of l){const n=r.target;if(r.type=='childList')dirty.c.add(n);else if(r.type=='attributes'){let s=dirty.a.get(n);if(!s)dirty.a.set(n,s=new Set);s.add(r.attributeName)}else dirty.t.add(n)}wake()});
+ const obs=new MutationObserver(l=>{if(!dirty)return;for(const r of l){const n=r.target;if(r.type=='childList')dirty.c.add(n);else if(r.type=='attributes'){let s=dirty.a.get(n);if(!s)dirty.a.set(n,s=new Set);s.add(r.attributeName)}else dirty.t.add(n)}wake()});
  const wake=()=>{if(!on||busy||tick)return;tick=setTimeout(()=>{tick=0;flush()},Math.max(12,45-(performance.now()-last)))};
  const mq=q=>matchMedia(q).matches?1:0,A=(id,a,k,o,t)=>[a,id,k,o,t];
  const animOut=l=>l.map(x=>{const id=ids.get(x.n);return id&&x.n.isConnected?A(id,x.id,x.k,x.o,x.t):0}).filter(Boolean);
