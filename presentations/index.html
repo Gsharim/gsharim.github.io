@@ -5898,7 +5898,7 @@ const PIC_EMO = {
   'חגים':'🍯 דבש|🍏 תפוח בדבש|🕎 חנוכייה|🍩 סופגנייה|🎭 מסכה|🍷 יין|🫓 מצה|🇮🇱 דגל|🌾 חיטה|🕯️ נר|🌴 לולב|🍋 אתרוג'
 };
 const PICS = []; for (const [c, v] of Object.entries(PIC_EMO)) for (const x of v.split('|')) { const i = x.indexOf(' '); PICS.push({ e:x.slice(0, i), n:x.slice(i + 1), c }); }
-const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|\/_blob\/[\w\-]+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)(#c=[0-9.,]+)?$/.test(v);
+const isPic = v => typeof v === 'string' && /^(https:\/\/static\.arasaac\.org\/pictograms\/\d+\/\d+_\d+\.png|https:\/\/gsharim\.github\.io\/(?:staging\/)?m\/p\/road-[\w\-]+\.svg(?:#still)?|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[A-Za-z0-9._\-]+\/o\/[A-Za-z0-9%._\-]+(\?[A-Za-z0-9=&%._\-]*)?|\/_blob\/[\w\-]+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)(#c=[0-9.,]+)?$/.test(v);
 /* the site's own storage ("האחסון שלי"): the same library the games use, kept in this browser and synced by the site */
 const MDB = location.pathname.indexOf('/staging/') === 0 ? 'mishakiya-stg' : 'mishakiya';
 function mdb(){
