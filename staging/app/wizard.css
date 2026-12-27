@@ -43,3 +43,5 @@
 @media(max-height:560px) and (min-width:641px){:is(#wz,#dw,#ln):not([data-k=pl]) .wz-v{display:none}:is(#wz,#dw,#ln):not([data-k=pl]) .wz-q{flex:1;min-width:0}}
 @media(max-height:560px) and (min-width:641px){:is(#wz,#dw,#ln)[data-k=pl] .wz-v{flex:0 0 44%;padding:0;background:none}:is(#wz,#dw,#ln)[data-k=pl] .wz-q{flex:1;min-width:0}:is(#wz,#dw,#ln)[data-k=pl] .wz-cp{display:none}}
 .wz-mp [data-d]{min-height:0;height:auto;aspect-ratio:1;padding:0}@media(max-height:560px){.wz-mp [data-d]{font-size:15px}}
+/* on a phone the two lines of a place get the whole width, and its size goes under them */
+@media(max-width:640px){.wz-rw:has(.wz-2l){flex-wrap:wrap}.wz-rw .wz-2l{flex:1 0 50%}.wz-rw:has(.wz-2l) .wz-gs{order:3;margin-inline-start:44px}}
