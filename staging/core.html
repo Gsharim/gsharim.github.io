@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/road.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2803,7 +2803,9 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 /* longer games: go through the items several times, never the same one twice in a row */
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
-const safeSrc=s=>(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?s:'';
+/* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
+const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)(road-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+const safeSrc=s=>{const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?s:''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
 const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
@@ -3079,6 +3081,7 @@ const NEWT=[
  {id:'b-shop-bakery',type:'shop',title:'קונים במאפייה',place:'bakery',listN:2,items:SHT('🍞 לחם 4|🥐 קרואסון 3|🥨 בייגלה 2|🍪 עוגייה 1|🎂 עוגה 9|🍩 סופגנייה 3')},
  {id:'b-shop-toys',type:'shop',title:'קונים מתנה לחבר',place:'toys',listN:2,items:SHT('⚽ כדור 5|🧸 דובי 7|🚗 מכונית 6|🎈 בלון 1|🎨 צבעים 4|🎸 גיטרה 9|🚂 רכבת 8|🎲 קובייה 2')}
 ];
+if(window.ROAD)NEWT.push(...ROAD.G);
 BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
 const TOPICS=[
  {id:'sense',n:'נוגעים ורואים',e:'👆',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
@@ -3091,6 +3094,7 @@ const TOPICS=[
  {id:'time',n:'זמן ולוח שנה',e:'🕐',c:'#5c6bc0',rec:['clock','order','sort','quiz'],t:['b-clock','b-clock2','b-days','b-dayparts','b-seasons']},
  {id:'nature',n:'בעלי חיים וטבע',e:'🐾',c:'#58cc02',rec:['shadow','sort','memory','listen','puzzle','balloon'],t:['b-habitat','b-sounds','b-shadow','b-animem','b-puzzle','b-balloon']},
  {id:'food',n:'אוכל ובריאות',e:'🍎',c:'#ff4b4b',rec:['plate','meal','sort','find','odd','quiz'],t:['b-plate','b-plate2','b-plate3','b-meal','b-meal2','b-ndrink','b-nmatch','b-nquiz','b-ntf','b-nodd','b-nballoon','b-nmem','b-nfind','b-nord','b-ncount','b-nlisten','b-sort','b-mem','b-find','b-veg','b-listen','b-body','b-odd']},
+ ...(window.ROAD?[{id:'road',n:'זהירות בדרכים',e:'🚸',c:'#2f97dd',rec:['tf','order','whatif','spot','sort','quiz'],t:[...ROAD.G.map(x=>x.id),'b-tf','b-trans']}]:[]),
  {id:'safety',n:'בטיחות',e:'🚦',c:'#f4511e',rec:['whatif','spot','tf','quiz','sort','order'],t:['b-wi-safe','b-spot-kitchen','b-tf','b-safe','b-emerg','b-trans','b-transpz']},
  {id:'colors',n:'צבעים וצורות',e:'🎨',c:'#ab47bc',rec:['draw','memory','pattern','find','sort','balloon'],t:['b-draw','b-drawgrid','b-colors','b-shapes','b-balloon2','b-pattern']},
  {id:'move',n:'תנועה והפסקות',e:'🤸',c:'#ff6f3c',rec:['wheel','snakes'],t:['b-draw','b-move','b-animoves','b-wheel','b-race','b-snakes']},
@@ -5620,7 +5624,7 @@ function wizRender(soft){const w=$('#wiz');if(!w||!WZ)return;const steps=wizStep
  }else if(k==='groups'){
   const cs=E.cols;const ok=cs.filter(c=>(c.title||'').trim()).length>=2;
   body=`<h2 class="wz-h">${E.type==='meal'?'מה חלקי הצלחת?':'מה הקבוצות?'}</h2><p class="wz-p">${E.type==='meal'?'קודם מגדירים את חלקי הצלחת, למשל ירקות, חלבון ופחמימות. את המאכלים נוסיף בשלב הבא. אפשר עד 4 חלקים.':'קודם מגדירים לאילו קבוצות ממיינים, למשל "בריא" ו"פחות בריא". את הפריטים נוסיף בשלב הבא. אפשר 2 עד 6 קבוצות.'}</p>
-  <div class="wz-cols">${cs.map((c,i)=>`<div class="wz-col-row" style="--cc:${c.color}"><button class="wz-cdot" data-wzcc="${i}" aria-label="החלפת צבע" title="החלפת צבע"></button><button class="wz-cface" data-wzcf="${i}" aria-label="בחירת תמונה או אימוג׳י לקבוצה ${i+1}" title="בחירת תמונה, אימוג׳י או קובץ מהאחסון">${c.img?`<img src="${esc(c.img)}" alt="">`:`<span>${esc(c.emoji||'🙂')}</span>`}<i aria-hidden="true">✎</i></button><input class="inp" data-wzct="${i}" maxlength="30" value="${esc(c.title)}" placeholder="שם הקבוצה" aria-label="שם קבוצה ${i+1}">${cs.length>2?`<button class="btn w sm" data-wzcx="${i}" aria-label="הסרת קבוצה">✕</button>`:''}</div>`).join('')}</div>
+  <div class="wz-cols">${cs.map((c,i)=>`<div class="wz-col-row" style="--cc:${c.color}"><button class="wz-cdot" data-wzcc="${i}" aria-label="החלפת צבע" title="החלפת צבע"></button><button class="wz-cface" data-wzcf="${i}" aria-label="בחירת תמונה או אימוג׳י לקבוצה ${i+1}" title="בחירת תמונה, אימוג׳י או קובץ מהאחסון">${c.img?`<img src="${esc(safeSrc(c.img)||c.img)}" alt="">`:`<span>${esc(c.emoji||'🙂')}</span>`}<i aria-hidden="true">✎</i></button><input class="inp" data-wzct="${i}" maxlength="30" value="${esc(c.title)}" placeholder="שם הקבוצה" aria-label="שם קבוצה ${i+1}">${cs.length>2?`<button class="btn w sm" data-wzcx="${i}" aria-label="הסרת קבוצה">✕</button>`:''}</div>`).join('')}</div>
   ${cs.length<(E.type==='meal'?4:6)?`<button class="btn w sm" data-wzca><span class="bigplus" aria-hidden="true"></span>${E.type==='meal'?'חלק':'קבוצה'}</button>`:''}`;
   foot=`<button class="btn g wz-next" data-wz="next" ${ok?'':'disabled'}>הבא</button>${ok?'':'<span class="wz-why">צריך לפחות שתי קבוצות עם שם</span>'}`;
  }else if(k==='assign'){
@@ -7218,7 +7222,7 @@ async function buildPrint(g0,mode,per,txt){
  }else{
   const T2=g.type;
   if(T2==='match'||T2==='shadow'){const L=shuffle(its.slice()),Rr=shuffle(its.slice());body=`<p class="ins">${T2==='shadow'?'מתחו קו מכל תמונה לצל שלה':'מתחו קו מכל תמונה למילה הנכונה'}</p><div class="two">${L.map((it,i)=>`<div class="pr"><span class="cell">${V(it,1)}${T2==='match'&&it.b.text&&it.text?`<small>${esc(it.text)}</small>`:''}</span><i class="dot"></i><span class="gap"></span><i class="dot"></i><span class="cell">${T2==='shadow'?`<span class="sh">${V(Rr[i],1)}</span>`:`<b>${esc((Rr[i].b.text||Rr[i].text))}</b>`}</span></div>`).join('')}</div>`}
-  if(T2==='spot')body=spotScenes(g).map(c=>`<p class="ins">הקיפו בתמונה את התשובה</p><img src="${esc(c.img)}" alt="" style="width:100%;max-height:none;border-radius:12px"><ol style="font-size:20px;line-height:1.9">${spotIts(g,c).map(i=>`<li>${esc(spotAsk(g,i))}</li>`).join('')}</ol>`).join('');
+  if(T2==='spot')body=spotScenes(g).map(c=>`<p class="ins">הקיפו בתמונה את התשובה</p><img src="${esc(safeSrc(c.img)||c.img)}" alt="" style="width:100%;max-height:none;border-radius:12px"><ol style="font-size:20px;line-height:1.9">${spotIts(g,c).map(i=>`<li>${esc(spotAsk(g,i))}</li>`).join('')}</ol>`).join('');
   if(T2==='whatif')body=its.filter(wiOk).map((q,i)=>`<div class="q"><div class="qh">${V(q,0)}<b>${i+1}. ${esc(q.text||'')}</b></div><div class="qo">${wiPairs(q).map(([o])=>`<span><i class="ring"></i>${V(o,0)}${esc(o.text||'')}</span>`).join('')}</div><p style="font-size:18px">מה יקרה אז? <span class="ln" style="width:60%"></span></p></div>`).join('');
   if(T2==='quiz')body=its.filter(q=>q.opts.filter(hasFace).length>=2&&hasFace(q.opts[q.ans])).map((q,i)=>`<div class="q"><div class="qh">${V(q,0)}<b>${i+1}. ${esc(q.text||'')}</b></div><div class="qo">${q.opts.filter(hasFace).map(o=>`<span><i class="ring"></i>${V(o,0)}${esc(o.text||'')}</span>`).join('')}</div></div>`).join('');
   if(T2==='tf')body=`<p class="ins">סמנו ✓ ליד משפט נכון ו־✗ ליד משפט לא נכון</p>`+its.map(q=>`<div class="q row2">${V(q,0)}<b>${esc(q.text)}</b><span class="box">נכון</span><span class="box">לא נכון</span></div>`).join('');
@@ -10124,6 +10128,56 @@ function quizWorld(g,st){
  const stopDemo=askHand(g,root,panels);
  if(still())curtain(true);else setTimeout(()=>{if(S.g===g&&root.isConnected){curtain(true);askFx('cloth')}},180);
 }
+/* true or false over one big moving picture: the pupil decides, and then sees what comes out of it. item.yes and item.no = what is seen after each answer {img,text}, and .soft inside = a gentler version (g.soft).
+   The pictures are ours (m/p/road-*.svg) or the teacher's own. Ours are drawn as small films: they start from the beginning each time, so every answer gets a fresh copy */
+const sceneTxt={},sceneLoad=u=>sceneTxt[u]||(sceneTxt[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(()=>{delete sceneTxt[u];return ''}));
+const sceneFresh=u=>sceneLoad(u).then(t=>t?URL.createObjectURL(new Blob([t],{type:'image/svg+xml'})):u);
+const sjIcon=t=>{const m=/^\s*(\p{Extended_Pictographic}(?:[\u{1F3FB}-\u{1F3FF}\uFE0F]|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u.exec(t||'');return m?[m[1],m[2]]:['',t||'']};
+function tfScene(g,st){
+ const list=g.items.filter(hasFace),qs=repeatList(g,g.shuffle?shuffle(list.slice()):list),late=g.feedback==='check';
+ S.total=qs.length;S.world='scene';st.classList.add('wfull');document.body.classList.add('wplay');
+ let qi=0,right=0,run=0;
+ const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',XX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const lab=[sjIcon(g.tfNo||'לא כמו שצריך'),sjIcon(g.tfYes||'כמו שצריך')],what=(q,v)=>{const o=(v?q.yes:q.no)||{};return g.soft&&o.soft?o.soft:o};
+ st.innerHTML='<div class="sj"><div class="sjv"><div class="sjp" aria-live="off"></div></div></div>';
+ const root=st.firstElementChild,view=root.querySelector('.sjv'),box=root.querySelector('.sjp');let pan=null;
+ const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;root.classList.toggle('sjlow',H<470&&W>H*1.25);root.classList.toggle('sjtall',H>W*1.05);const w=view.clientWidth,h=view.clientHeight,k=Math.min(w,h*1.6);if(k>40){box.style.width=Math.floor(k)+'px';box.style.height=Math.floor(k/1.6)+'px'}};
+ const ro=window.ResizeObserver?new ResizeObserver(fit):null;ro&&ro.observe(st);S.ro=ro;
+ /* one picture over the other, so nothing blinks. once = from the beginning */
+ const put=(o,alt)=>{const me=++run,s=safeSrc(o.img),old=[...box.children],on=el=>{if(me!==run)return el.remove();el.classList.add('on');setTimeout(()=>old.forEach(x=>x.remove()),RM()?0:220)};
+  if(!s){const d=document.createElement('div');d.className='sjem';d.textContent=o.emoji||'';box.append(d);return on(d)}
+  if(videoOf(s)){const d=document.createElement('div');d.className='sjvd';d.innerHTML=face({img:s},false);box.append(d);return on(d)}
+  const im=new Image();im.alt=alt||'';im.draggable=false;box.append(im);im.onload=()=>on(im);im.onerror=()=>on(im);
+  const own=sceneOwn(s);if(!own)return void(im.src=s);const u=s.split('#')[0];sceneFresh(u).then(b=>{im.src=b+(RM()?'#still':'');if(b!==u)setTimeout(()=>URL.revokeObjectURL(b),9000)})};
+ const tell=t=>say(t);
+ const panel=(cls,html)=>{if(pan)pan.remove();pan=document.createElement('div');pan.className=cls;pan.innerHTML=html;root.append(pan);fit();return pan};
+ const show=again=>{
+  const q=qs[qi],s=show.s=again?show.s:{m:0,busy:false},truth=+q.ans===1,g0=g;s.busy=false;
+  put(q,q.text);for(const o of [q.yes,q.no])for(const p of [o,o&&o.soft])if(p&&p.img&&sceneOwn(safeSrc(p.img)))sceneLoad(safeSrc(p.img).split('#')[0]);
+  const btn=v=>`<button class="opt sja sja${v}${again&&g.hints&&s.m>=2&&(v===1)===truth?' hint-on':''}" data-v="${v}">${lab[v][0]?`<i aria-hidden="true">${esc(lab[v][0])}</i>`:`<i>${v?CK:XX}</i>`}<b>${esc(lab[v][1])}</b></button>`;
+  const p=panel('qz sjb',`${q.text?`<p class="sjt">${esc(q.text)}</p>`:''}<div class="sjas${lab[0][0]&&lab[1][0]?' sjnt':''}" role="group" aria-label="תשובות">${btn(1)}${btn(0)}</div>`);
+  if(again)p.querySelector('.sja').focus({preventScroll:true});
+  if(g.speak&&q.text){if(qi>0||again)tell(q.text);else{let n=0;const w=()=>{if(S.g!==g0||!p.isConnected)return;if(n++<60&&(n<4||speechBusy()))return setTimeout(w,200);tell(q.text)};w()}}
+  p.querySelector('.sjas').onclick=e=>{const b=e.target.closest('.sja');if(!b||s.busy||S.won)return;s.busy=true;b.classList.add('pick');wfx('land');act(+b.dataset.v,s)}};
+ /* what comes out of the answer */
+ const act=(v,s,shown)=>{const q=qs[qi],hit=(v===1)===(+q.ans===1),o=what(q,v),own=o.img&&sceneOwn(safeSrc(o.img)),film=own&&!RM(),bad=!hit&&!!o.img&&v===1,me0=qi;
+  if(!shown){if(!hit){S.mist++;s.m++}hush()}
+  if(o.img)put(o,o.text);
+  const ms=!o.img?250:!film?700:bad?2300:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500;
+  if(bad&&film)setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
+  setTimeout(()=>{if(S.g!==g||qi!==me0||!root.isConnected)return;result(v,s,hit,o,shown)},ms)};
+ const result=(v,s,hit,o,shown)=>{const q=qs[qi],last=qi+1>=qs.length,solve=!hit&&(late||g.autoSolve&&s.m>=g.autoSolve&&g.autoSolve>0),head=hit?(shown?'ככה עושים נכון':'נכון!'):'לא נכון.';
+  const p=panel('sjb sjr '+(hit?'yes':'no'),`<i class="sjm" aria-hidden="true">${hit?CK:XX}</i><div class="sjx" role="status"><b>${head}</b>${o.text?`<span>${esc(o.text)}</span>`:''}</div><div class="sjg"><button class="pb sjw" data-w aria-label="לראות שוב" title="לראות שוב">${ic('rst')}</button><button class="btn g" data-n>${hit||late?(last?'סיום':'הלאה'):solve?'איך עושים נכון?':'לנסות שוב'}</button></div>`);
+  if(!shown){if(hit){right++;good(null);sfx('ok');burst(box,14,['#ffd23f','#58cc02','#38a9ea'],'★')}else if(S.team)setTimeout(nextTurn,600)}
+  tell(head+' '+(o.text||''));if(hit||late){S.done=qi+1;prog()}
+  const n=p.querySelector('[data-n]');n.focus({preventScroll:true});let t0=Date.now();
+  p.querySelector('.sjg').onclick=e=>{if(Date.now()-t0<250)return;if(e.target.closest('[data-w]')){t0=Date.now();put(o.img?o:q,o.text);return tell(o.text||q.text)}
+   if(!e.target.closest('[data-n]'))return;hush();
+   if(hit||late){qi++;return qi<qs.length?show():win(late?`נכון ב־${right} מתוך ${qs.length}`:'')}
+   if(solve){n.disabled=true;return act(+q.ans===1?1:0,s,true)}
+   show(true)}};
+ fit();show();
+}
 /* true or false: a garden wall with a green gate and a red gate. the chick walks through the right one */
 const GATE_CHICK=(c='#ffd23f',d='#f0a81e')=>`<svg viewBox="0 0 100 110"><path d="M38 96v9h-9M62 96v9h9" fill="none" stroke="#e8792b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 14c-3-8 2-12 5-11-1 3 0 5 3 6-1 3-4 5-8 5z" fill="${d}"/><path d="M50 12c26 0 36 24 36 46S72 98 50 98 14 80 14 58s10-46 36-46z" fill="${c}"/><ellipse cx="50" cy="74" rx="22" ry="19" fill="#fff" opacity=".45"/><path class="tfwl" d="M15 56C4 62 4 78 14 84c7-6 9-17 7-26z" fill="${d}"/><path class="tfwr" d="M85 56c11 6 11 22 1 28-7-6-9-17-7-26z" fill="${d}"/><circle cx="36" cy="42" r="6" fill="#33261a"/><circle cx="64" cy="42" r="6" fill="#33261a"/><circle cx="38" cy="40" r="2" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#fff"/><path d="M41 51h18l-9 11z" fill="#ef7f2d"/><circle cx="27" cy="54" r="5" fill="#ff9d7a" opacity=".6"/><circle cx="73" cy="54" r="5" fill="#ff9d7a" opacity=".6"/></svg>`;
 const GATE_MARK=['<path d="M30 30l40 40M70 30L30 70" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>','<path d="M26 52l17 18 32-38" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'];
@@ -10339,6 +10393,7 @@ const ENG={
   show();
  },
  tf(g,st){
+  if(g.tfView==='scene')return tfScene(g,st);
   if(isWorld(g))return tfWorld(g,st);
   const qs=repeatList(g,g.items.filter(hasFace));S.total=qs.length;let qi=0,right=0;
   const CK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',XX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -10775,7 +10830,7 @@ function spotPicks(){return `<div class="n4-cards sm"><button class="n4-card" da
 let SPO='';
 function spotPlaces(){
  const g=E,c=g.cols[SPC]||g.cols[0],its=g.items.filter(i=>i.col===c.id);
- return `<div class="n4-map" data-n4map><img src="${esc(c.img)}" alt="" draggable="false">${its.map((i,k)=>`<button class="n4-dot" data-n4dot="${i.id}" style="left:${i.x}%;top:${i.y}%;width:${2*i.r}%;aspect-ratio:1;margin:-${i.r}% 0 0 -${i.r}%" aria-label="מקום ${k+1}: ${esc(i.text||'')}"><b>${k+1}</b></button>`).join('')}${its.length?'':'<div class="n4-none">לחצו בתמונה על מקום, וכתבו מה יש שם</div>'}</div>
+ return `<div class="n4-map" data-n4map><img src="${esc(safeSrc(c.img)||c.img)}" alt="" draggable="false">${its.map((i,k)=>`<button class="n4-dot" data-n4dot="${i.id}" style="left:${i.x}%;top:${i.y}%;width:${2*i.r}%;aspect-ratio:1;margin:-${i.r}% 0 0 -${i.r}%" aria-label="מקום ${k+1}: ${esc(i.text||'')}"><b>${k+1}</b></button>`).join('')}${its.length?'':'<div class="n4-none">לחצו בתמונה על מקום, וכתבו מה יש שם</div>'}</div>
  ${its.map((i,k)=>{const x=g.items.indexOf(i);return `<div class="n4-row ${SPO===i.id?'op':''}" data-rid="${i.id}"><b>${k+1}</b>${n4in(x,'text',i.text,'מה יש כאן? למשל: הכיור')}<button class="n4-x n4-op" data-n4="open" data-v="${i.id}" aria-expanded="${SPO===i.id}" aria-label="שאלה וגודל למקום ${k+1}" title="שאלה וגודל">${ic('dn')}</button>${n4in(x,'b.text',i.b.text,g.spotMode==='free'?'מה שומעים כשנוגעים?':`השאלה: איפה ${i.text||'הכיור'}?`,'q')}<span class="n4-sz" role="group" aria-label="גודל העיגול"><small>גודל העיגול</small>${[[5,10,'קטן'],[8,16,'בינוני'],[12,24,'גדול']].map(([r,px,l])=>`<button data-n4="size" data-i="${x}" data-v="${r}" class="${i.r===r?'on':''}" aria-pressed="${i.r===r}" aria-label="${l}"><i style="width:${px}px;height:${px}px"></i></button>`).join('')}<button class="n4-x" data-n4="del" data-i="${x}" aria-label="מחיקת מקום ${k+1}">${n4i(N4_TRASH)}</button></span></div>`}).join('')}
  ${its.length?'<p class="hint">אפשר לגרור עיגול למקום אחר, וללחוץ בתמונה כדי להוסיף עוד מקום. בלי שאלה משלכם, המשחק שואל לבד.</p>':''}`;
 }
@@ -10827,7 +10882,7 @@ ENG.spot=(g,st)=>{
  const show=ri=>{
   const {c,its}=rs[ri],qs=mix(its);let qi=0,s={busy:false,m:0};
   const ask=first=>{const q=spotAsk(g,qs[qi]);g.instr=q;$('#pin').textContent=q;s={busy:false,m:0};if(!first&&g.speak)say(q)};
-  st.innerHTML=`<div class="sp"><div class="sp-w ${g.spotDots||free?'':'hid'}" style="visibility:hidden"><img src="${esc(c.img)}" alt="" draggable="false">${its.map((i,k)=>`<button class="sp-b ${i.y>72?'low':i.x>84?'sr':i.x<16?'sl':''}" data-k="${i.id}" aria-label="${free?esc(i.text||'מקום '+(k+1)):'מקום '+(k+1)}"></button>`).join('')}</div></div>`;
+  st.innerHTML=`<div class="sp"><div class="sp-w ${g.spotDots||free?'':'hid'}" style="visibility:hidden"><img src="${esc(safeSrc(c.img)||c.img)}" alt="" draggable="false">${its.map((i,k)=>`<button class="sp-b ${i.y>72?'low':i.x>84?'sr':i.x<16?'sl':''}" data-k="${i.id}" aria-label="${free?esc(i.text||'מקום '+(k+1)):'מקום '+(k+1)}"></button>`).join('')}</div></div>`;
   const w=st.querySelector('.sp-w'),im=w.querySelector('img'),B={};its.forEach(i=>B[i.id]=w.querySelector(`[data-k="${i.id}"]`));
   const fit=()=>{const h=st.querySelector('.sp');if(!h)return;const r=(im.naturalWidth||1200)/(im.naturalHeight||750),W=h.clientWidth-36,H=h.clientHeight-30,ww=Math.max(120,Math.min(W,H*r));w.style.width=ww+'px';w.style.height=ww/r+'px';w.style.visibility='';
    its.forEach(i=>{const d=Math.max(44,ww*2*i.r/100),b=B[i.id];b.style.cssText=`width:${d}px;height:${d}px;left:${ww*i.x/100-d/2}px;top:${ww/r*i.y/100-d/2}px`})};
@@ -11127,7 +11182,7 @@ function n4Mini(g){
  if(g.type==='touch')return `<div class="n4-mini">${touchArt(g.act)}</div>`;
  if(g.type==='shop')return `<div class="n4-mini" style="background:#dff3ff">${shopArt(g.place)}</div>`;
  const c=spotScenes(g)[0],i=c&&g.items.find(x=>x.col===c.id);
- return `<div class="n4-mini"><img src="${esc(c?c.img:sceneURL('classroom'))}" alt="" loading="lazy">${i?`<i style="left:${i.x-i.r}%;top:${i.y-i.r*1.6}%;width:${2*i.r}%;aspect-ratio:1"></i>`:''}</div>`}
+ return `<div class="n4-mini"><img src="${esc(c?safeSrc(c.img):sceneURL('classroom'))}" alt="" loading="lazy">${i?`<i style="left:${i.x-i.r}%;top:${i.y-i.r*1.6}%;width:${2*i.r}%;aspect-ratio:1"></i>`:''}</div>`}
 const n4Dm=(b,k)=>`<svg class="dm-n4" viewBox="0 0 200 124" aria-hidden="true">${b}<g font-size="26"><text x="0" y="0">👆${RM()?'':`<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.15;.4;.55;1" dur="3.4s" repeatCount="indefinite"/>`}<animateTransform attributeName="transform" type="translate" values="${k[0]+30} ${k[1]+40};${k[0]} ${k[1]+26};${k[0]} ${k[1]+26};${k[0]+30} ${k[1]+40}" keyTimes="0;.25;.5;1" dur="3.4s" repeatCount="indefinite"/></text></g></svg>`;
 const n4Pop=(b,t)=>RM()?b:`<g opacity="0">${b}<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.3;.38;.92;1" dur="3.4s" repeatCount="indefinite"/></g>`;
 Object.assign(DEMOS,{
@@ -13532,6 +13587,30 @@ html body #play #stage.waiting .qsh .opt.qsa{opacity:1;filter:none;pointer-event
 .qsh.calm .qscur i{transition-duration:1.4s}
 @media(prefers-reduced-motion:reduce){.qsh *{animation:none!important;transition:none!important}}
 /* true or false: two gates in a garden wall */
+/* one big moving picture, and what comes out of the answer (tfScene) */
+html body #play #stage .sj{flex:1 1 0;min-height:0;width:100%;height:100%;display:flex;flex-direction:column;gap:12px;padding:10px 16px 16px;box-sizing:border-box}
+.sjv{flex:1 1 0;min-height:0;min-width:0;display:grid;place-items:center}
+.sjp{position:relative;border-radius:24px;overflow:hidden;background:#dff3ff;box-shadow:0 0 0 6px #fff,0 10px 0 6px rgba(30,60,90,.14)}
+.sjp>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;display:grid;place-items:center}
+.sjp>.on{opacity:1}.sjp .sjem{font-size:min(38vh,200px)}.sjp .sjvd .fc,.sjp .sjvd img{width:100%;height:100%;object-fit:cover;max-width:none;max-height:none}
+html body #play #stage .sjb{flex:none;width:100%;max-width:1100px;min-height:176px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;background:#fff;color:#2b2140;border-radius:24px;padding:12px 20px 16px;border:4px solid #fff;box-shadow:0 6px 0 rgba(30,60,90,.12)}
+.sjt{margin:0;font-size:calc(27px*var(--fs));font-weight:800;line-height:1.25;text-align:center;text-wrap:balance}
+.sjas{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(760px,100%)}
+html body #play #stage .sja{--k:#46a302;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;min-height:80px;padding:8px 14px;border-radius:22px;background:#fff;color:#2b2140;border:4px solid var(--k);border-bottom-width:8px;font-weight:800;font-size:calc(25px*var(--fs));line-height:1.15}
+html body #play #stage .sja0{--k:#ff7a59}html body #play #stage .sjnt .sja1{--k:#2f97dd}html body #play #stage .sjnt .sja0{--k:#9b6bec}.sja i{font-style:normal;font-size:1.5em;line-height:1;flex:none}.sja svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+html body #play #stage .sja.pick{background:#fff4c9}.waiting .sja{opacity:.5}
+html body #play #stage .sjr{flex-direction:row;gap:18px;background:#fff;color:#2b2140;border-radius:24px;padding:14px 20px;border:4px solid #58cc02;text-align:start}
+html body #play #stage .sjr.no{border-color:#ff9a5c}
+.sjm{flex:none;width:60px;height:60px;border-radius:50%;background:#58cc02;display:grid;place-items:center}.sjr.no .sjm{background:#ff8a4c}.sjm svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sjx{flex:1;min-width:0;font-size:calc(22px*var(--fs));line-height:1.3}.sjx b{display:block;font-size:1.25em}.sjg{flex:none;display:flex;align-items:center;gap:12px}
+html body #play #stage .sjg .btn{min-height:60px;padding:0 28px;font-size:22px;white-space:nowrap}html body #play #stage .sjg .sjw{width:60px;height:60px;flex:none}
+@media(max-width:900px){.sjt{font-size:calc(22px*var(--fs))}html body #play #stage .sja{font-size:calc(20px*var(--fs));min-height:72px}.sjx{font-size:calc(18px*var(--fs))}.sjm{width:46px;height:46px}.sjm svg{width:28px;height:28px}}
+@media(min-width:1500px){.sjt{font-size:calc(34px*var(--fs))}.sjx{font-size:calc(28px*var(--fs))}html body #play #stage .sja{font-size:calc(30px*var(--fs))}.sjas{width:min(860px,100%)}html body #play #stage .sjg .btn{font-size:26px;min-height:68px}}
+.sj.sjtall .sjv{flex:none;height:min(62.5vw,56%)}.sj.sjtall{justify-content:flex-start;gap:18px!important}html body #play #stage .sj.sjtall .sjb{flex:none;min-height:0;justify-content:center}
+html body #play #stage .sj.sjtall .sja{flex-direction:column;min-height:120px;gap:6px}html body #play #stage .sj.sjtall .sjr{flex:none;flex-direction:column;text-align:center;padding:18px 16px;margin:0}.sjtall .sjx{flex:none;font-size:calc(20px*var(--fs))}
+html body #play #stage .sj.sjlow{flex-direction:row;gap:14px;padding:4px 12px 8px}html body #play #stage .sj.sjlow .sjb{width:36%;min-width:230px;min-height:0;margin:0;align-self:center;padding:10px}.sjlow .sjas{grid-template-columns:1fr;gap:8px}.sjlow .sjt{font-size:19px}
+html body #play #stage .sj.sjlow .sja{min-height:60px;font-size:18px}html body #play #stage .sj.sjlow .sjr{flex-direction:column;gap:8px;padding:10px;align-self:center;text-align:center}.sjlow .sjm{display:none}.sjlow .sjx{flex:none;font-size:16px}
+.t-hc .sjp{box-shadow:0 0 0 4px #fff}html body #play.t-hc #stage .sja,html body #play.t-hc #stage .sjb,html body #play.t-hc #stage .sjr{background:#000;color:#fff}.t-hc .sjt{color:#fff}html body #play.t-hc #stage .sja.pick{background:#333}
 .tfw{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:calc(var(--u)*16);width:100%;min-height:100%;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--u)*14) 10px var(--foot);color:#33261a}
 .tfw.tfspl{flex-direction:row-reverse;justify-content:center;align-items:flex-end;gap:calc(var(--u)*30)}
 .tfground{position:absolute;z-index:-2;left:0;right:0;bottom:0;background:radial-gradient(120% 60px at 50% 0,#a6d96a,#0000 70%) 0 0/100% 60px no-repeat,linear-gradient(#93cf5c,#6fb043);border-radius:50%/0 0 0 0;box-shadow:0 -5px 0 #b9e588}
