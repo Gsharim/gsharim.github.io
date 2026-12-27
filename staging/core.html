@@ -1115,7 +1115,7 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 @media(prefers-reduced-motion:no-preference){body.pv #play{transition:background .3s}}
 #play{--is:1;position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background-color:var(--pbg);background-size:cover;background-position:center;color:var(--hink);font-family:var(--ff);font-size:calc(18px*var(--fs));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;--ff:Rubik,"Segoe UI",Arial,sans-serif}
 #play.f-noto{--ff:"Noto Sans Hebrew",Arial,sans-serif}#play.f-varela{--ff:"Varela Round",Rubik,Arial,sans-serif}#play.f-secular{--ff:"Secular One",Rubik,Arial,sans-serif}
-#play.no-title .pt{visibility:hidden}#play.no-bar .bar{visibility:hidden}#play.in-pv #p-f{display:none}
+#play.no-title .pt{visibility:hidden}#play.no-bar .bar{visibility:hidden}#play.in-pv :is(#p-f,#p-m){display:none}
 .pvmsg{margin:auto;text-align:center;font-weight:800;font-size:1.3em;padding:30px;display:flex;flex-direction:column;gap:8px;max-width:520px}.pvmsg small{font-weight:500;font-size:.75em;opacity:.8}
 .pat-dots{background-image:radial-gradient(color-mix(in srgb,var(--hink,#33404a) 16%,transparent) 2.2px,transparent 2.8px);background-size:26px 26px}
 .pat-grid{background-image:linear-gradient(color-mix(in srgb,var(--hink,#33404a) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--hink,#33404a) 9%,transparent) 1px,transparent 1px);background-size:34px 34px}
@@ -3705,6 +3705,14 @@ function ask(text,ok,fn,danger,back=null){modal(`<h3>${esc(text)}</h3><div class
 let AC,MUTE=false;
 /* the accessibility window can silence every game at once: QUIET = sounds and music. Reading is checked in say(): with the voice off nothing is read by itself, only a press on a speaker (ASKED) is */
 const QUIET=()=>MUTE||A11Y.sounds===false;
+/* the speaker in the bar of a game: silences this game only (effects, music, reading, videos), or brings it back. The words board keeps talking, it is the pupil's voice */
+let MBASE=null;const allQuiet=()=>MUTE||A11Y.sounds===false&&A11Y.voice===false;
+function quietBtn(){const b=document.getElementById('p-m');if(!b)return;const q=allQuiet(),l=q?'להפעיל את הקול':'להשתיק';b.innerHTML=ic(q?'mute':'snd');b.title=l;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',q)}
+function quietMedia(){document.querySelectorAll('#play video,#vplayer video,#bigview video').forEach(v=>{v.muted=MUTE});document.querySelectorAll('iframe[src*="youtube-nocookie"]').forEach(f=>{try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:MUTE?'mute':'unMute',args:[]}),'https://www.youtube-nocookie.com')}catch(e){}})}
+function setQuiet(on){if(MBASE===null)MBASE=MUTE;MUTE=on;if(!on&&A11Y.sounds===false&&A11Y.voice===false)A11yKit.set({sounds:true,voice:true});if(on){hush();stopMusic()}else{if(!document.querySelector('#play .start'))startMusic();sfx('tap')}quietMedia();quietBtn()}
+document.addEventListener('play',e=>{if(MUTE&&MBASE!==null&&e.target.tagName==='VIDEO')e.target.muted=true},true);
+document.addEventListener('load',e=>{const f=e.target;if(MUTE&&MBASE!==null&&f.tagName==='IFRAME'&&/youtube-nocookie/.test(f.src))[300,1200,3000].forEach(t=>setTimeout(quietMedia,t))},true);
+window.A11yKit&&A11yKit.on&&A11yKit.on(quietBtn);
 let ASKED=false;document.addEventListener('click',e=>{ASKED=!!(e.target.closest&&e.target.closest('#p-s,[data-si],[data-sw],[data-sy],.optsay,[data-a="sayi"],[data-qwf]'));if(ASKED){askedAt=Date.now();setTimeout(()=>ASKED=false,0)}},true);
 function sfx(k){
  const g=S.g;if(QUIET()||(g&&g.sound===false))return;
@@ -3819,7 +3827,7 @@ function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.crea
 /* pictures are not read. An old iPad does not know this kind of search, and there nothing is taken out */
 let NOSAY=/\uFE0F/g;try{NOSAY=new RegExp('[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u200D\\u20E3]','gu')}catch(e){}
 function say(t,force,raw){
- t=String(t||'').replace(/_{2,}/g,' ... ').replace(NOSAY,' ').replace(/([?!])\s*\.(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();if(!t||MUTE||!/[0-9A-Za-z\u00c0-\u06ff]/.test(t))return;
+ t=String(t||'').replace(/_{2,}/g,' ... ').replace(NOSAY,' ').replace(/([?!])\s*\.(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();if(!t||!/[0-9A-Za-z\u00c0-\u06ff]/.test(t))return;if(MUTE){if(ASKED&&MBASE!==null)toast('הקול כבוי. לחיצה על הרמקול למעלה תחזיר אותו');return}
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
  if(A11Y.voice===false&&!ASKED)return;
@@ -3877,7 +3885,7 @@ async function cloudFree(src){
  for(const id of Private.ids(src+(v&&v.vid||'')))if(!all.includes(id))await Private.del(id);
 }
 function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
-function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
+function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1&enablejsapi=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
 /* pressing twice on a stored file shows it large, over the window; closing goes back to the same place */
 let twiceId='',twiceAt=0;const pressedTwice=id=>{const now=Date.now(),yes=twiceId===id&&now-twiceAt<450;twiceId=yes?'':id;twiceAt=now;return yes};
 function bigView(id,edit){
@@ -3889,7 +3897,7 @@ function bigView(id,edit){
 }
 function openVid(src){
  const v=videoOf(src);if(!v)return;try{hush()}catch(e){}
- const d=document.createElement('div');d.id='vplayer';d.innerHTML=`<div class="vpbox">${v.yt?`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`:`<video src="${esc(v.vid)}" controls autoplay playsinline></video>`}</div><button class="vpx" aria-label="סגירה">✕</button>`;
+ const d=document.createElement('div');d.id='vplayer';d.innerHTML=`<div class="vpbox">${v.yt?`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`:`<video src="${esc(v.vid)}" controls autoplay playsinline></video>`}</div><button class="vpx" aria-label="סגירה">✕</button>`;
  const close=()=>{d.remove();document.removeEventListener('keydown',k,true)},k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.vpx'))close()});document.addEventListener('keydown',k,true);document.body.append(d);
 }
@@ -7730,10 +7738,10 @@ function launchGame(g,from){
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false,leave:null});
  const pl=$('#play');pl.lang=LANGS[g._contentLang||'he'].v;
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${HPILL()}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${HPILL()}<button class="pb" id="p-m"></button><button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
- <div id="stage"></div>`;
+ <div id="stage"></div>`;quietBtn();
  if(pl.hidden)playOpener=document.activeElement;
  pl.hidden=false;document.body.style.overflow='hidden';playBehind(true);
  try{if(from!=='hash'&&from!=='kiosk')location.replace('#play-'+g.id)}catch(e){}
@@ -7859,6 +7867,7 @@ function exitPlay(){
  S.leave=null;
  const ask=SAVEASK;SAVEASK=null;if(ask)setTimeout(()=>askSave(ask),350);
  gameLanguageRequest++;
+ if(MBASE!==null&&!KIOSK){MUTE=MBASE;MBASE=null}
  musicResume=false;stopMusic();
  hush();clearInterval(S.timer);clearWait();document.body.classList.remove('wplay');if(S.ro){S.ro.disconnect();S.ro=null}
  if(EMBED)return embedTell('exit');
@@ -7894,6 +7903,7 @@ $('#play').addEventListener('click',e=>{
  if(b.id==='p-x'){if(!S.g.lockExit)exitPlay();else if(!b.dataset.done)bubble('החזיקו לחוץ כדי לצאת');return}
  if(b.id==='p-r'){hush();$('.win')&&$('.win').remove();return begin(S.level,S.student,S.team)}
  if(b.id==='p-f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('מסך מלא לא זמין כאן'))}catch(er){toast('מסך מלא לא זמין כאן')}return}
+ if(b.id==='p-m')return setQuiet(!allQuiet());
  if(b.id==='p-s')return say(S.g.instr,true);
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
  if(b.dataset.other!=null){$('.win')&&$('.win').remove();return startScreen()}
@@ -14739,10 +14749,10 @@ html body:has(#editor:not([hidden]) .box>.btn.g[data-a="play"]) .edtop .btn.g[da
 html body :is(h1,h2,h3,.h3txt p,.slead,.sp-h small){text-wrap:balance}
 
 /* button weight: in a game, exit and restart keep the full button; helper actions (language, words, accessibility, full screen) are plain icons */
-html body #play .ph :is(#p-l,#p-f),html body #play .ph .hpill,html body #play .ph .hpill button{background:none;border-color:transparent;box-shadow:none}
+html body #play .ph :is(#p-l,#p-m,#p-f),html body #play .ph .hpill,html body #play .ph .hpill button{background:none;border-color:transparent;box-shadow:none}
 html body #play .ph .hpill button{color:var(--pink)}
-html body #play .ph :is(#p-l,#p-f):active{transform:none;opacity:.6}
-html body #play .ph :is(#p-l,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
+html body #play .ph :is(#p-l,#p-m,#p-f):active{transform:none;opacity:.6}
+html body #play .ph :is(#p-l,#p-m,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
 
 /* no paragraph ends with one word alone on its last line */
