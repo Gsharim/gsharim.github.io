@@ -1249,7 +1249,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -4910,6 +4910,15 @@ function dayCopyTo(ws, i, s, days){
   });
   dayNorm(); save(); draw(); toast('סדר היום הועתק ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל יום בנפרד.');
 }
+/* everything a day has, copied to other days in place of what they had. A button that leads to a slide of the day leads to the same slide of the new day */
+function dayCopyAll(ws, i, days){
+  const c = D.slides[cur], L = daySeq(ws, i);
+  days.forEach(n => { const old = daySeq(ws, n), to = {}; D.slides = D.slides.filter(z => !old.includes(z)); delete ws.dayGo[n];
+    const made = L.map(s => { const x = freshIds(JSON.parse(JSON.stringify(s))); delete x._dayOf; delete x._dayN; to[s.id] = x.id;
+      if (x.title) x.title = String(x.title).split('יום ' + DAYN[i]).join('יום ' + DAYN[n]); D.slides.splice(dayRun(s)[1] + 1, 0, x); dayJoin(x, ws, n); return x; });
+    made.forEach(x => (x.els || []).forEach(e => { if (to[e.go]) e.go = to[e.go]; })); });
+  cur = Math.max(0, D.slides.indexOf(c)); dayNorm(); save(); draw();
+}
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
@@ -6041,7 +6050,7 @@ function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = 
 const CLIPK = 'gesher-slides-clip';
 function clipSet(kind, data){ const c = { kind, data:JSON.parse(JSON.stringify(data)) }; try{ localStorage.setItem(CLIPK, JSON.stringify(c)); }catch(e){} clipSet.mem = c; }
 function clipGet(){ try{ const c = JSON.parse(localStorage.getItem(CLIPK) || 'null'); if (c) return c; }catch(e){} return clipSet.mem || null; }
-function freshIds(sl){ sl.id = uid(); (sl.els || []).forEach(e => e.id = uid()); return sl; }
+function freshIds(sl){ sl.id = uid(); const m = {}; (sl.els || []).forEach(e => { m[e.id] = uid(); e.id = m[e.id]; }); (sl.els || []).forEach(e => { if (m[e.target]) e.target = m[e.target]; }); return sl; }
 function copySlide(i){ clipSet('slide', D.slides[i]); toast('השקופית הועתקה. Ctrl+V מדביק אותה'); }
 function copyEl(el){ clipSet('el', el); toast('הועתק. מדביקים בשלוש הנקודות שעל השקופית, או עם Ctrl+V'); }
 function pasteClip(){
@@ -9310,7 +9319,7 @@ h1,h2,h3,p{text-wrap:pretty}
 const P=(n,e)=>({n,r:'kid',e});
 const KIDS=[P('נועה','👧🏻'),P('אורי','👦🏽'),P('מאיה','👧🏾'),P('דניאל','👦🏼'),P('תמר','👧🏼'),P('יונתן','👦🏻')];
 /* five of the site's own ready decks, whole */
-TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
+TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
 const kidsOf=S=>{S.forEach(x=>{if(x.type==='kidsin'){x.people=KIDS;x.title='מי הגיע היום?'}});return S};
 const DECKS=TPL.map(t=>{let S=t.mk();if(t.n==='מפגש בוקר')S=S.filter(x=>!['music','staffin'].includes(x.type));return{id:t.n,name:t.n,slides:kidsOf(S),theme:t.th,style:t.style||{}}});
 const TH={title:'sky',word:'mint',sentence:'park',three:'farm',compare:'spring',album:'sand',steps:'home',flow:'kitchen',learned:'class',question:'farm',truefalse:'mint',judge:'city',story:'park',reveal:'forest',sort:'kitchen',wheel:'party',dice:'sun',stars:'night',done:'party',feel:'sky',nownext:'class',timer:'calm',quiet:'night',change:'sand',remind:'city',rules:'class',guest:'spring',staffin:'park',class:'class',sgame:'sky',music:'party',kidsin:'class',month:'calm',season:'park',day:'sky',weather:'sun',outside:'sky'};
@@ -9390,7 +9399,7 @@ const OPS={
  zoom(z){edZoom(z)}};
 /* changes of the row of slides, for presentations with a schedule for every day */
 const EOPS={norm(){dayNorm()},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
- add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},to(w,i,id,l){dayCopyTo(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
+ add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},to(w,i,id,l){dayCopyTo(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},week(w,i,l){dayCopyAll(WSOF(w),i,l)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
  move(f,t){moveThumb(f,t)},settle(id){daySettle([WSOF(id)]);cur=slideById(id)},off(w){const ws=WSOF(w);D.slides.forEach(z=>{if(z._dayOf===w){delete z._dayOf;delete z._dayN}});delete ws.dayGo}};
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
  if(!ed){run++;hand.classList.remove('on','dn');hushSay();mine=false;stage.replaceChildren();stage._holder=null;shown=-1;stage.style.display='none'}ed=true;present=false;
