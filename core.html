@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/road.js"></script><script src="m/lang.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2805,7 +2805,7 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 /* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
-const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
 const safeSrc=s=>{const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?s:''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
@@ -3082,7 +3082,7 @@ const NEWT=[
  {id:'b-shop-bakery',type:'shop',title:'קונים במאפייה',place:'bakery',listN:2,items:SHT('🍞 לחם 4|🥐 קרואסון 3|🥨 בייגלה 2|🍪 עוגייה 1|🎂 עוגה 9|🍩 סופגנייה 3')},
  {id:'b-shop-toys',type:'shop',title:'קונים מתנה לחבר',place:'toys',listN:2,items:SHT('⚽ כדור 5|🧸 דובי 7|🚗 מכונית 6|🎈 בלון 1|🎨 צבעים 4|🎸 גיטרה 9|🚂 רכבת 8|🎲 קובייה 2')}
 ];
-if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));
+if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));if(window.SAFE)NEWT.push(...SAFE.G);
 BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
 const TOPICS=[
  {id:'sense',n:'נוגעים ורואים',e:'👆',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
@@ -3096,7 +3096,7 @@ const TOPICS=[
  {id:'nature',n:'בעלי חיים וטבע',e:'🐾',c:'#58cc02',rec:['shadow','sort','memory','listen','puzzle','balloon'],t:['b-habitat','b-sounds','b-shadow','b-animem','b-puzzle','b-balloon']},
  {id:'food',n:'אוכל ובריאות',e:'🍎',c:'#ff4b4b',rec:['plate','meal','sort','find','odd','quiz'],t:['b-plate','b-plate2','b-plate3','b-meal','b-meal2','b-ndrink','b-nmatch','b-nquiz','b-ntf','b-nodd','b-nballoon','b-nmem','b-nfind','b-nord','b-ncount','b-nlisten','b-sort','b-mem','b-find','b-veg','b-listen','b-body','b-odd']},
  ...(window.ROAD?[{id:'road',n:'זהירות בדרכים',e:'🚸',c:'#2f97dd',rec:['tf','order','whatif','spot','sort','quiz'],t:[...ROAD.G.map(x=>x.id),'b-tf','b-trans']}]:[]),
- {id:'safety',n:'בטיחות',e:'🚦',c:'#f4511e',rec:['whatif','spot','tf','quiz','sort','order'],t:['b-wi-safe','b-spot-kitchen','b-tf','b-safe','b-emerg','b-trans','b-transpz']},
+ {id:'safety',n:'בטיחות בבית ובחוץ',e:'🛟',c:'#f4511e',rec:['tf','whatif','spot','order','quiz','sort'],t:[...(window.SAFE?SAFE.G.map(x=>x.id):[]),'b-wi-safe','b-spot-kitchen','b-tf','b-safe','b-emerg','b-trans','b-transpz']},
  {id:'colors',n:'צבעים וצורות',e:'🎨',c:'#ab47bc',rec:['draw','memory','pattern','find','sort','balloon'],t:['b-draw','b-drawgrid','b-colors','b-shapes','b-balloon2','b-pattern']},
  {id:'move',n:'תנועה והפסקות',e:'🤸',c:'#ff6f3c',rec:['wheel','snakes'],t:['b-draw','b-move','b-animoves','b-wheel','b-race','b-snakes']},
  {id:'focus',n:'זיכרון וקשב',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
@@ -3543,12 +3543,22 @@ document.addEventListener('click',e=>{
 });
 /* ---------- small ui ---------- */
 /* ---------- access: approval by the site admin ---------- */
-const ADMIN_EMAIL='itayleor1408@gmail.com';
-const ADMIN_EMAILS=new Set([ADMIN_EMAIL,'batelronaramon@gmail.com']);
+/* who is an admin: only the server knows (the security rules). members/_admins opens for admins alone, so whoever can read it is one.
+   It also holds the ids of the admins, for the marks in the users list. No address is written in this public code.
+   mk_adm / mk_admu remember the last answer on this device, for the menus only: every action is checked on the server again */
+let ADMU='',ADMS=new Set();
+const ADMDOC='_admins';
+function admKeep(uid){ADMU=uid||'';try{ADMU?(localStorage.setItem('mk_adm','1'),localStorage.setItem('mk_admu',ADMU)):(localStorage.removeItem('mk_adm'),localStorage.removeItem('mk_admu'))}catch(e){}}
+function admRecall(u){let was='';try{was=localStorage.getItem('mk_admu')||''}catch(e){}ADMS=new Set();admKeep(u&&was===u.uid?was:'')}
+async function adminCheck(F,u){const d=F.db.doc('members/'+ADMDOC);
+ try{const r=await race(d.getFresh());if(AUTH?.uid!==u.uid)return false;const ids=r.exists&&r.data().uids||{};admKeep(u.uid);ADMS=new Set([...Object.keys(ids),u.uid]);
+  if(!ids[u.uid])d.merge({status:'approved',name:'',email:'',uids:{[u.uid]:true}}).catch(()=>{})}
+ catch(e){if(AUTH?.uid===u.uid&&String(e?.code||e?.message||e).includes('permission-denied')){admKeep('');ADMS=new Set()}} /* no answer from the server: what was known stays */
+ return isAdmin()}
 const EMAILJS={pk:'KNbe0MnyJapu7akXI',svc:'service_6okjoih',tpl:'template_barzqac',replyTpl:''}; /* replyTpl: EmailJS template whose To field is {{to_email}} */ /* filled after the EmailJS account is set up */
 let MEMBER=null;
-function isAdminU(u){return !!(u&&u.email&&ADMIN_EMAILS.has(u.email.trim().toLowerCase())&&u.emailVerified!==false)}
-function isAdmin(){return isAdminU(AUTH)}
+function isAdminU(u){return !!(u&&u.uid&&(u.uid===ADMU||ADMS.has(u.uid)))}
+function isAdmin(){return !!(AUTH&&ADMU&&AUTH.uid===ADMU)}
 function canCreate(){if(!window.FBX)return true;return isAdmin()||MEMBER==='approved'}
 /* the agreement to the terms comes before anything is written. A game that opens inside a slide or for a pupil is never stopped by it */
 function legalFirst(F,u){return !window.SiteLegal||EMBED||KIOSK||/^#play-/.test(location.hash)?Promise.resolve(true):SiteLegal.check(F,u,logout)}
@@ -3556,9 +3566,9 @@ function legalFirst(F,u){return !window.SiteLegal||EMBED||KIOSK||/^#play-/.test(
 const waitFor=n=>Math.min(900000,30000*2**n)*(.7+Math.random()*.6);
 let memberN=0,memberW=0;function memberAgain(F,u){clearTimeout(memberW);memberW=setTimeout(()=>{if(AUTH?.uid===u.uid)memberCheck(F,u).then(ok=>{if(ok&&!syncW&&SYNC!=='ok'&&SYNC!=='busy'&&localCacheReady)syncAll(F.db)}).catch(()=>{})},waitFor(memberN++))}
 async function memberCheck(F,u){
- const adm=isAdminU(u),p='members/'+u.uid,now=Date.now();let m=null,read=false;
- if(location.hash==='#admin'&&adm)setTimeout(()=>navigateSite('admin',{history:false}),200);
+ const chk=adminCheck(F,u),p='members/'+u.uid,now=Date.now();let m=null,read=false;
  try{const r=await race(F.db.doc(p).getFresh());m=r.exists?r.data():null;read=true}catch(e){try{const r=await race(F.db.doc(p).get());m=r.exists?r.data():null;read=true}catch(e2){}}
+ const adm=await chk;if(AUTH?.uid===u.uid&&adm&&location.hash==='#admin')setTimeout(()=>navigateSite('admin',{history:false}),200);
  if(AUTH?.uid!==u.uid)return false;if(!read){/* the server did not answer. Whoever was already approved on this device goes on working here, and the account is tried again by itself */
   let was=false;try{was=localStorage.getItem('mk_ok')===u.uid}catch(e){}if(was&&!adm){MEMBER='approved';refreshGate();renderAcct();memberAgain(F,u);return true}
   MEMBER=adm?'approved':'checking';refreshGate();renderAcct();if(!adm)memberAgain(F,u);toast('בדיקת הרשאות החשבון לא הושלמה. נסו לרענן כשהחיבור יחזור.');return adm}
@@ -3599,13 +3609,13 @@ function needAccess(){
  modal(`<div class="gate"><span class="gi">⏳</span><h3>הבקשה שלך נשלחה</h3><p>מנהל האתר יאשר את החשבון בקרוב. אחרי האישור אפשר יהיה ליצור, לשמור ולשתף משחקים.<br>בינתיים אפשר לשחק בכל התבניות.</p><button class="btn g" data-close>מעולה</button></div>`)}
 /* admin page */
 let ADM={m:[],f:[],q:'',busy:false};
-async function admCount(){const F=window.FBX;if(!F)return;try{const r=await F.db.collection('members').getFresh();ADM.m=r.docs.map(d=>({...d.data(),uid:d.id}));const n=ADM.m.filter(x=>x.status==='pending').length;admBadge(n)}catch(e){}}
+async function admCount(){const F=window.FBX;if(!F)return;try{const r=await F.db.collection('members').getFresh();ADM.m=r.docs.filter(d=>d.id!==ADMDOC).map(d=>({...d.data(),uid:d.id}));const n=ADM.m.filter(x=>x.status==='pending').length;admBadge(n)}catch(e){}}
 /* how many are waiting: on the menu button and on the home page */
 function admBadge(n){document.querySelectorAll('#admbadge,.home-adm-n').forEach(b=>{b.hidden=!n;b.textContent=n})}
 /* one list of the admin page. When the live connection is stuck (common after a phone wakes up) the same list is asked for in a plain request, and then once more */
 async function admLoad(c){const col=window.FBX.db.collection(c);let err;
  for(const go of [()=>col.getFresh(),()=>col.getPlain(),()=>new Promise(r=>setTimeout(r,1500)).then(()=>col.getFresh())]){
-  try{return (await race(go())).docs.map(d=>({...d.data(),id:d.id}))}
+  try{return (await race(go())).docs.filter(d=>d.id!==ADMDOC).map(d=>({...d.data(),id:d.id}))}
   catch(e){err=String(e?.code||e?.message||e);if(err.includes('permission-denied')||navigator.onLine===false)break}}
  throw err}
 async function renderAdmin(){const el=$('#adm'),F=window.FBX;if(!el||!F||!isAdmin())return;
@@ -3623,7 +3633,7 @@ function admErr(what,code){const no=code.includes('permission-denied'),off=navig
 function admDate(t){if(!t)return '—';const d=new Date(t),days=Math.floor((Date.now()-t)/864e5);return days<1?'היום':days<2?'אתמול':days<30?'לפני '+days+' ימים':d.toLocaleDateString('he-IL')}
 function drawAdmin(){const el=$('#adm');if(!el)return;
  const st={pending:'ממתין',approved:'מאושר',blocked:'חסום'};const q=ADM.q.trim().toLowerCase();
- const boss=x=>+isAdminU({...x,emailVerified:true});
+ const boss=x=>+isAdminU(x);
  const pend=ADM.m.filter(x=>x.status==='pending').sort((a,b)=>(b.created||0)-(a.created||0));
  const rest=ADM.m.filter(x=>x.status!=='pending'&&(!q||(x.name+' '+x.email).toLowerCase().includes(q)))
   .sort((a,b)=>boss(b)-boss(a)||(b.lastSeen||0)-(a.lastSeen||0)); /* admins are always at the top of the list */
@@ -3634,7 +3644,7 @@ function drawAdmin(){const el=$('#adm');if(!el)return;
  ${hm?` ${pend.length?`<section class="admsec"><h3>בקשות הצטרפות</h3><div class="admpend">${pend.map(x=>`<div class="apc">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}</b><span>${esc(x.email)}</span><small>ביקש ${admDate(x.created)}</small></div><div class="apb"><button class="btn g sm" data-aok="${x.uid}">אישור</button><button class="btn w sm" data-ano="${x.uid}">דחייה</button></div></div>`).join('')}</div></section>`:''}
  ${(()=>{const used=ADM.m.filter(x=>x.bytes>0).sort((a,b)=>b.bytes-a.bytes),total=used.reduce((n,x)=>n+x.bytes,0),unknown=ADM.m.filter(x=>x.status==='approved'&&typeof x.bytes!=='number').length,pct=total/QUOTA*100,ptx=!total?'0%':pct<1?'פחות מ־1%':Math.round(pct)+'%',warn=pct>=80?'is-high':pct>=50?'is-mid':'',left=QUOTA-total;return `<section class="admsec"><h3>אחסון</h3><div class="astot ${warn}"><div class="astop"><span><b>${fmtB(total)}</b> מתוך ${QUOTA/1073741824}GB</span><span>${ptx} בשימוש</span></div><div class="asbar" role="img" aria-label="${ptx} מהאחסון המשותף בשימוש"><i style="width:${total?Math.min(100,Math.max(1,pct)):0}%"></i></div><p>${left>0?'המקום משותף לכל המשתמשים באתר.':'עברתם את 5GB המשותפים לכל המשתמשים באתר.'}</p></div>${used.length?`<h4 class="ashd">כמה כל אחד תופס</h4><div class="admstor">${used.slice(0,12).map(x=>`<div class="asr"><div class="apt"><b>${esc(x.name||x.email)}</b><span>${esc(x.email)}</span></div><span class="asz">${fmtB(x.bytes)}</span></div>`).join('')}</div>`:'<p class="admempty">עוד אין נתוני אחסון. הנתונים מתעדכנים כשמשתמשים נכנסים לאתר.</p>'}${unknown&&used.length?`<p class="hint">${unknown} משתמשים עוד לא נמדדו ולא נכללים בסכום. הם יופיעו בכניסה הבאה שלהם.</p>`:''}</section>`})()}
  <section class="admsec"><div class="admsh"><h3>משתמשים</h3><input class="search" id="admq" type="search" placeholder="חיפוש לפי שם או אימייל" value="${esc(ADM.q)}"></div>
- ${rest.length?`<div class="admlist">${rest.map(x=>`<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}${isAdminU({...x,emailVerified:true})?' <i class="ame">'+(x.email.toLowerCase()===AUTH?.email?.toLowerCase()?'אני':'ניהול')+'</i>':''}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status]||x.status}</span><span class="asz sm" title="אחסון">${typeof x.bytes==='number'?fmtB(x.bytes):'—'}</span><span class="aseen" title="פעילות אחרונה">${admDate(x.lastSeen)}</span>${isAdminU({...x,emailVerified:true})?'<span class="amenu-sp"></span>':`<div class="aact">${x.status==='blocked'?`<button class="flink" data-aok="${x.uid}">החזרת גישה</button>`:`<button class="flink" data-ablk="${x.uid}">חסימה</button>`}<button class="flink red" data-adel="${x.uid}">הסרה</button></div>`}</div>`).join('')}</div>`:`<p class="admempty">${q?'לא נמצאו משתמשים':'עוד אין משתמשים מאושרים'}</p>`}</section>`:''}
+ ${rest.length?`<div class="admlist">${rest.map(x=>`<div class="aur">${av(x)}<div class="apt"><b>${esc(x.name||'ללא שם')}${isAdminU(x)?' <i class="ame">'+(x.uid===AUTH?.uid?'אני':'ניהול')+'</i>':''}</b><span>${esc(x.email)}</span></div><span class="ast s-${x.status}">${st[x.status]||x.status}</span><span class="asz sm" title="אחסון">${typeof x.bytes==='number'?fmtB(x.bytes):'—'}</span><span class="aseen" title="פעילות אחרונה">${admDate(x.lastSeen)}</span>${isAdminU(x)?'<span class="amenu-sp"></span>':`<div class="aact">${x.status==='blocked'?`<button class="flink" data-aok="${x.uid}">החזרת גישה</button>`:`<button class="flink" data-ablk="${x.uid}">חסימה</button>`}<button class="flink red" data-adel="${x.uid}">הסרה</button></div>`}</div>`).join('')}</div>`:`<p class="admempty">${q?'לא נמצאו משתמשים':'עוד אין משתמשים מאושרים'}</p>`}</section>`:''}
  ${hf?`<section class="admsec"><h3>באגים ובקשות</h3>${(()=>{const FT={bug:'🐞 באג',idea:'💡 בקשה',other:'💬 אחר'},open=ADM.f.filter(f=>f.status!=='done'),done=ADM.f.filter(f=>f.status==='done');const row=f=>`<div class="afb ${f.status==='done'?'afb-done':''}"><span class="aft t-${f.type}">${FT[f.type]||'💬'}</span><p class="selectable">${esc(f.text||'')}</p><small>${esc(f.name||'')} · ${esc(f.email||'')} · ${admDate(f.date)}</small><div class="afb-act">${f.status==='done'?'<span class="afb-ok">✓ נסגר</span>':`<button class="btn g sm" data-afok="${f.id}">✓ סגירת הבקשה</button>`}<button class="flink red" data-afd="${f.id}">מחיקה</button></div>${f.status==='done'&&f.reply?`<div class="afb-reply"><b>הפתק שנשלח${f.doneAt?' · '+admDate(f.doneAt):''}</b><p>${esc(f.reply)}</p></div>`:''}</div>`;return (open.length?`<div class="admfb">${open.map(row).join('')}</div>`:'<p class="admempty">אין דיווחים פתוחים</p>')+(done.length?`<details class="afb-closed"><summary>בקשות סגורות (${done.length})</summary><div class="admfb">${done.map(row).join('')}</div></details>`:'')})()}</section>`:''}`}
 async function admSet(uid,status){const F=window.FBX;try{await F.db.doc('members/'+uid).merge({status,decided:Date.now()});const x=ADM.m.find(m=>m.uid===uid);if(x)x.status=status;drawAdmin();toast({approved:'אושר ✓',blocked:'נחסם',pending:'עודכן'}[status]||'עודכן')}catch(e){toast('הפעולה לא הצליחה')}}
 document.addEventListener('click',e=>{if(!e.target.closest('#adm'))return;
@@ -11584,7 +11594,7 @@ function pvMsg(e){
 let accountBooted=false,localCacheReady=false,pendingAccountSync=null;
 function startAccount(){if(accountBooted)return;accountBooted=true;
  const boot=()=>{const F=window.FBX;if(!F){ACST='local';return renderAcct()}setTimeout(()=>{if(ACST==='checking'&&!AUTH){ACST='local';renderAcct()}},8000);F.onUser(u=>{
-  try{isAdminU(u)?localStorage.setItem('mk_adm','1'):localStorage.removeItem('mk_adm')}catch(e){} /* site-menu.js reads it in the presentations and the timer */
+  admRecall(u); /* site-menu.js reads it in the presentations and the timer */
   if(LEAVING)return;let out=null;try{out=sessionStorage.getItem('mk_out');sessionStorage.removeItem('mk_out')}catch(e){}if(out&&u){AUTH=u;welcomeShown=true;setTimeout(logout,600)}let go=null;try{go=sessionStorage.getItem('mk_go');sessionStorage.removeItem('mk_go')}catch(e){}if(go){welcomeShown=true;setTimeout(()=>{if(go==='login'){if(!AUTH)loginModal();return}setTabK=go==='help'?'fb':'stu';stuEdit=null;settingsModal()},600)}if(!u&&window.Private&&!KIOSK){const hush0=()=>{if(!AUTH&&META.owner)personalQ=personalQ.then(()=>personalClose()).then(()=>{if(view==='home')renderHome();if(view==='aac')renderBoard()}).catch(()=>{})};if(localCacheReady)hush0();else setTimeout(hush0,3000)}
   if(u){const fresh=!AUTH&&ACST!=='checking';AUTH=u;DB=F.db;PRIV='data/users/'+u.uid;MEMBER=isAdminU(u)?'approved':'checking';ME={name:u.displayName||u.email||'',photo:u.photoURL||''};ACST='signed';loginAuthResolve?.(u);renderAcct();refreshGate();if(view==='portal')renderPortal();legalFirst(F,u).then(yes=>yes&&memberCheck(F,u)).then(ok=>{if(ok&&AUTH?.uid===u.uid){if(localCacheReady)syncAll(F.db);else pendingAccountSync={F,u};setTimeout(usageSync,4000)}}).catch(()=>{if(AUTH?.uid===u.uid){renderAcct();toast('לא הצלחנו לבדוק את הרשאות החשבון. נסו לרענן.')}});if(fresh||LOGGING)setTimeout(()=>toast(`שלום ${firstName()}! 👋 המשחקים והלוח הכללי נשמרים בחשבון`),400)}
   else{AUTH=null;PRIV=null;DB=F.db;ACST='local';MEMBER=null;refreshGate();renderAcct();if(view==='home')renderHome();if(view==='portal')renderPortal()}
@@ -11797,7 +11807,7 @@ if(SHELL){
   send:p=>SiteLegal.send(p),
   /* ----- the managers' page ----- */
   async admin(){const [m,f]=await Promise.allSettled([admLoad('members'),admLoad('feedback')]);ADM.em=m.reason||'';ADM.ef=f.reason||'';if(m.value)ADM.m=m.value.map(x=>({...x,uid:x.id}));if(f.value)ADM.f=f.value.sort((a,b)=>(b.date||0)-(a.date||0));return this.adminNow()},
-  adminNow:()=>({m:ADM.m.map(x=>({...x,boss:isAdminU({...x,emailVerified:true}),me:!!AUTH&&x.uid===AUTH.uid})),f:ADM.f.map(x=>({...x})),em:String(ADM.em||''),ef:String(ADM.ef||''),quota:QUOTA}),
+  adminNow:()=>({m:ADM.m.map(x=>({...x,boss:isAdminU(x),me:!!AUTH&&x.uid===AUTH.uid})),f:ADM.f.map(x=>({...x})),em:String(ADM.em||''),ef:String(ADM.ef||''),quota:QUOTA}),
   async setMember(id,status){const x=ADM.m.find(m=>m.uid===id),was=x&&x.status;await window.FBX.db.doc('members/'+id).merge({status,decided:Date.now()});if(x)x.status=status;return was},
   async dropMember(id){await window.FBX.db.doc('members/'+id).delete();ADM.m=ADM.m.filter(m=>m.uid!==id)},
   async closeNote(id,reply){const f=ADM.f.find(x=>x.id===id),u={status:'done',doneAt:Date.now(),reply:reply||''};await window.FBX.db.doc('feedback/'+id).merge(u);if(f)Object.assign(f,u)},
@@ -13648,7 +13658,7 @@ html body #play #stage .sj{flex:1 1 0;min-height:0;width:100%;height:100%;displa
 .sjp>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;display:grid;place-items:center}
 .sjp>.on{opacity:1}.sjp .sjem{font-size:min(38vh,200px)}.sjp .sjvd .fc,.sjp .sjvd img{width:100%;height:100%;object-fit:cover;max-width:none;max-height:none}
 html body #play #stage .sjb{flex:none;width:100%;max-width:1100px;min-height:176px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;background:#fff;color:#2b2140;border-radius:24px;padding:12px 20px 16px;border:4px solid #fff;box-shadow:0 6px 0 rgba(30,60,90,.12)}
-.sjt{margin:0;font-size:calc(27px*var(--fs));font-weight:800;line-height:1.25;text-align:center;text-wrap:balance}
+.sjx span{text-wrap:balance}.sjt{margin:0;font-size:calc(27px*var(--fs));font-weight:800;line-height:1.25;text-align:center;text-wrap:balance}
 .sjas{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(760px,100%)}
 html body #play #stage .sja{--k:#46a302;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;min-height:80px;padding:8px 14px;border-radius:22px;background:#fff;color:#2b2140;border:4px solid var(--k);border-bottom-width:8px;font-weight:800;font-size:calc(25px*var(--fs));line-height:1.15}
 html body #play #stage .sja0{--k:#ff7a59}html body #play #stage .sjnt .sja1{--k:#2f97dd}html body #play #stage .sjnt .sja0{--k:#9b6bec}.sja i{font-style:normal;font-size:1.5em;line-height:1;flex:none}.sja svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
