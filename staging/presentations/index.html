@@ -1331,7 +1331,7 @@ function ic(n, s){
 /* ============================= themes & types ============================= */
 const THEMES = {
   sky:{n:'שמיים', bg:'linear-gradient(#cfeeff,#eaf8ff 58%,#d9f3c0 58%,#cdeeb0)', ink:'#22323c', acc:'#1c89c4', d:'rgba(255,255,255,.55)'},
-  sand:{n:'חוף',  bg:'linear-gradient(#ffeccd,#fff6e6 58%,#ffe6c2 58%,#ffdca8)', ink:'#3d2e18', acc:'#d98324', d:'rgba(255,255,255,.55)'},
+  sand:{n:'חוף',  bg:'linear-gradient(#a9dcff,#e4f6ff 58%,#ffe6c2 58%,#ffdca8)', ink:'#3d2e18', acc:'#d98324', d:'rgba(255,255,255,.55)'},
   calm:{n:'רגוע', bg:'linear-gradient(#eef2f6,#f7fafc)', ink:'#22323c', acc:'#5d7180', d:'rgba(255,255,255,.75)'},
   night:{n:'ערב', bg:'linear-gradient(#2b3b57,#44557a)', ink:'#ffffff', acc:'#9fc2ff', d:'rgba(255,255,255,.09)'},
   mint:{n:'נענע', bg:'linear-gradient(#dff5ec,#f1fbf7 60%,#d8f0e6 60%,#c9e9db)', ink:'#1d3b33', acc:'#2f8f74', d:'rgba(255,255,255,.6)'},
@@ -6672,8 +6672,8 @@ const flower = (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')"><path
 const SCENES = {
   sky:   { bg:'linear-gradient(#a9dcff,#dff3ff 62%,#f2fbff)', art:() => sunG(110, 92, 46, '#ffcf3a', 1) + cloud(330, 96, 1) + cloud(760, 70, .8, .9) + cloud(560, 170, .55, .8) +
            hill(452, 26, 2.2, .6, '#c6ec9f') + hill(488, 18, 3, 2.2, '#9fd873') + flower(90, 500, '#ff8aa8') + flower(150, 512, '#ffffff') + flower(860, 506, '#ffb03a') + flower(900, 496, '#ff8aa8') },
-  sand:  { bg:'linear-gradient(#ffd9a8,#ffeed4 60%,#fff6e6)', art:() => sunG(830, 110, 52, '#ffb53a', 1) + cloud(260, 90, .7, .85) +
-           hill(410, 8, 6, 0, '#7ccbea', ' class="wv"') + hill(424, 7, 7, 1, '#a6dcf2', ' class="wv b"') + hill(470, 20, 1.6, 2.4, '#ffd28a') + hill(500, 12, 2.6, .3, '#ffc56e') +
+  sand:  { bg:'linear-gradient(#8fd4fb,#cdeeff 60%,#eefaff)', art:() => sunG(830, 104, 52, '#ffcf3a', 1) + cloud(230, 92, .85) + cloud(560, 62, .6, .85) +
+           hill(404, 8, 6, 0, '#3fb0e3', ' class="wv"') + hill(422, 7, 7, 1, '#7fd0f0', ' class="wv b"') + hill(470, 20, 1.6, 2.4, '#ffd28a') + hill(500, 12, 2.6, .3, '#ffc56e') +
            '<g transform="translate(120 500) rotate(-14)"><path d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7Z" fill="#ff8a5c"/></g>' + '<path transform="translate(860 508)" d="M-16 6 Q0 -22 16 6Z" fill="#fff3e0" stroke="#f3b885" stroke-width="3"/>' },
   mint:  { bg:'linear-gradient(#cdf0e2,#eafaf3 65%,#f6fdfa)', art:() => leaf(-20, 40, 1.4, 20, '#9ed9bf') + leaf(10, 120, 1, 40, '#7fcaa8') + leaf(980, 70, 1.3, 160, '#9ed9bf') + leaf(960, 150, .9, 140, '#7fcaa8') +
            hill(462, 22, 2, 1, '#bfe8d5') + hill(494, 14, 3.2, 2.6, '#98d6b9') + '<circle cx="740" cy="120" r="10" fill="#fff" opacity=".7"/><circle cx="210" cy="190" r="7" fill="#fff" opacity=".6"/>' },
