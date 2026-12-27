@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path'), Module = require('module'), K 
 /* the small drawings inside the files of the scenes are not given out, so they are read from there */
 const inside = f => { const F = path.join(__dirname, f + '.js'), src = fs.readFileSync(F, 'utf8'), names = new Set([...src.matchAll(/(?:^const |, )([A-Za-z][A-Za-z0-9]*) = /gm)].map(m => m[1])), m = new Module(F, null); m.filename = F; m.paths = Module._nodeModulePaths(__dirname); m._compile(src + '\n;module.exports.__x={};' + [...names].map(n => `try{module.exports.__x.${n}=${n}}catch(e){}`).join(''), F); return m.exports.__x; };
 const L = inside('lang'), T = inside('tale'), F = inside('safe'), G = inside('feel'), B = inside('buy'), C = inside('care'), N = inside('num'), H = inside('hue'), R = inside('road');
+const MORE = require('./puppet-more.js'), Z = inside('zoo'), T2 = inside('tale2'), BE = require('./beasts.js');
 const { el, rc, p, ln, mix } = K, S = () => new K.Sc(3, 0), INK = '#2b3340';
 const door = (c = '#c9744a') => rc(-92, -396, 184, 396, 8, mix(c, .5)) + rc(-78, -382, 156, 382, 6, c) + rc(-56, -356, 112, 130, 8, mix(c, -.14)) + rc(-56, -200, 112, 160, 8, mix(c, -.14)) + el(54, -196, 9, 9, '#ffd23f');
 const swing = p('M-130 0L-96-330H96L130 0', 'none', 'stroke="#e8504a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"') + ln('M-36-326V-72M36-326V-72', '#8a97a5', 5) + rc(-52, -78, 104, 15, 7, '#3f6fd1');
@@ -97,16 +98,31 @@ const PLACES = {
   stage: ['במה', rc(0, 0, 1200, 750, 0, '#5a3a8e') + p('M250 0H950L1080 610H120Z', '#fff', 'opacity=".13"') + rc(0, 590, 1200, 160, 0, '#c98d5a') + rc(0, 590, 1200, 16, 0, '#a8683f') + [0, 1, 2].map(i => rc(i * 74, 0, 74, 610 - i * 40, 0, i % 2 ? '#d63f4e' : '#e8505e') + rc(1126 - i * 74, 0, 74, 610 - i * 40, 0, i % 2 ? '#d63f4e' : '#e8505e')).join('') + rc(0, 0, 1200, 66, 0, '#b8303f')],
   c1: ['צהוב', sky('#fff3cf', '#ffe39a')], c2: ['תכלת', sky('#dff1ff', '#bfe0f7')], c3: ['ירוק', sky('#e6f6dc', '#c4e6ad')], c4: ['ורוד', sky('#ffe8ef', '#ffcddb')], c5: ['סגול', sky('#eee7ff', '#d6c8fb')], c6: ['לבן', sky('#ffffff', '#eef2f6')]
 };
-const GROUPS = [['home', 'בבית ובכיתה'], ['food', 'אוכל'], ['play', 'משחקים'], ['mine', 'דברים שלי'], ['out', 'בחוץ'], ['animal', 'חיות'], ['sign', 'סימנים']];
+const GROUPS = [['home', 'סלון ובית', 'sofa'], ['kit', 'מטבח', 'fridge'], ['sleep', 'חדר שינה', 'bed'], ['bath', 'מקלחת ושירותים', 'bath'], ['cls', 'כיתה וספורט', 'pdesk'], ['park', 'פארק וטבע', 'tree'], ['out', 'עיר ומקומות', 'shopB'], ['ride', 'כלי רכב', 'car'], ['fest', 'חגים ומסיבה', 'gift'], ['food', 'אוכל', 'apple'], ['play', 'משחקים', 'teddy'], ['mine', 'דברים שלי', 'bag'], ['animal', 'חיות', 'dog'], ['sign', 'סימנים', 'heart']];
+/* where a thing moved to, when the groups became smaller */
+const MOVE = { kit: 'fridge stove tower', sleep: 'bed night mirror clock pillow blank', bath: 'bin broom bucket mop toilet bath washm wcD wcS potty tpaper cupB soap towel', cls: 'easel board', park: 'tree bush flower sun cloud rain bench slide swing tramp pudd fire castle', ride: 'car bus bike scoot wagon', fest: 'balloon bunch gift crown candle' };
+for (const g in MOVE) for (const k of MOVE[g].split(' ')) if (THINGS[k]) THINGS[k][2] = g; else console.error('move ' + k);
+for (const k in MORE.M) if (THINGS[k]) { console.error('twice ' + k); process.exit(1); } else THINGS[k] = MORE.M[k];
+for (const k in MORE.BEASTS) { const [n, w, h, c] = MORE.BEASTS[k]; THINGS[k] = [n, 'חיה ' + w, 'animal', h, () => BE[k](S(), { noShadow: 1, still: 1 }), c || '']; }
+/* the main colour of the things that can be painted, as it is in the drawing. Its shades are found by themselves */
+Object.entries({ sofa: '#7c8cf0', bed: '#8fb6ff', arm: '#35b77c', chair: '#4aa7ee', rug: '#ff8fb0', door: '#c9744a', car: '#38a9ea', table: '#c98d5a', shelf: '#c98d5a', balloon: '#ff5a4f', gift: '#9b6bec', bike: '#ff5a4f', scoot: '#38a9ea', stool: '#ff9a5c', shirt: '#ff8a4c', pants: '#3f6fd1', sock: '#ffc12e', coat: '#ff9a3c', boots: '#ffc12e', towel: '#ff8fb0', cup: '#6f7ff0', bag: '#e8504a', pillow: '#7fd3c6', blank: '#7b6bd6', nb: '#35b77c', book: '#e8504a', helm: '#1cb0f6', bucket: '#4aa8f0', pot: '#e8504a', bus: '#2fae66', lunch: '#35b77c', pcase: '#9b6bec', drum: '#e8504a', hbr: '#9b6bec', castleU: '#ff5a4f', night: '#c98d5a', heart: '#ff5a7a' }).forEach(([k, c]) => { THINGS[k][7] = c; });
+Object.assign(PLACES, MORE.P);
+for (const k in MORE.BY.zoo) PLACES[k] = [MORE.BY.zoo[k], () => Z[k](S())];
+for (const k in MORE.BY.tale2) PLACES[k] = [MORE.BY.tale2[k], () => T2[k]()];
+{ const first = 'cls clsE home empty emptyW emptyT kitchen bedR bathR hall front yard school park garden street city'.split(' '), last = 'c1 c2 c3 c4 c5 c6'.split(' '), all = { ...PLACES }; for (const k in PLACES) delete PLACES[k]; for (const k of [...first, ...Object.keys(all).filter(k => !first.includes(k) && !last.includes(k)), ...last]) PLACES[k] = all[k]; }
+/* a soft shadow under what stands on the floor and has none of its own */
+const shade = (k, s, no, w) => no || !(MORE.M[k] || MORE.BEASTS[k]) || s.includes('#1c2b3a') || /^(arch|sandb|bed2|bridge|mount)$/.test(k) ? '' : `<ellipse rx="${Math.round(w * .5)}" ry="${Math.round(Math.min(13, 5 + w * .02))}" fill="#1c2b3a" opacity=".16"/>`;
+/* the shades of the main colour become @k@ (k = how much lighter or darker, in hundredths), and m/puppet.js puts the chosen colour there */
+const paint = (d, c, k0) => { if (!c) return d; const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); let n = 0; const o = d.replace(/#[0-9a-f]{6}\b/gi, h => { const a = rgb(h); let best = null, e = 5; for (let k = -60; k <= 60; k++) { const b = rgb(mix(c, k / 100)), t = Math.max(...b.map((v, i) => Math.abs(v - a[i]))); if (t < e || (t == e && Math.abs(k) < Math.abs(best))) { e = t; best = k; } } if (best == null) return h; n++; return `@${best}@`; }); if (!n) { console.error('no colour in ' + k0); bad++; } return o; };
 const tidy = s => s.replace(/ ?class="[^"]*"/g, '').replace(/<g>(\s*)<\/g>/g, '').replace(/"\s+\/>/g, '"/>').replace(/ style=""/g, '').replace(/(\d\.\d)\d{3,}/g, '$1');
 const draw = d => { if (typeof d != 'function') return d; if (/^\(?z\b/.test(d.toString())) return d(1); for (const t of [() => d(S()), () => d(), () => d(0, 0), () => d(S(), 0, 0), () => d(0)]) try { const r = t(); if (typeof r == 'string' && !/object Object|NaN|undefined/.test(r)) return r; } catch (e) { } return ''; };
 let bad = 0;
 (async () => {
   const b = await require('playwright').chromium.launch(), g = await b.newPage(); await g.setContent('<svg id="s" width="1200" height="750"></svg>');
   const A = { P: {}, T: {}, G: GROUPS };
-  for (const k in PLACES) { const [n, d0] = PLACES[k], d = draw(d0); if (!d || /undefined|NaN/.test(d)) { console.error('place ' + k); bad++; continue; } A.P[k] = [n, tidy(d)]; }
+  for (const k in PLACES) { const [n, d0, pc] = PLACES[k], d = draw(d0); if (!d || /undefined|NaN/.test(d)) { console.error('place ' + k); bad++; continue; } A.P[k] = pc ? [n, paint(tidy(d), pc, k), pc] : [n, tidy(d)]; }
   for (const k in THINGS) {
-    const [n, w, gr, h, d0, c, grip] = THINGS[k], d = draw(d0); if (!d || typeof d != 'string' || /undefined|NaN|\[object/.test(d)) { console.error('thing ' + k + ' ' + String(d).slice(0, 90)); bad++; continue; }
+    const [n, w, gr, h, d0, c, grip, pc] = THINGS[k], d = draw(d0); if (!d || typeof d != 'string' || /undefined|NaN|\[object/.test(d)) { console.error('thing ' + k + ' ' + String(d).slice(0, 90)); bad++; continue; }
     const s = tidy(d), r = await g.evaluate(s => { const e = document.getElementById('s'); e.innerHTML = '<g>' + s + '</g>'; const r = e.firstChild.getBBox(); return [r.x, r.y, r.width, r.height]; }, s);
     /* the browser measures without the thickness of the lines, and with what is cut away: where it matters, what is really seen is measured */
     const seen = await g.evaluate(async ([s, r]) => { const N = 600, S = Math.max(r[2], r[3], 1) * 2, x0 = r[0] + r[2] / 2 - S / 2, y0 = r[1] + r[3] / 2 - S / 2, im = new Image(); await new Promise(o => { im.onload = im.onerror = o; im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="${x0} ${y0} ${S} ${S}">${s}</svg>`); }); const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, N, N).data; let a = N, z = -1, u = N, v = -1; for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 110) { const X = i % N, Y = i / N | 0; a = Math.min(a, X); z = Math.max(z, X); u = Math.min(u, Y); v = Math.max(v, Y); } const k = S / N; return z < 0 ? r : [a * k + x0, u * k + y0, (z + 1 - a) * k, (v + 1 - u) * k]; }, [s, r]);
@@ -114,10 +130,12 @@ let bad = 0;
     /* z = how much to enlarge. The middle of the drawing (or of its floor) comes to 0,0 */
     const z = h / r[3], f = v => Math.round(v * 1000) / 1000, ox = r[0] + r[2] / 2, oy = c ? r[1] + r[3] / 2 : r[1] + r[3];
     if (!isFinite(z) || !r[2]) { console.error('empty ' + k); bad++; continue; }
-    A.T[k] = { n, w, g: gr, W: Math.round(r[2] * z), H: h, c: c ? 1 : 0, ...(grip ? { h: grip } : {}), z: f(z), d: `<g transform="translate(${f(-ox)} ${f(-oy)})">${s}</g>` };
+    A.T[k] = { n, w, g: gr, W: Math.round(r[2] * z), H: h, c: c ? 1 : 0, ...(grip ? { h: grip } : {}), ...(pc ? { cl: pc } : {}), z: f(z), d: shade(k, s, c || grip, r[2]) + `<g transform="translate(${f(-ox)} ${f(-oy)})">${paint(s, pc, k)}</g>` };
   }
   await b.close(); if (bad) process.exit(1);
+  A.B = [['חדרים לרהט לבד', 'empty emptyW emptyT clsE'], ['בבית', 'home sofaR kitchen bedR bathR hall front yard garden'], ['בבית הספר', 'cls gym gymH libr stage school'], ['בעיר', 'city cityN street road roadE shop rest salon clinic hospR syn busIn carIn rail air0'], ['בחוץ ובטיול', 'park hills forest beach sea pool farm zooP luna desert ice jungle nightO space party'], ['צבע אחד', 'c1 c2 c3 c4 c5 c6']].map(([n, l]) => [n, l.split(' ')]);
+  { const l = A.B.flatMap(b => b[1]), m = Object.keys(A.P).filter(k => !l.includes(k)).concat(l.filter(k => !A.P[k])); if (m.length) { console.error('places without a heading: ' + m); process.exit(1); } }
   const F1 = path.join(__dirname, '../../staging/m/puppet-art.js');
-  fs.writeFileSync(F1, '/* GENERATED by tools/scenes/puppet-art.js. Do not edit. P places, T things, G the groups of the things */\nwindow.PUPA=' + JSON.stringify(A) + ';\n');
+  fs.writeFileSync(F1, '/* GENERATED by tools/scenes/puppet-art.js. Do not edit. P places, T things, G the groups of the things (with one that stands for the group), B the headings of the places. @k@ in a drawing = the colour that the teacher chooses, lighter or darker by k hundredths (PUP.paint) */\nwindow.PUPA=' + JSON.stringify(A) + ';\n');
   console.log(Object.keys(A.P).length, 'places', Object.keys(A.T).length, 'things', Math.round(fs.statSync(F1).size / 1024) + 'KB');
 })().catch(e => { console.error(e.message); process.exit(1) });
