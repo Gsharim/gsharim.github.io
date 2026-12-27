@@ -4,7 +4,7 @@
      node tools/build-view.js .          (the live files, when publishing)
    Needs Playwright. build-site.js says when these pages are out of date. */
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
-const ROOT = path.join(__dirname, '..'), PAIRS = [['m/deck.html', 'm/deckview.html', ['m/scenes.js', 'm/puppet.js']], ['h/m/play.html', 'h/m/playview.html', []]];
+const ROOT = path.join(__dirname, '..'), PAIRS = [['m/deck.html', 'm/deckview.html', ['m/scenes.js', 'm/puppet.js', 'm/puppet-moves.js', 'm/puppet-close.js']], ['h/m/play.html', 'h/m/playview.html', []]];
 const mark = (D, [src, , more]) => crypto.createHash('sha1').update([src, ...more].map(f => path.join(D, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n')).digest('hex').slice(0, 10);
 exports.stale = D => PAIRS.filter(p => !fs.readFileSync(path.join(D, p[1]), 'utf8').includes('data-of="' + mark(D, p) + '"')).map(p => p[1]);
 const build = async D => {

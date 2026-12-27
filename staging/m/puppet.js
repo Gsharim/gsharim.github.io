@@ -22,6 +22,8 @@
   var DIM = { c: { th: 44, sn: 48, H: 88, w: 76, hd: 1, a: 41, b: 41, aw: 24, lw: 28 }, a: { th: 63, sn: 69, H: 106, w: 88, hd: .9, a: 52, b: 51, aw: 27, lw: 32 }, b: { th: 20, sn: 24, H: 60, w: 62, hd: .94, a: 27, b: 27, aw: 21, lw: 25 } };
   var dim = function (f) { return DIM[(f.look || {}).z] || DIM.c; }, legL = function (d) { return d.th + d.sn; };
   var shoulder = function (f, side) { var d = dim(f), v = f.v; return v == 'r' || v == 'l' ? [0, -d.H + 21] : [side * (d.w / 2 - 11), -d.H + 21]; }, hip = function (f, side) { return f.v == 'r' || f.v == 'l' ? [0, 0] : [side * (dim(f).z == 'b' ? 13 : 17), 0]; };
+  /* mi = the same person in a mirror, so that a movement of the right hand is also of the left */
+  var side1 = function (f) { return (f.v == 'l') != !!f.mi ? -1 : 1; };
   var isSide = function (f) { return f.v == 'r' || f.v == 'l'; };
 
   /* ---------- a limb that reaches a point. x, y are measured from the shoulder or the hip ---------- */
@@ -85,24 +87,25 @@
   var uid = 0;
   /* the face: everything that changes with a feeling. dx, dy = where one looks */
   var face = function (f, o) {
-    var l = f.look || {}, c = f.face || faceDef, g = f.g || [0, 0], S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'), sd = isSide(f), tk = f.tk && !o.still, dx = clamp(g[0] || 0, -1, 1) * (sd ? 0 : 9), dy = clamp(g[1] || 0, -1, 1) * 7;
+    var l = f.look || {}, an = actOf(f), c = f.face || faceDef, g = f.g || [0, 0], S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'), sd = isSide(f), tk = (f.tk || (an && an.mo == 'talk')) && !o.still, chew = an && an.mo == 'chew' && !o.still, dx = clamp(g[0] || 0, -1, 1) * (sd ? 0 : 9), dy = clamp(g[1] || 0, -1, 1) * 7;
     if (f.v == 'b' || (l.ph && o.pic && o.pic(l.ph))) return '';
     var B = mix(H, 0), light = parseInt(H.slice(1, 3), 16) + parseInt(H.slice(3, 5), 16) + parseInt(H.slice(5, 7), 16); if (light > 560) B = mix(H, -.3);
     var E = EYES[c.e] || EYES.open, m = MOUTH[c.m] || MOUTH.happy, beard = has(l, 'br'), bl = !o.still && /^(open|wide|half)$/.test(c.e || 'open') ? ' class="pup-bl"' : '';
     if (tk && /^(smile|flat|sad|side|kiss|wave)$/.test(c.m || '')) m = '<g transform="translate(0 7) scale(.7)">' + MOUTH.open + '</g>';
+    if (chew) m = MOUTH.happy;
     if (beard && /stroke="#a2543c" stroke-width="4"/.test(m)) m = m.replace('#a2543c', '#fff');
     var red = c.x == 'red' ? '.75' : '.32', cheek = function (x) { return el(x, 13, 8.5, 6.5, '#f0806a', 'opacity="' + red + '"'); }, out = '';
     var tears = function (x) { return '<g' + (o.still ? '' : ' class="pup-te"') + '>' + p('M' + x + ' 6q7 10 0 16-7-6 0-16Z', '#4db5f5') + '</g>'; }, sick = c.x == 'sick' ? '<g transform="translate(' + (sd ? 30 : 9) + ' 21) rotate(24)">' + rc(0, -4, 30, 8, 4, '#fff', 'stroke="#b0bfcc" stroke-width="2"') + rc(16, -2, 11, 4, 2, '#ff5a4f') + '</g>' : '';
     if (sd) {
-      out = cheek(24) + '<g transform="translate(0 ' + f1(dy) + ')"><g' + bl + '>' + E(25 + (g[0] || 0) * 3, -1, 1) + '</g>' + '<g transform="translate(9 0) scale(.95 1)"><svg x="4" y="-40" width="34" height="40" viewBox="4 -40 34 40">' + (BROWS[c.b] || BROWS.none)(B) + '</svg></g></g><g transform="translate(28 ' + f1(dy * .6) + ') scale(.66 .95)"><g' + (tk ? ' class="pup-tk"' : '') + '>' + m + '</g></g>' + (c.x == 'tear' ? tears(26) : '') + sick;
-    } else out = '<g transform="translate(' + f1(dx * .6) + ' ' + f1(dy * .5) + ')">' + cheek(-27) + cheek(27) + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy) + ')"><g' + bl + '>' + E(-17, 0, 0) + E(17, 0, 1) + '</g>' + (BROWS[c.b] || BROWS.none)(B) + (c.x == 'tear' ? tears(-20) + tears(20) : '') + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy * .7) + ')"><g' + (tk ? ' class="pup-tk"' : '') + '>' + m + '</g>' + sick + '</g>';
+      out = cheek(24) + '<g transform="translate(0 ' + f1(dy) + ')"><g' + bl + '>' + E(25 + (g[0] || 0) * 3, -1, 1) + '</g>' + '<g transform="translate(9 0) scale(.95 1)"><svg x="4" y="-40" width="34" height="40" viewBox="4 -40 34 40">' + (BROWS[c.b] || BROWS.none)(B) + '</svg></g></g><g transform="translate(28 ' + f1(dy * .6) + ') scale(.66 .95)"><g' + (tk ? (chew ? ' class="pup-ch"' : ' class="pup-tk"') : '') + '>' + m + '</g></g>' + (c.x == 'tear' ? tears(26) : '') + sick;
+    } else out = '<g transform="translate(' + f1(dx * .6) + ' ' + f1(dy * .5) + ')">' + cheek(-27) + cheek(27) + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy) + ')"><g' + bl + '>' + E(-17, 0, 0) + E(17, 0, 1) + '</g>' + (BROWS[c.b] || BROWS.none)(B) + (c.x == 'tear' ? tears(-20) + tears(20) : '') + '</g><g transform="translate(' + f1(dx) + ' ' + f1(dy * .7) + ')"><g' + (tk ? (chew ? ' class="pup-ch"' : ' class="pup-tk"') : '') + '>' + m + '</g>' + sick + '</g>';
     return out;
   };
   var head = function (f, o) {
     var l = f.look || {}, S = hex(l.s, '#f0c096'), H = hex(l.h, '#54311e'), D = mix(S, -.14), sd = isSide(f), hs = HAIR[l.hs] || HAIR.short, h = hs[sd ? 's' : 'f'](H), cov = (l.x || []).filter(function (k) { return COVER[k]; }).length, top = (l.x || []).map(function (k) { return ONHEAD[k] ? ONHEAD[k][sd ? 2 : 1]() : ''; }), id;
     if (cov && /^(afro|bun|pig|spike)$/.test(l.hs || '')) h = l.hs == 'pig' || (sd && l.hs == 'bun') ? h : [l.hs == 'afro' ? el(sd ? -14 : 0, 0, sd ? 46 : 56, 34, H) : '', ''];
     var F = '<g data-f="1">' + face(f, o) + '</g>', beard = has(l, 'br') ? (sd ? p('M-14 14C-10 42 10 50 24 46 40 42 44 28 42 16 34 12 22 14 14 10 4 14-6 18-14 14Z', H) : p('M-43 6C-42 42-22 50 0 50S42 42 43 6C34 18 22 10 0 10S-34 18-43 6Z', H)) : '';
-    if (l.ph && o.pic) { var u = o.pic(l.ph); if (u && f.v != 'b') { id = 'pupc' + (++uid); return h[0] + '<clipPath id="' + id + '"><circle r="47"/></clipPath>' + el(0, 0, 50, 50, '#fff') + '<image href="' + esc(u) + '" x="-47" y="-47" width="94" height="94" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>' + '<g data-f="1"></g>' + top.join(''); } }
+    if (l.ph && o.pic) { var u = o.pic(l.ph); if (u && f.v != 'b') { id = 'pupc' + (++uid); return h[0] + '<clipPath id="' + id + '"><circle r="47"/></clipPath>' + el(0, 0, 50, 50, '#fff') + '<image href="' + esc(u) + '" x="-47" y="-47" width="94" height="94" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"' + (side1(f) < 0 ? ' transform="scale(-1 1)"' : '') + '/>' + '<g data-f="1"></g>' + top.join(''); } }
     if (f.v == 'b') return el(-45, 5, 9, 11, D) + el(45, 5, 9, 11, D) + el(0, 0, 45, 44, l.hs == 'bald' ? S : H) + (l.hs == 'pony' ? '' : h[0]) + (l.hs == 'pony' ? '<g transform="translate(0 0)">' + p('M-14-30C-24 0-20 40 0 58 20 40 24 0 14-30Z', mix(H, -.12)) + el(0, -28, 9, 8, '#ff5f8f') + '</g>' : l.hs == 'long' ? p('M-47-8C-54 30-52 56-42 70H42C52 56 54 30 47-8Z', H) : l.hs == 'bob' ? p('M-48-6C-54 22-52 38-46 46H46C52 38 54 22 48-6Z', H) : '') + (l.hs == 'pony' ? p('M-46 0C-52-58 52-60 46 0Z', H) : h[1]) + (l.x || []).filter(function (k) { return k != 'gl'; }).map(function (k) { return ONHEAD[k] ? (ONHEAD[k][3] || ONHEAD[k][1])() : ''; }).join('') + '<g data-f="1"></g>';
     if (sd) return h[0] + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + beard + F + (/^(long|bob)$/.test(l.hs || '') ? '' : el(-12, 6, 9, 11, D)) + h[1] + top.join('');
     return h[0] + el(-45, 5, 9, 11, D) + el(45, 5, 9, 11, D) + el(0, 0, 45, 44, S) + beard + F + h[1] + top.join('');
@@ -139,23 +142,57 @@
   var tl = function (x, y) { return 'translate(' + f1(x) + 'px,' + f1(y) + 'px)'; }, ro = function (a) { return 'rotate(' + f1(a) + 'deg)'; };
 
   /* ---------- things ---------- */
+  /* a close-up (m/puppet-close.js): in a round frame, or on the whole screen (o.full). o.c the colour of the skin, o.h of the hair, o.a what it does */
+  var CU = {}, acts = function (n) { return Object.prototype.hasOwnProperty.call(CU, n) ? [].concat.apply([], CU[n].g.map(function (g) { return g[1]; })) : []; };
+  var close = function (o, op) {
+    var l = acts(o.n), a = l.filter(function (x) { return x[0] == o.a; })[0] || l[0], id; if (!a) return '';
+    var mv = (!op.still || op.act) && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), S = hex(o.c, '#f0c096'), d = CU[o.n].d(a[0], S, mv, { h: hex(o.h, '#54311e') });
+    if (o.full) return '<g transform="scale(1.900)">' + d + '</g>'; id = 'pupu' + (++uid);
+    return el(0, 6, 200, 200, '#1c2b3a', 'opacity=".14"') + el(0, 0, 200, 200, '#fff') + '<clipPath id="' + id + '"><circle r="188"/></clipPath><g clip-path="url(#' + id + ')">' + d + '</g>' + el(0, 0, 188, 188, 'none', 'stroke="#1c2b3a" stroke-opacity=".12" stroke-width="3"');
+  };
+  var CUB = { W: 400, H: 400, c: 1 };
   var thingIn = function (o, held, op) {
     if (o.k == 'pic') { var u = op.pic && op.pic(o.v), W = 200; return u ? '<image href="' + esc(u) + '" x="-100" y="-100" width="200" height="200" preserveAspectRatio="xMidYMid meet"/>' : o.v ? '<text x="0" y="4" text-anchor="middle" dominant-baseline="central" style="font-size:' + W * .8 + 'px">' + esc(o.v) + '</text>' : ''; }
+    if (o.k == 'cu') return close(o, op);
     var t = A().T[o.n]; if (!t) return '';
     var g = t.h || [.5, .5], d = '<g transform="scale(' + t.z + ')">' + t.d + '</g>'; return held ? '<g transform="translate(' + f1(-(g[0] - .5) * t.W) + ' ' + f1(t.c ? -(g[1] - .5) * t.H : (1 - g[1]) * t.H) + ')">' + d + '</g>' : d;
   };
-  var midUp = function (o) { if (o.k == 'pic') return 0; var t = A().T[o.n]; return !t || t.c ? 0 : t.H / 2 * (o.s || 1); };
-  var thing = function (o, op) { var s = o.s || 1, m = midUp(o); return J(o.id, tl(o.x, o.y) + ' ' + tl(0, -m) + ' ' + ro(o.r || 0) + ' ' + tl(0, m) + ' scale(' + (o.f ? -s : s) + ',' + s + ')', thingIn(o, 0, op), 'pup-in'); };
+  var midUp = function (o) { if (o.k == 'pic' || o.k == 'cu') return 0; var t = A().T[o.n]; return !t || t.c ? 0 : t.H / 2 * (o.s || 1); };
+  var thing = function (o, op) { if (o.k == 'cu' && o.full) return J(o.id, 'translate(600px,375px)', thingIn(o, 0, op), 'pup-in'); var s = o.s || 1, m = midUp(o); return J(o.id, tl(o.x, o.y) + ' ' + tl(0, -m) + ' ' + ro(o.r || 0) + ' ' + tl(0, m) + ' scale(' + (o.f ? -s : s) + ',' + s + ')', thingIn(o, 0, op), 'pup-in'); };
 
   /* ---------- a person ---------- */
   var NOP = { la: [12, -8], ra: [-12, 8], ll: [0, 0], rl: [0, 0], h: 0, b: 0, hip: 0 };
-  var pose = function (f) { var q = f.p || {}, r = {}; for (var k in NOP) r[k] = q[k] == null ? NOP[k] : q[k]; return r; };
+  var pose = function (f) { var q = actOf(f) ? frames(f)[0] : f.p || {}, r = {}; for (var k in NOP) r[k] = q[k] == null ? NOP[k] : q[k]; return r; };
+  /* the ready movements (m/puppet-moves.js). A movement is a row of poses, and the browser itself moves every joint from one to the next */
+  var ANIM = {}, AGROUPS = [], EX = ['hx', 'hy', 'ir', 'iy'], actOf = function (f) { return f && f.mv && Object.prototype.hasOwnProperty.call(ANIM, f.mv) ? ANIM[f.mv] : null; }, FLOW = /^(walk|run|rain|sad|blind)$/;
+  var fill = function (r, sd) { for (var j in NOP) if (r[j] == null) r[j] = sd && j == 'ra' ? [4, -10] : sd && j == 'la' ? [-4, -10] : NOP[j]; return JSON.parse(JSON.stringify(r)); };
+  var ctx = function (f) { var d = dim(f), sd = isSide(f), y = headY(d), hand = function (part) { return function (x, y) { var h = shoulder(f, part == 'ra' ? 1 : -1), o = {}; o[part] = solve(f, part, x - h[0], y - h[1]); return o; }; }; return { sd: sd, d: d, H: d.H, y: y, m: y + 20 * d.hd, R: hand('ra'), L: hand('la'), S: function (o) { return both(SIT(sd, d), o || {}); } }; };
+  var fcache = {}, fcn = 0, frames = function (f) { var k = f.mv + '|' + ((f.look || {}).z || 'c') + '|' + (isSide(f) ? 's' : 'f'), c; if (!fcache[k]) { c = ctx(f); fcache[k] = ANIM[f.mv].fr(c).map(function (q) { return fill(q, c.sd); }); } return fcache[k]; };
   var same = function (a, b) { return !!a && !!b && Math.abs(a[0] - b[0]) < .2 && Math.abs(a[1] - b[1]) < .2; };
+  /* the movement of one person, as rules of his own: each frame is drawn, and only the joints that differ are written */
   var person = function (f, op) {
-    var d = dim(f), l = f.look || {}, q = pose(f), S = hex(l.s, '#f0c096'), T = hex(l.t, '#38a9ea'), B = hex(l.b, '#46536b'), SH = hex(l.sh, '#ff8a4c'), sd = isSide(f), bk = f.v == 'b', s = f.s || 1.5, fl = f.v == 'l' ? -1 : 1, L = legL(d), id = f.id, wh = has(l, 'wh'), H = d.H;
-    var mv = op.still ? '' : f.mv || '';
-    /* someone who walks swings from a straight leg, and not from the step that the still picture shows */
-    if (mv == 'walk' || mv == 'run') { var st = POSE[mv](f); ['ll', 'rl', 'la', 'ra'].forEach(function (k) { if (same(q[k], st[k])) q[k] = k.charAt(1) == 'l' ? [0, sd ? 8 : 0] : sd ? [0, mv == 'run' ? -70 : -14] : NOP[k]; }); }
+    if (op.still && op.act && actOf(f)) { var o1 = {}, k1; for (k1 in op) o1[k1] = op[k1]; o1.still = 0; op = o1; }
+    var an = op.still ? null : actOf(f), F = an && frames(f), id = f.id;
+    if (op.still && op.mid && actOf(f)) { F = frames(f); return body1(f, op, F[F.length > 2 ? 2 : F.length - 1]); }
+    /* turning around: the four sides one after another, each opening from a line */
+    if (an && an.spin) { var V = ['f', 'r', 'b', 'l'], at = V.indexOf(f.v || 'f'), cut = function (s) { var i = s.indexOf('<g class="pup-in">') + 18; return [s.slice(0, i), s.slice(i, -8)]; }, base = cut(body1(f, op, F[0])); return base[0] + V.map(function (v, i) { var g = {}, k; for (k in f) g[k] = f[k]; g.v = V[(at + i) % 4]; return '<g class="pup-vw" style="animation-delay:' + f1((i - 4) * .55 * 100) / 100 + 's"><g transform="scale(' + side1(g) * side1(f) + ' 1)">' + cut(body1(g, op, fill({}, isSide(g))))[1].replace(/ data-j="[^"]*"/g, '') + '</g></g>'; }).join('') + '</g></g>'; }
+    if (!an || F.length < 2 || !/^[\w-]+$/.test(id)) return body1(f, op, F && F[0]);
+    var seen = F.map(function (q) { var m = {}; body1(f, op, q).replace(/data-j="([^"]+)" style="transform:([^"]+)"/g, function (a, j, t) { m[j] = t; }); return m; }), css = '', n = 0, key, dl = op.glide && !FLOW.test(f.mv) ? op.glide : 0, N = F.length;
+    var K = [], j; for (j in seen[0]) if (seen.some(function (m) { return m[j] != seen[0][j]; })) K.push([j, seen.map(function (m, i) { return f1(i / N * 1000) / 10 + '%{transform:' + m[j] + '}'; }).join('') + '100%{transform:' + seen[0][j] + '}']);
+    key = 'pa' + hash(JSON.stringify([id, f.mv, K])); K.forEach(function (k) { var a = key + '_' + n++; css += '@keyframes ' + a + '{' + k[1] + '}.' + key + ' [data-j="' + k[0] + '"]{animation:' + a + ' ' + an.t + 's ' + (an.ease || 'ease-in-out') + ' ' + dl + 's infinite}'; });
+    return body1(f, op, F[0]).replace('class="', 'class="' + key + ' ').replace('>', '><style data-a="' + key + '">' + css + '</style>');
+  };
+  /* what flies from someone: foam, notes, hearts. Three of a kind, one after another */
+  var GLY = { foam: function () { return ''; }, bubble: el(0, 0, 8, 8, '#fff', 'stroke="#9fd8f5" stroke-width="2.500"') + el(-2.500, -3, 2, 2, '#9fd8f5'), crumb: el(0, 0, 3.200, 3.200, '#d9a15c'), note: el(-4, 8, 6, 4.500, '#7b4fd6') + ln('M1.500 7V-11q7 1 9 7', '#7b4fd6', 3), heart: p('M0 9C-14 0-12-10-5.500-10-2-10 0-7.500 0-6 0-7.500 2-10 5.500-10 12-10 14 0 0 9Z', '#ff5a7a'), zz: ln('M-7-7H7L-7 7H7', '#5b8def', 4), puff: el(0, 0, 8, 6, '#dfe9f2', 'opacity=".9"'), spark: p('M0-10L2.500-2.500 10 0 2.500 2.500 0 10-2.500 2.500-10 0-2.500-2.500Z', '#ffb800'), drop: p('M0-8Q8 2 0 7-8 2 0-8Z', '#4db5f5') };
+  var fxOf = function (an, at, x, y, fl) {
+    var g = an && an.fx, i, out = ''; if (!g || (an.at || 'mouth') != at) return '';
+    if (g == 'foam') return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')">' + [[-9, 3, 5], [0, 7, 6.500], [9, 4, 5], [-4, 10, 4], [6, 11, 4]].map(function (q, i) { return '<g class="pup-fo" style="animation-delay:' + -i * .13 + 's">' + el(q[0], q[1], q[2], q[2], '#fff', 'stroke="#cfeaf8" stroke-width="1.500"') + '</g>'; }).join('') + '</g>';
+    for (i = 0; i < 3; i++) out += '<g class="pup-fx' + (g == 'crumb' ? ' pup-fd' : at == 'mouth' ? ' pup-fs' : '') + '" style="--fy:' + [-18, 6, -34][i] + 'px;--fx:' + (g == 'crumb' ? [-13, 4, 15][i] : [14, 30, -6][i]) + 'px;animation-delay:' + -i * .8 + 's">' + GLY[g] + '</g>';
+    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') scale(' + fl + ' 1)">' + out + '</g>';
+  };
+  var body1 = function (f, op, fp) {
+    var d = dim(f), l = f.look || {}, q = fp ? JSON.parse(JSON.stringify(fp)) : pose(f), S = hex(l.s, '#f0c096'), T = hex(l.t, '#38a9ea'), B = hex(l.b, '#46536b'), SH = hex(l.sh, '#ff8a4c'), sd = isSide(f), bk = f.v == 'b', s = f.s || 1.5, fl = side1(f), L = legL(d), id = f.id, wh = has(l, 'wh'), H = d.H;
+    var an = actOf(f), fx = op.still ? null : an; EX.forEach(function (k) { q[k] = q[k] || (f.p || {})[k] || 0; });
     if (wh) { q.ll = sd ? [-84, 84] : [0, 0, .36]; q.rl = sd ? [-84, 84] : [0, 0, .36]; q.hip = d.th * .7; }
     var skin = l.bt == 'short' || l.bt == 'skirt' || l.bt == 'dress', sleeve = mix(T, -.08), coat = has(l, 'dc'), lsl = l.ls || coat;
     var held = {}; (op.sc.o || []).forEach(function (o) { if (o.in && o.in.f == id) held[o.in.h] = (held[o.in.h] || []).concat(o); });
@@ -167,18 +204,18 @@
     };
     var arm = function (part, side) {
       var a = q[part], far = sd && side < 0, h = shoulder(f, side), sk = far ? mix(S, -.1) : S, sl = coat ? '#eef4f8' : far ? mix(sleeve, -.14) : sleeve, sum = a[0] + a[1] + q.b, hh = (held[side < 0 ? 'l' : 'r'] || []).map(function (o) {
-        var os = o.s || 1; return J(o.id, ro(-sum) + ' scale(' + f1(fl * 1000 / s) / 1000 + ',' + f1(1000 / s) / 1000 + ') ' + ro((o.r || 0) - (f.r || 0)) + ' scale(' + (o.f ? -os : os) + ',' + os + ')', thingIn(o, 1, op), 'pup-in');
+        var os = o.s || 1; return J(o.id, ro(-sum) + ' ' + tl(0, q.iy) + ' scale(' + f1(fl * 1000 / s) / 1000 + ',' + f1(1000 / s) / 1000 + ') ' + ro((o.r || 0) - (f.r || 0) + q.ir * fl) + ' scale(' + (o.f ? -os : os) + ',' + os + ')', thingIn(o, 1, op), 'pup-in');
       }).join('');
       return J(id + '.' + part, tl(h[0], h[1]) + ' ' + ro(a[0]), ln('M0 0V' + d.a, sl, d.aw) + J(id + '.' + part + '2', tl(0, d.a) + ' ' + ro(a[1]), ln('M0 0V' + (d.b - 2), sk, d.aw - 5) + (lsl ? ln('M0 0V' + (d.b - 13), sl, d.aw - 1) : '') + '<g data-j="' + id + '.' + part + '3" style="transform:' + tl(0, d.b) + '">' + hh + el(0, 0, d.aw * .52, d.aw * .52, sk) + '</g>', 'pe' + (side < 0 ? 1 : 2)), 'pa' + (side < 0 ? 1 : 2));
     };
-    var neck = rc(-11, -H - 10, 22, 22, 6, mix(S, -.12)), hd = J(id + '.h', tl(sd ? 2 : 0, -H + 2) + ' ' + ro(q.h), '<g transform="translate(0 ' + f1(-36 * d.hd) + ') scale(' + d.hd + ')">' + head(f, op) + '</g>', 'ph1');
+    var neck = rc(-11, -H - 10, 22, 22, 6, mix(S, -.12)), hd = J(id + '.h', tl((sd ? 2 : 0) + q.hx, -H + 2 + q.hy) + ' ' + ro(q.h), '<g transform="translate(0 ' + f1(-36 * d.hd) + ') scale(' + d.hd + ')">' + head(f, op) + (bk ? '' : fxOf(fx, 'mouth', sd ? 34 : 0, 20, fl)) + fxOf(fx, 'top', sd ? 34 : 46, -34, fl) + '</g>', 'ph1');
     var skirt = l.bt == 'skirt' ? (sd ? p('M-28 2H27L38 42Q4 52-36 42Z', B) : p('M' + (-d.w / 2 + 1) + ' 2H' + (d.w / 2 - 1) + 'L' + (d.w / 2 + 13) + ' 42Q0 54 ' + (-d.w / 2 - 13) + ' 42Z', B)) : '';
-    var torso = J(id + '.b', ro(q.b), behind(f) + (sd ? arm('la', -1) : '') + neck + skirt + body(f) + (bk ? arm('la', -1) + arm('ra', 1) + hd : hd + (sd ? arm('ra', 1) : arm('la', -1) + arm('ra', 1))), 'pb1');
+    var torso = J(id + '.b', ro(q.b), behind(f) + (sd ? arm('la', -1) : '') + neck + skirt + body(f) + (bk ? arm('la', -1) + arm('ra', 1) + hd : hd + (sd ? arm('ra', 1) : arm('la', -1) + arm('ra', 1))) + fxOf(fx, 'hand', sd ? 52 : 4, -H * .46, fl), 'pb1');
     var pel = -L + q.hip, W = wh ? wheel(f, d) : ['', ''], legs = leg('ll', -1) + leg('rl', 1), in1 = legs + torso;
     /* seated in a wheelchair or on a chair, seen from the front: the thighs come towards us, in front of the shirt */
-    if (!sd && !bk && ((q.ll[2] || 1) < .8 || (q.rl[2] || 1) < .8)) in1 = torso + legs;
+    if (!sd && !bk && ((q.ll[2] || 1) < .55 || (q.rl[2] || 1) < .55)) in1 = torso + legs;
     var mid = (L + H / 2) * s;
-    return '<g data-j="' + id + '" data-p="1" class="' + (mv ? 'pm-' + mv : '') + '" style="transform:' + tl(f.x, f.y) + ' ' + tl(0, -mid) + ' ' + ro(f.r || 0) + ' ' + tl(0, mid) + ' scale(' + f1(fl * s * 100) / 100 + ',' + f1(s * 100) / 100 + ')"><g class="pup-in">' + (Math.abs(f.r || 0) < 25 && !f.up ? el(0, 0, wh ? 66 : d.w * .66, 10, '#1c2b3a', 'opacity=".16"') : '') + W[0] + J(id + '.o', tl(0, pel), in1, 'po1') + W[1] + '</g></g>';
+    return '<g data-j="' + id + '" data-p="1" class="" style="transform:' + tl(f.x, f.y) + ' ' + tl(0, -mid) + ' ' + ro(f.r || 0) + ' ' + tl(0, mid) + ' scale(' + f1(fl * s * 100) / 100 + ',' + f1(s * 100) / 100 + ')"><g class="pup-in">' + (Math.abs(f.r || 0) < 25 && !f.up ? el(0, 0, wh ? 66 : d.w * .66, 10, '#1c2b3a', 'opacity=".16"') : '') + W[0] + J(id + '.o', tl(0, pel), in1, 'po1') + W[1] + '</g></g>';
   };
   var wheel = function (f, d) {
     var sd = isSide(f), G = '#3f4c63', k = f.look && f.look.z == 'a' ? 1.15 : f.look && f.look.z == 'b' ? .75 : 1, seat = -(d.sn + d.th * .3) + 16, g = function (x) { return '<g transform="scale(' + k + ')">' + x + '</g>'; };
@@ -188,11 +225,11 @@
 
   /* ---------- ready poses. to(part, x, y) = the hand goes there, measured in the body: 0,0 is between the hips and up is minus ---------- */
   var POSE = {}, POSES = [];
-  var addP = function (k, n, fn, mv) { POSES.push([k, n, mv || '']); POSE[k] = function (f) {
-    var d = dim(f), sd = isSide(f), r = {}, to = function (part, x, y) { var h = shoulder(f, part.charAt(0) == 'r' ? 1 : -1); r[part] = solve(f, part, x - h[0], y - h[1]); }, o = fn(sd, d, to, r) || {}; for (var q in o) r[q] = o[q]; for (var j in NOP) if (r[j] == null) r[j] = sd && j == 'ra' ? [4, -10] : sd && j == 'la' ? [-4, -10] : NOP[j]; return JSON.parse(JSON.stringify(r)); }; };
+  var addP = function (k, n, fn, mv) { POSES.push([k, n]); POSE[k] = function (f) {
+    var d = dim(f), sd = isSide(f), r = {}, to = function (part, x, y) { var h = shoulder(f, part.charAt(0) == 'r' ? 1 : -1); r[part] = solve(f, part, x - h[0], y - h[1]); }, o = fn(sd, d, to, r) || {}; for (var q in o) r[q] = o[q]; return fill(r, sd); }; };
   var headY = function (d) { return -d.H - 34 * d.hd; }, SIT = function (sd, d) { return sd ? { ll: [-88, 88], rl: [-86, 86], hip: d.th } : { ll: [6, -6, .36], rl: [-6, 6, .36], hip: f1(d.th * .64) }; }, both = function (a, b) { for (var k in b) a[k] = b[k]; return a; };
   addP('stand', 'עומד', function () { return {}; });
-  addP('wave', 'מנופף', function (sd) { return sd ? { ra: [-130, -30] } : { ra: [-128, -32] }; }, 'wave');
+  addP('wave', 'מנופף', function (sd) { return sd ? { ra: [-130, -30] } : { ra: [-128, -32] }; });
   addP('up', 'ידיים למעלה', function (sd) { return sd ? { ra: [-160, -8], la: [-145, -10] } : { ra: [-150, -14], la: [150, 14] }; });
   addP('point', 'מצביע', function (sd) { return { ra: [-88, -4] }; });
   addP('think', 'חושב', function (sd, d, to) { if (sd) { to('ra', 30, headY(d) + 42); return { h: -4 }; } to('ra', 8, headY(d) + 42 * d.hd); to('la', 12, -d.H * .42); return { h: 6 }; });
@@ -204,41 +241,44 @@
   addP('ears', 'מכסה אוזניים', function (sd, d, to) { var y = headY(d) + 6; if (sd) { to('ra', -8, y); to('la', 6, y); return; } to('ra', 46 * d.hd, y); to('la', -46 * d.hd, y); });
   addP('eyes', 'מסתיר עיניים', function (sd, d, to) { var y = headY(d) + 1; if (sd) { to('ra', 34, y); to('la', 38, y); return { h: 8 }; } to('ra', 17 * d.hd, y); to('la', -17 * d.hd, y); return { h: 0 }; });
   addP('eat', 'אוכל', function (sd, d, to) { var y = headY(d) + 27 * d.hd; if (sd) to('ra', 46, y); else to('ra', 20, y); });
-  addP('clap', 'מוחא כפיים', function (sd, d, to) { var y = -d.H * .72; if (sd) { to('ra', 50, y); to('la', 54, y); return; } to('ra', 9, y); to('la', -9, y); }, 'clap');
+  addP('clap', 'מוחא כפיים', function (sd, d, to) { var y = -d.H * .72; if (sd) { to('ra', 50, y); to('la', 54, y); return; } to('ra', 9, y); to('la', -9, y); });
   addP('sit', 'יושב', function (sd, d, to) { var o = SIT(sd, d); if (sd) { to('ra', 34, -6); to('la', 38, -8); } else { to('ra', 24, 4); to('la', -24, 4); } return o; });
   addP('floor', 'יושב על הרצפה', function (sd, d, to) { if (sd) { to('ra', 30, -12); to('la', 36, -14); return { ll: [-92, 6], rl: [-86, 0], hip: legL(d) - 15 }; } to('ra', 26, 0); to('la', -26, 0); return { ll: [66, -122], rl: [-66, 122], hip: legL(d) - 18 }; });
   addP('kneel', 'כורע', function (sd, d) { return sd ? { ll: [-86, 86], rl: [4, 84], hip: d.sn - 8, ra: [-30, -40] } : { ll: [0, 0, .5], rl: [-4, 4, .5], hip: f1(d.th * .5), ra: [-24, 30], la: [24, -30] }; });
-  addP('walk', 'הולך', function (sd) { return sd ? { ll: [24, 8], rl: [-22, 6], ra: [24, -14], la: [-24, -18] } : { ll: [0, 0], rl: [-3, 6, .82], ra: [-16, 10], la: [16, -10] }; }, 'walk');
-  addP('run', 'רץ', function (sd) { return sd ? { ll: [34, 52], rl: [-48, 42], ra: [40, -84], la: [-42, -80], b: 9 } : { ll: [0, 0], rl: [-6, 10, .6], ra: [-26, -100], la: [36, 76] }; }, 'run');
-  addP('jump', 'קופץ', function (sd) { return sd ? { ll: [-30, 74], rl: [-44, 80], ra: [-140, -14], la: [-128, -14], hip: -26 } : { ll: [28, -44], rl: [-28, 44], ra: [-146, -14], la: [146, 14], hip: -26 }; }, 'jump');
-  addP('dance', 'רוקד', function (sd) { return sd ? { ll: [14, 0], rl: [-36, 40], ra: [-120, -40], la: [40, -60], b: -4 } : { ll: [8, 0], rl: [-34, 56], ra: [-140, -30], la: [56, 60], b: -5, h: 8 }; }, 'dance');
+  addP('walk', 'הולך', function (sd) { return sd ? { ll: [24, 8], rl: [-22, 6], ra: [24, -14], la: [-24, -18] } : { ll: [0, 0], rl: [-3, 6, .82], ra: [-16, 10], la: [16, -10] }; });
+  addP('run', 'רץ', function (sd) { return sd ? { ll: [34, 52], rl: [-48, 42], ra: [40, -84], la: [-42, -80], b: 9 } : { ll: [0, 0], rl: [-6, 10, .6], ra: [-26, -100], la: [36, 76] }; });
+  addP('jump', 'קופץ', function (sd) { return sd ? { ll: [-30, 74], rl: [-44, 80], ra: [-140, -14], la: [-128, -14], hip: -26 } : { ll: [28, -44], rl: [-28, 44], ra: [-146, -14], la: [146, 14], hip: -26 }; });
+  addP('dance', 'רוקד', function (sd) { return sd ? { ll: [14, 0], rl: [-36, 40], ra: [-120, -40], la: [40, -60], b: -4 } : { ll: [8, 0], rl: [-34, 56], ra: [-140, -30], la: [56, 60], b: -5, h: 8 }; });
   addP('bend', 'מתכופף', function (sd, d) { return sd ? { b: 62, h: -24, ra: [-60, -8], la: [-70, -6], ll: [-8, 16], rl: [-4, 12], hip: 2 } : { b: 16, h: 6, ra: [-26, 18], la: [34, 0], ll: [0, 0, .85], rl: [0, 0, .85], hip: f1(d.th * .15) }; });
   addP('sad', 'שפוף', function (sd) { return sd ? { b: 12, h: 18, ra: [-14, -6], la: [-18, -6] } : { b: 0, h: 14, ra: [-3, 4], la: [3, -4] }; });
   addP('lie', 'שוכב', function (sd) { return sd ? { ra: [6, -6], la: [-4, -6], r: -90 } : { r: -90 }; });
-  var setPose = function (f, k) { var q = (POSE[k] || POSE.stand)(f), i, was = f.k1 == 'lie'; if (q.r != null) { f.r = isSide(f) && f.v == 'l' ? 90 : q.r; delete q.r; } else if (was) f.r = 0; f.p = q; f.k1 = k; for (i = 0; i < POSES.length; i++) if (POSES[i][0] == k) f.mv = POSES[i][2]; if (!f.mv) delete f.mv; return f; };
+  /* a ready pose, or a ready movement: either one takes the place of what was moved by hand. A movement brings its own face, and the face that was before comes back after it */
+  var calm = function (f) { delete f.mv; if (f.fb) { f.face = f.fb; delete f.fb; } }, lay = function (f, r) { f.r = r == null ? 0 : side1(f) * r; };
+  var setPose = function (f, k) { var was = f.k1 == 'lie' || (actOf(f) || {}).rot; calm(f); var q = (POSE[k] || POSE.stand)(f); if (q.r != null) { lay(f, q.r); delete q.r; } else if (was) lay(f); f.p = q; f.k1 = k; return f; };
+  var setAct = function (f, k) { var was = f.k1 == 'lie' || (actOf(f) || {}).rot, a = ANIM[k]; if (!a) { if (f.mv) { f.p = JSON.parse(JSON.stringify(frames(f)[0])); calm(f); } return f; } calm(f); delete f.k1; f.mv = k; f.p = JSON.parse(JSON.stringify(frames(f)[0])); if (a.rot != null) lay(f, a.rot); else if (was) lay(f); if (a.face) { f.fb = f.face || faceDef; var c = {}, q; for (q in f.fb) if (q != 'x') c[q] = f.fb[q]; for (q in a.face) c[q] = a.face[q]; f.face = c; } return f; };
 
-  /* what keeps moving, while a story is shown */
-  var MOVES = [['', 'בלי תנועה'], ['wave', 'מנופף'], ['walk', 'הולך'], ['run', 'רץ'], ['jump', 'קופץ'], ['dance', 'רוקד'], ['clap', 'מוחא כפיים'], ['yes', 'מהנהן כן'], ['no', 'מניד לא'], ['shake', 'רועד'], ['breath', 'נושם']];
+  /* how a thing is held for the movement: the hand, the turn and the size that fit it */
+  var grip = function (f, o) { var a = actOf(f), h = a && a.hr || {}, l = side1(f) < 0; o.in = { f: f.id, h: 'r' }; o.r = (h.r || 0) * (l ? -1 : 1); if (h.f ? !l : l) o.f = 1; else delete o.f; if (a && a.hs) o.s = Math.min(o.s || 1, a.hs); return o; };
+
   var css = function () {
     var k = function (n, a) { return '@keyframes ' + n + '{' + a + '}'; }, r = function (n, a, b) { return k(n, '0%,100%{transform:rotate(' + a + 'deg)}50%{transform:rotate(' + b + 'deg)}'); };
     var u = function (sel, n, t, dl) { return sel + '{animation:' + n + ' ' + t + 's ease-in-out ' + (dl || 0) + 's infinite}'; };
     return k('pupbl', '0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}') + k('puptk', '0%,100%{transform:translateY(10px) scaleY(.45)}50%{transform:none}') + k('pupte', '0%{transform:none;opacity:0}25%{opacity:1}100%{transform:translateY(20px);opacity:0}') +
-      r('pupw', -16, 16) + r('pups', -22, 22) + r('pupS', 22, -22) + r('pupr', -34, 34) + r('pupR', 34, -34) + r('pupa', 18, -18) + r('pupA', -18, 18) + k('pupk', '0%,100%{transform:rotate(4deg)}60%{transform:rotate(34deg)}') + r('pupn', 0, 9) + r('puph', -7, 7) + r('pupd', -4, 4) +
-      k('pupb', '0%,100%{transform:none}50%{transform:translateY(-5px)}') + k('pupj', '0%,100%{transform:translateY(24px)}50%{transform:translateY(-34px)}') + k('pupq', '0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}') + k('pupz', '0%,100%{transform:scale(1)}50%{transform:scale(1.018,1.03)}') + k('pupc1', '0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}') + k('pupc2', '0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}') + k('pupf1', '0%,50%,100%{transform:none}25%{transform:scaleY(.8)}') + k('pupf2', '0%,50%,100%{transform:none}75%{transform:scaleY(.8)}') + k('pupin', 'from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}') +
+      r('pups', -22, 22) + r('pupS', 22, -22) + r('pupa', 18, -18) + r('pupA', -18, 18) + k('pupk', '0%,100%{transform:rotate(4deg)}60%{transform:rotate(34deg)}') + 
+      k('pupb', '0%,100%{transform:none}50%{transform:translateY(-5px)}') + k('pupf1', '0%,50%,100%{transform:none}25%{transform:scaleY(.8)}') + k('pupf2', '0%,50%,100%{transform:none}75%{transform:scaleY(.8)}') + k('pupin', 'from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}') +
       '.pup{display:block;width:100%;height:100%;font-family:inherit}.pup text{font-family:inherit}.pup .pup-bl{animation:pupbl 4.6s linear infinite}.pup .pup-tk{animation:puptk .34s ease-in-out infinite}.pup .pup-te{animation:pupte 1.8s ease-in infinite}' +
-      u('.pm-wave .pe2', 'pupw', .62) + u('.pm-walk[data-s] .pl1,.pup-w[data-s] .pl1', 'pups', .9) + u('.pm-walk[data-s] .pl2,.pup-w[data-s] .pl2', 'pupS', .9) + u('.pm-walk[data-s] .pa1,.pup-w[data-s] .pa1', 'pupa', .9) + u('.pm-walk[data-s] .pa2,.pup-w[data-s] .pa2', 'pupA', .9) + u('.pm-walk .po1,.pup-w .po1', 'pupb', .45) + u('.pm-walk[data-s] .pk1,.pup-w[data-s] .pk1', 'pupk', .9) + u('.pm-walk[data-s] .pk2,.pup-w[data-s] .pk2', 'pupk', .9, -.45) +
-      u('.pm-walk:not([data-s]) .pl1,.pup-w:not([data-s]) .pl1', 'pupf1', .9) + u('.pm-walk:not([data-s]) .pl2,.pup-w:not([data-s]) .pl2', 'pupf2', .9) + u('.pm-run:not([data-s]) .pl1', 'pupf1', .5) + u('.pm-run:not([data-s]) .pl2', 'pupf2', .5) +
-      u('.pm-run[data-s] .pl1', 'pupr', .56) + u('.pm-run[data-s] .pl2', 'pupR', .56) + u('.pm-run[data-s] .pa1', 'pupR', .56) + u('.pm-run[data-s] .pa2', 'pupr', .56) + u('.pm-run .po1', 'pupb', .28) + u('.pm-run[data-s] .pk1', 'pupk', .56) + u('.pm-run[data-s] .pk2', 'pupk', .56, -.28) +
-      '.pm-jump .po1{animation:pupj .8s cubic-bezier(.3,0,.7,1) infinite}' + u('.pm-dance .pb1', 'puph', .8) + u('.pm-dance .ph1', 'puph', .8, -.4) + u('.pm-dance .pa1', 'pupw', .8) + u('.pm-dance .pa2', 'pupw', .8, -.4) + u('.pm-dance .pl2', 'pupd', .8) + u('.pm-dance .po1', 'pupb', .4) + u('.pm-clap .pa1', 'pupc1', .4) + u('.pm-clap .pa2', 'pupc2', .4) + u('.pm-yes .ph1', 'pupn', .7) + u('.pm-no .ph1', 'puph', .6) + '.pm-shake .po1{animation:pupq .12s linear infinite}' + u('.pm-breath .pb1', 'pupz', 3.4) +
+      '.pup .pup-ch{animation:pupch .42s ease-in-out infinite}.pup .pup-fo{animation:pupfo .5s ease-in-out infinite}.pup .pup-fx{animation:pupfx 2.4s ease-out infinite}.pup .pup-fd{animation-name:pupfd}' + k('pupch', '0%,100%{transform:translateY(9px) scaleY(.5)}50%{transform:scaleX(.9)}') + k('pupfo', '0%,100%{transform:scale(.8)}50%{transform:scale(1.15) translateY(1px)}') + k('pupfx', '0%{transform:scale(.3);opacity:0}18%{opacity:1}70%{opacity:1}100%{transform:translate(var(--fx),-58px) scale(1.15);opacity:0}') + k('pupfd', '0%{transform:translateY(6px);opacity:0}15%{opacity:1}100%{transform:translate(var(--fx),60px);opacity:0}') +
+      '.pup-vw{animation:pupvw 2.2s linear infinite}' + k('pupvw', '0%{opacity:1;transform:scaleX(.08)}5%{transform:scaleX(1)}20%{transform:scaleX(1)}24.900%{opacity:1;transform:scaleX(.08)}25%,100%{opacity:0;transform:scaleX(.08)}') + '.pup .pup-fs{animation-name:pupfs}' + k('pupfs', '0%{transform:scale(.3);opacity:0}18%{opacity:1}70%{opacity:.9}100%{transform:translate(66px,var(--fy)) scale(1.300);opacity:0}') + k('puptn', '0%{transform:scaleX(.12)}100%{transform:none}') + '.pup .pup-tn>.pup-in,.pup-still .pup-tn>.pup-in{animation:puptn .34s cubic-bezier(.2,.8,.3,1)!important;transform-origin:0 0}' +
+      u('.pup-w[data-s] .pl1', 'pups', .9) + u('.pup-w[data-s] .pl2', 'pupS', .9) + u('.pup-w[data-s] .pa1', 'pupa', .9) + u('.pup-w[data-s] .pa2', 'pupA', .9) + u('.pup-w .po1', 'pupb', .45) + u('.pup-w[data-s] .pk1', 'pupk', .9) + u('.pup-w[data-s] .pk2', 'pupk', .9, -.45) + u('.pup-w:not([data-s]) .pl1', 'pupf1', .9) + u('.pup-w:not([data-s]) .pl2', 'pupf2', .9) +
       '.pup-gl [data-j]{transition:transform var(--pt,.9s) cubic-bezier(.45,.05,.3,1),opacity .4s}.pup-new>.pup-in,.pup-new.pup-sy>g{animation:pupin .45s cubic-bezier(.3,1.3,.5,1) backwards;transform-origin:0 0}.pup-out{opacity:0!important;transition:opacity .35s!important}' +
-      '@media(prefers-reduced-motion:reduce){.pup *{animation:none!important;transition:none!important}}.pup-still *{animation:none!important}';
+      '@media(prefers-reduced-motion:reduce){.pup *{animation:none!important;transition:none!important}}.pup-still [data-o]:not([data-act]) *{animation:none!important}';
   };
 
   /* ---------- where a part of a person is on the scene ---------- */
   var rot = function (v, a) { var c = Math.cos(a * RAD), s = Math.sin(a * RAD); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; }, add = function (a, b) { return [a[0] + b[0], a[1] + b[1]]; };
   var seat = function (f) { return -legL(dim(f)) + (has(f.look || {}, 'wh') ? dim(f).th * .7 : pose(f).hip); };
-  var toScene = function (f, v) { var d = dim(f), s = f.s || 1.5, m = (legL(d) + d.H / 2) * s, q = [v[0] * s * (f.v == 'l' ? -1 : 1), v[1] * s + m], w = rot(q, f.r || 0); return [f.x + w[0], f.y - m + w[1]]; };
-  var fromScene = function (f, x, y) { var d = dim(f), s = f.s || 1.5, m = (legL(d) + d.H / 2) * s, w = rot([x - f.x, y - f.y + m], -(f.r || 0)); return [w[0] / s * (f.v == 'l' ? -1 : 1), (w[1] - m) / s]; };
+  var toScene = function (f, v) { var d = dim(f), s = f.s || 1.5, m = (legL(d) + d.H / 2) * s, q = [v[0] * s * side1(f), v[1] * s + m], w = rot(q, f.r || 0); return [f.x + w[0], f.y - m + w[1]]; };
+  var fromScene = function (f, x, y) { var d = dim(f), s = f.s || 1.5, m = (legL(d) + d.H / 2) * s, w = rot([x - f.x, y - f.y + m], -(f.r || 0)); return [w[0] / s * side1(f), (w[1] - m) / s]; };
   var place = function (f, part) {
     var d = dim(f), q = pose(f), o = [0, seat(f)], v, h, a;
     if (part == 'mid') return toScene(f, [0, o[1] - d.H / 2]);
@@ -251,7 +291,7 @@
   };
   /* the hand or the foot follows a point of the scene. The head turns to it, and the body leans to it */
   var pull = function (f, part, x, y) {
-    var q = f.p = pose(f), v = fromScene(f, x, y), o = [0, seat(f)], h, a; v = [v[0], v[1] - o[1]]; delete f.k1;
+    var q = f.p = pose(f), v = fromScene(f, x, y), o = [0, seat(f)], h, a; v = [v[0], v[1] - o[1]]; delete f.k1; calm(f);
     if (part == 'crown') { v = rot(v, -q.b); a = Math.atan2(v[0], -(v[1] + dim(f).H)) / RAD; q.h = f1(clamp(a, -38, 38)); return; }
     if (part == 'chest') { a = Math.atan2(v[0], -v[1]) / RAD; q.b = f1(isSide(f) ? clamp(a, -40, 95) : clamp(a, -40, 40)); return; }
     if (part.charAt(1) == 'a') { v = rot(v, -q.b); h = shoulder(f, part.charAt(0) == 'r' ? 1 : -1); } else h = hip(f, part.charAt(0) == 'r' ? 1 : -1);
@@ -261,10 +301,23 @@
   var box = function (o, sc) {
     var s = o.s || 1, t, q, d;
     if (o.k == 'kid') { d = dim(o); q = place(o, 'mid'); t = (legL(d) + d.H + 80) * (o.s || 1.5); return [q[0], (o.y + o.y - t) / 2, (d.w + 50) * (o.s || 1.5), t]; }
+    if (o.k == 'cu' && o.full) return [600, 375, 1200, 750];
     if (o.k == 'say') { q = words(o); return [o.x, o.y, q.w, q.h]; }
-    t = o.k == 'pic' ? { W: 200, H: 200, c: 1 } : A().T[o.n] || { W: 100, H: 100, c: 1 };
+    t = o.k == 'cu' ? CUB : o.k == 'pic' ? { W: 200, H: 200, c: 1 } : A().T[o.n] || { W: 100, H: 100, c: 1 };
     if (o.in) { d = byId(sc, o.in.f); if (d) { q = place(d, o.in.h + 'a'); var g = t.h || [.5, .5], w = rot([-(g[0] - .5) * t.W * s * (o.f ? -1 : 1), -(g[1] - .5) * t.H * s], o.r || 0); return [q[0] + w[0], q[1] + w[1], t.W * s, t.H * s]; } }
     return [o.x, t.c ? o.y : o.y - t.H * s / 2, t.W * s, t.H * s];
+  };
+  /* the smallest frame that holds everything in a scene, also while it moves: [x, y, width, height] */
+  var fit = function (sc) {
+    var X = [], Y = [], put = function (x, y, r) { X.push(x - r, x + r); Y.push(y - r, y + r); };
+    (sc.o || []).forEach(function (o) {
+      if (o.k == 'kid') { var s = o.s || 1.5, an = actOf(o); (an ? frames(o) : [o.p]).forEach(function (q) { var c = {}, k; for (k in o) c[k] = o[k]; delete c.mv; c.p = q; ['ra', 'la', 'rl', 'll'].forEach(function (k) { var a = place(c, k); put(a[0], a[1], 20 * s); }); k = place(c, 'head'); put(k[0], k[1], 58 * s * dim(o).hd);
+          (sc.o || []).forEach(function (t) { if (t.in && t.in.f == o.id) { var b = box(t, { o: [c] }); put(b[0], b[1], Math.max(b[2], b[3]) / 2); } }); });
+        if (an && an.fx) { var h = place(o, 'head'); put(h[0], h[1] - 40 * s, 62 * s); } put(o.x, o.y - 4, 12 * s); return; }
+      if (o.in && byId(sc, o.in.f)) return;
+      var b = box(o, sc), g = (o.r || 0) * RAD, w = Math.abs(b[2] * Math.cos(g)) + Math.abs(b[3] * Math.sin(g)), z = Math.abs(b[2] * Math.sin(g)) + Math.abs(b[3] * Math.cos(g)); X.push(b[0] - w / 2, b[0] + w / 2); Y.push(b[1] - z / 2, b[1] + z / 2); if (o.k == 'say') { var t = tip(o, sc); if (t) put(t[0], t[1], 4); }
+    });
+    if (!X.length) return [500, 275, 200, 200]; var x0 = Math.min.apply(0, X) - 12, y0 = Math.min.apply(0, Y) - 12; return [Math.round(x0), Math.round(y0), Math.round(Math.max.apply(0, X) + 12 - x0), Math.round(Math.max.apply(0, Y) + 12 - y0)];
   };
   var byId = function (sc, id) { return ((sc && sc.o) || []).filter(function (o) { return o.id == id; })[0]; };
 
@@ -302,8 +355,8 @@
 
   /* ---------- the whole picture ---------- */
   /* what must be drawn again when it changes. Everything else only moves */
-  var sig = function (o, sc) { if (o.k == 'kid') return JSON.stringify(['kid', o.look, isSide(o) ? 's' : o.v || 'f', (sc.o || []).filter(function (x) { return x.in && x.in.f == o.id; }).map(function (x) { return [x.id, x.k, x.n, x.v, x.in.h]; }), Math.abs(o.r || 0) < 25, !!(pose(o).ll[2] < .8 || pose(o).rl[2] < .8)]); if (o.k == 'say') return JSON.stringify(['say', o.t, o.st, o.s]); return JSON.stringify([o.k, o.n, o.v]); };
-  var one = function (o, op) { var s = o.k == 'kid' ? person(o, op) : o.k == 'say' ? say(o, op) : thing(o, op); return s.replace('<g ', '<g data-o="' + esc(o.id) + '" data-g="' + esc(hash(sig(o, op.sc))) + '" ' + (o.k == 'kid' && isSide(o) ? 'data-s="1" ' : '')); };
+  var sig = function (o, sc) { if (o.k == 'kid') return JSON.stringify(['kid', o.look, isSide(o) ? 's' : o.v || 'f', (sc.o || []).filter(function (x) { return x.in && x.in.f == o.id; }).map(function (x) { return [x.id, x.k, x.n, x.v, x.in.h]; }), Math.abs(o.r || 0) < 25, o.mi, (actOf(o) || {}).fx, (actOf(o) || {}).spin && o.mv, !!(pose(o).ll[2] < .55 || pose(o).rl[2] < .55)]); if (o.k == 'say') return JSON.stringify(['say', o.t, o.st, o.s]); return JSON.stringify([o.k, o.n, o.v, o.a, o.c, o.h, o.full]); };
+  var one = function (o, op) { var s = o.k == 'kid' ? person(o, op) : o.k == 'say' ? say(o, op) : thing(o, op); return s.replace('<g ', '<g ' + (op.act && (o.k == 'cu' || actOf(o)) ? 'data-act="1" ' : '') + 'data-o="' + esc(o.id) + '" data-g="' + esc(hash(sig(o, op.sc))) + '" ' + (o.k == 'kid' ? 'data-v="' + (o.v || 'f') + '" ' + (isSide(o) ? 'data-s="1" ' : '') : '')); };
   var hash = function (s) { var h = 5381, i; for (i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; };
   var bgOf = function (sc) { var b = sc.bg, q = A().P[b]; return q ? q[1] : /^#[0-9a-f]{6}$/i.test(b || '') ? rc(0, 0, 1200, 750, 0, b) : A().P.c2 ? A().P.c2[1] : rc(0, 0, 1200, 750, 0, '#dff1ff'); };
   var bg = function (sc, op) { var u = sc.bp && op.pic && op.pic(sc.bp); return '<g data-bg="' + esc(sc.bp ? 'p' + hash(sc.bp) : sc.bg || '') + '">' + (u ? '<image href="' + esc(u) + '" x="0" y="0" width="1200" height="750" preserveAspectRatio="xMidYMid slice"/>' : bgOf(sc)) + '</g>'; };
@@ -311,11 +364,12 @@
   var list = function (sc) { return (sc.o || []).filter(function (o) { return !(o.in && byId(sc, o.in.f)); }); };
   /* o.vb = only this part, o.nobg = without the place, o.bare = a small still one without the rules of movement (many on one page).
      o.still = nothing moves by itself; o.pic(v) = the address of a picture, or '' when it is an emoji; o.alt = what is said to a reader of screens */
-  var svg = function (sc, o) { var op = opt(sc, o); return '<svg xmlns="http://www.w3.org/2000/svg" class="pup' + (op.still ? ' pup-still' : '') + '" viewBox="' + (op.vb || '0 0 1200 750') + '" preserveAspectRatio="xMidYMid ' + (op.vb ? 'meet' : 'slice') + '" ' + (op.alt != null ? 'role="img" aria-label="' + esc(op.alt) + '"' : 'aria-hidden="true"') + '>' + (op.bare ? '' : '<style>' + css() + '</style>') + (op.nobg ? '' : bg(sc, op)) + '<g data-all="1">' + list(sc).map(function (x) { return one(x, op); }).join('') + '</g></svg>'; };
+  var P1 = function () { return window.PUP; };
+  var svg = function (sc, o) { var op = opt(sc, o); return '<svg xmlns="http://www.w3.org/2000/svg" class="pup' + (op.still ? ' pup-still' : '') + '" viewBox="' + (op.vb || '0 0 1200 750') + '" preserveAspectRatio="xMidYMid ' + (op.vb ? 'meet' : 'slice') + '" ' + (op.alt != null ? 'role="img" aria-label="' + esc(op.alt) + '"' : 'aria-hidden="true"') + '>' + (op.bare ? '' : '<style>' + css() + (P1().cuCss || '') + '</style>') + (op.nobg ? '' : bg(sc, op)) + '<g data-all="1">' + list(sc).map(function (x) { return one(x, op); }).join('') + '</g></svg>'; };
   var frag = function (s) { var d = document.createElement('div'); d.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + s + '</svg>'; return d.firstChild.firstChild; };
   /* from what is shown now to another scene. Who stays, moves there. o.glide = in how many seconds; without it, at once */
   var go = function (root, sc, o) {
-    var op = opt(sc, o), all = root.querySelector('[data-all]'), ob = root.querySelector('[data-bg]'), nb = frag(bg(sc, op)), gl = op.glide && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) ? op.glide : 0, old = {}, sets = [], gone = [];
+    var op = opt(sc, o), all = root.querySelector('[data-all]'), ob = root.querySelector('[data-bg]'), nb = frag(bg(sc, op)), gl = op.glide && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) ? op.glide : 0, old = {}, sets = [], gone = [], turned = [];
     clearTimeout(root._pt); root.classList.remove('pup-gl'); [].forEach.call(root.querySelectorAll('.pup-out'), function (e) { e.remove(); }); [].forEach.call(root.querySelectorAll('.pup-w'), function (e) { e.classList.remove('pup-w'); }); [].forEach.call(root.querySelectorAll('.pup-new'), function (e) { e.classList.remove('pup-new'); });
     if (nb.getAttribute('data-bg') != ob.getAttribute('data-bg')) { ob.parentNode.insertBefore(nb, ob); if (gl) { ob.style.transition = 'opacity .6s'; ob.removeAttribute('data-bg'); ob.classList.add('pup-ob'); gone.push(ob); } else ob.remove(); }
     [].forEach.call(all.children, function (e) { old[e.getAttribute('data-o')] = e; });
@@ -324,7 +378,7 @@
       var n = frag(one(x, op)), e = old[x.id];
       if (e && e.getAttribute('data-g') == n.getAttribute('data-g')) {
         sets.push([e, n, x]); delete old[x.id]; if (e.previousElementSibling != prev) all.insertBefore(e, prev ? prev.nextSibling : all.firstChild); prev = e;
-      } else { if (e) { /* the same one, drawn again: it starts from where it was */ if (gl) { var t = n.style.transform; n.style.transform = e.style.transform; n._t = t; n.classList.add('pup-sw'); } else { delete old[x.id]; e.remove(); } } else if (gl) n.classList.add('pup-new'); all.insertBefore(n, prev ? prev.nextSibling : all.firstChild); prev = n; if (n._t) sets.push([n, null, x]); }
+      } else { if (e) { /* the same one, drawn again: it starts from where it was */ if (gl) { var t = n.style.transform; n.style.transform = e.style.transform; n._t = t; n.classList.add('pup-sw'); if (x.k == 'kid' && (e.getAttribute('data-v') || '') != (x.v || 'f')) { n.classList.add('pup-tn'); turned.push(n); } } else { delete old[x.id]; e.remove(); } } else if (gl) n.classList.add('pup-new'); all.insertBefore(n, prev ? prev.nextSibling : all.firstChild); prev = n; if (n._t) sets.push([n, null, x]); }
     });
     for (var k in old) { if (gl && !sets.some(function (q) { return q[0]._t && q[2].id == k; })) { gone.push(old[k]); } else old[k].remove(); }
     if (gl) { root.style.setProperty('--pt', gl + 's'); root.classList.add('pup-gl'); void root.getBoundingClientRect(); }
@@ -333,11 +387,15 @@
       var e = q[0], n = q[1]; if (!n) { e.style.transform = e._t; e._t = null; return; }
       var was = /translate\((-?[\d.]+)px/.exec(e.style.transform), now = /translate\((-?[\d.]+)px/.exec(n.style.transform), a = [e].concat([].slice.call(e.querySelectorAll('[data-j]'))), b = [n].concat([].slice.call(n.querySelectorAll('[data-j]')));
       a.forEach(function (g, i) { if (b[i] && g.style.transform != b[i].style.transform) g.style.transform = b[i].style.transform; });
+      var sa = e.querySelector('[data-a]'), sb = n.querySelector('[data-a]'); if ((sa && sa.getAttribute('data-a')) != (sb && sb.getAttribute('data-a'))) { if (sa) sa.remove(); if (sb) e.insertBefore(sb, e.firstChild); }
+      if (e.getAttribute('data-v') != n.getAttribute('data-v') && n.getAttribute('data-v')) { e.setAttribute('data-v', n.getAttribute('data-v')); if (gl) { e.classList.add('pup-tn'); turned.push(e); } }
+      if (e.getAttribute('data-act') != n.getAttribute('data-act')) { if (n.getAttribute('data-act')) e.setAttribute('data-act', '1'); else e.removeAttribute('data-act'); }
       if (e.getAttribute('class') != n.getAttribute('class')) e.setAttribute('class', n.getAttribute('class') || '');
       ['[data-f]', '[data-d]'].forEach(function (s) { var x = e.querySelectorAll(s), y = n.querySelectorAll(s), i; for (i = 0; i < x.length; i++) if (y[i] && x[i].innerHTML != y[i].innerHTML) x[i].innerHTML = y[i].innerHTML; });
       /* someone who gets far walks there */
-      if (gl && q[2].k == 'kid' && was && now && Math.abs(was[1] - now[1]) > 90 && Math.abs(q[2].r || 0) < 25 && !has(q[2].look || {}, 'wh') && pose(q[2]).hip < 12 && !/pm-(walk|run|jump)/.test(e.getAttribute('class') || '')) e.classList.add('pup-w');
+      if (gl && q[2].k == 'kid' && was && now && Math.abs(was[1] - now[1]) > 90 && Math.abs(q[2].r || 0) < 25 && !has(q[2].look || {}, 'wh') && pose(q[2]).hip < 12 && !(actOf(q[2]) && FLOW.test(q[2].mv))) e.classList.add('pup-w');
     });
+    turned.forEach(function (e) { e.classList.add('pup-tn'); setTimeout(function () { e.classList.remove('pup-tn'); }, 380); });
     if (op.alt != null) root.setAttribute('aria-label', op.alt);
     if (gl) root._pt = setTimeout(function () { root.classList.remove('pup-gl'); [].forEach.call(root.querySelectorAll('.pup-w'), function (e) { e.classList.remove('pup-w'); }); [].forEach.call(root.querySelectorAll('.pup-new'), function (e) { e.classList.remove('pup-new'); }); gone.forEach(function (e) { e.remove(); }); }, gl * 1000 + 60);
   };
@@ -349,5 +407,5 @@
     ['אבא', { z: 'a', s: '#e2ab7f', h: '#2b1d17', hs: 'short', t: '#4a7bd8', b: '#3a4258', sh: '#5b4033', x: ['br'] }], ['אמא', { z: 'a', s: '#f3c49b', h: '#4a2c1d', hs: 'long', t: '#ef6f8f', b: '#3d4b6e', sh: '#7a4b3a' }], ['סבא', { z: 'a', s: '#fad7bb', h: '#c9cfd6', hs: 'short', t: '#7a9b6a', ls: 1, b: '#6b5a4a', sh: '#5b4033', x: ['gl', 'cp'] }], ['סבתא', { z: 'a', s: '#f3c49b', h: '#d5d9de', hs: 'bun', t: '#8a6bc4', ls: 1, bt: 'skirt', b: '#5a4a86', sh: '#7a4b3a', x: ['gl'] }],
     ['מורה', { z: 'a', s: '#8c5a3a', h: '#21160f', hs: 'bun', t: '#26a69a', b: '#51466e', sh: '#3b2f2a' }], ['רופאה', { z: 'a', s: '#e2ab7f', h: '#33241c', hs: 'bob', t: '#7fd0ea', b: '#4fb3a8', sh: '#ffffff', x: ['dc'] }], ['תינוק', { z: 'b', s: '#f7ceaa', h: '#7a4b2c', hs: 'bald', t: '#ffe08a', ls: 1, b: '#ffe08a', sh: '#ffffff' }], ['גיבור על', { z: 'c', s: '#e2ab7f', h: '#2b1d17', hs: 'spike', t: '#3f6fd1', ts: 'star', ls: 1, b: '#2c55a8', sh: '#e8504a', x: ['ca'] }]
   ];
-  window.PUP = { svg: svg, go: go, one: one, place: place, pull: pull, box: box, byId: byId, pose: pose, setPose: setPose, words: words, tip: tip, HAIRS: HAIRS, FACES: FACES, EYES: ['open', 'wide', 'joy', 'rest', 'half', 'wink', 'tight', 'love'], MOUTHS: ['happy', 'smile', 'laugh', 'open', 'flat', 'sad', 'cry', 'wow', 'grit', 'wave', 'side', 'tongue', 'kiss'], BROWS: ['none', 'calm', 'up', 'sad', 'mad', 'one'], POSES: POSES, MOVES: MOVES, CAST: CAST, ONHEAD: ONHEAD, ONBODY: ONBODY, css: css, dim: dim };
+  window.PUP = { CU: CU, cuActs: acts, kit: { el: el, rc: rc, p: p, ln: ln, mix: mix, lip: function (S) { var n = parseInt(S.slice(1), 16); return ((n >> 16) + (n >> 8 & 255) + (n & 255)) < 420 ? mix('#a8514e', -.08) : '#d9736c'; } }, svg: svg, go: go, one: one, place: place, pull: pull, box: box, fit: fit, byId: byId, pose: pose, setPose: setPose, setAct: setAct, grip: grip, side: side1, actOf: actOf, ANIM: ANIM, AGROUPS: AGROUPS, words: words, tip: tip, HAIRS: HAIRS, FACES: FACES, EYES: ['open', 'wide', 'joy', 'rest', 'half', 'wink', 'tight', 'love'], MOUTHS: ['happy', 'smile', 'laugh', 'open', 'flat', 'sad', 'cry', 'wow', 'grit', 'wave', 'side', 'tongue', 'kiss'], BROWS: ['none', 'calm', 'up', 'sad', 'mad', 'one'], POSES: POSES, CAST: CAST, ONHEAD: ONHEAD, ONBODY: ONBODY, css: css, dim: dim };
 })();

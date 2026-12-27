@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="c10e9573fb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="20a950a289"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{
   --ink:#22323c; --mute:#5d7180; --line:#e1e7eb; --soft:#f2f7fb;
   --green:#58cc02; --green-d:#46a302; --blue:#1c89c4; --blue-l:#eaf6ff;
@@ -2264,7 +2264,7 @@ body.presenting .offpill,body:has(.present) .offpill{display:none}
 .slide .lbar button{display:flex;align-items:center;gap:5px;height:36px;min-width:36px;padding:0 10px;border:0;border-radius:10px;background:#354855;color:#fff;font:800 17px Rubik,Arial,sans-serif;cursor:pointer}
 .slide .lbar button span{font-size:14px}.slide .lbar button .ic{width:18px;height:18px}
 .slide .lbar button:hover{background:#46606f}
-.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
+.slide .epup>svg{overflow:visible}.slide .evid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#33495a,#0e1b22);box-shadow:0 0 0 4px #fff,0 10px 26px rgba(20,40,55,.3);display:grid;place-items:center}
 .slide .evid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide .evid .evp{position:relative;z-index:1;width:22%;max-width:86px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .slide .evid .evp svg{width:44%;height:44%;fill:#22323c;margin-left:6%}
@@ -2644,7 +2644,7 @@ if(!VIEW){
  const up=m=>parent.postMessage({mirOut:m},'*'),old=new Set(document.body?document.body.children:[]),KEEP='#play,#modal,#st';
  let on=false,ids=new WeakMap,num=9,dirty=null,busy=false,tick=0,last=0,anims=new Map,an=0,newA=[],delA=[],cv=new Map;
  /* the phone already has the styles that were here at the start: only later ones are sent */
- const css=()=>[...document.querySelectorAll('style')],CSS0=window.__mirCss=css().map(x=>x.textContent),SX=new Map;css().forEach((x,i)=>SX.set(x,{i,z:CSS0[i],t:CSS0[i]}));let sn=SX.size;
+ const css=()=>[...document.querySelectorAll('style:not([data-a])')],CSS0=window.__mirCss=css().map(x=>x.textContent),SX=new Map;css().forEach((x,i)=>SX.set(x,{i,z:CSS0[i],t:CSS0[i]}));let sn=SX.size;
  const styl=all=>{const o=[];for(const x of css()){let e=SX.get(x);if(!e)SX.set(x,e={i:sn++,z:'',t:''});const t=x.textContent;if(all?t!=e.z:t!=e.t)o.push([e.i,t]);e.t=t}return o};
  const skip=n=>n.nodeType!=1&&n.nodeType!=3||n.nodeType==1&&(/^(script|noscript|link|style|template)$/i.test(n.tagName)||n.id=='mirf'||n.id=='hand'||n.parentNode==document.body&&old.has(n)&&!n.matches(KEEP));
  const kids=p=>[...p.childNodes].filter(n=>!skip(n));
