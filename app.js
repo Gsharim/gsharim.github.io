@@ -3839,11 +3839,11 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
    filmB(area) = the film inside a page, in place of a card. howB(area) = the small button that opens the same film in a window, from any place.
    Both give nothing while an area has no line here, so they can already wait in the pages */
 const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:4,len:'2:46',at:{k0:7,m:10,g:12,l:13,f:14,ed:18,'*':8}},
- boards:{n:'איך עובד אזור הלוחות',f:'boards',v:4,len:'2:41',at:{'*':10}},
+ boards:{n:'איך עובד אזור הלוחות',f:'boards',v:5,len:'2:41',at:{'*':10}},
  slides:{n:'איך עובד אזור המצגות',f:'slides',v:2,len:'2:46',at:{k0:10,b:11,s:12,p:14,f:15,ed:22,'*':10}},
- timer:{n:'איך עובד הטיימר',f:'timer',v:4,len:'2:20'},
+ timer:{n:'איך עובד הטיימר',f:'timer',v:5,len:'2:20'},
  lessons:{n:'איך עובד אזור השיעורים',f:'lessons',v:2,len:'2:54',at:{k0:10,t:11,v:12,w:13,g:15,f:16,p:18,'*':10}},
- community:{n:'איך עובד אזור הקהילה',f:'community',v:2,len:'2:20',at:{1:15,2:16,3:17,'*':14}}};
+ community:{n:'איך עובד אזור הקהילה',f:'community',v:3,len:'2:20',at:{1:15,2:16,3:17,'*':14}}};
 const HOWA={templates:'games'},howOf=()=>{const k=location.hash.slice(1).split('/')[0],a=HOWA[k]||k;return HOWF[a]?a:''};
 const howI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M10 8.500v7l5.500-3.500Z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
 const howB=(k,c='hw')=>HOWF[k]?`<button class="${c}" data-how="${k}" aria-label="איך זה עובד? סרטון" title="איך זה עובד?">${howI}<span>איך זה עובד?</span></button>`:'';
