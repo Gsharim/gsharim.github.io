@@ -392,7 +392,7 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 
 /* a plus between every two slides: with a mouse it shows when the pointer is over the row, on a touch screen always */
 .dw-st{gap:18px}.dw-st .dw-ix{position:absolute;z-index:2;top:0;bottom:0;right:-31px;width:44px;height:auto;aspect-ratio:auto;border-radius:22px;background:none;box-shadow:none;display:grid;place-items:center;color:var(--link)}.dw-st .dw-ix.e{right:auto;left:-31px}.dw-ix i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #cfe0f0,0 3px 9px #1b4d7a33;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .18s,background-color .18s}.dw-ix .i{width:18px;height:18px;stroke-width:3}.dw-st:has(.dr) .dw-ix{display:none}.dw-ix:is(:focus-visible,:active) i{background:#ffd23c;color:var(--ink);transform:scale(1.2)}#dw:not([data-k=s]) .dw-ix{display:none}
-@media(hover:hover){.dw-st .dw-ix:hover{transform:none}.dw-ix i{opacity:0;transform:scale(.5)}.dw-st:hover .dw-ix i,.dw-ix:focus-visible i{opacity:1;transform:none}.dw-st .dw-ix:is(:hover,:focus-visible) i{background:#ffd23c;color:var(--ink);transform:scale(1.25)}}
+@media(hover:hover){.dw-st .dw-ix:hover{transform:none}.dw-ix i{opacity:0;transform:scale(.5)}.dw-ix.nr i,.dw-ix:focus-visible i{opacity:1;transform:none}.dw-st .dw-ix:is(:hover,:focus-visible) i{background:#ffd23c;color:var(--ink);transform:scale(1.25)}}
 #dw.ed .dw-sr .dw-st{gap:18px;padding-inline:28px}
 @media(hover:none){.dw-st,#dw.ed .dw-sr .dw-st{gap:30px;padding-inline:32px}.de-gr>ol{gap:30px}.dw-st .dw-ix{right:-37px}.dw-st .dw-ix.e{left:-37px}}
 @media(max-width:640px){.dw-ix i{width:24px;height:24px}.dw-ix .i{width:15px;height:15px}}
@@ -477,6 +477,11 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .tp-m{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tp-m b{font-size:22px;font-weight:800}.tp-d{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.tp-d button{height:46px;border-radius:15px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.tp-d button:hover{background:#eef4fb}.tp-d button:disabled{visibility:hidden}.tp-d [aria-pressed=true],.tp-d [aria-pressed=true]:hover{background:#d3ebff;box-shadow:inset 0 0 0 3px var(--blue);font-weight:800}
 @media(max-width:640px){#tpd{padding:24px 18px 20px;border-radius:32px}#tpd h2{font-size:27px}.wz-rw.tp-r{padding-right:10px;gap:8px 10px}}
 @media(max-height:560px){#tpd{padding:16px 24px;width:min(560px,calc(100*var(--vw)) - 28px)}#tpd h2{font-size:24px}#tpd>p{margin-top:2px}.tp-w{margin-top:4px}.tp-c{gap:2px}.tp-c button{height:44px}.tp-c input{height:58px;font-size:40px;border-radius:20px}.tp-q{margin-top:8px}#tpd .su-b{margin-top:12px}.tp-m{margin-top:4px}.tp-d{grid-template-columns:repeat(11,1fr);margin-top:2px}.tp-d button{height:44px}}
+/* a number: its small window, and its button on a card */
+.tp-b.nm{min-width:72px;padding:0 16px}.wz-cd .tp-b.nm{min-width:84px}.tp-n .tp-c{flex:0 1 150px}.tp-n>b{font-size:26px;padding:0}.tp-n .tp-c button:disabled{opacity:.3}
+/* a field that grows with what is written in it */
+.wz-in.wz-ga{display:block;height:auto;min-height:46px;padding-block:10px;line-height:26px;resize:none;overflow:hidden;field-sizing:content;overflow-wrap:anywhere}.wz-in.wz-ga.wz-b1{min-height:56px;padding-block:14px;line-height:28px}.wz-cd .wz-in.wz-ga{min-height:42px;padding-block:8px;width:100%}.tp-r>.wz-in.wz-ga{height:auto!important;min-height:52px;padding-block:12px;line-height:28px}
+@media(max-width:640px){.wz-cd .wz-in.wz-ga{min-height:40px;padding-block:7px}}
 /* building a lesson */
 #ln .wz-fr{aspect-ratio:16/9;max-width:min(calc(100% - 18px),(100*var(--vh) - 470px)*1.778)}#ln .wz-fr>iframe{width:100%;height:100%}#ln .wz-v{gap:18px;justify-content:center}#ln .wz-hn{display:none}
 .ln-gf{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:27px;background:#eaf4fd;display:none}.gm .ln-gf{display:block}#ln .ln-gf iframe{width:1280px;height:720px}#ln .ln-gf iframe.on{opacity:1}
@@ -797,7 +802,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .de-ad button{padding:0 9px;gap:8px;font-size:16px}#dw.ed .de-ad i{flex:none;width:34px;height:34px;border-radius:12px}#dw.ed .de-ad i .i{width:21px;height:21px}}
 /* the rows of the presentation editor: the same rule as in the game editor */
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .ge-r:not(.wz-tf){flex-wrap:wrap;position:relative;padding-left:46px;row-gap:6px}#dw.ed .ge-r:not(.wz-tf)>:is(.ge-d,.wz-rm){position:absolute;left:3px;top:50%;margin-top:-22px}#dw.ed .ge-r .wz-pc{width:52px;height:52px}#dw.ed .ge-r>.wz-in{min-width:90px;flex:1 1 90px}#dw.ed .ge-r:is(:has(>.wz-ud),:has(>.wz-ck),:has(>.ge-k))>.wz-in{order:3;flex:1 0 100%}#dw.ed .de-ab .wz-pc{width:60px;height:60px}#dw.ed .de-ab>li{gap:8px;padding-inline:10px 4px}#dw.ed .wz-bd :is(.ge-kd,.wz-rw0,.wz-op){max-width:100%}}
-@media(max-width:760px){#dw.ed .dw-nm{grid-template-columns:repeat(2,minmax(0,1fr))}#dw.ed .dw-nm .wz-in{min-width:0;padding-inline:8px}#dw.ed .dw-nm>li{padding-inline:8px 2px;gap:2px}}
+@media(max-width:760px){#dw .dw-nm{grid-template-columns:repeat(2,minmax(0,1fr))}#dw.ed .dw-nm .wz-in{min-width:0;padding-inline:8px}#dw.ed .dw-nm>li{padding-inline:8px 2px;gap:2px}}
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .ge-kd,#wz.ed .ge-kd{padding:8px 12px;gap:10px;font-size:16px}#wz.ed .ge-kd img:nth-child(n+3),#dw.ed .ge-kd img:nth-child(n+3){display:none}.ed .ge-kd b{min-width:0;line-height:1.25}.ed .ge-kd .i{flex:none}#dw.ed .ge-r:not(.wz-tf)>.wz-gs{order:3;flex:1 0 100%;flex-wrap:nowrap}#dw.ed .ge-r>.wz-gs .wz-o{flex:1;min-width:0;padding:0 8px;white-space:nowrap}}
 @media(max-width:640px) and (max-height:430px) and (orientation:landscape){#dw.ed .wz-bd :is(.wz-rw0,.wz-gs,.wz-op,.ge-g){min-width:0;max-width:100%;box-sizing:border-box}#dw.ed .wz-op{grid-template-columns:minmax(0,1fr)}#dw.ed .wz-bd{overflow-x:hidden}.ed .ge-kd>.i{display:none}}
 /* the smallest phones standing: less picture, more room to work */
@@ -810,6 +815,10 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 /* the smallest phone lying down: the question gets the room, and the picture beside it waits for the end */
 @media(max-width:640px) and (max-height:430px) and (orientation:landscape){:is(#wz,#dw,#ln):not(.ed) .wz-v{display:none}:is(#wz,#dw,#ln):not(.ed) .wz-ft{padding-block:6px 8px}:is(#wz,#dw,#ln):not(.ed) .wz-ft .go{height:44px}}
 @media(max-height:460px) and (orientation:landscape){#sure{padding:14px 20px 16px}#sure .su-i{display:none}#sure h2{font-size:22px}#sure p{margin:6px 0 12px;font-size:16px}#ln.mx .wz-ft{flex-wrap:nowrap}#ln.mx .ln-bk{flex:1;min-width:0}#ln.mx .wz-ft [data-z=next]{flex:none;min-width:120px}}
+/* the help button above the tray of the slides */
+#hb{transition:bottom .25s}@media(max-width:1160px){.tray-on #hb{bottom:122px}}@media(max-width:640px){.tray-on #hb{bottom:172px}}@media(min-width:541px) and (max-width:640px) and (max-height:500px){.tray-on #hb{bottom:172px!important}}
+/* a list right under a field keeps its distance */
+#dw .wz-lb+.wz-ls{margin-top:16px}
 /* what can be marked, the colour of the mark, and no zoom by mistake. The same rules go into the two engines (tests/touch.py) */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body,dialog,[popover]{-webkit-user-select:none;user-select:none}
