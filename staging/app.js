@@ -540,6 +540,8 @@ const GUARD=(()=>{
 (function () {
   window.WSETS = [];
   window.WSET = function (k, o) { o.k = k; o.G = o.G || []; o.DK = o.DK || []; window.WSETS.push(o); return o; };
+  /* a set may have film(name): how many ms an answer picture needs before the words come (counting takes longer than a fall). 0 = as usual */
+  window.WFILM = function (n) { for (var i = 0; i < window.WSETS.length; i++) { var w = window.WSETS[i]; if (w.film && String(n).indexOf(w.k + '-') === 0) return w.film(n) || 0; } return 0; };
 })();
 /* feel */
 /* רגשות וחברים. The content of the topic: see m/sets.js */
@@ -560,11 +562,222 @@ window.CARE = WSET('care', { tp: 'life', sg: ['care', '🪥', 'היגיינה ו
 /* היגיינה ועצמאות: the ready presentations. See m/sets.js */
 CARE.DK = [];
 /* num */
-/* חשבון ומספרים. The content of the topic: see m/sets.js */
-window.NUM = WSET('num', { tp: 'math', sg: ['num', '🔢', 'חשבון ומספרים'] });
+/* חשבון ומספרים. The content of the topic: see m/sets.js. Pictures: tools/scenes/num.js, '@num-x' is m/p/num-x.svg.
+   Every question is yes or no about a picture, and the answer picture shows how we check: counting one by one, one against one, one part on the other.
+   J('c5') asks what is true, J('c5:4') asks with another number. J('e-plate') not enough for everyone, J('e-plate-ok') enough; the same with f- (sharing), l- (a number in real life) and h- (a half) */
+(function () {
+  var P = function (k) { return '@num-' + k; }, map = function (l, f) { return l.split(' ').map(f); }, mk = function (o, m) { for (var x in m || {}) o[x] = m[x]; return o; };
+  /* numbers beside a word: שלושה דגים, שלוש ציפורים */
+  var M = ['', 'אחד', 'שני', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה', 'עשרה'], W = ['', 'אחת', 'שתי', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'], CN = ['', 'אחת', 'שתיים'].concat(W.slice(3));
+  var cnt = function (n, w) { var f = w[2]; return n == 1 ? w[0] + ' ' + (f ? 'אחת' : 'אחד') : (f ? W : M)[n] + ' ' + w[1]; }, upTo = function (n) { return CN.slice(1, n + 1).join(', '); };
+  /* one to ten: the thing in each picture */
+  var T = [0, ['כלב', 'כלבים'], ['ארנב', 'ארנבים'], ['ברווז', 'ברווזים'], ['בלון', 'בלונים'], ['תפוח', 'תפוחים'], ['דג', 'דגים'], ['ציפור', 'ציפורים', 1], ['כוכב', 'כוכבים'], ['תות', 'תותים'], ['פרח', 'פרחים']];
+  /* stories of adding and taking away: [the story, the question with X, how many, the thing] */
+  var A = {
+    'a-birds': ['שלוש ציפורים על ענף, ועוד שתיים באות.', 5, ['ציפור', 'ציפורים', 1], '3 ועוד 2'],
+    'a-kids': ['שני ילדים בפארק, ועוד ילדה באה.', 3, ['ילד', 'ילדים'], '2 ועוד 1'],
+    'a-cars': ['שתי מכוניות בחניה, ועוד שתיים מגיעות.', 4, ['מכונית', 'מכוניות', 1], '2 ועוד 2'],
+    'a-ducks': ['שלושה ברווזים במים, ועוד שלושה באים.', 6, ['ברווז', 'ברווזים'], '3 ועוד 3'],
+    'a-berry': ['ארבעה תותים בצלחת, ומאיה מוסיפה עוד אחד.', 5, ['תות', 'תותים'], '4 ועוד 1'],
+    'b-balloon': ['היו חמישה בלונים, ואחד עף.', 4, ['בלון', 'בלונים'], '5 פחות 1'],
+    'b-frogs': ['היו חמש צפרדעים, ושתיים קפצו למים.', 3, ['צפרדע', 'צפרדעים', 1], '5 פחות 2'],
+    'b-cookie': ['היו ארבע עוגיות, ואדם אכל שתיים.', 2, ['עוגייה', 'עוגיות', 1], '4 פחות 2'],
+    'b-candle': ['דלקו שישה נרות, וטל כיבה שלושה.', 3, ['נר', 'נרות'], '6 פחות 3'],
+    'b-kids': ['היו שלושה ילדים, ואדם הלך הביתה.', 2, ['ילד', 'ילדים'], '3 פחות 1']
+  };
+  /* is there enough, is it the same: [the question, what is missing and what we do, why it is right, two or three words for a card (not, yes)] */
+  var S = {
+    'e-plate': ['יש צלחת לכל ילד?', 'חסרה צלחת אחת. מביאים עוד אחת, ויש לכולם.', 'שלושה ילדים ושלוש צלחות. יש לכולם.', 'חסרה צלחת', 'צלחת לכולם'],
+    'e-chair': ['יש כיסא לכל ילד?', 'חסר כיסא אחד. מביאים עוד אחד, וכולם יושבים.', 'שלושה ילדים ושלושה כיסאות. יש לכולם.', 'חסר כיסא', 'כיסא לכולם'],
+    'e-carrot': ['יש גזר לכל ארנב?', 'חסר גזר אחד. מביאים עוד אחד, ויש לכולם.', 'ארבעה ארנבים וארבעה גזרים. יש לכולם.', 'חסר גזר', 'גזר לכולם'],
+    'e-hat': ['יש כובע לכל ילד?', 'חסר כובע אחד. מביאים עוד אחד, ויש לכולם.', 'שלושה ילדים ושלושה כובעים. יש לכולם.', 'חסר כובע', 'כובע לכולם'],
+    'f-cookie': ['חילקו את העוגיות שווה?', 'לעומר שלוש, ולנועה רק אחת. מעבירים אחת, ועכשיו זה שווה.', 'לכל אחד שתי עוגיות. זה שווה.', 'שלוש ואחת', 'שתיים ושתיים'],
+    'f-berry': ['חילקו את התותים שווה?', 'למאיה ארבעה, ולטל שניים. מעבירים אחד, ועכשיו זה שווה.', 'לכל אחד שלושה תותים. זה שווה.', 'ארבעה ושניים', 'שלושה ושלושה'],
+    'f-cube': ['חילקו את הקוביות שווה?', 'לאדם חמש, ולמאיה רק אחת. מעבירים שתיים, ועכשיו זה שווה.', 'לכל אחד שלוש קוביות. זה שווה.', 'חמש ואחת', 'שלוש ושלוש'],
+    /* a number in real life: [the question, what happened with the other number, what happened with the right one, …, before anything was done] */
+    'l-lift': ['סבתא גרה בקומה 3. עומר לחץ נכון?', 'עומר לחץ על 5, והגיע לקומה אחרת. סבתא לא שם.', 'קומה 3! סבתא מחכה לעומר.', 'לחץ על 5', 'לחץ על 3'],
+    'l-bus': ['לבית הספר נוסעים בקו 5. זה האוטובוס של מאיה?', 'זה קו 8, והוא נסע לים. מאיה לא הגיעה לבית הספר.', 'קו 5! מאיה הגיעה לבית הספר.', 'עולה על קו 8', 'עולה על קו 5'],
+    'l-eggs': ['במתכון כתוב 2 ביצים. טל שם נכון?', 'טל שם 5 ביצים. הבלילה עלתה ונשפכה.', '2 ביצים, כמו במתכון. יצאה עוגה טובה.', 'שם 5 ביצים', 'שם 2 ביצים'],
+    'l-house': ['אדם גר בבית מספר 4. נועה דופקת בדלת הנכונה?', 'זה בית מספר 5, ומישהו אחר פתח את הדלת.', 'בית מספר 4! אדם פתח, וקיבל מתנה.', 'דופקת ב־5', 'דופקת ב־4'],
+    'l-shoe': ['המידה של אדם היא 30. הוא בחר נכון?', 'מידה 40 גדולה מדי. הנעל עפה, ואדם נפל.', 'מידה 30 בדיוק טובה. אפשר לרוץ!', 'מידה 40', 'מידה 30'],
+    /* is it a half */
+    'h-pizza': ['חתכו את הפיצה לשני חצאים?', '', 'שמים חלק על חלק. הם אותו גודל, וזה חצי.', '', 'חצי פיצה'],
+    'h-pizzan': ['חתכו את הפיצה לשני חצאים?', 'שמים חלק על חלק. אחד גדול יותר, וזה לא חצי.', '', 'לא חצי', ''],
+    'h-bread': ['חתכו את הלחם לשני חצאים?', '', 'שמים חלק על חלק. הם אותו גודל, וזה חצי.', '', 'חצי לחם'],
+    'h-breadn': ['חתכו את הלחם לשני חצאים?', 'שמים חלק על חלק. אחד קטן יותר, וזה לא חצי.', '', 'לא חצי', ''],
+    /* how we count */
+    'k-ok': ['ספרו את הקוביות נכון?', '', 'לכל קובייה מספר אחד. יש ארבע קוביות.', '', 'ספרו נכון'],
+    'k-skip': ['ספרו את הקוביות נכון?', 'דילגו על הקובייה הצהובה. סופרים כל אחת, ויש ארבע.', '', 'דילגו על אחת', ''],
+    'k-twice': ['ספרו את הקוביות נכון?', 'ספרו את הקובייה הכחולה פעמיים. סופרים כל אחת פעם אחת, ויש ארבע.', '', 'ספרו פעמיים', '']
+  };
+  /* who has more: [the true sentence, the other one, how we see it] */
+  var C = {
+    'm-balloon': ['לנועה יש יותר בלונים?', 'לעומר יש יותר בלונים?', 'שמים בלון מול בלון. לנועה נשארו שניים בלי זוג, ולכן יש לה יותר.'],
+    'm-tower': ['המגדל של מאיה גבוה יותר?', 'המגדל של אדם גבוה יותר?', 'שמים קובייה מול קובייה. למאיה חמש, ולאדם רק שלוש.'],
+    'm-same': ['לטל ולנועה יש אותו מספר תפוחים?', 'לטל יש יותר תפוחים?', 'שמים תפוח מול תפוח. לכל אחד יש זוג, וזה שווה.'],
+    'm-tall': ['הג׳ירפה גבוהה מהארנב?', 'הארנב גבוה מהג׳ירפה?', 'מסתכלים איפה הראש. הג׳ירפה גבוהה יותר.'],
+    'm-long': ['הנחש הירוק ארוך יותר?', 'הנחש הכתום ארוך יותר?', 'שמים את שניהם מאותו קו. הירוק ארוך יותר.'],
+    'm-heavy': ['הפיל כבד מהעכבר?', 'העכבר כבד מהפיל?', 'הצד של הפיל ירד, כי הפיל כבד יותר.'],
+    'm-full': ['יש יותר מיץ כתום ממיץ סגול?', 'יש יותר מיץ סגול ממיץ כתום?', 'מסתכלים עד איפה המיץ מגיע. הכתום גבוה יותר.']
+  };
+  /* jumps on the path: [who, stands, jumps, where to, forward or back, a girl] */
+  var JP = { 'j-32': ['נועה', 3, 2, 5, 1, 1], 'j-14': ['עומר', 1, 4, 5, 1, 0], 'j-62': ['מאיה', 6, 2, 8, 1, 1], 'j-52': ['טל', 5, 2, 3, 0, 0], 'j-73': ['אדם', 7, 3, 4, 0, 0], 'j-91': ['נועה', 9, 1, 8, 0, 1] };
+  var jt = function (o) { return o[0] + (o[5] ? ' עומדת' : ' עומד') + ' על ' + o[1] + (o[5] ? ' וקופצת ' : ' וקופץ ') + o[2] + (o[4] ? ' קדימה.' : ' אחורה.'); };
+  var both = function (text, img, ans, o) { return { text: text, img: P(img), ans: ans ? 1 : 0, yes: o, no: { img: o.img, text: o.text } }; };
+  /* one situation as an item of the yes or no game */
+  var J = function (k) {
+    var a = k.split(':'), b = a[0], x = a[1], m = /^c(\d+)$/.exec(b), ok = /-ok$/.test(b), key = ok && b != 'k-ok' ? b.slice(0, -3) : b, n;
+    if (m) { n = +m[1]; return both('יש כאן ' + cnt(+(x || n), T[n]) + '?', b, !x, { img: P(b + '-cnt'), text: 'סופרים: ' + upTo(n) + '. יש ' + cnt(n, T[n]) + '.' }); }
+    if (A[b]) { n = A[b]; return both(n[0] + (b[0] == 'a' ? ' ביחד יש ' : b == 'b-candle' ? ' עדיין דולקים ' : ' נשארו ') + cnt(+(x || n[1]), n[2]) + '?', b, !x, { img: P(b + '-cnt'), text: n[3] + ' זה ' + n[1] + '. ' + (b[0] == 'a' ? 'יש ' : b == 'b-candle' ? 'דולקים ' : 'נשארו ') + cnt(n[1], n[2]) + '.' }); }
+    if (C[b]) return both(C[b][x ? 1 : 0], b, !x, { img: P(b + '-see'), text: C[b][2] });
+    if (JP[b]) { n = JP[b]; return both(jt(n) + (n[5] ? ' היא' : ' הוא') + ' מגיע' + (n[5] ? 'ה' : '') + ' ל־' + (x || n[3]) + '?', b, !x, { img: P(b + '-go'), text: n[1] + (n[4] ? ' ועוד ' : ' פחות ') + n[2] + ' זה ' + n[3] + '.' }); }
+    var s = S[key], g = b[0];
+    if (g == 'h') return both(s[0], b, !s[1], { img: P(b + '-see'), text: s[1] || s[2] });
+    if (g == 'k') return both(s[0], b, b == 'k-ok', { img: P('k-see'), text: s[1] || s[2] });
+    if (g == 'l') return both(s[0], b, ok, { img: P(key + (ok ? '-done' : '-hit')), text: ok ? s[2] : s[1] });
+    return ok ? { text: s[0], img: P(b), ans: 1, yes: { text: s[2] }, no: { text: 'דווקא כן. ' + s[2] } } : both(s[0], b, 0, { img: P(b + '-fix'), text: s[1] });
+  };
+  /* how long the answer picture needs before the words come */
+  var film = function (k) {
+    k = k.replace(/^num-/, ''); var m = /^c(\d+)-cnt/.exec(k), n = m && +m[1];
+    if (m) return 900 + n * (n > 7 ? 420 : 550); if (/^b-candle/.test(k)) return 3000; if (/-cnt$/.test(k)) return 1500 + A[k.slice(0, -4)][1] * 500; if (/-go$/.test(k)) return 1400 + JP[k.slice(0, -3)][2] * 800;
+    return { 'm-balloon-see': 3700, 'm-tower-see': 4100, 'm-same-see': 4000, 'm-long-see': 3200, 'k-see': 4100, 'f-cube-fix': 4300, 'l-shoe-done': 3600 }[k] || (/^f-.*-fix$/.test(k) ? 3500 : /^h-.*-see$/.test(k) ? 3400 : /-(fix|see|hit|done)$/.test(k) ? 2500 : 0);
+  };
+  /* the steps: counting, sharing, adding */
+  var ST = {
+    count: [['s-row', 'מסדרים הכול בשורה'], ['s-touch', 'נוגעים בכל אחד, ואומרים מספר'], ['s-last', 'המספר האחרון אומר כמה יש']],
+    share: [['s-one', 'אחת לי ואחת לך'], ['s-two', 'עוד אחת לי ועוד אחת לך'], ['s-same', 'בודקים שיש לשנינו אותו מספר']],
+    add: [['s-a1', 'סופרים את הראשונים'], ['s-a2', 'מוסיפים עוד'], ['s-a3', 'סופרים את כולם ביחד']]
+  };
+  var e = function (s) { var m = /^([^א-ת\d\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
+  /* a question. The right answer is written first, and goes to place "at". An answer is words or a number, an emoji with a word, or a picture ('#c3', '#c3:words') */
+  var qz = function (pic, text, opts, at) {
+    var o = opts.map(function (x) { x = String(x); var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"+−]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
+  };
+  var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-num-' + id, type: type, title: title, instr: instr, bgArt: 'classroom', theme: 'sun', items: items }, more); };
+  var yn = function (id, title, l, more) { return g(id, 'tf', title, 'מסתכלים, סופרים ועונים', map(l, J), mk({ tfView: 'scene', tfYes: 'כן', tfNo: 'לא' }, more)); };
+  var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
+  var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
+  var bin = function (id, title, emoji, color) { return { id: id, title: title, emoji: emoji, color: color }; }, GREEN = '#58cc02', ORANGE = '#ff7a59', BLUE = '#1cb0f6';
+  var RT = function (l, more) { return l.map(function (x, i) { return mk({ text: String(x) }, typeof more == 'function' ? more(x, i) : more); }); };
+  var near = function (n, i) { var a = i % 2 ? n + 1 : Math.max(1, n - 1) == n ? n + 2 : n - 1, b = i % 3 ? n + 2 : n > 2 ? n - 2 : n + 3; return [n, a, b]; };
+  var spots = function (pic, l) { return l.map(function (x) { return { text: x[4], col: pic, x: x[1], y: x[2], r: x[3], b: { text: x[0] } }; }); };
+  var G = [
+    /* very easy: one press, one picture */
+    g('one', 'quiz', 'אחד או הרבה?', 'הקשיבו, ולחצו על התמונה', [qz('', 'איפה יש תפוח אחד?', ['#q1', '#q8']), qz('', 'איפה יש הרבה תפוחים?', ['#q9', '#q1'], 1), qz('', 'איפה יש אחד?', ['#t1', '#t10'], 1), qz('', 'איפה יש הרבה?', ['#t10', '#t1']), qz('', 'איפה יש אצבע אחת?', ['#n1', '#n5'], 1)], { bgArt: 'garden' }),
+    g('hear', 'flash', 'לוחצים ושומעים: מאחד עד חמש', 'לחצו על התמונה, ושמעו כמה יש', [1, 2, 3, 4, 5].map(function (n) { return { text: '', img: P('c' + n), b: { text: upTo(n) + '. ' + cnt(n, T[n]) } }; }), { shuffle: false }),
+    g('mem3', 'memory', 'זיכרון קטן: אצבעות', 'מצאו שתי ידיים אותו דבר', [1, 3, 5].map(function (n) { return { text: String(n), img: P('n' + n) }; }), { memPair: 'same' }),
+    g('big', 'quiz', 'מה גדול ומה קטן?', 'הקשיבו, ולחצו', [qz('', 'מה גדול?', ['🐘פיל', '🐭עכבר']), qz('', 'מה קטן?', ['🐜נמלה', '🐎סוס'], 1), qz('', 'מה גדול?', ['🏠בית', '🔑מפתח'], 1), qz('', 'מה קטן?', ['🐞חיפושית', '🐳לווייתן']), qz('', 'מה גדול?', ['🚌אוטובוס', '🚲אופניים'], 1)], { bgArt: 'jungle' }),
+    g('see', 'quiz', 'איפה המספר?', 'הקשיבו, ולחצו על המספר', [[2, 5, 0], [1, 4, 1], [3, 8, 1], [5, 7, 0], [4, 9, 1], [7, 2, 0], [10, 6, 0]].map(function (x) { return qz('', 'איפה המספר ' + x[0] + '?', [x[0], x[1]], x[2]); }), { bgArt: 'rainbow' }),
+    /* counting */
+    yn('cnt5', 'כמה יש? סופרים עד 5', 'c2 c3:4 c1 c5:4 c4 c2:3 c5 c3', { bgArt: 'garden' }),
+    yn('cnt10', 'כמה יש? סופרים עד 10', 'c6 c8:7 c7 c9:10 c10 c6:5 c8 c7:9 c9 c10:8', { pick: 8, bgArt: 'garden' }),
+    yn('right', 'ספרו נכון?', 'k-ok k-skip k-twice', { rep: 2 }),
+    steps('ocount', 'סדר פעולות: איך סופרים', 'count'),
+    g('many', 'quiz', 'כמה יש בתמונה?', 'ספרו, ולחצו על המספר', [3, 1, 5, 2, 4, 6, 8, 7, 10, 9].map(function (n, i) { return qz('#c' + n, 'כמה ' + T[n][1] + ' יש?', near(n, i), i % 3); }), { pick: 8, bgArt: 'garden' }),
+    g('fing', 'quiz', 'כמה אצבעות?', 'ספרו את האצבעות', [2, 5, 1, 3, 4, 7, 10, 6].map(function (n, i) { return qz('#n' + n, 'כמה אצבעות?', near(n, i), (i + 1) % 3); })),
+    g('pair', 'match', 'כל מספר והתפוחים שלו', 'ספרו, והתאימו לכל תמונה את המספר', [1, 2, 3, 4, 5].map(function (n) { return { img: P('q' + n), b: { text: String(n) } }; }), { bgArt: 'garden' }),
+    g('dice', 'memory', 'זיכרון: קובייה ומספר', 'מצאו לכל קובייה את המספר שלה', [1, 2, 3, 4, 5, 6].map(function (n) { return { img: P('d' + n), b: { text: String(n) } }; }), { memPair: 'custom', bgArt: 'party' }),
+    g('listen', 'listen', 'שומעים ומוצאים: כמה יש?', 'הקשיבו, ולחצו על התמונה', [2, 3, 4, 5, 6, 7, 8, 10].map(function (n) { return { text: cnt(n, T[n]), img: P('c' + n) }; }), { bgArt: 'sky' }),
+    g('count15', 'count', 'סופרים הרבה: עד 15', 'לחצו על כל אחד כדי לספור, ואז בחרו מספר', [['🐥', 'כמה אפרוחים?', 11], ['🍓', 'כמה תותים?', 12], ['🚗', 'כמה מכוניות?', 13], ['⭐', 'כמה כוכבים?', 15]].map(function (x) { return { emoji: x[0], text: x[1], n: x[2] }; }), { countOpts: 3, bgArt: 'garden' }),
+    g('teens', 'quiz', 'עשר ועוד כמה?', 'עיגולים כחולים: עשרה. ספרו את הכתומים', [11, 13, 15, 12, 14, 18, 16, 20].map(function (n, i) { return qz('#t' + n, 'כמה עיגולים יש?', [n, n + (i % 2 ? 1 : -1), i % 3 ? n - 2 : n + 2], i % 3); }), { pick: 6 }),
+    g('room', 'spot', 'כמה יש? מחפשים בחדר ובחצר', 'הסתכלו על התמונה ומצאו', spots('r', [['איפה יש שלושה?', 37.5, 53, 14, 'שלושה תפוחים'], ['איפה יש חמישה?', 75, 21, 15, 'חמישה ספרים'], ['איפה יש אחד?', 80, 82, 9, 'ארנב אחד'], ['איפה יש שתי מכוניות?', 74, 43, 13, 'שתי מכוניות'], ['איפה יש שישה?', 24, 91, 18, 'שישה כדורים']]).concat(spots('y', [['איפה יש ארבע ציפורים?', 71, 40, 15, 'ארבע ציפורים'], ['איפה יש חמישה?', 42, 90, 13, 'חמישה פרחים'], ['איפה יש שני ברווזים?', 71, 86, 14, 'שני ברווזים'], ['איפה יש שלושה?', 37.5, 27, 14, 'שלושה בלונים'], ['איפה יש כלב אחד?', 11, 82, 12, 'כלב אחד']])), { cols: [{ id: 'r', title: 'בחדר', img: P('room') }, { id: 'y', title: 'בחצר', img: P('yard') }], spotDots: 0, bgArt: 'home' }),
+    /* the row of numbers */
+    g('line5', 'order', 'מהמעט להרבה', 'סדרו: קודם הכי מעט, בסוף הכי הרבה', [1, 2, 3, 4, 5].map(function (n) { return { text: String(n), img: P('q' + n) }; }), { showNums: false, bgArt: 'garden' }),
+    g('tens', 'order', 'סופרים בקפיצות של 10', 'סדרו מהקטן לגדול', RT([10, 20, 30, 40, 50]), { showNums: false, bgArt: 'rainbow' }),
+    g('next', 'quiz', 'מה בא אחרי ומה בא לפני?', 'חשבו על שורת המספרים, ובחרו', [qz('', 'מה בא אחרי 3?', [4, 2, 6]), qz('', 'מה בא אחרי 5?', [6, 4, 9], 1), qz('', 'מה בא לפני 4?', [3, 5, 1], 2), qz('', 'מה בא אחרי 9?', [10, 8, 6]), qz('', 'מה בא לפני 8?', [7, 9, 5], 1), qz('', 'מה בא בין 5 ל־7?', [6, 8, 4], 2)], { bgArt: 'rainbow' }),
+    g('miss', 'quiz', 'איזה מספר חסר?', 'הסתכלו על השורה, ומצאו מה חסר', [qz('', '1, 2, 3, ?', [4, 6, 2]), qz('', '3, 4, ?, 6', [5, 7, 2], 1), qz('', '?, 7, 8, 9', [6, 10, 5], 2), qz('', '10, 9, 8, ?', [7, 11, 6], 1), qz('', '2, 4, 6, ?', [8, 7, 9]), qz('', '10, 20, ?, 40', [30, 21, 50], 2)], { bgArt: 'rainbow' }),
+    g('pop', 'balloon', 'פוצצו את המספרים הגדולים', 'פוצצו רק מספרים גדולים מ־5', RT([6, 7, 8, 9, 10], { ok: 1 }).concat(RT([1, 2, 3, 4, 5], { ok: 0 })), { bgArt: 'sky' }),
+    g('letter', 'sort', 'מספר או אות?', 'גררו כל אחד למקום שלו', RT([3, 7, 5, 8], { col: 'c1' }).concat(RT(['א', 'מ', 'ש', 'ל'], { col: 'c2' })), { cols: [bin('c1', 'מספרים', '🔢', BLUE), bin('c2', 'אותיות', '🔤', ORANGE)] }),
+    yn('jump', 'קופצים על שביל המספרים', 'j-32 j-52:4 j-14 j-62:7 j-73 j-91:7', { bgArt: 'park' }),
+    /* adding and taking away */
+    steps('oadd', 'סדר פעולות: איך מחברים', 'add', { bgArt: 'garden' }),
+    yn('add', 'כמה יש ביחד?', 'a-kids a-cars:3 a-birds a-berry:4 a-ducks', { bgArt: 'park' }),
+    yn('take', 'כמה נשאר?', 'b-kids b-balloon:3 b-cookie b-frogs:2 b-candle', { bgArt: 'park' }),
+    g('story', 'quiz', 'סיפורי חשבון', 'הקשיבו לסיפור, ובחרו מספר', ['a-kids', 'b-balloon', 'a-cars', 'b-frogs', 'a-birds', 'b-cookie', 'a-ducks', 'b-candle'].map(function (k, i) { var o = A[k]; return qz('#' + k, o[0] + (k[0] == 'a' ? ' כמה ביחד?' : ' כמה נשארו?'), [o[1], o[1] + 1, o[1] - 1], i % 3); }), { bgArt: 'park' }),
+    g('plus5', 'math', 'חיבור עד 5', 'כמה יש ביחד?', [], { op: '+', max: 5, rounds: 6, mathEmoji: '🐥', bgArt: 'farm' }),
+    g('minus5', 'math', 'חיסור עד 5', 'כמה נשאר?', [], { op: '-', max: 5, rounds: 6, mathEmoji: '🍪', bgArt: 'kitchen' }),
+    g('both20', 'math', 'חיבור וחיסור עד 20', 'פתרו את התרגיל', [], { op: 'both', max: 20, rounds: 8, mathVis: false, bgArt: 'rainbow' }),
+    g('sums', 'match', 'תרגיל והתשובה שלו', 'התאימו לכל תרגיל את התשובה', [['2 + 1', 3], ['2 + 2', 4], ['3 + 2', 5], ['5 + 1', 6], ['5 + 5', 10]].map(function (x) { return { text: '\u2066' + x[0] + '\u2069', b: { text: String(x[1]) } }; }), { bgArt: 'rainbow' }),
+    g('ten', 'quiz', 'כמה חסר עד 10?', 'ספרו את המשבצות הריקות', [9, 5, 8, 7, 6, 4].map(function (n, i) { return qz('#t' + n, 'כמה חסר עד 10?', [10 - n, 10 - n + 1, n == 9 ? 3 : 10 - n - 1], i % 3); })),
+    g('snakes', 'snakes', 'סולמות ונחשים עם מספרים', 'לחצו על הקובייה והתקדמו', [['כמה זה 2 ועוד 1?', [3, 4, 2], 0], ['מה בא אחרי 7?', [8, 6, 9], 1], ['כמה זה 5 פחות 1?', [4, 5, 3], 2], ['מה גדול יותר?', [9, 3], 0], ['כמה אצבעות ביד אחת?', [5, 4, 10], 1], ['כמה זה 3 ועוד 3?', [6, 5, 7], 0]].map(function (x) { return qz('', x[0], x[1], x[2]); }), { board: 30, players: 2, bgArt: 'party' }),
+    /* enough, the same, more, a half */
+    yn('enough', 'יש מספיק לכולם?', 'e-plate e-hat-ok e-carrot e-chair e-plate-ok e-carrot-ok e-hat e-chair-ok', { bgArt: 'party' }),
+    yn('share', 'חילקו שווה?', 'f-cookie f-berry-ok f-cube f-cookie-ok f-berry f-cube-ok', { bgArt: 'kitchen' }),
+    steps('oshare', 'סדר פעולות: איך מתחלקים שווה', 'share', { bgArt: 'kitchen' }),
+    g('wshare', 'whatif', 'מה עושים כשאין מספיק?', '', wi([
+      ['למאיה אין צלחת.', 'e-plate', ['מביאים עוד צלחת', 'e-plate-fix'], ['לכולם יש, וכולם אוכלים', 'e-plate-ok'], ['לא עושים כלום', 'e-plate'], ['מאיה נשארת בלי אוכל', 'e-plate']],
+      ['למאיה אין כיסא.', 'e-chair', ['מביאים עוד כיסא', 'e-chair-fix'], ['כולם יושבים ביחד', 'e-chair-ok'], ['לא עושים כלום', 'e-chair'], ['מאיה נשארת עומדת', 'e-chair']],
+      ['לעומר שלוש עוגיות, ולנועה אחת.', 'f-cookie', ['עומר נותן אחת לנועה', 'f-cookie-fix'], ['לשניהם שתיים, ושניהם שמחים', 'f-cookie-ok'], ['עומר שומר הכול', 'f-cookie'], ['נועה עצובה', 'f-cookie']],
+      ['לאדם חמש קוביות, ולמאיה אחת.', 'f-cube', ['אדם נותן שתיים למאיה', 'f-cube-fix'], ['לכל אחד שלוש, ובונים ביחד', 'f-cube-ok'], ['אדם שומר הכול', 'f-cube'], ['מאיה לא יכולה לבנות', 'f-cube']]]), { bgArt: 'home' }),
+    yn('more', 'למי יש יותר?', 'm-balloon m-tower:no m-same m-balloon:no m-tower m-same:no', { bgArt: 'park' }),
+    yn('size', 'גבוה, ארוך, כבד ומלא', 'm-tall m-long:no m-heavy m-full m-tall:no m-long m-heavy:no m-full:no', { bgArt: 'park' }),
+    yn('half', 'זה חצי?', 'h-pizza h-breadn h-bread h-pizzan', { bgArt: 'kitchen' }),
+    g('grow', 'order', 'מהקטן לגדול', 'סדרו: קודם הכי קטן, בסוף הכי גדול', es('🐜נמלה 🐭עכבר 🐶כלב 🐎סוס 🐳לווייתן'), { showNums: false, bgArt: 'jungle' }),
+    g('heavy', 'sort', 'כבד או קל?', 'גררו כל דבר למקום שלו', es('🐘פיל 🚗מכונית 🛋️ספה 🚌אוטובוס', { col: 'c1' }).concat(es('🪶נוצה 🎈בלון 🍃עלה ✉️מכתב', { col: 'c2' })), { cols: [bin('c1', 'כבד', '🏋️', ORANGE), bin('c2', 'קל', '🎈', BLUE)] }),
+    g('first', 'spot', 'מי ראשון ומי אחרון?', 'הסתכלו על התור ועל המרוץ', spots('l', [['מי ראשון בתור?', 55, 82, 6, 'ראשון'], ['מי שני בתור?', 43.5, 82, 6, 'שני'], ['מי באמצע התור?', 32, 82, 6, 'באמצע'], ['מי אחרון בתור?', 8.5, 82, 6, 'אחרון']]).concat(spots('c', [['מי ראשון במרוץ?', 72, 73, 10, 'ראשון'], ['מי שני במרוץ?', 48.5, 73, 10, 'שני'], ['מי אחרון במרוץ?', 25, 73, 10, 'אחרון']])), { cols: [{ id: 'l', title: 'בתור למגלשה', img: P('line') }, { id: 'c', title: 'במרוץ', img: P('race') }], spotDots: 0, bgArt: 'park' }),
+    /* numbers in real life */
+    yn('life', 'המספר הנכון: מעלית, אוטובוס ובית', 'l-lift l-bus-ok l-house l-eggs-ok l-shoe l-lift-ok l-bus l-house-ok l-eggs l-shoe-ok', { pick: 8, bgArt: 'city' }),
+    g('wlife', 'whatif', 'מה יקרה אם? מספרים בחיים', '', wi([
+      ['סבתא גרה בקומה 3.', 'l-lift-ask', ['לוחצים על 3', 'l-lift-ok'], ['סבתא מחכה לנו', 'l-lift-done'], ['לוחצים על 5', 'l-lift'], ['מגיעים לקומה אחרת', 'l-lift-hit']],
+      ['לבית הספר נוסעים בקו 5.', 'l-bus-ask', ['עולים על קו 5', 'l-bus-ok'], ['מגיעים לבית הספר', 'l-bus-done'], ['עולים על קו 8', 'l-bus'], ['מגיעים לים', 'l-bus-hit']],
+      ['במתכון כתוב 2 ביצים.', 'l-eggs-ask', ['שמים 2 ביצים', 'l-eggs-ok'], ['יוצאת עוגה טובה', 'l-eggs-done'], ['שמים 5 ביצים', 'l-eggs'], ['הבלילה נשפכת', 'l-eggs-hit']],
+      ['אדם גר בבית מספר 4.', 'l-house-ask', ['דופקים בבית 4', 'l-house-ok'], ['אדם פותח את הדלת', 'l-house-done'], ['דופקים בבית 5', 'l-house'], ['מישהו אחר פותח', 'l-house-hit']],
+      ['המידה של אדם היא 30.', 'l-shoe-ask', ['לוקחים מידה 30', 'l-shoe-ok'], ['אפשר לרוץ', 'l-shoe-done'], ['לוקחים מידה 40', 'l-shoe'], ['הנעל עפה, ונופלים', 'l-shoe-hit']]]), { bgArt: 'city' }),
+    g('where', 'find', 'איפה רואים מספרים?', 'לחצו על כל דבר שיש עליו מספרים', es('📞טלפון 🕐שעון 📅לוח_שנה 📏סרגל 🧮חשבונייה', { ok: 1 }).concat(es('🍎תפוח 🌳עץ 🧸דובי ☁️ענן', { ok: 0 }))),
+    g('riddle', 'quiz', 'חידות מספרים', 'הקשיבו לחידה, ובחרו', [qz('', 'אני בא אחרי 4 ולפני 6. מי אני?', [5, 3, 7], 1), qz('', 'אני מספר האצבעות בשתי ידיים. מי אני?', [10, 5, 8]), qz('', 'אני מספר הגלגלים במכונית. מי אני?', [4, 2, 6], 2), qz('', 'אני 2 ועוד 2 ועוד 2. מי אני?', [6, 4, 8]), qz('', 'אני הכי קטן מכולם. מי אני?', [1, 9, 5], 1)], { bgArt: 'rainbow' }),
+    g('moves', 'wheel', 'גלגל תנועה: כמה פעמים?', 'סובבו, ועשו את זה ביחד', es('👏מוחאים_כף_3_פעמים 🦘קופצים_5_פעמים 🦶רוקעים_4_פעמים 🙆מתמתחים_2_פעמים 🌀מסתובבים_פעם_אחת 👋מנופפים_6_פעמים'), { sticker: '', bgArt: 'party' })
+  ];
+  window.NUM = WSET('num', { tp: 'math', sg: ['num', '🔢', 'חשבון ומספרים'], jb: 'b-num-cnt5', S: S, J: J, G: G, ST: ST, C: C, A: A, T: T, JP: JP, cnt: cnt, film: film });
+})();
 /* num-decks */
-/* חשבון ומספרים: the ready presentations. See m/sets.js */
-NUM.DK = [];
+/* חשבון ומספרים: the ready presentations. See m/sets.js. The pictures and the sentences come from m/num.js */
+(() => {
+  const F = window.NUM, P = k => '@num-' + k, A = F.A, V = F.T, cnt = F.cnt;
+  const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '' });
+  /* yes or no about a picture, and then how we check. The same names as NUM.J */
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text, emoji: P(k.split(':')[0]), opts: [out('כן', '👍', j.yes, j.ans), out('לא', '👎', j.no, !j.ans)] }; };
+  /* how many? n = the right number, l = the others, at = its place. The picture k is counted after every answer */
+  const H = (k, t, n, l, at = 0) => { const s = F.J(k).yes, o = l.map(x => ({ t: String(x), img: s.img, say: s.text })); o.splice(at, 0, { t: String(n), ok: true, img: s.img, say: s.text }); return { type: 'judge', title: t, emoji: P(k), opts: o }; };
+  const C = (n, l, at) => H('c' + n, 'כמה ' + V[n][1] + ' יש?', n, l, at), SU = (k, l, at) => H(k, A[k][0] + (k[0] == 'a' ? ' כמה ביחד?' : ' כמה נשארו?'), A[k][1], l, at);
+  /* what do we do now? k = the situation, [face, words] of the right choice and of the other one */
+  const Q = (k, t, [ea, a], [eb, b], at, no) => { const s = F.S[k], l = k[0] == 'l', o = [{ t: a, e: ea, ok: true, img: P(k + (l ? '-done' : '-fix')), say: l ? s[2] : s[1] }, { t: b, e: eb, img: P(l ? k + '-hit' : k), say: l ? s[1] : no || 'ככה זה נשאר לא שווה. מה אפשר לעשות?' }]; return { type: 'judge', title: t, emoji: P(l ? k + '-ask' : k), opts: at ? o.reverse() : o }; };
+  const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji }), W = (title, emoji) => ({ type: 'word', title, emoji }), M = (title, emoji) => ({ type: 'sentence', title, emoji }), R = (title, answer) => ({ type: 'reveal', title: /[א-ת]/.test(title) ? title : '\u2066' + title + '\u2069', answer });
+  const ST = (title, l) => ({ type: 'story', title, items: l.map(([k, t]) => ({ t, e: P(k) })) }), ONE = (k, t) => ST(t, [[k, t]]);
+  /* a question: the right answer is written first and goes to place "at". A picture is '#q3' */
+  const X = (title, at, ...l) => { const o = l.map((x, i) => { x = String(x); return { ...(x[0] == '#' ? { t: '', e: P(x.slice(1)) } : (m => ({ t: m[2].trim(), e: m[1] }))(/^([^א-ת\d"]*)(.*)$/.exec(x))), ...(i ? {} : { ok: true }) }; }), r = o.shift(); o.splice(at, 0, r); return { type: 'question', title, opts: o }; };
+  /* who is it? k = the picture we look at while answering, the right answer is written first */
+  const WHO = (k, title, at, say, ...l) => { const o = l.map(([e, t], i) => ({ t, e, ...(i ? {} : { ok: true }), say })), r = o.shift(); o.splice(at, 0, r); return { type: 'judge', title, emoji: P(k), opts: o }; };
+  const LN = (...l) => ({ type: 'learned', title: 'מה למדנו?', items: l.map(([e, t]) => ({ e, t })) }), TF = (title, yes) => ({ type: 'truefalse', title, opts: [{ t: 'נכון', e: '👍', ...(yes ? { ok: true } : {}) }, { t: 'לא נכון', e: '👎', ...(yes ? {} : { ok: true }) }] });
+  const SO = (title, a, b, l) => ({ type: 'sort', title, bins: [a, b], items: l.map(([e, b]) => ({ e, b })) }), VS = (title, a, b) => ({ type: 'compare', title, a: { e: a[0], t: a[1] }, b: { e: b[0], t: b[1] } }), DI = title => ({ type: 'dice', title });
+  const NUMS = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ONE('c' + (a + i), cnt(a + i, V[a + i])));
+  const DK = [
+    { n: 'אחד או הרבה?', c: '#ffc93c #fff0bf', th: 'sun', w: 'קל מאוד מעט כמות ראשון', p: [0, 1, 2, 4], s: [T('אחד או הרבה?', 'מסתכלים, ומצביעים', '🍎'), ONE('q1', 'תפוח אחד'), ONE('q9', 'הרבה תפוחים'), X('איפה יש אחד?', 0, '#q1', '#q8'), X('איפה יש הרבה?', 1, '#t10', '#t1'), ONE('c1', 'כלב אחד'), X('מה יש הרבה בשמיים?', 0, '⭐כוכבים', '🌙ירח'), D('ראינו אחד והרבה!')] },
+    { n: 'סופרים עד 5', c: '#5fa8e8 #d3e8ff', th: 'sky', w: 'ספירה אחת שתיים שלוש ארבע חמש', p: [0, 1, 3, 6], s: [T('סופרים עד 5', 'סופרים ביחד, בקול', '✋'), ...NUMS(1, 5), C(3, [2, 4], 1), C(5, [4, 6], 0), J('c4:3'), X('איפה יש שלושה תפוחים?', 1, '#q3', '#q5'), DI('זורקים קובייה, ומוחאים כף'), D('ספרנו עד חמש!')] },
+    { n: 'סופרים עד 10', c: '#4fc08a #cdf2df', th: 'spring', w: 'ספירה שש שבע שמונה תשע עשר', p: [0, 1, 3, 6], s: [T('סופרים עד 10', 'משש ועד עשר', '🔟'), ...NUMS(6, 10), C(6, [5, 7], 1), C(8, [7, 9], 0), J('c7'), J('c9:10'), M('בשתי ידיים יש עשר אצבעות', '🙌'), D('ספרנו עד עשר!')] },
+    { n: 'סדר פעולות: איך סופרים נכון', c: '#a893f0 #e5dcff', th: 'mint', w: 'מניה דילוג פעמיים התאמה אחד לאחד', p: [0, 1, 2, 3], s: [T('איך סופרים נכון?', 'שלושה צעדים', '☝️'), ST('שלושה צעדים', F.ST.count), J('k-ok'), J('k-skip'), J('k-twice'), X('מה עושים ראשון?', 0, '#s-row', '#s-last'), TF('סופרים כל דבר פעם אחת', 1), LN(['📏', 'מסדרים בשורה'], ['☝️', 'נוגעים ואומרים מספר'], ['🔢', 'המספר האחרון אומר כמה יש']), D('סופרים נכון!')] },
+    { n: 'כמה אצבעות?', c: '#ffb84d #ffe2ab', th: 'sand', w: 'ידיים אצבע ספירה גוף', p: [0, 1, 2, 5], s: [T('כמה אצבעות?', 'מראים ביחד עם הידיים', '🖐️'), ONE('n1', 'אצבע אחת'), ONE('n2', 'שתי אצבעות'), ONE('n5', 'חמש אצבעות'), X('איפה יש שלוש אצבעות?', 1, '#n3', '#n5'), ONE('n10', 'עשר אצבעות בשתי ידיים'), X('כמה אצבעות ביד אחת?', 0, 5, 3, 10), M('מראים 4 אצבעות', '🙋'), D('כל הכבוד לידיים!', '🙌')] },
+    { n: 'שורת המספרים: מה בא אחרי?', c: '#4cc9d9 #c2f1f5', th: 'sky', w: 'לפני בין עוקב קודם רצף חסר', p: [0, 1, 2, 4], s: [T('מה בא אחרי?', 'לומדים את שורת המספרים', '➡️'), J('j-32'), X('מה בא אחרי 5?', 0, 6, 4, 8), X('מה בא לפני 4?', 1, 3, 5, 9), R('1, 2, 3, ?', '4'), R('7, 8, ?, 10', '9'), X('איזה מספר בין 6 ל־8?', 2, 7, 5, 9), TF('אחרי 9 בא 10', 1), D('מכירים את השורה!')] },
+    { n: 'קופצים על שביל המספרים', c: '#8fce5a #e0f5c9', th: 'park', w: 'ישר מספרים קדימה אחורה חיבור חיסור', p: [0, 1, 2, 4], s: [T('שביל המספרים', 'קדימה מוסיפים, אחורה מורידים', '🦘'), J('j-32'), J('j-14:4'), J('j-62'), J('j-52'), J('j-73:5'), J('j-91'), LN(['➡️', 'קופצים קדימה: המספר גדל'], ['⬅️', 'קופצים אחורה: המספר קטן']), D('קפצנו והגענו!')] },
+    { n: 'סדר פעולות: איך מחברים', c: '#ff94b8 #ffe1ec', th: 'spring', w: 'חיבור ועוד ביחד פלוס', p: [0, 1, 2, 3], s: [T('איך מחברים?', 'שמים ביחד, וסופרים', '➕'), ST('שלושה צעדים', F.ST.add), SU('a-kids', [2, 4], 1), SU('a-cars', [3, 5], 0), SU('a-birds', [4, 6], 2), X('מה עושים בסוף?', 0, '#s-a3', '#s-a1'), LN(['🍎', 'סופרים את הראשונים'], ['➕', 'מוסיפים עוד'], ['🔢', 'סופרים את כולם']), D('יודעים לחבר!')] },
+    { n: 'כמה יש ביחד?', c: '#ff8f7a #ffdcd3', th: 'park', w: 'חיבור סיפורי חשבון ועוד פלוס בעיות מילוליות', p: [0, 1, 2, 3], s: [T('כמה יש ביחד?', 'סיפורים קטנים של ועוד', '🐦'), SU('a-birds', [4, 6], 1), SU('a-cars', [3, 5], 0), SU('a-berry', [4, 6], 2), SU('a-ducks', [5, 7], 1), J('a-kids'), J('a-berry:4'), R('4 + 1', '5'), D('חיברנו הכול!')] },
+    { n: 'כמה נשאר?', c: '#7a86e8 #c3caff', th: 'mint', w: 'חיסור סיפורי חשבון פחות מינוס בעיות מילוליות', p: [0, 1, 2, 3], s: [T('כמה נשאר?', 'סיפורים קטנים של פחות', '🎈'), SU('b-balloon', [3, 5], 1), SU('b-cookie', [1, 3], 0), SU('b-frogs', [2, 5], 1), SU('b-candle', [2, 6], 2), J('b-kids'), J('b-balloon:3'), M('כשמורידים, נשאר פחות', '👇'), D('ידענו כמה נשאר!')] },
+    { n: 'חידון: ועוד או פחות?', c: '#c06bf0 #ecd3ff', th: 'party', w: 'חיבור חיסור פלוס מינוס חידון', p: [0, 1, 2, 5], s: [T('ועוד או פחות?', 'הקשיבו לסיפור, והחליטו', '🤔'), SU('a-ducks', [5, 3], 0), SU('b-frogs', [4, 5], 1), X('ציפורים באות. יש עכשיו יותר או פחות?', 0, '⬆️יותר', '⬇️פחות'), X('אוכלים עוגיות. יש עכשיו יותר או פחות?', 1, '⬇️פחות', '⬆️יותר'), SU('a-cars', [2, 3], 2), SU('b-candle', [4, 6], 0), D('שמנו לב לכל סיפור!')] },
+    { n: 'יש מספיק לכולם?', c: '#ff9a5c #ffe0c8', th: 'party', w: 'התאמה אחד לאחד צלחות כיסאות חסר', p: [0, 1, 2, 4], s: [T('יש מספיק לכולם?', 'לכל אחד אחד', '🍽️'), J('e-plate'), J('e-plate-ok'), J('e-chair'), Q('e-hat', 'למאיה אין כובע. מה עושים?', ['🙋', 'מביאים עוד אחד'], ['🤷', 'לא עושים כלום'], 0, 'ככה מאיה נשארת בלי כובע. מה אפשר לעשות?'), J('e-carrot'), J('e-carrot-ok'), M('סופרים את הילדים, ומביאים אותו מספר צלחות', '🍽️'), D('יש לכולם!', '🥳')] },
+    { n: 'מתחלקים שווה', c: '#e8a052 #fbe3c4', th: 'kitchen', w: 'חלוקה הוגן חברים עוגיות אחת לי אחת לך', p: [0, 1, 2, 4], s: [T('מתחלקים שווה', 'אחת לי, אחת לך', '🍪'), J('f-cookie'), ST('אחת לי ואחת לך', F.ST.share), J('f-cookie-ok'), Q('f-berry', 'למאיה ארבעה תותים, ולטל שניים. מה עושים?', ['🤝', 'מאיה נותנת אחד'], ['🙅', 'משאירים ככה'], 1), J('f-cube'), J('f-cube-ok'), { type: 'feel', title: 'איך מרגישים כשמתחלקים שווה?', opts: [{ t: 'שמח', e: '😀' }, { t: 'רגוע', e: '😌' }, { t: 'גאה', e: '😎' }] }, D('לשנינו יש אותו מספר!', '🤝')] },
+    { n: 'למי יש יותר?', c: '#1cb0f6 #c4ebff', th: 'sky', w: 'השוואה פחות שווה הכי הרבה', p: [0, 1, 2, 3], s: [T('למי יש יותר?', 'שמים אחד מול אחד, ורואים', '⚖️'), J('m-balloon'), J('m-tower:no'), J('m-same'), X('איפה יש יותר?', 0, '#q8', '#q3'), X('איפה יש פחות?', 1, '#t2', '#t9'), TF('5 גדול מ־3', 1), LN(['↕️', 'שמים אחד מול אחד'], ['👀', 'למי שנשאר בלי זוג, יש יותר']), D('ידענו למי יש יותר!')] },
+    { n: 'גבוה, ארוך וכבד', c: '#8fce5a #d8f5c0', th: 'park', w: 'מדידה גודל נמוך קצר קל מלא ריק השוואה', p: [0, 1, 2, 3], s: [T('גבוה, ארוך וכבד', 'איך בודקים מה יותר?', '📏'), J('m-tall'), J('m-long:no'), J('m-heavy'), J('m-full'), X('מה כבד?', 0, '🐘פיל', '🪶נוצה'), SO('כבד או קל?', 'כבד', 'קל', [['🚗', 0], ['🎈', 1], ['🛋️', 0], ['🍃', 1]]), VS('גבוה ונמוך', ['🌳', 'גבוה'], ['🌷', 'נמוך']), D('יודעים להשוות!')] },
+    { n: 'חצי ועוד חצי', c: '#ffd23f #fff0b8', th: 'kitchen', w: 'שבר שלם שווה פיצה לחם', p: [0, 1, 2, 3], s: [T('חצי ועוד חצי', 'שני חלקים, אותו גודל', '🍕'), J('h-pizza'), J('h-pizzan'), J('h-bread'), J('h-breadn'), X('איפה יש שני חצאים?', 0, '#h-bread', '#h-breadn'), M('חצי ועוד חצי זה שלם', '🍕'), TF('חצי זה שני חלקים שווים', 1), D('חצי לי, וחצי לך!')] },
+    { n: 'ראשון, שני, אחרון', c: '#5e9cf0 #d3e2ff', th: 'park', w: 'תור מרוץ סדר שלישי מספר סידורי', p: [0, 1, 2, 4], s: [T('ראשון, שני, אחרון', 'מי עומד איפה?', '🏁'), ONE('line', 'הילדים עומדים בתור למגלשה'), WHO('line', 'מה לובש הראשון בתור?', 1, 'הראשון הוא הכי קרוב למגלשה.', ['💚', 'חולצה ירוקה'], ['🧡', 'חולצה כתומה'], ['💙', 'חולצה כחולה']), WHO('line', 'מה לובש האחרון בתור?', 2, 'האחרון עומד בסוף התור.', ['💙', 'חולצה כחולה'], ['💚', 'חולצה ירוקה'], ['💛', 'חולצה צהובה']), ONE('race', 'עכשיו מרוץ!'), WHO('race', 'מי ראשון במרוץ?', 0, 'הראשון הוא הכי קרוב לסרט.', ['💜', 'חולצה סגולה'], ['🧡', 'חולצה כתומה'], ['💙', 'חולצה כחולה']), TF('גם מי שאחרון בתור יגיע למגלשה', 1), D('מחכים בתור, וכולם מגיעים!')] },
+    { n: 'מספרים במעלית ובאוטובוס', c: '#5f8fd8 #d0e0fa', th: 'city', w: 'קומה קו תחנה חיים עצמאות', p: [0, 1, 2, 3], s: [T('מספרים במעלית ובאוטובוס', 'בוחרים מספר, ורואים לאן מגיעים', '🛗'), Q('l-lift', 'סבתא גרה בקומה 3. על מה לוחצים?', ['', '3'], ['', '5']), J('l-lift'), Q('l-bus', 'לבית הספר נוסעים בקו 5. על מה עולים?', ['🚌', 'קו 5'], ['🚌', 'קו 8'], 1), J('l-bus-ok'), X('איפה רואים מספרים?', 0, '📞טלפון', '🍎תפוח'), R('באיזו קומה גרה סבתא?', '3'), D('הגענו למקום הנכון!')] },
+    { n: 'מספרים בבית וברחוב', c: '#ff8ab0 #ffe0ea', th: 'home', w: 'כתובת מתכון ביצים נעליים מידה חיים עצמאות', p: [0, 1, 2, 3], s: [T('מספרים בבית וברחוב', 'למה צריך מספרים?', '🏠'), Q('l-house', 'אדם גר בבית מספר 4. באיזו דלת דופקים?', ['🚪', 'בית 4'], ['🚪', 'בית 5']), Q('l-eggs', 'במתכון כתוב 2 ביצים. כמה שמים?', ['🥚', '2'], ['🥚', '5'], 1), J('l-eggs-ok'), Q('l-shoe', 'המידה של אדם היא 30. מה לוקחים?', ['👟', 'מידה 30'], ['👟', 'מידה 40']), LN(['🏠', 'לכל בית יש מספר'], ['🧾', 'במתכון כתוב כמה לשים'], ['👟', 'לכל נעל יש מידה']), D('מספרים עוזרים לנו!')] },
+    { n: 'עשר ועוד: 11 עד 20', c: '#7fb8ff #dcecff', th: 'mint', w: 'עשרות יחידות מאתגר אחת עשרה שתים עשרה', p: [0, 1, 2, 4], s: [T('עשר ועוד', 'המספרים מ־11 עד 20', '🔟'), ONE('t10', 'עשרה עיגולים כחולים'), ONE('t11', 'עשר ועוד אחד, וזה 11'), ONE('t13', 'עשר ועוד שלושה, וזה 13'), X('איפה יש 15?', 0, '#t15', '#t12'), X('כמה זה 10 ועוד 4?', 1, 14, 13, 40), ONE('t20', 'עשר ועוד עשר, וזה 20'), TF('17 גדול מ־12', 1), D('ספרנו עד עשרים!')] },
+    { n: 'חידון מספרים', c: '#f0c040 #fff0c0', th: 'party', w: 'חידות חזרה סיכום הכול', p: [0, 1, 2, 4], s: [T('חידון מספרים', 'קצת מהכול', '🏆'), C(7, [6, 8], 1), SU('a-birds', [4, 6], 0), J('e-chair'), J('m-heavy'), J('h-pizzan'), R('אני בא אחרי 4 ולפני 6. מי אני?', '5'), SU('b-frogs', [2, 4], 2), DI('זורקים קובייה, וקופצים'), D('אלופים במספרים!', '🏆')] }
+  ];
+  F.DK = DK.map((d, i) => ({ id: 190 + i, g: 'num', ...d, w: d.w + ' חשבון מספרים מתמטיקה' }));
+  F.jS = J; F.qS = Q;
+})();
 /* when */
 /* זמן ולוח שנה. The content of the topic: see m/sets.js */
 window.WHEN = WSET('when', { tp: 'time', sg: ['when', '🕐', 'זמן ולוח שנה'] });
@@ -1230,7 +1443,58 @@ tplAdd('money',[]);
 /* care-tpl */
 tplAdd('life',[]);
 /* num-tpl */
-tplAdd('math',[]);
+/* the ready games of numbers on the games page: made from m/num.js */
+tplAdd('math',[
+{"id":"b-num-one","k":"quiz","n":"אחד או הרבה?","lv":"e","i":[["m/p/num-q1.svg#still","איפה יש תפוח אחד?"],["m/p/num-q9.svg#still","איפה יש הרבה תפוחים?"],["m/p/num-t1.svg#still","איפה יש אחד?"],["m/p/num-t10.svg#still","איפה יש הרבה?"],["m/p/num-n1.svg#still","איפה יש אצבע אחת?"]],"o":{"sc":"m/p/num-q9.svg#still","p":0}},
+{"id":"b-num-hear","k":"flash","n":"לוחצים ושומעים: מאחד עד חמש","lv":"e","i":[["m/p/num-c1.svg#still","כלב אחד"],["m/p/num-c2.svg#still","שני ארנבים"],["m/p/num-c3.svg#still","שלושה ברווזים"],["m/p/num-c4.svg#still","ארבעה בלונים"],["m/p/num-c5.svg#still","חמישה תפוחים"]],"o":{"sc":"m/p/num-c3.svg#still","p":1}},
+{"id":"b-num-mem3","k":"memory","n":"זיכרון קטן: אצבעות","lv":"e","i":[["m/p/num-n1.svg#still","1"],["m/p/num-n3.svg#still","3"],["m/p/num-n5.svg#still","5"]],"o":{"sc":"m/p/num-n5.svg#still","p":2}},
+{"id":"b-num-big","k":"quiz","n":"מה גדול ומה קטן?","lv":"e","i":[["🐘","מה גדול?"],["🐜","מה קטן?"],["🏠","מה גדול?"],["🐞","מה קטן?"],["🚌","מה גדול?"]],"o":{"e":"🐘","a":["🐘","🐭"],"p":0}},
+{"id":"b-num-see","k":"quiz","n":"איפה המספר?","lv":"e","i":[["","איפה המספר 2?"],["","איפה המספר 1?"],["","איפה המספר 3?"],["","איפה המספר 5?"],["","איפה המספר 4?"],["","איפה המספר 7?"],["","איפה המספר 10?"]],"o":{"e":"🔢","a":["5","2","8"],"p":1}},
+{"id":"b-num-cnt5","k":"tf","n":"כמה יש? סופרים עד 5","lv":"em","i":[["m/p/num-c2.svg#still","יש כאן שני ארנבים?"],["m/p/num-c3.svg#still","יש כאן ארבעה ברווזים?"],["m/p/num-c1.svg#still","יש כאן כלב אחד?"],["m/p/num-c5.svg#still","יש כאן ארבעה תפוחים?"],["m/p/num-c4.svg#still","יש כאן ארבעה בלונים?"],["m/p/num-c2.svg#still","יש כאן שלושה ארנבים?"],["m/p/num-c5.svg#still","יש כאן חמישה תפוחים?"],["m/p/num-c3.svg#still","יש כאן שלושה ברווזים?"]],"o":{"sc":"m/p/num-c5.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-cnt10","k":"tf","n":"כמה יש? סופרים עד 10","lv":"emh","i":[["m/p/num-c6.svg#still","יש כאן שישה דגים?"],["m/p/num-c8.svg#still","יש כאן שבעה כוכבים?"],["m/p/num-c7.svg#still","יש כאן שבע ציפורים?"],["m/p/num-c9.svg#still","יש כאן עשרה תותים?"],["m/p/num-c10.svg#still","יש כאן עשרה פרחים?"],["m/p/num-c6.svg#still","יש כאן חמישה דגים?"],["m/p/num-c8.svg#still","יש כאן שמונה כוכבים?"],["m/p/num-c7.svg#still","יש כאן תשע ציפורים?"],["m/p/num-c9.svg#still","יש כאן תשעה תותים?"]],"o":{"sc":"m/p/num-c7.svg#still","p":0,"b":["כן","לא"]}},
+{"id":"b-num-right","k":"tf","n":"ספרו נכון?","lv":"em","i":[["m/p/num-k-ok.svg#still","ספרו את הקוביות נכון?"],["m/p/num-k-skip.svg#still","ספרו את הקוביות נכון?"],["m/p/num-k-twice.svg#still","ספרו את הקוביות נכון?"]],"o":{"sc":"m/p/num-k-ok.svg#still","p":1,"b":["כן","לא"]}},
+{"id":"b-num-ocount","k":"order","n":"סדר פעולות: איך סופרים","lv":"em","i":[["m/p/num-s-row.svg#still","מסדרים הכול בשורה"],["m/p/num-s-touch.svg#still","נוגעים בכל אחד, ואומרים מספר"],["m/p/num-s-last.svg#still","המספר האחרון אומר כמה יש"]],"o":{"sc":"m/p/num-s-touch.svg#still","p":2}},
+{"id":"b-num-many","k":"quiz","n":"כמה יש בתמונה?","lv":"emh","i":[["m/p/num-c3.svg#still","כמה ברווזים יש?"],["m/p/num-c1.svg#still","כמה כלבים יש?"],["m/p/num-c5.svg#still","כמה תפוחים יש?"],["m/p/num-c2.svg#still","כמה ארנבים יש?"],["m/p/num-c4.svg#still","כמה בלונים יש?"],["m/p/num-c6.svg#still","כמה דגים יש?"],["m/p/num-c8.svg#still","כמה כוכבים יש?"],["m/p/num-c7.svg#still","כמה ציפורים יש?"],["m/p/num-c10.svg#still","כמה פרחים יש?"]],"o":{"sc":"m/p/num-c4.svg#still","p":0}},
+{"id":"b-num-fing","k":"quiz","n":"כמה אצבעות?","lv":"em","i":[["m/p/num-n2.svg#still","כמה אצבעות?"],["m/p/num-n5.svg#still","כמה אצבעות?"],["m/p/num-n1.svg#still","כמה אצבעות?"],["m/p/num-n3.svg#still","כמה אצבעות?"],["m/p/num-n4.svg#still","כמה אצבעות?"],["m/p/num-n7.svg#still","כמה אצבעות?"],["m/p/num-n10.svg#still","כמה אצבעות?"],["m/p/num-n6.svg#still","כמה אצבעות?"]],"o":{"sc":"m/p/num-n3.svg#still","p":1}},
+{"id":"b-num-pair","k":"match","n":"כל מספר והתפוחים שלו","lv":"em","i":[["m/p/num-q1.svg#still","1"],["m/p/num-q2.svg#still","2"],["m/p/num-q3.svg#still","3"],["m/p/num-q4.svg#still","4"],["m/p/num-q5.svg#still","5"]],"o":{"sc":"m/p/num-q3.svg#still","p":2}},
+{"id":"b-num-dice","k":"memory","n":"זיכרון: קובייה ומספר","lv":"em","i":[["m/p/num-d1.svg#still","1"],["m/p/num-d2.svg#still","2"],["m/p/num-d3.svg#still","3"],["m/p/num-d4.svg#still","4"],["m/p/num-d5.svg#still","5"],["m/p/num-d6.svg#still","6"]],"o":{"sc":"m/p/num-d5.svg#still","p":0}},
+{"id":"b-num-listen","k":"listen","n":"שומעים ומוצאים: כמה יש?","lv":"em","i":[["m/p/num-c2.svg#still","שני ארנבים"],["m/p/num-c3.svg#still","שלושה ברווזים"],["m/p/num-c4.svg#still","ארבעה בלונים"],["m/p/num-c5.svg#still","חמישה תפוחים"],["m/p/num-c6.svg#still","שישה דגים"],["m/p/num-c7.svg#still","שבע ציפורים"],["m/p/num-c8.svg#still","שמונה כוכבים"],["m/p/num-c10.svg#still","עשרה פרחים"]],"o":{"sc":"m/p/num-c8.svg#still","p":1}},
+{"id":"b-num-count15","k":"count","n":"סופרים הרבה: עד 15","lv":"mh","i":[["🐥","כמה אפרוחים?"],["🍓","כמה תותים?"],["🚗","כמה מכוניות?"],["⭐","כמה כוכבים?"]],"o":{"e":"🐥","p":2}},
+{"id":"b-num-teens","k":"quiz","n":"עשר ועוד כמה?","lv":"mh","i":[["m/p/num-t11.svg#still","כמה עיגולים יש?"],["m/p/num-t13.svg#still","כמה עיגולים יש?"],["m/p/num-t15.svg#still","כמה עיגולים יש?"],["m/p/num-t12.svg#still","כמה עיגולים יש?"],["m/p/num-t14.svg#still","כמה עיגולים יש?"],["m/p/num-t18.svg#still","כמה עיגולים יש?"],["m/p/num-t16.svg#still","כמה עיגולים יש?"],["m/p/num-t20.svg#still","כמה עיגולים יש?"]],"o":{"sc":"m/p/num-t13.svg#still","p":0}},
+{"id":"b-num-room","k":"spot","n":"כמה יש? מחפשים בחדר ובחצר","lv":"em","i":[["","איפה יש שלושה?"],["","איפה יש חמישה?"],["","איפה יש אחד?"],["","איפה יש שתי מכוניות?"],["","איפה יש שישה?"],["","איפה יש ארבע ציפורים?"],["","איפה יש חמישה?"],["","איפה יש שני ברווזים?"],["","איפה יש שלושה?"]],"o":{"sc":"m/p/num-room.svg#still","p":1}},
+{"id":"b-num-line5","k":"order","n":"מהמעט להרבה","lv":"em","i":[["m/p/num-q1.svg#still","1"],["m/p/num-q2.svg#still","2"],["m/p/num-q3.svg#still","3"],["m/p/num-q4.svg#still","4"],["m/p/num-q5.svg#still","5"]],"o":{"sc":"m/p/num-q5.svg#still","p":2}},
+{"id":"b-num-tens","k":"order","n":"סופרים בקפיצות של 10","lv":"mh","i":[["","10"],["","20"],["","30"],["","40"],["","50"]],"o":{"words":1,"a":["10","20","30"],"p":0}},
+{"id":"b-num-next","k":"quiz","n":"מה בא אחרי ומה בא לפני?","lv":"mh","i":[["","מה בא אחרי 3?"],["","מה בא אחרי 5?"],["","מה בא לפני 4?"],["","מה בא אחרי 9?"],["","מה בא לפני 8?"],["","מה בא בין 5 ל־7?"]],"o":{"e":"➡️","a":["4","2","6"],"p":1}},
+{"id":"b-num-miss","k":"quiz","n":"איזה מספר חסר?","lv":"mh","i":[["","1, 2, 3, ?"],["","3, 4, ?, 6"],["","?, 7, 8, 9"],["","10, 9, 8, ?"],["","2, 4, 6, ?"],["","10, 20, ?, 40"]],"o":{"e":"❓","a":["4","6","2"],"p":2}},
+{"id":"b-num-pop","k":"balloon","n":"פוצצו את המספרים הגדולים","lv":"mh","i":[["","6"],["","7"],["","8"],["","9"],["","10"],["","1"],["","2"],["","3"],["","4"]],"o":{"a":["9️⃣","7️⃣","8️⃣"],"p":0}},
+{"id":"b-num-letter","k":"sort","n":"מספר או אות?","lv":"em","i":[["","3"],["","7"],["","5"],["","8"],["","א"],["","מ"],["","ש"],["","ל"]],"o":{"b":["🔢","🔤"],"a":["3️⃣","🅰️","7️⃣"],"p":1}},
+{"id":"b-num-jump","k":"tf","n":"קופצים על שביל המספרים","lv":"mh","i":[["m/p/num-j-32.svg#still","נועה עומדת על 3 וקופצת 2 קדימה. היא מגיעה ל־5?"],["m/p/num-j-52.svg#still","טל עומד על 5 וקופץ 2 אחורה. הוא מגיע ל־4?"],["m/p/num-j-14.svg#still","עומר עומד על 1 וקופץ 4 קדימה. הוא מגיע ל־5?"],["m/p/num-j-62.svg#still","מאיה עומדת על 6 וקופצת 2 קדימה. היא מגיעה ל־7?"],["m/p/num-j-73.svg#still","אדם עומד על 7 וקופץ 3 אחורה. הוא מגיע ל־4?"],["m/p/num-j-91.svg#still","נועה עומדת על 9 וקופצת 1 אחורה. היא מגיעה ל־7?"]],"o":{"sc":"m/p/num-j-32.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-oadd","k":"order","n":"סדר פעולות: איך מחברים","lv":"em","i":[["m/p/num-s-a1.svg#still","סופרים את הראשונים"],["m/p/num-s-a2.svg#still","מוסיפים עוד"],["m/p/num-s-a3.svg#still","סופרים את כולם ביחד"]],"o":{"sc":"m/p/num-s-a3.svg#still","p":0}},
+{"id":"b-num-add","k":"tf","n":"כמה יש ביחד?","lv":"em","i":[["m/p/num-a-kids.svg#still","שני ילדים בפארק, ועוד ילדה באה. ביחד יש שלושה ילדים?"],["m/p/num-a-cars.svg#still","שתי מכוניות בחניה, ועוד שתיים מגיעות. ביחד יש שלוש מכוניות?"],["m/p/num-a-birds.svg#still","שלוש ציפורים על ענף, ועוד שתיים באות. ביחד יש חמש ציפורים?"],["m/p/num-a-berry.svg#still","ארבעה תותים בצלחת, ומאיה מוסיפה עוד אחד. ביחד יש ארבעה תותים?"],["m/p/num-a-ducks.svg#still","שלושה ברווזים במים, ועוד שלושה באים. ביחד יש שישה ברווזים?"]],"o":{"sc":"m/p/num-a-birds.svg#still","p":1,"b":["כן","לא"]}},
+{"id":"b-num-take","k":"tf","n":"כמה נשאר?","lv":"em","i":[["m/p/num-b-kids.svg#still","היו שלושה ילדים, ואדם הלך הביתה. נשארו שני ילדים?"],["m/p/num-b-balloon.svg#still","היו חמישה בלונים, ואחד עף. נשארו שלושה בלונים?"],["m/p/num-b-cookie.svg#still","היו ארבע עוגיות, ואדם אכל שתיים. נשארו שתי עוגיות?"],["m/p/num-b-frogs.svg#still","היו חמש צפרדעים, ושתיים קפצו למים. נשארו שתי צפרדעים?"],["m/p/num-b-candle.svg#still","דלקו שישה נרות, וטל כיבה שלושה. עדיין דולקים שלושה נרות?"]],"o":{"sc":"m/p/num-b-balloon.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-story","k":"quiz","n":"סיפורי חשבון","lv":"emh","i":[["m/p/num-a-kids.svg#still","שני ילדים בפארק, ועוד ילדה באה. כמה ביחד?"],["m/p/num-b-balloon.svg#still","היו חמישה בלונים, ואחד עף. כמה נשארו?"],["m/p/num-a-cars.svg#still","שתי מכוניות בחניה, ועוד שתיים מגיעות. כמה ביחד?"],["m/p/num-b-frogs.svg#still","היו חמש צפרדעים, ושתיים קפצו למים. כמה נשארו?"],["m/p/num-a-birds.svg#still","שלוש ציפורים על ענף, ועוד שתיים באות. כמה ביחד?"],["m/p/num-b-cookie.svg#still","היו ארבע עוגיות, ואדם אכל שתיים. כמה נשארו?"],["m/p/num-a-ducks.svg#still","שלושה ברווזים במים, ועוד שלושה באים. כמה ביחד?"],["m/p/num-b-candle.svg#still","דלקו שישה נרות, וטל כיבה שלושה. כמה נשארו?"]],"o":{"sc":"m/p/num-a-ducks.svg#still","p":0}},
+{"id":"b-num-plus5","k":"math","n":"חיבור עד 5","lv":"em","i":[],"o":{"minus":false,"p":1}},
+{"id":"b-num-minus5","k":"math","n":"חיסור עד 5","lv":"em","i":[],"o":{"minus":true,"p":2}},
+{"id":"b-num-both20","k":"math","n":"חיבור וחיסור עד 20","lv":"h","i":[],"o":{"minus":false,"p":0}},
+{"id":"b-num-sums","k":"match","n":"תרגיל והתשובה שלו","lv":"mh","i":[["","⁦2 + 1⁩"],["","⁦2 + 2⁩"],["","⁦3 + 2⁩"],["","⁦5 + 1⁩"],["","⁦5 + 5⁩"]],"o":{"a":[["➕","3"],["➕","5"],["➕","10"]],"p":1}},
+{"id":"b-num-ten","k":"quiz","n":"כמה חסר עד 10?","lv":"mh","i":[["m/p/num-t9.svg#still","כמה חסר עד 10?"],["m/p/num-t5.svg#still","כמה חסר עד 10?"],["m/p/num-t8.svg#still","כמה חסר עד 10?"],["m/p/num-t7.svg#still","כמה חסר עד 10?"],["m/p/num-t6.svg#still","כמה חסר עד 10?"],["m/p/num-t4.svg#still","כמה חסר עד 10?"]],"o":{"sc":"m/p/num-t7.svg#still","p":2}},
+{"id":"b-num-snakes","k":"snakes","n":"סולמות ונחשים עם מספרים","lv":"mh","i":[["","כמה זה 2 ועוד 1?"],["","מה בא אחרי 7?"],["","כמה זה 5 פחות 1?"],["","מה גדול יותר?"],["","כמה אצבעות ביד אחת?"],["","כמה זה 3 ועוד 3?"]],"o":{"p":0}},
+{"id":"b-num-enough","k":"tf","n":"יש מספיק לכולם?","lv":"em","i":[["m/p/num-e-plate.svg#still","יש צלחת לכל ילד?"],["m/p/num-e-hat-ok.svg#still","יש כובע לכל ילד?"],["m/p/num-e-carrot.svg#still","יש גזר לכל ארנב?"],["m/p/num-e-chair.svg#still","יש כיסא לכל ילד?"],["m/p/num-e-plate-ok.svg#still","יש צלחת לכל ילד?"],["m/p/num-e-carrot-ok.svg#still","יש גזר לכל ארנב?"],["m/p/num-e-hat.svg#still","יש כובע לכל ילד?"],["m/p/num-e-chair-ok.svg#still","יש כיסא לכל ילד?"]],"o":{"sc":"m/p/num-e-plate.svg#still","p":1,"b":["כן","לא"]}},
+{"id":"b-num-share","k":"tf","n":"חילקו שווה?","lv":"emh","i":[["m/p/num-f-cookie.svg#still","חילקו את העוגיות שווה?"],["m/p/num-f-berry-ok.svg#still","חילקו את התותים שווה?"],["m/p/num-f-cube.svg#still","חילקו את הקוביות שווה?"],["m/p/num-f-cookie-ok.svg#still","חילקו את העוגיות שווה?"],["m/p/num-f-berry.svg#still","חילקו את התותים שווה?"],["m/p/num-f-cube-ok.svg#still","חילקו את הקוביות שווה?"]],"o":{"sc":"m/p/num-f-cookie.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-oshare","k":"order","n":"סדר פעולות: איך מתחלקים שווה","lv":"em","i":[["m/p/num-s-one.svg#still","אחת לי ואחת לך"],["m/p/num-s-two.svg#still","עוד אחת לי ועוד אחת לך"],["m/p/num-s-same.svg#still","בודקים שיש לשנינו אותו מספר"]],"o":{"sc":"m/p/num-s-one.svg#still","p":0}},
+{"id":"b-num-wshare","k":"whatif","n":"מה עושים כשאין מספיק?","lv":"mh","i":[["m/p/num-e-plate.svg#still","למאיה אין צלחת."],["m/p/num-e-chair.svg#still","למאיה אין כיסא."],["m/p/num-f-cookie.svg#still","לעומר שלוש עוגיות, ולנועה אחת."],["m/p/num-f-cube.svg#still","לאדם חמש קוביות, ולמאיה אחת."]],"o":{"sc":"m/p/num-e-chair-ok.svg#still","p":1}},
+{"id":"b-num-more","k":"tf","n":"למי יש יותר?","lv":"em","i":[["m/p/num-m-balloon.svg#still","לנועה יש יותר בלונים?"],["m/p/num-m-tower.svg#still","המגדל של אדם גבוה יותר?"],["m/p/num-m-same.svg#still","לטל ולנועה יש אותו מספר תפוחים?"],["m/p/num-m-balloon.svg#still","לעומר יש יותר בלונים?"],["m/p/num-m-tower.svg#still","המגדל של מאיה גבוה יותר?"],["m/p/num-m-same.svg#still","לטל יש יותר תפוחים?"]],"o":{"sc":"m/p/num-m-balloon.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-size","k":"tf","n":"גבוה, ארוך, כבד ומלא","lv":"em","i":[["m/p/num-m-tall.svg#still","הג׳ירפה גבוהה מהארנב?"],["m/p/num-m-long.svg#still","הנחש הכתום ארוך יותר?"],["m/p/num-m-heavy.svg#still","הפיל כבד מהעכבר?"],["m/p/num-m-full.svg#still","יש יותר מיץ כתום ממיץ סגול?"],["m/p/num-m-tall.svg#still","הארנב גבוה מהג׳ירפה?"],["m/p/num-m-long.svg#still","הנחש הירוק ארוך יותר?"],["m/p/num-m-heavy.svg#still","העכבר כבד מהפיל?"],["m/p/num-m-full.svg#still","יש יותר מיץ סגול ממיץ כתום?"]],"o":{"sc":"m/p/num-m-heavy.svg#still","p":0,"b":["כן","לא"]}},
+{"id":"b-num-half","k":"tf","n":"זה חצי?","lv":"mh","i":[["m/p/num-h-pizza.svg#still","חתכו את הפיצה לשני חצאים?"],["m/p/num-h-breadn.svg#still","חתכו את הלחם לשני חצאים?"],["m/p/num-h-bread.svg#still","חתכו את הלחם לשני חצאים?"],["m/p/num-h-pizzan.svg#still","חתכו את הפיצה לשני חצאים?"]],"o":{"sc":"m/p/num-h-pizza.svg#still","p":1,"b":["כן","לא"]}},
+{"id":"b-num-grow","k":"order","n":"מהקטן לגדול","lv":"e","i":[["🐜","נמלה"],["🐭","עכבר"],["🐶","כלב"],["🐎","סוס"],["🐳","לווייתן"]],"o":{"a":["🐜","🐶","🐳"],"p":2}},
+{"id":"b-num-heavy","k":"sort","n":"כבד או קל?","lv":"em","i":[["🐘","פיל"],["🚗","מכונית"],["🛋️","ספה"],["🚌","אוטובוס"],["🪶","נוצה"],["🎈","בלון"],["🍃","עלה"],["✉️","מכתב"]],"o":{"b":["🏋️","🎈"],"a":["🐘","🪶","🛋️"],"p":0}},
+{"id":"b-num-first","k":"spot","n":"מי ראשון ומי אחרון?","lv":"em","i":[["","מי ראשון בתור?"],["","מי שני בתור?"],["","מי באמצע התור?"],["","מי אחרון בתור?"],["","מי ראשון במרוץ?"],["","מי שני במרוץ?"],["","מי אחרון במרוץ?"]],"o":{"sc":"m/p/num-line.svg#still","p":1}},
+{"id":"b-num-life","k":"tf","n":"המספר הנכון: מעלית, אוטובוס ובית","lv":"mh","i":[["m/p/num-l-lift.svg#still","סבתא גרה בקומה 3. עומר לחץ נכון?"],["m/p/num-l-bus-ok.svg#still","לבית הספר נוסעים בקו 5. זה האוטובוס של מאיה?"],["m/p/num-l-house.svg#still","אדם גר בבית מספר 4. נועה דופקת בדלת הנכונה?"],["m/p/num-l-eggs-ok.svg#still","במתכון כתוב 2 ביצים. טל שם נכון?"],["m/p/num-l-shoe.svg#still","המידה של אדם היא 30. הוא בחר נכון?"],["m/p/num-l-lift-ok.svg#still","סבתא גרה בקומה 3. עומר לחץ נכון?"],["m/p/num-l-bus.svg#still","לבית הספר נוסעים בקו 5. זה האוטובוס של מאיה?"],["m/p/num-l-house-ok.svg#still","אדם גר בבית מספר 4. נועה דופקת בדלת הנכונה?"],["m/p/num-l-eggs.svg#still","במתכון כתוב 2 ביצים. טל שם נכון?"]],"o":{"sc":"m/p/num-l-lift.svg#still","p":2,"b":["כן","לא"]}},
+{"id":"b-num-wlife","k":"whatif","n":"מה יקרה אם? מספרים בחיים","lv":"mh","i":[["m/p/num-l-lift-ask.svg#still","סבתא גרה בקומה 3."],["m/p/num-l-bus-ask.svg#still","לבית הספר נוסעים בקו 5."],["m/p/num-l-eggs-ask.svg#still","במתכון כתוב 2 ביצים."],["m/p/num-l-house-ask.svg#still","אדם גר בבית מספר 4."],["m/p/num-l-shoe-ask.svg#still","המידה של אדם היא 30."]],"o":{"sc":"m/p/num-l-bus-ok.svg#still","p":0}},
+{"id":"b-num-where","k":"find","n":"איפה רואים מספרים?","lv":"em","i":[["📞","טלפון"],["🕐","שעון"],["📅","לוח שנה"],["📏","סרגל"],["🧮","חשבונייה"],["🍎","תפוח"],["🌳","עץ"],["🧸","דובי"],["☁️","ענן"]],"o":{"a":["🧮","🍎","🌳","🧸"],"p":1}},
+{"id":"b-num-riddle","k":"quiz","n":"חידות מספרים","lv":"mh","i":[["","אני בא אחרי 4 ולפני 6. מי אני?"],["","אני מספר האצבעות בשתי ידיים. מי אני?"],["","אני מספר הגלגלים במכונית. מי אני?"],["","אני 2 ועוד 2 ועוד 2. מי אני?"],["","אני הכי קטן מכולם. מי אני?"]],"o":{"e":"🤔","a":["5","3","7"],"p":2}},
+{"id":"b-num-moves","k":"wheel","n":"גלגל תנועה: כמה פעמים?","lv":"emh","i":[["👏","מוחאים כף 3 פעמים"],["🦘","קופצים 5 פעמים"],["🦶","רוקעים 4 פעמים"],["🙆","מתמתחים 2 פעמים"],["🌀","מסתובבים פעם אחת"],["👋","מנופפים 6 פעמים"]],"o":{"a":["👏","🦘","🦶","🙆","🌀","👋"],"p":0}}
+]);
 /* when-tpl */
 tplAdd('time',[]);
 /* zoo-tpl */
@@ -2420,7 +2684,7 @@ picAdd('svg','');
 /* care-pics */
 picAdd('svg','');
 /* num-pics */
-picAdd('svg','');
+picAdd('svg','num-a-berry num-a-berry-cnt num-a-birds num-a-birds-cnt num-a-cars num-a-cars-cnt num-a-ducks num-a-ducks-cnt num-a-kids num-a-kids-cnt num-b-balloon num-b-balloon-cnt num-b-candle num-b-candle-cnt num-b-cookie num-b-cookie-cnt num-b-frogs num-b-frogs-cnt num-b-kids num-b-kids-cnt num-c1 num-c1-cnt num-c10 num-c10-cnt num-c2 num-c2-cnt num-c3 num-c3-cnt num-c4 num-c4-cnt num-c5 num-c5-cnt num-c6 num-c6-cnt num-c7 num-c7-cnt num-c8 num-c8-cnt num-c9 num-c9-cnt num-d1 num-d2 num-d3 num-d4 num-d5 num-d6 num-e-carrot num-e-carrot-fix num-e-carrot-ok num-e-chair num-e-chair-fix num-e-chair-ok num-e-hat num-e-hat-fix num-e-hat-ok num-e-plate num-e-plate-fix num-e-plate-ok num-f-berry num-f-berry-fix num-f-berry-ok num-f-cookie num-f-cookie-fix num-f-cookie-ok num-f-cube num-f-cube-fix num-f-cube-ok num-h-bread num-h-bread-see num-h-breadn num-h-breadn-see num-h-pizza num-h-pizza-see num-h-pizzan num-h-pizzan-see num-j-14 num-j-14-go num-j-32 num-j-32-go num-j-52 num-j-52-go num-j-62 num-j-62-go num-j-73 num-j-73-go num-j-91 num-j-91-go num-k-ok num-k-see num-k-skip num-k-twice num-l-bus num-l-bus-ask num-l-bus-done num-l-bus-hit num-l-bus-ok num-l-eggs num-l-eggs-ask num-l-eggs-done num-l-eggs-hit num-l-eggs-ok num-l-house num-l-house-ask num-l-house-done num-l-house-hit num-l-house-ok num-l-lift num-l-lift-ask num-l-lift-done num-l-lift-hit num-l-lift-ok num-l-shoe num-l-shoe-ask num-l-shoe-done num-l-shoe-hit num-l-shoe-ok num-line num-m-balloon num-m-balloon-see num-m-full num-m-full-see num-m-heavy num-m-heavy-see num-m-long num-m-long-see num-m-same num-m-same-see num-m-tall num-m-tall-see num-m-tower num-m-tower-see num-n1 num-n10 num-n2 num-n3 num-n4 num-n5 num-n6 num-n7 num-n8 num-n9 num-q1 num-q10 num-q2 num-q3 num-q4 num-q5 num-q6 num-q7 num-q8 num-q9 num-race num-room num-s-a1 num-s-a2 num-s-a3 num-s-last num-s-one num-s-row num-s-same num-s-touch num-s-two num-t1 num-t10 num-t11 num-t12 num-t13 num-t14 num-t15 num-t16 num-t17 num-t18 num-t19 num-t2 num-t20 num-t3 num-t4 num-t5 num-t6 num-t7 num-t8 num-t9 num-yard');
 /* when-pics */
 picAdd('svg','');
 /* zoo-pics */
@@ -3639,7 +3903,20 @@ const lnKw=(S,w)=>'w:'+w[1]+(S.T.ps?lnZ(S.T.ps.findIndex(t=>t.id==w[4])):'');
 /* care-lessons */
 /* היגיינה ועצמאות: lesson topics, lnAdd(category, id, name, emoji, background, {...}) as in lesson-topics.js */
 /* num-lessons */
-/* חשבון ומספרים: lesson topics, lnAdd(category, id, name, emoji, background, {...}) as in lesson-topics.js */
+/* חשבון ומספרים: lesson topics, lnAdd(category, id, name, emoji, background, {...}) as in lesson-topics.js. sc = situations of m/num.js */
+lnAdd('learn','ncount5','סופרים עד 5','✋','class',{i:'✋ 🍎 🎈',kw:'חשבון ספירה כמות מספרים קל',m:1,f:'איפה יש ',sc:'@num-c3 @num-c5 @num-c4:3 @num-c2:3 @num-c5:4',w:'@num-c1:כלב_אחד @num-c2:שני_ארנבים @num-c3:שלושה_ברווזים @num-c4:ארבעה_בלונים @num-c5:חמישה_תפוחים',so:['יש אחד','יש הרבה','@num-c1:כלב_אחד 🌙ירח_אחד @num-q1:תפוח_אחד','@num-c8:כוכבים @num-q9:תפוחים @num-c10:פרחים'],s:'✋ביד אחת יש חמש אצבעות|☝️נוגעים בכל דבר, ואומרים מספר|🔢המספר האחרון אומר כמה יש',q:'✋כמה אצבעות יש ביד אחת?=5️⃣חמש 3️⃣שלוש 🔟עשר|🍎איפה יש שלושה תפוחים?=@num-q3:כאן @num-q5:כאן',tf:'✋אחרי 4 בא 5=1|☝️כשסופרים, מדלגים על אחד=0',ask:'בן כמה או בת כמה אתם?'});
+lnAdd('learn','ncount10','סופרים עד 10','🔟','spring',{i:'🔟 🐟 ⭐',kw:'חשבון ספירה כמות מספרים',m:1,f:'איפה יש ',sc:'@num-c6 @num-c8:7 @num-c7 @num-c9:10 @num-c10',w:'@num-c6:שישה_דגים @num-c7:שבע_ציפורים @num-c8:שמונה_כוכבים @num-c9:תשעה_תותים @num-c10:עשרה_פרחים',so:['עד חמש','יותר מחמש','@num-c2:ארנבים @num-c3:ברווזים @num-c4:בלונים','@num-c7:ציפורים @num-c8:כוכבים @num-c9:תותים'],s:'🙌בשתי ידיים יש עשר אצבעות|📏כשמסדרים בשורה, קל לספור|➡️כל מספר גדול באחד מזה שלפניו',q:'➡️מה בא אחרי 7?=8️⃣שמונה 6️⃣שש 🔟עשר|🍎איפה יש תשעה תפוחים?=@num-q9:כאן @num-q6:כאן',tf:'🔟10 גדול מ־6=1|➡️אחרי 8 בא 7=0',ask:'מה אפשר לספור בכיתה?'});
+lnAdd('learn','nhow','איך סופרים נכון?','☝️','mint',{i:'📏 ☝️ 🔢',kw:'חשבון ספירה דילוג פעמיים סדר פעולות',sc:'@num-k-ok @num-k-skip @num-k-twice',st:'@num-s-row:מסדרים_הכול_בשורה @num-s-touch:נוגעים_בכל_אחד,_ואומרים_מספר @num-s-last:המספר_האחרון_אומר_כמה_יש',s:'☝️סופרים כל דבר פעם אחת|👀לא מדלגים על אף אחד|🐢סופרים לאט, אין צורך למהר',q:'📏מה עושים לפני שסופרים?=📏מסדרים_בשורה 🙈עוצמים_עיניים',tf:'☝️סופרים כל דבר פעם אחת=1|⏩אם מדלגים, יוצא המספר הנכון=0',ask:'מה קשה יותר לספור, דברים שעומדים או דברים שזזים?'});
+lnAdd('learn','nadd','מחברים: כמה ביחד?','➕','park',{i:'🐦 ➕ 🐦',kw:'חשבון חיבור ועוד פלוס ביחד סיפורי חשבון',sc:'@num-a-birds @num-a-kids @num-a-cars:3 @num-a-berry @num-a-ducks:5',st:'@num-s-a1:סופרים_את_הראשונים @num-s-a2:מוסיפים_עוד @num-s-a3:סופרים_את_כולם_ביחד',s:'➕ועוד אומר שמוסיפים|⬆️כשמוסיפים, נהיה יותר|🖐️אפשר להיעזר באצבעות',q:'🎈2 ועוד 1. כמה ביחד?=3️⃣שלוש 2️⃣שתיים 5️⃣חמש|🐦עוד ציפורים באות. מה קורה?=⬆️נהיה_יותר ⬇️נהיה_פחות',tf:'➕1 ועוד 1 זה 2=1|⬇️כשמוסיפים, נהיה פחות=0',ask:'כמה אנשים גרים אצלכם בבית ביחד?'});
+lnAdd('learn','nsub','מורידים: כמה נשאר?','➖','sky',{i:'🎈 ➖ 🍪',kw:'חשבון חיסור פחות מינוס נשאר סיפורי חשבון',m:1,f:'איפה ',sc:'@num-b-balloon @num-b-cookie @num-b-frogs:4 @num-b-candle @num-b-kids:1',w:'@num-b-balloon-cnt:בלון_עף @num-b-cookie-cnt:עוגיות_נאכלו @num-b-frogs-cnt:צפרדעים_קפצו @num-b-candle-cnt:נרות_כבו',so:['נהיה פחות','נהיה יותר',0,'@num-a-birds-cnt:ציפורים_באו @num-a-berry-cnt:הוסיפו_תות @num-a-cars-cnt:מכוניות_הגיעו'],s:'➖פחות אומר שמורידים|⬇️כשמורידים, נשאר פחות|🔢סופרים רק את מה שנשאר',q:'🎈היו 3 בלונים, ואחד עף. כמה נשארו?=2️⃣שניים 3️⃣שלושה 5️⃣חמישה|🍪אוכלים עוגייה. מה קורה?=⬇️נשאר_פחות ⬆️נהיה_יותר',tf:'➖3 פחות 1 זה 2=1|🍪כשאוכלים עוגייה, יש יותר עוגיות=0',ask:'מה נגמר אצלכם בבית מהר?'});
+lnAdd('learn','njump','קופצים על שביל המספרים','🦘','park',{i:'🦘 ➡️ 🔢',kw:'חשבון ישר מספרים קדימה אחורה לפני אחרי',sc:'@num-j-32 @num-j-52 @num-j-14:4 @num-j-62 @num-j-73:5',st:'👣עומדים_על_מספר ➡️קופצים_קדימה 🔢רואים_לאן_הגענו',s:'➡️קופצים קדימה, והמספר גדל|⬅️קופצים אחורה, והמספר קטן|👣כל קפיצה היא מספר אחד',q:'➡️עומדים על 3 וקופצים 1 קדימה. לאן מגיעים?=4️⃣ארבע 2️⃣שתיים|⬅️עומדים על 6 וקופצים 1 אחורה. לאן מגיעים?=5️⃣חמש 7️⃣שבע',tf:'➡️כשקופצים קדימה, המספר גדל=1|⬅️לפני 5 בא 6=0',ask:'כמה קפיצות אתם יכולים לקפוץ ברצף?'});
+lnAdd('learn','nenough','יש מספיק לכולם?','🍽️','party',{i:'🍽️ 🪑 🎉',kw:'חשבון התאמה אחד לאחד חסר מסיבה צלחות כיסאות',m:1,f:'איפה ',sc:'@num-e-plate @num-e-chair-ok @num-e-carrot @num-e-hat-ok @num-e-chair @num-e-plate-ok',w:'@num-e-plate-ok:צלחת_לכל_ילד @num-e-chair-ok:כיסא_לכל_ילד @num-e-carrot-ok:גזר_לכל_ארנב @num-e-hat-ok:כובע_לכל_ילד',so:['יש לכולם','חסר אחד',0,'@num-e-plate:חסרה_צלחת @num-e-chair:חסר_כיסא @num-e-carrot:חסר_גזר'],s:'🍽️לכל ילד צלחת אחת|🔢סופרים את הילדים, ואז את הצלחות|🙋חסר? מביאים עוד אחד',q:'🪑חסר כיסא אחד. מה עושים?=🪑מביאים_עוד_כיסא 🤷לא_עושים_כלום|🍽️יש 3 ילדים. כמה צלחות צריך?=3️⃣שלוש 1️⃣אחת',tf:'🍽️ל־4 ילדים צריך 4 צלחות=1|🪑אם חסר כיסא, יש לכולם=0',ask:'כמה צלחות שמים אצלכם על השולחן?'});
+lnAdd('learn','nshare','מתחלקים שווה','🍪','kitchen',{i:'🍪 🤝 🍓',kw:'חשבון חלוקה הוגן חברים אחת לי אחת לך',sc:'@num-f-cookie @num-f-berry-ok @num-f-cube @num-f-cookie-ok @num-f-berry',st:'@num-s-one:אחת_לי_ואחת_לך @num-s-two:עוד_אחת_לי_ועוד_אחת_לך @num-s-same:בודקים_שיש_לשנינו_אותו_מספר',s:'🤝כשמתחלקים שווה, לכל אחד אותו מספר|🍪מחלקים אחת אחת|💛נעים כשלכולם יש',q:'🍪יש 4 עוגיות ו־2 ילדים. כמה לכל אחד?=2️⃣שתיים 4️⃣ארבע|🍓לי יש 4 ולך 2. מה עושים?=🤝נותנים_לך_אחד 🙅משאירים_ככה',tf:'🤝שווה זה אותו מספר לכל אחד=1|🍪שלוש לי ואחת לך זה שווה=0',ask:'עם מי אתם אוהבים להתחלק?'});
+lnAdd('learn','nmore','יותר או פחות?','⚖️','sky',{i:'🎈 ⚖️ 🍎',kw:'חשבון השוואה שווה גדול קטן כמות',m:1,f:'איפה יש ',sc:'@num-m-balloon @num-m-tower:no @num-m-same @num-m-full',w:'@num-q10:עשרה_תפוחים @num-q8:שמונה_תפוחים @num-q9:תשעה_תפוחים @num-q7:שבעה_תפוחים',so:['הרבה','מעט',0,'@num-q1:תפוח_אחד @num-q2:שני_תפוחים @num-q3:שלושה_תפוחים'],s:'↕️שמים אחד מול אחד|👀למי שנשאר בלי זוג, יש יותר|🟰שווה זה אותו מספר',q:'🍎איפה יש יותר תפוחים?=@num-q8:כאן @num-q2:כאן|🔢מה יותר גדול?=9️⃣תשע 3️⃣שלוש',tf:'🔢7 גדול מ־2=1|🟰5 ו־3 זה שווה=0',ask:'ממה יש בכיתה יותר, חלונות או דלתות?'});
+lnAdd('learn','nsize','גבוה, ארוך וכבד','📏','farm',{i:'🦒 🐍 🐘',kw:'חשבון מדידה גודל נמוך קצר קל מלא ריק',m:1,f:'מי ',sc:'@num-m-tall @num-m-long:no @num-m-heavy @num-m-full',w:'🦒ג׳ירפה 🐘פיל 🚚משאית 🏠בית 🌳עץ',so:['כבד','קל','🐘פיל 🚚משאית 🛋️ספה','🎈בלון 🍃עלה 🪶נוצה'],s:'📏כשמודדים, מתחילים מאותו קו|🦒הג׳ירפה גבוהה מאוד|⚖️הצד הכבד של הנדנדה יורד',q:'🐘מי כבד יותר?=🐘פיל 🐭עכבר|🦒מי גבוה יותר?=🦒ג׳ירפה 🐇ארנב',tf:'🎈בלון הוא קל=1|🐭העכבר כבד מהפיל=0',ask:'מה הדבר הכי כבד שהרמתם?'});
+lnAdd('learn','nhalf','חצי ועוד חצי','🍕','kitchen',{i:'🍕 ✂️ 🍞',kw:'חשבון שבר שלם חצאים שווה פיצה',sc:'@num-h-pizza @num-h-breadn @num-h-pizzan @num-h-bread',st:'🍕לוקחים_פיצה_שלמה 🔪מבוגר_חותך_באמצע @num-h-pizza-see:בודקים_ששני_החלקים_שווים 😋חצי_לי_וחצי_לך',s:'🍕חצי זה אחד משני חלקים שווים|➕חצי ועוד חצי זה שלם|📏בודקים ששני החלקים באותו גודל',q:'🍞איפה חתכו לשני חצאים?=@num-h-bread:כאן @num-h-breadn:כאן|🍕כמה חצאים יש בפיצה שלמה?=2️⃣שניים 5️⃣חמישה',tf:'🍕חצי ועוד חצי זה שלם=1|🍞חלק גדול וחלק קטן הם חצאים=0',ask:'עם מי הייתם חולקים פיצה?'});
+lnAdd('learn','norder','ראשון, שני, אחרון','🏁','park',{i:'🥇 🛝 🏁',kw:'חשבון תור מרוץ סדר שלישי מספר סידורי',st:'1️⃣הראשון_מתגלש 2️⃣עכשיו_תור_השני 3️⃣אחריו_תור_השלישי 🏁גם_האחרון_מתגלש',s:'🛝בתור מחכים בסבלנות|🥇הראשון הוא לפני כולם|💛גם האחרון מגיע',q:'🥇מי מתחיל?=🥇הראשון 🏁האחרון|2️⃣מי בא אחרי הראשון?=2️⃣השני 🏁האחרון',tf:'🏁האחרון עומד בסוף התור=1|🥇השני עומד לפני הראשון=0',ask:'איפה אתם עומדים בתור?'});
+lnAdd('learn','nlife','מספרים סביבנו','🛗','city',{i:'🛗 🚌 🏠',kw:'חשבון מעלית אוטובוס קו קומה מתכון כתובת מידה עצמאות',m:1,f:'איפה ',sc:'@num-l-lift @num-l-bus-ok @num-l-eggs @num-l-house-ok @num-l-shoe',w:'@num-l-lift-ok:לוחצים_במעלית @num-l-bus-ok:מחכים_לקו_5 @num-l-eggs-ok:שמים_2_ביצים @num-l-house-ok:דופקים_בבית_4',so:['רואים שם מספרים','אין שם מספרים','🛗מעלית 📞טלפון 🚌אוטובוס','🍎תפוח 🌳עץ 🧸דובי'],s:'🛗במעלית לוחצים על מספר הקומה|🚌לכל אוטובוס יש מספר|👟לכל נעל יש מידה',q:'🛗סבתא גרה בקומה 3. על מה לוחצים?=3️⃣שלוש 5️⃣חמש|🚌מה בודקים לפני שעולים?=🔢את_המספר 🎨את_הצבע',tf:'🧾במתכון כתוב כמה לשים=1|🚌כל האוטובוסים נוסעים לאותו מקום=0',ask:'איזה מספר יש לבית שלכם?'});
 /* when-lessons */
 /* זמן ולוח שנה: lesson topics, lnAdd(category, id, name, emoji, background, {...}) as in lesson-topics.js */
 /* zoo-lessons */
