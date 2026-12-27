@@ -399,6 +399,8 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .ax-still .dw-ix i{transition:none}
 .dw-ps{margin:4px 0 16px}.dw-ps button{min-width:112px}#dw .dw-q{margin:0 0 16px;width:100%}.dw-gl .dw-w1{grid-column:1/-1;text-align:center}.dw-non{padding:18px 0;font-size:18px;color:var(--soft)}.dw-fb{margin:0 0 14px}
 .dw-no0{display:grid;justify-items:center;gap:8px;padding:10px 0 6px;text-align:center}.dw-no0 .sn{width:min(260px,70%);border-radius:24px;margin-bottom:8px}.dw-no0 b{font-size:22px}.dw-no0 p{font-size:18px;color:var(--soft);margin-bottom:10px}
+/* a choice, and under it what is seen after it */
+.wz-rw.de-jd{flex-wrap:wrap}.de-jd>.wz-in,.de-jd>.wz-ga{flex:1;min-width:0}.de-jo{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding-inline-start:44px}.de-jo small{font-size:15px;font-weight:700;color:var(--soft);white-space:nowrap}.de-jo .wz-in,.de-jo .wz-ga{flex:1;min-width:0}@media(max-width:640px){.de-jo{padding:0;flex-wrap:wrap}.de-jo small{flex:1 0 100%}}
 /* changing a presentation: rooms on the right, choices in the middle, the real slide on the left. It stands on gamedit.css */
 #dw:not(.ed) :is(.ge-hd,.ge-n,.de-tp,.de-cx){display:none}#dw.ed .dw-tl,#dw.ed .dw-no{display:none}
 #dw.ed{width:min(1640px,calc(100*var(--vw)) - 28px);height:min(980px,calc(100*var(--vh)) - 28px)}
