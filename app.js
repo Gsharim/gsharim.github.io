@@ -2731,7 +2731,7 @@ function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ר
  REST.slides=()=>{if(!s.g&&!$('#sq').value)return;$('#sq').value='';go({g:'',q:''},0)};
  let w;$('#sq').oninput=e=>{clearTimeout(w);const v=e.target.value;w=setTimeout(()=>go({q:v,g:v?'':s.g}),160)};$('#sqx').onclick=()=>{$('#sq').value='';go({q:''});$('#sq').focus()};
  $('#sless').onclick=()=>fold(g,s.b,$('#sh').parentNode,()=>{s.n=s.b;$('#sless').hidden=true;$('#sm').hidden=false;$('#sm').focus({preventScroll:true})});
- $('#sm').onclick=()=>{const n=g.children.length;s.n=22;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};$('#tod').onclick=()=>$('#rd').scrollIntoView();$('#mk').onclick=()=>openDw();
+ $('#sm').onclick=()=>{const n=g.children.length;s.n=n<22?22:n+22;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};$('#tod').onclick=()=>$('#rd').scrollIntoView();$('#mk').onclick=()=>openDw();
  document.querySelectorAll('.tps,.tray ol,.stp ol,.thm').forEach(edge);
  /* the window: the whole deck, live */
  const sd=$('#sd'),st=sd.querySelector('ol');let dl=null,now=null;const at=i=>{[...st.children].forEach((x,n)=>x.firstChild.setAttribute('aria-current',n==i))};
@@ -5311,7 +5311,7 @@ const howB=(k,c='hw')=>HOWF[k]?`<button class="${c}" data-how="${k}" aria-label=
 const howIn=k=>{const {n,f,v,len}=HOWF[k];return `<div class="film" role="group" data-film="${k}" aria-label="סרטון: ${n}"><img class="f-pic" src="h/film/${f}.webp?v=${v}" alt="" width="1280" height="720"><button class="f-big" aria-label="להפעיל את הסרטון: ${n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l11-6.500a1 1 0 0 0 0-1.720l-11-6.500A1 1 0 0 0 8 5.500Z" fill="currentColor"/></svg></button><span class="f-lab" dir="ltr">${len}</span></div>`};
 const filmB=k=>HOWF[k]?howIn(k):'';
 {let d,busy;const got={};const add=(t,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(t),o);e.onload=y;e.onerror=()=>{e.remove();n()};document.head.append(e)});
- const one=(k,f)=>got[k]=got[k]||f().catch(e=>{delete got[k];throw e}),PV='4';
+ const one=(k,f)=>got[k]=got[k]||f().catch(e=>{delete got[k];throw e}),PV='5';
  const need=k=>Promise.all([one('js',()=>add('script',{src:'h/film.js?v='+PV})),one(k,()=>add('script',{src:`h/film/${HOWF[k].f}.js?v=${HOWF[k].v}`}))]);
  const player=async b=>{const k=b.dataset.film;await need(k);return b._p||(b._p=filmPlayer(b,window['FILM_'+k],HOWF[k].f+'-'))};
  const sorry=()=>say('הסרטון לא נטען. בודקים את החיבור לאינטרנט ולוחצים שוב.');
