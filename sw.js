@@ -4,14 +4,14 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 6;
+var VERSION = 8;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
 /* the new pages, the engine with the account (core.html), the player of games and the player of presentations. The pictures around them are kept when they are first seen */
-var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/road.js', 'm/road-decks.js', 'm/scenes.js', 'm/deck.html', 'm/th.webp', 'heebo-he.woff2', 'heebo-la.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/road.js', 'm/road-decks.js', 'm/lang.js', 'm/lang-decks.js', 'm/scenes.js', 'm/deck.html', 'm/th.webp', 'heebo-he.woff2', 'heebo-la.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
