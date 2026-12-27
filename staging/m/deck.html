@@ -4910,6 +4910,15 @@ function dayCopyTo(ws, i, s, days){
   });
   dayNorm(); save(); draw(); toast('סדר היום הועתק ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל יום בנפרד.');
 }
+/* everything a day has, copied to other days in place of what they had. A button that leads to a slide of the day leads to the same slide of the new day */
+function dayCopyAll(ws, i, days){
+  const c = D.slides[cur], L = daySeq(ws, i);
+  days.forEach(n => { const old = daySeq(ws, n), to = {}; D.slides = D.slides.filter(z => !old.includes(z)); delete ws.dayGo[n];
+    const made = L.map(s => { const x = freshIds(JSON.parse(JSON.stringify(s))); delete x._dayOf; delete x._dayN; to[s.id] = x.id;
+      if (x.title) x.title = String(x.title).split('יום ' + DAYN[i]).join('יום ' + DAYN[n]); D.slides.splice(dayRun(s)[1] + 1, 0, x); dayJoin(x, ws, n); return x; });
+    made.forEach(x => (x.els || []).forEach(e => { if (to[e.go]) e.go = to[e.go]; })); });
+  cur = Math.max(0, D.slides.indexOf(c)); dayNorm(); save(); draw();
+}
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
@@ -6041,7 +6050,7 @@ function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = 
 const CLIPK = 'gesher-slides-clip';
 function clipSet(kind, data){ const c = { kind, data:JSON.parse(JSON.stringify(data)) }; try{ localStorage.setItem(CLIPK, JSON.stringify(c)); }catch(e){} clipSet.mem = c; }
 function clipGet(){ try{ const c = JSON.parse(localStorage.getItem(CLIPK) || 'null'); if (c) return c; }catch(e){} return clipSet.mem || null; }
-function freshIds(sl){ sl.id = uid(); (sl.els || []).forEach(e => e.id = uid()); return sl; }
+function freshIds(sl){ sl.id = uid(); const m = {}; (sl.els || []).forEach(e => { m[e.id] = uid(); e.id = m[e.id]; }); (sl.els || []).forEach(e => { if (m[e.target]) e.target = m[e.target]; }); return sl; }
 function copySlide(i){ clipSet('slide', D.slides[i]); toast('השקופית הועתקה. Ctrl+V מדביק אותה'); }
 function copyEl(el){ clipSet('el', el); toast('הועתק. מדביקים בשלוש הנקודות שעל השקופית, או עם Ctrl+V'); }
 function pasteClip(){
@@ -9390,7 +9399,7 @@ const OPS={
  zoom(z){edZoom(z)}};
 /* changes of the row of slides, for presentations with a schedule for every day */
 const EOPS={norm(){dayNorm()},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
- add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},to(w,i,id,l){dayCopyTo(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
+ add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},to(w,i,id,l){dayCopyTo(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},week(w,i,l){dayCopyAll(WSOF(w),i,l)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
  move(f,t){moveThumb(f,t)},settle(id){daySettle([WSOF(id)]);cur=slideById(id)},off(w){const ws=WSOF(w);D.slides.forEach(z=>{if(z._dayOf===w){delete z._dayOf;delete z._dayN}});delete ws.dayGo}};
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
  if(!ed){run++;hand.classList.remove('on','dn');hushSay();mine=false;stage.replaceChildren();stage._holder=null;shown=-1;stage.style.display='none'}ed=true;present=false;
