@@ -2,7 +2,7 @@
    1 = one question after another: only what fits the last answer is shown, and in the end it is one whole sentence.
    2 = a situation on one board: all its questions together, a row for each. These are ordinary boards (BBY, id m-<situation>), so printing, languages, the sentence row and a copy for a pupil work in them as in any other */
 const MOWD=(()=>{const o={};for(const b of BOARDS)b.w.forEach((_,i)=>o[wordOf(b,i)]??=[b.id,i]);return o})();
-const moPic=r=>r[0]=='#'?{photo:`m/p/${r.slice(1)}.webp`}:MOWD[r]||null;
+const moPic=r=>r[0]=='#'?{photo:OWN.at(r.slice(1))}:MOWD[r]||null;
 /* the rows of a board: the cards of one question stand one after another and carry the question itself, also in a copy that was changed */
 const moGrp=l=>{const g=[];if(!l.some(x=>x&&x.ask))return;l.forEach((x,i)=>{if(x.ask&&x.ask!=g.at(-1)?.[0])g.push([x.ask,i,i+1]);else if(g.length)g.at(-1)[2]=i+1});return g};
 for(const g of MOG)g.pic=moPic(g.p);
