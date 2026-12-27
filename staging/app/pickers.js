@@ -1,7 +1,7 @@
 /* A time, a number, or a day in the year: one quiet button that shows it, and a small window to change it. The same window in every slide and game */
 const tmB=(z,i,t,n)=>`<button class="tp-b" data-z="${z}" data-i="${i}" aria-haspopup="dialog" aria-label="${n?escW(n)+', ':''}${t}. לשנות את הזמן" title="לשנות את הזמן"><bdi>${t}</bdi></button>`,
  dtB=(z,i,d,m,n)=>`<button class="tp-b" data-z="${z}" data-i="${i}" aria-haspopup="dialog" aria-label="${n?escW(n)+', ':''}${d} ב${DWM[m-1]}. לשנות את התאריך" title="לשנות את התאריך">${d} ב${DWM[m-1]}</button>`,
- nmB=(z,i,v,u,n,x='')=>`<button class="tp-b nm" data-z="${z}" data-i="${i}" ${x} aria-haspopup="dialog" aria-label="${n?escW(n)+', ':''}${v}${u}. לשנות את המספר" title="לשנות את המספר"><bdi>${v}${u}</bdi></button>`,
+ nmB=(z,i,v,u,n,x='')=>`<button class="tp-b nm" data-z="${z}" data-i="${i}" ${x} aria-haspopup="dialog" aria-label="${n?escW(n)+', ':''}${v}${u}. לשנות את המספר" title="לשנות את המספר"><bdi dir="rtl">${v}${u}</bdi></button>`,
  /* a row: picture, name, the time, and what else can be done with it. In a narrow place the time goes under the name */
  tpR=(p,name,t,x)=>`<li class="wz-rw tp-r">${p}${name}<span class="tp-t">${t}</span><span class="tp-x">${x}</span></li>`,
  dmOf=d=>{const n=new Date,[,m,x]=(d||'').split('-').map(Number);return[x||1,m||n.getMonth()+1]},
