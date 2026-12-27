@@ -9,7 +9,7 @@
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; try { INNER = window.parent !== window && !!window.parent.document; } catch (e) {}
-  function read() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} for (k in DEF) S[k] = DEF[k]; for (k in o) S[k] = o[k]; }
+  function read() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} for (k in DEF) S[k] = DEF[k]; for (k in o) S[k] = o[k]; if (!S.qwv) { S.qwv = 1; S.qw = S.qwFab = S.words = true; save(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function set(o) { for (var n in o) S[n] = o[n]; save(); apply(); }
   function calm() { return !!S.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
