@@ -80,7 +80,7 @@ function startWizard(){const $=q=>document.querySelector(q),wz=$('#wz'),bd=wz.qu
  const num=(a,i,v,u='',n='')=>nmB(a,i,v,u,n);
  const pbtn=(i,p,l='תמונה')=>`<button class="wz-pc" data-z="pic" data-p="${p}" aria-label="${l}" title="${l}">${wface(i)||`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`}</button>`;
  /* what goes into the game or the slide grows with the writing. Names of things stay one line */
- const inp=(p,v,ph,c='',mx=60)=>mx>60||/^(items|cols)\./.test(p)?`<textarea rows="1" class="wz-in wz-ga ${c}" data-p="${p}" maxlength="${mx}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="next">${escW(v)}</textarea>`:`<input class="wz-in ${c}" data-p="${p}" maxlength="${mx}" value="${escW(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`;
+ const inp=(p,v,ph,c='',mx=60)=>mx>60||p.includes('.')?`<textarea rows="1" class="wz-in wz-ga ${c}" data-p="${p}" maxlength="${mx}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="next">${escW(v)}</textarea>`:`<input class="wz-in ${c}" data-p="${p}" maxlength="${mx}" value="${escW(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`;
  const rm=(i,l)=>`<button class="wz-rm" data-z="rm" data-i="${i}" aria-label="${l}" title="${l}">${cross}</button>`;
  const tops=()=>{const l=wtops(S.g.type);return l.length<2?'':`<div class="wz-tp" role="group" aria-label="נושאים מוכנים">${l.map(x=>opt('top',x.t||'p'+x.p,S.top==(x.t||'p'+x.p),`${/^m\//.test(x.e)?`<img src="${x.e}" alt="">`:x.e?`<i aria-hidden="true">${x.e}</i>`:''}${x.n}`)).join('')}</div>`};
  const PG={

@@ -822,7 +822,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .de-ad button{padding:0 9px;gap:8px;font-size:16px}#dw.ed .de-ad i{flex:none;width:34px;height:34px;border-radius:12px}#dw.ed .de-ad i .i{width:21px;height:21px}}
 /* the rows of the presentation editor: the same rule as in the game editor */
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .ge-r:not(.wz-tf){flex-wrap:wrap;position:relative;padding-left:46px;row-gap:6px}#dw.ed .ge-r:not(.wz-tf)>:is(.ge-d,.wz-rm){position:absolute;left:3px;top:50%;margin-top:-22px}#dw.ed .ge-r .wz-pc{width:52px;height:52px}#dw.ed .ge-r>.wz-in{min-width:90px;flex:1 1 90px}#dw.ed .ge-r:is(:has(>.wz-ud),:has(>.wz-ck),:has(>.ge-k))>.wz-in{order:3;flex:1 0 100%}#dw.ed .de-ab .wz-pc{width:60px;height:60px}#dw.ed .de-ab>li{gap:8px;padding-inline:10px 4px}#dw.ed .wz-bd :is(.ge-kd,.wz-rw0,.wz-op){max-width:100%}}
-@media(max-width:760px){#dw.ed .dw-nm{grid-template-columns:repeat(2,minmax(0,1fr))}#dw.ed .dw-nm .wz-in{min-width:0;padding-inline:8px}#dw.ed .dw-nm>li{padding-inline:8px 2px;gap:2px}}
+@media(max-width:760px){#dw .dw-nm{grid-template-columns:repeat(2,minmax(0,1fr))}#dw.ed .dw-nm .wz-in{min-width:0;padding-inline:8px}#dw.ed .dw-nm>li{padding-inline:8px 2px;gap:2px}}
 @media(max-width:760px) and (max-height:560px) and (orientation:landscape){#dw.ed .ge-kd,#wz.ed .ge-kd{padding:8px 12px;gap:10px;font-size:16px}#wz.ed .ge-kd img:nth-child(n+3),#dw.ed .ge-kd img:nth-child(n+3){display:none}.ed .ge-kd b{min-width:0;line-height:1.25}.ed .ge-kd .i{flex:none}#dw.ed .ge-r:not(.wz-tf)>.wz-gs{order:3;flex:1 0 100%;flex-wrap:nowrap}#dw.ed .ge-r>.wz-gs .wz-o{flex:1;min-width:0;padding:0 8px;white-space:nowrap}}
 @media(max-width:640px) and (max-height:430px) and (orientation:landscape){#dw.ed .wz-bd :is(.wz-rw0,.wz-gs,.wz-op,.ge-g){min-width:0;max-width:100%;box-sizing:border-box}#dw.ed .wz-op{grid-template-columns:minmax(0,1fr)}#dw.ed .wz-bd{overflow-x:hidden}.ed .ge-kd>.i{display:none}}
 /* the smallest phones standing: less picture, more room to work */
@@ -839,6 +839,8 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 #hb{transition:bottom .25s}@media(max-width:1160px){.tray-on #hb{bottom:122px}}@media(max-width:640px){.tray-on #hb{bottom:172px}}@media(min-width:541px) and (max-width:640px) and (max-height:500px){.tray-on #hb{bottom:172px!important}}
 /* beside the film the longest name still fits in its own half */
 @media(min-width:1001px){#boards .first h1{font-size:57px}}@media(min-width:1001px) and (max-width:1180px){#boards .first h1{font-size:46px}}
+/* a list right under a field keeps its distance */
+#dw .wz-lb+.wz-ls{margin-top:16px}
 /* what can be marked, the colour of the mark, and no zoom by mistake. The same rules go into the two engines (tests/touch.py) */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body,dialog,[popover]{-webkit-user-select:none;user-select:none}
