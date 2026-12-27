@@ -2154,7 +2154,7 @@ function renderSlide(s, mode, thKey, stArg){
       c.classList.add('sayable');
       c.title = 'לחיצה מקריאה בקול';
       c.addEventListener('click', e => { if (e.target.closest('button,a')) return;
-        say(c.textContent.trim().slice(0, 120)); });
+        /* a card that already speaks when pressed is not read twice */ setTimeout(() => { if (performance.now() - sayAt > 80 && c.isConnected) say((c.innerText || c.textContent).trim().slice(0, 200)); }); });
     });
   }
 
@@ -2595,7 +2595,7 @@ function swapWin(scrim, after){
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 /* reading aloud: the same clear Hebrew voice as the rest of the site (on the site's own address),
    and the best Hebrew voice of the device anywhere else. Pictures and symbols are never read out. */
-const SAY_KEY = '', SAY_CLOUD = /(?!)/;
+const SAY_KEY = '', SAY_CLOUD = false; /* the page around speaks */
 /* words the voice tends to misread: niqqud is added for the voice only, the slide text stays as it is */
 const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק'],['משחקים','מִשְׂחָקִים'],['משחק','מִשְׂחָק'],['כל הכבוד','כׇּל הַכָּבוֹד'],['עוד','עוֹד'],['כן','כֵּן'],['לא','לֹא'],
   ['היום','הַיּוֹם'],['יום','יוֹם'],['מי','מִי'],['כאן','כָּאן'],['פה','פֹּה'],['מרגיש','מַרְגִּישׁ'],['מרגישה','מַרְגִּישָׁה'],['מרגישים','מַרְגִּישִׁים'],['מזג האוויר','מֶזֶג הָאֲוִיר'],
@@ -2605,16 +2605,16 @@ const SAY_FIX = [['נשחק','נְשַׂחֵק'],['לשחק','לְשַׂחֵק']
   ['המורה','הַמּוֹרָה'],['הסייעת','הַסַּיַּעַת'],['המטפלת','הַמְּטַפֶּלֶת'],['תלמידים','תַּלְמִידִים'],['צוות','צֶוֶת'],['מוכן','מוּכָן']];
 function sayClean(t){
   return String(t || '').replace(/https?:\S+/g, ' ').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
-    .replace(/[_*#|<>]+/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
+    .replace(/[_*#|<>]+/g, ' ').replace(/\s*\n+\s*/g, '. ').replace(/([.,:;?!])\s*\.(?=\s)/g, '$1').replace(/^[\s.,:;!?]+/, '').replace(/\s{2,}/g, ' ').trim();
 }
 function sayFix(t){ SAY_FIX.slice().sort((a, b) => b[0].length - a[0].length).forEach(([w, r]) => { t = t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])' + w + '(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])', 'g'), '$1' + r); }); return t; }
-let sayAud = null, saySeq = 0; const sayMem = new Map();
+let sayAud = null, saySeq = 0, sayAt = -1e3; const sayMem = new Map();
 function sayVoice(){ let V = []; try { V = speechSynthesis.getVoices() || []; } catch(e){}
   const he = V.filter(v => /^(he|iw)/i.test(v.lang || ''));
   const sc = v => (/natural|online|neural|wavenet/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
   return he.sort((a, b) => sc(b) - sc(a))[0] || null; }
 try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => {}); } catch(e){}
-function sayWeb(t){ parent.postMessage({ utter:String(t) }, '*'); return;
+function sayWeb(t, name){ parent.postMessage({ utter:String(t), ...(name ? { name:{ rest:'' } } : {}) }, '*'); return;
   try { if (!window.speechSynthesis) return; speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t), v = sayVoice(); u.lang = 'he-IL'; if (v) u.voice = v; u.rate = .9;
     speechSynthesis.speak(u);
@@ -2640,7 +2640,7 @@ function say(t, asked){
   const clean = sayClean(t).slice(0, 400); if (clean) HKIT.caption(clean);
   if (present && pMuted() || vOff() && !asked) return;
   if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
-  hushSay(); const my = saySeq, spoken = sayFix(clean);
+  hushSay(); sayAt = performance.now(); const my = saySeq, spoken = sayFix(clean);
   if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
   else sayWeb(spoken);
 }
@@ -2649,7 +2649,7 @@ function sayName(n){
   const t = sayClean(n); if (!t) return;
   HKIT.caption(t); /* a name never goes to the cloud voice: with no Hebrew voice on the device it is only shown */
   if (present && pMuted() || vOff()) return;
-  hushSay(); sayWeb(sayFix(t));
+  hushSay(); sayWeb(sayFix(t), true);
 }
 const isOff = () => navigator.onLine === false;
 function toast(t, act){ /* announced to a screen reader too */
