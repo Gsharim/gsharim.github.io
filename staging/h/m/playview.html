@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="4a01eb4977"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="a7ad646490"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -5112,6 +5112,12 @@ html body #play.on-art .qz>.qt,html body #play.on-art .qz>.clab{width:fit-conten
 html body #play .qz>.mq{flex-wrap:nowrap;white-space:nowrap;gap:0;column-gap:.25em}html body #play .mq .blank{min-width:2em}
 /* strong contrast over a drawn wallpaper: the plain icons of the bar take the colour of the title beside them */
 html body #play.t-hc .ph .pb:not(#p-x,#p-r),html body #play.t-hc .ph .hpill button{color:inherit}
+/* space is dark: the title and the small icons above it are light */
+html body #play.bg-dk .ph,html body #play.bg-dk .ph :not(button,button *,.hpill,.hpill *),html body #play.bg-dk .ph .pb:not(#p-x,#p-r),html body #play.bg-dk .ph .hpill button{color:#eaf2fb!important}
+/* a choice with words only leaves room for its speaker */
+@media(min-height:431px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:min(calc(440px*var(--im,1)),100%);height:auto;aspect-ratio:3/2;max-height:min(38vh,340px);padding:8px}@media(max-height:700px) and (max-width:640px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:84%}}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(clamp(112px,16vh,158px)*var(--im,1))!important;height:auto!important;aspect-ratio:3/2;border-radius:12px}}
+@media(min-width:641px) and (max-width:1000px) and (min-height:700px){html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"]){flex-direction:column;gap:6px}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(min(200px,100%)*var(--im,1))!important}html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"])>.tx{text-align:center;flex:none}}
+html body #play#play #stage>.wi .opts .optw:has(.optsay)>.opt{padding-inline:58px 14px;min-height:64px}html body #play#play #stage>.wi .opt .fc{gap:18px}html body #play#play #stage>.wi .opt .fc>.em{width:auto;min-width:1.3em;max-width:none;flex:none;text-align:center}
 html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
 /* the whole picture beside the puzzle. It is something to look at, so it has no button look */
 html body #stage .pzrow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);max-width:100%;margin-inline:auto}html body #stage .pzrow>.pzb{flex:none}
