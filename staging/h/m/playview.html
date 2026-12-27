@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="388548304c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="1702ade68f"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{color-scheme:light;--bg:light-dark(#f4f7fa,#111b21);--card:light-dark(#fff,#1b2a33);--ink:light-dark(#2f3a40,#eef5f9);--mut:light-dark(#66737c,#9db1bd);--line:light-dark(#e1e7eb,#334650);--b:#1cb0f6;--bd:#1490cc;--g:#58cc02;--gd:#46a302;--y:#ffc800;--r:#ff4b4b;--rd:#d63b3b;--o:#ff9600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -1122,7 +1122,7 @@ html.mopen #transfer-progress{z-index:50}#transfer-progress{pointer-events:none;
 @media(prefers-reduced-motion:no-preference){body.pv #play{transition:background .3s}}
 #play{--is:1;position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background-color:var(--pbg);background-size:cover;background-position:center;color:var(--hink);font-family:var(--ff);font-size:calc(18px*var(--fs));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;--ff:Rubik,"Segoe UI",Arial,sans-serif}
 #play.f-noto{--ff:"Noto Sans Hebrew",Arial,sans-serif}#play.f-varela{--ff:"Varela Round",Rubik,Arial,sans-serif}#play.f-secular{--ff:"Secular One",Rubik,Arial,sans-serif}
-#play.no-title .pt{visibility:hidden}#play.no-bar .bar{visibility:hidden}#play.in-pv #p-f{display:none}
+#play.no-title .pt{visibility:hidden}#play.no-bar .bar{visibility:hidden}#play.in-pv :is(#p-f,#p-m){display:none}
 .pvmsg{margin:auto;text-align:center;font-weight:800;font-size:1.3em;padding:30px;display:flex;flex-direction:column;gap:8px;max-width:520px}.pvmsg small{font-weight:500;font-size:.75em;opacity:.8}
 .pat-dots{background-image:radial-gradient(color-mix(in srgb,var(--hink,#33404a) 16%,transparent) 2.2px,transparent 2.8px);background-size:26px 26px}
 .pat-grid{background-image:linear-gradient(color-mix(in srgb,var(--hink,#33404a) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--hink,#33404a) 9%,transparent) 1px,transparent 1px);background-size:34px 34px}
@@ -5230,10 +5230,10 @@ html body:has(#editor:not([hidden]) .box>.btn.g[data-a="play"]) .edtop .btn.g[da
 html body :is(h1,h2,h3,.h3txt p,.slead,.sp-h small){text-wrap:balance}
 
 /* button weight: in a game, exit and restart keep the full button; helper actions (language, words, accessibility, full screen) are plain icons */
-html body #play .ph :is(#p-l,#p-f),html body #play .ph .hpill,html body #play .ph .hpill button{background:none;border-color:transparent;box-shadow:none}
+html body #play .ph :is(#p-l,#p-m,#p-f),html body #play .ph .hpill,html body #play .ph .hpill button{background:none;border-color:transparent;box-shadow:none}
 html body #play .ph .hpill button{color:var(--pink)}
-html body #play .ph :is(#p-l,#p-f):active{transform:none;opacity:.6}
-html body #play .ph :is(#p-l,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
+html body #play .ph :is(#p-l,#p-m,#p-f):active{transform:none;opacity:.6}
+html body #play .ph :is(#p-l,#p-m,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
 
 /* no paragraph ends with one word alone on its last line */
