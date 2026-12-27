@@ -2,7 +2,8 @@
    A picture '@road-x' is m/p/road-x.svg, drawn by tools/scenes. ROAD.S: the situations. ROAD.G: the ready games. Plain old JavaScript, because legacy.js needs it too */
 (function () {
   var P = function (k) { return '@road-' + k; };
-  /* key: [what we see, is it as it should be, why, the right way instead (a key), what happens (hurt), what happens (the car stops in time)] */
+  /* every situation that is not as it should be has <key>-ok: the right way, in the same place and with the same child, so the answer never shows another street.
+     key: [what we see, is it as it should be, why, the right way instead (a key), what happens (hurt), what happens (the car stops in time)] */
   var S = {
     zebra: ['חוצים במעבר חצייה', 1, 'במעבר חצייה הנהגים רואים אותנו ועוצרים.'],
     nozebra: ['חוצה בלי מעבר חצייה', 0, 'חוצים רק במעבר חצייה.', 'zebra', 'הרכב לא הספיק לעצור, והילד נפגע.', 'הנהג עצר ממש ברגע האחרון. זה היה מסוכן מאוד.'],
@@ -48,7 +49,7 @@
   var J = function (k) {
     var s = S[k];
     return s[1] ? { text: s[0], img: P(k), ans: 1, yes: { text: s[2] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[2] } }
-      : { text: s[0], img: P(k), ans: 0, yes: both(k, s[4], s[5]), no: { img: P(s[3]), text: s[2] } };
+      : { text: s[0], img: P(k), ans: 0, yes: both(k, s[4], s[5]), no: { img: P(k + '-ok'), text: s[2] } };
   };
   /* to cross now, or to wait? key: [what we see, may we cross, crossing (hurt, or it went well), crossing (stops in time), waiting] */
   var C = {
@@ -86,10 +87,10 @@
     { id: 'b-rd-street', type: 'spot', title: 'מי נזהר ברחוב?', instr: 'הסתכלו על הרחוב ומצאו', bgArt: 'city', theme: 'sun', cols: [{ id: 'sc', title: '', img: P('street') }], spotDots: 0, items: [['מי חוצות במעבר החצייה?', 39, 53, 10, 'אמא והילדה, יד ביד'], ['מי רוכב עם קסדה?', 11, 75, 10, 'עם קסדה הראש מוגן'], ['מי מחכה על המדרכה?', 28, 81, 9, 'מחכה רחוק מהכביש'], ['מי רץ אחרי הכדור? זה מסוכן.', 71, 58, 9, 'עוצרים וקוראים למבוגר'], ['איפה הרמזור?', 58, 62, 7, 'אור ירוק'], ['איפה השלט של מעבר החצייה?', 25, 30, 7, 'כאן חוצים']].map(function (x) { return { text: x[4], col: 'sc', x: x[1], y: x[2], r: x[3], b: { text: x[0] } }; }) },
     { id: 'b-rd-quiz', type: 'quiz', title: 'מה הכי בטוח?', instr: 'בחרו את הדרך הבטוחה', bgArt: 'city', theme: 'sun', items: [['איפה חוצים?', 'zebra parked nozebra'], ['הכדור בכביש. מה עושים?', 'ballwait ballrun'], ['איך רוכבים?', 'helmet nohelmet'], ['איך יושבים במכונית?', 'belt nobelt'], ['ירדנו מהאוטובוס. מתי חוצים?', 'busgone busfront'], ['איפה משחקים בכדור?', 'playyard playroad']].map(function (q) { return { text: q[0], opts: map(q[1], function (k) { return { text: S[k][0], img: P(k) }; }), ans: 0 }; }) },
     { id: 'b-rd-what', type: 'whatif', title: 'מה יקרה אם? בדרך', bgArt: 'city', theme: 'sun', items: [
-      { text: 'חבר קורא לי מהצד השני של הכביש.', img: P('c-free'), opts: [opt('הולכים למעבר החצייה', 'zebra', 1), opt('חוצים בבטחה ומגיעים לחבר', 'c-free-go'), opt('רצים ישר אליו', 'nozebra'), opt('רכב לא מספיק לעצור', 'nozebra-hit')] },
+      { text: 'חבר קורא לי מהצד השני של הכביש.', img: P('c-nozebra'), opts: [opt('הולכים למעבר החצייה', 'c-nozebra-wait', 1), opt('חוצים בבטחה ומגיעים לחבר', 'c-nozebra-wait'), opt('רצים ישר אליו', 'c-nozebra-stop'), opt('רכב לא מספיק לעצור', 'c-nozebra-hit')] },
       { text: 'הכדור התגלגל לכביש.', img: P('c-ball'), opts: [opt('קוראים למבוגר', 'ballwait', 1), opt('המבוגרת מביאה את הכדור', 'c-ball-wait'), opt('רצים אחריו', 'ballrun'), opt('רכב מגיע, והילד נפגע', 'ballrun-hit')] },
-      { text: 'רוצים לצאת לסיבוב באופניים.', img: P('helmet'), opts: [opt('חובשים קסדה', 'helmet', 1), opt('רוכבים בכיף ובבטחה', 'helmet'), opt('רוכבים בלי קסדה', 'nohelmet'), opt('נופלים, והראש כואב', 'nohelmet-hit')] },
-      { text: 'ירדנו מהאוטובוס, וצריך לחצות.', img: P('busgone'), opts: [opt('מחכים שהאוטובוס ייסע', 'busgone', 1), opt('רואים את כל הכביש וחוצים', 'c-bus-wait'), opt('חוצים לפני האוטובוס', 'busfront'), opt('לא רואים את הרכב שמגיע', 'busfront-hit')] }] },
+      { text: 'רוצים לצאת לסיבוב באופניים.', img: P('nohelmet-ok'), opts: [opt('חובשים קסדה', 'nohelmet-ok', 1), opt('רוכבים בכיף ובבטחה', 'nohelmet-ok'), opt('רוכבים בלי קסדה', 'nohelmet'), opt('נופלים, והראש כואב', 'nohelmet-hit')] },
+      { text: 'ירדנו מהאוטובוס, וצריך לחצות.', img: P('busgone'), opts: [opt('מחכים שהאוטובוס ייסע', 'busgone', 1), opt('רואים את כל הכביש וחוצים', 'busfront-ok'), opt('חוצים לפני האוטובוס', 'busfront'), opt('לא רואים את הרכב שמגיע', 'busfront-hit')] }] },
     { id: 'b-rd-mem', type: 'memory', title: 'זיכרון: נזהרים בדרך', bgArt: 'city', theme: 'sun', items: map('zebra helmet belt hand vest buswait', function (k) { return it(k); }) }
   ];
   window.ROAD = { S: S, N: N, C: C, J: J, Q: Q, G: G, steps: ord.map(function (o) { return [P(o[0]), o[1]]; }) };

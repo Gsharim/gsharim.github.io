@@ -7470,6 +7470,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, applyLook2 = function(pl, g) {
     const strong = A11Y.contrast && g.theme !== "hc";
     if (strong) g = __spreadProps(__spreadValues({}, g), { cBg: "", cCard: "", cInk: "", cGood: "", bgArt: "", bgImg: "", pattern: "" });
+    if (g.type === "touch") g = __spreadProps(__spreadValues({}, g), { bgArt: "", bgImg: "", pattern: "" });
     const th = strong ? STRONG : THEMES[g.theme] || THEMES.fun;
     pl.className = `t-${g.theme} f-${g.font || "rubik"}${g.pattern ? " pat-" + g.pattern : ""}${g.showTitle === false ? " no-title" : ""}${g.showBar === false ? " no-bar" : ""}${document.body.classList.contains("pv") ? " in-pv" : ""}`;
     const art = BGART[g.bgArt];
@@ -7478,7 +7479,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const ink = g.cInk || (dark(pc) ? dark(th.pc) ? th.ink : "#ffffff" : dark(th.ink) ? th.ink : "#26323a");
     const hink = dark(bg) ? !g.cBg && th.hink ? th.hink : "#ffffff" : g.cInk && dark(g.cInk) ? g.cInk : dark(th.ink) ? th.ink : "#26323a";
     const flat = g.depth === "flat" || g.depth !== "3d" && th.flat;
-    const v = { "--pbg": bg, "--pc": pc, "--pink": ink, "--hink": hink, "--pl": th.line, "--good": g.cGood || th.good, "--warn": th.warn, "--mix": th.mix, "--rad": { sq: "6px", pill: "60px" }[g.shape] || th.rad, "--psh": flat ? "none" : `0 5px 0 ${th.sh}`, "--fs": Math.max(g.scale || [1, 1, 1.22, 1.5][g.size] || 1.22, A11Y.bigTargets ? 1.5 : 0), "--is": Math.max(0.6, Math.min(1.8, +g.imgScale || 1)) * (!document.body.classList.contains("pv") && matchMedia("(max-width:700px),(max-height:500px)").matches ? 0.62 : 1), "--back": g.colorMode === "none" ? "#7a8a96" : g.color, "--sil": dark(pc) ? "brightness(0) invert(1)" : "brightness(0)" };
+    const v = { "--pbg": bg, "--pc": pc, "--pink": ink, "--hink": hink, "--pl": th.line, "--good": g.cGood || th.good, "--warn": th.warn, "--mix": th.mix, "--rad": { sq: "6px", pill: "60px" }[g.shape] || th.rad, "--psh": flat ? "none" : `0 5px 0 ${th.sh}`, "--fs": Math.max(g.scale || [1, 1, 1.22, 1.5][g.size] || 1.22, A11Y.bigTargets ? 1.5 : 0), "--is": Math.max(0.6, Math.min(1.8, +g.imgScale || 1)) * (!document.body.classList.contains("pv") && matchMedia("(max-width:700px),(max-height:500px)").matches ? 0.62 : 1), "--im": Math.max(0.6, Math.min(1.8, +g.imgScale || 1)), "--tz": (Math.max(g.scale || [1, 1, 1.22, 1.5][g.size] || 1.22, A11Y.bigTargets ? 1.5 : 0) / 1.22).toFixed(3), "--uc": g.cCard || "", "--ui": g.cInk || g.cCard ? ink : "", "--up": g.cInk && dark(g.cInk) ? g.cInk : "", "--ug": g.cGood || "", "--ur": { sq: "6px", pill: "60px" }[g.shape] || "", "--back": g.colorMode === "none" ? "#7a8a96" : g.color, "--sil": dark(pc) ? "brightness(0) invert(1)" : "brightness(0)" };
     {
       const hx = (c) => /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.test(String(c || "").trim()), lum = (c) => {
         let h = String(c).trim().slice(1);
@@ -8605,6 +8606,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       grid.style.gridAutoRows = Math.round(best / 0.8) + "px";
       wfit2(root, ".mf .tx", ".mf");
     };
+    root.querySelectorAll(".mf .fc.only").forEach(wordSize2);
     fit();
     if (window.ResizeObserver) {
       let w0 = st.clientWidth, h0 = st.clientHeight;
@@ -10043,7 +10045,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     show3();
   }, mathWorld2 = function(g, st) {
-    const R = +g.rounds || 6, mx = Math.max(2, +g.max || 10), em = g.mathEmoji || "\u{1F34E}", calm = g.theme === "calm", still = () => calm || RM() || !st.animate, rnd = (a2, b2) => a2 + Math.floor(Math.random() * (b2 - a2 + 1));
+    const R = +g.rounds || 6, mx = Math.max(2, +g.max || 10), em = mathPic(g), calm = g.theme === "calm", still = () => calm || RM() || !st.animate, rnd = (a2, b2) => a2 + Math.floor(Math.random() * (b2 - a2 + 1));
     S.total = R;
     S.world = "math";
     st.classList.add("wfull");
@@ -12312,7 +12314,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     S.world = "more";
     st.classList.add("wfull");
     document.body.classList.add("wplay");
-    const ems = [...new Set(g.items.map((i) => i.emoji).filter(Boolean))], EM = ems.length ? ems : ["\u{1F34E}", "\u2B50", "\u{1F388}", "\u{1F41F}", "\u{1F36A}", "\u{1F697}", "\u{1F338}", "\u26BD"];
+    const EM = cntPics(g);
     st.innerHTML = `<div class="ssw${calm ? " calm" : ""}">${SS_BOW}${SS_SCENE}<div class="ssgr"></div><button type="button" class="sssign" aria-live="polite"><span></span><i aria-hidden="true">${ic("snd")}</i></button><div class="ssfld"><div class="ssful"></div><div class="ssbeam"><i></i></div>${[0, 1].map((i) => `<div class="sspl ss${i}"><button type="button" class="opt ssb" data-i="${i}"><span class="ssin"></span></button><b class="ssnum" hidden></b><i class="sspost"></i></div>`).join("")}</div></div>`;
     const root = st.firstElementChild, sign = root.querySelector(".sssign"), fld = root.querySelector(".ssfld"), btn = [0, 1].map((i) => root.querySelector(`.ssb[data-i="${i}"]`)), num = [...root.querySelectorAll(".ssnum")];
     const alive = () => S.g === g && root.isConnected, after = (ms, f) => setTimeout(() => {
@@ -12410,7 +12412,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         x.setAttribute("aria-label", i ? "\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D4\u05E9\u05DE\u05D0\u05DC\u05D9\u05EA" : "\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D4\u05D9\u05DE\u05E0\u05D9\u05EA");
         num[i].hidden = true;
         const step = Math.min(55, 480 / n[i]);
-        x.firstElementChild.innerHTML = Array.from({ length: n[i] }, (_, j) => `<span style="--dl:${Math.round(j * step)}ms">${esc(em)}</span>`).join("");
+        x.firstElementChild.innerHTML = Array.from({ length: n[i] }, (_, j) => `<span style="--dl:${Math.round(j * step)}ms">${em}</span>`).join("");
         if (!still() && !calm) {
           const p = x.firstElementChild;
           p.classList.add("fresh");
@@ -15580,7 +15582,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       wfx2("boing");
       react(bin, "nope", 520);
       if (S.team) setTimeout(nextTurn2, 600);
-      const own = S.g.tryMsg && S.g.tryMsg !== "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1" ? S.g.tryMsg : "";
+      const own = ownTry(S.g);
       bubble2(own || "\u05D4\u05DE\u05D0\u05DB\u05DC \u05D4\u05D6\u05D4 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
       if (f.text) say2(own || f.text + ". \u05D6\u05D4 \u05DE\u05D0\u05DB\u05DC \u05D1\u05E8\u05D9\u05D0, \u05D4\u05D5\u05D0 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05E6\u05DC\u05D7\u05EA");
       if (!home && !still()) {
@@ -17450,7 +17452,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           m++;
           miss2(b, null);
           wfx2("boing");
-          bubble2("\u05D6\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05DC\u05E0\u05D5");
+          bubble2(ownTry(g) || "\u05D6\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05DC\u05E0\u05D5");
           if (g.hints && m >= 2) {
             const h = list.find((x) => !got.has(x.id));
             h && flashHint2(el[h.id]);
@@ -17691,12 +17693,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     street();
   }, tcFire2 = function(g, st, live) {
-    const day = !!+g.tcDay, pl = $("#play"), cv = document.createElement("canvas"), x = cv.getContext("2d"), lake = st.querySelector(".tc-lake canvas"), lx = lake.getContext("2d");
+    const own = tcPal(g), one = own !== TC_COL, day = !!+g.tcDay, pl = $("#play"), cv = document.createElement("canvas"), x = cv.getContext("2d"), lake = st.querySelector(".tc-lake canvas"), lx = lake.getContext("2d");
     cv.className = "tc-fx";
     const hv = document.createElement("canvas"), h = hv.getContext("2d");
     hv.className = "tc-fx";
     st.querySelector(".tc-bg").append(cv, hv);
-    const HUE = day ? ["#e8344e", "#e07a00", "#8b3fd9", "#1378d1", "#d92c8a", "#0f9a6c"] : ["#ff5470", "#ffb52e", "#c07bff", "#4db8ff", "#ff7ac8", "#5ff0a8"], GOLD = day ? "#d98a00" : "#ffcf6b";
+    const HUE = one ? [...own, ...own] : day ? ["#e8344e", "#e07a00", "#8b3fd9", "#1378d1", "#d92c8a", "#0f9a6c"] : ["#ff5470", "#ffb52e", "#c07bff", "#4db8ff", "#ff7ac8", "#5ff0a8"], GOLD = one ? own[day ? 2 : 1] : day ? "#d98a00" : "#ffcf6b";
     const spr = {}, sprite = (c) => {
       if (spr[c]) return spr[c];
       const k = document.createElement("canvas");
@@ -17767,7 +17769,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         outline((t) => {
           const a = t * 6.283;
           return [0.062 * 16 * __pow(Math.sin(a), 3), -0.062 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
-        }, 86, 0.95, { c: day ? "#e8344e" : "#ff5c86", m: 1.9, s: 6.5, g: 36 });
+        }, 86, 0.95, { c: one ? c : day ? "#e8344e" : "#ff5c86", m: 1.9, s: 6.5, g: 36 });
         ball(26, 0.3, { c: GOLD, m: 1.2 });
       } else if (kind === 4) {
         for (let i = 0; i < 13; i++) {
@@ -17796,7 +17798,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       wake();
     };
     const fire = (tx, ty) => {
-      const kind = kn++ % 7;
+      var _a;
+      const kind = (_a = TC_KIND[g.tcShape]) != null ? _a : kn++ % 7;
       if (RM()) return open(tx, ty, kind);
       const base = H2 * 0.8, sx = Math.max(20, Math.min(W - 20, tx + (Math.random() - 0.5) * W * 0.08));
       if (rock.length > 7) {
@@ -18124,7 +18127,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         play2(KIOSK, "kiosk");
       } else if (g) {
         if (!S.g || S.base.id !== g.id) play2(g, "hash");
-      } else openPub(m[1]);
+      } else if (!(S.g && S.base && S.base.id === m[1])) openPub(m[1]);
     } else if (S.g && !$("#play").hidden) exitPlay2();
   }, linkWin2 = function(what) {
     let o = $("#langload");
@@ -18467,7 +18470,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     meal: '<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="34"/><path d="M60 8v64M26 40h68" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="44" cy="26" r="6" fill="var(--c)"/><circle cx="76" cy="54" r="6" fill="var(--c)" opacity=".7"/><circle cx="76" cy="26" r="6" fill="var(--c)" opacity=".45"/></svg>',
     snakes: '<svg viewBox="0 0 120 80"><rect x="12" y="6" width="96" height="68" rx="9" opacity=".3"/><path d="M34 66L56 16M47 70L69 20M39 55l13 5M44 44l13 5M49 33l13 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 16c-12 8 12 14 0 23s12 14 0 23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="88" cy="14" r="6"/></svg>'
   };
-  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, design: "", pick: 0, stages: 1, pzPeek: 0, pzSide: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
+  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, tcCol: "", tcShape: "", design: "", pick: 0, stages: 1, pzPeek: 0, pzSide: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
   const pzGrid = (g) => {
     const n = Math.max(2, Math.min(48, +g.pieces || 4)), rows = Math.max(1, Math.round(Math.sqrt(n * 3 / 4)));
     return { rows, cols: Math.ceil(n / rows) };
@@ -24856,6 +24859,16 @@ ${printCSS}</style>
     const tx = showT ? `<span class="tx">${esc(o.text)}</span>` : "";
     return `<div class="fc ${vis ? "" : "only"}${!vis && /^[א-תA-Za-z0-9]$/.test(o.text || "") ? " lt1" : ""}">${vis}${tx}</div>`;
   };
+  const cntPic = (o, d) => {
+    const s = o && safeSrc(o.img);
+    return s ? `<img class="emq" src="${esc(s)}" alt="" draggable="false">` : esc(o && o.emoji || d || "");
+  };
+  const cntPics = (g) => {
+    const l = [...new Set((g.items || []).map((i) => cntPic(i)).filter(Boolean))];
+    return l.length ? l : ["\u{1F34E}", "\u2B50", "\u{1F388}", "\u{1F41F}", "\u{1F36A}", "\u{1F697}", "\u{1F338}", "\u26BD"];
+  };
+  const mathPic = (g) => g.mathEmoji === "@" ? cntPic((g.items || [])[0], "\u{1F34E}") : esc(g.mathEmoji || "\u{1F34E}");
+  const ownTry = (g) => g.tryMsg && g.tryMsg !== "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1" ? g.tryMsg : "";
   const praise = () => {
     const l = String(S.g.praise || "").split(/[,،]/).map((s) => s.trim()).filter(Boolean);
     return l.length ? l[Math.floor(Math.random() * l.length)] : ["\u05D9\u05D5\u05E4\u05D9!", "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", "\u05DE\u05E6\u05D5\u05D9\u05DF!", "\u05E0\u05DB\u05D5\u05DF!", "\u05D1\u05D3\u05D9\u05D5\u05E7!", "\u05D0\u05D9\u05D6\u05D4 \u05D9\u05D5\u05E4\u05D9!"][Math.floor(Math.random() * 6)];
@@ -26035,7 +26048,7 @@ ${printCSS}</style>
           const v = ans + rnd(-spread, spread);
           if (v >= 0 && v <= mx + spread) set.add(v);
         }
-        const nums = [...set].sort((x, y) => x - y), em = g.mathEmoji || "\u{1F34E}";
+        const nums = [...set].sort((x, y) => x - y), em = mathPic(g);
         if (g.shuffle !== false) {
           shuffle(nums);
           placeRight2(nums, (v) => v === ans);
@@ -26947,8 +26960,7 @@ ${printCSS}</style>
       const R = +g.rounds || 6, mx = Math.max(3, +g.max || 10);
       S.total = R;
       let ri = 0;
-      const ems = g.items.map((i) => i.emoji).filter(Boolean);
-      const EM = ems.length ? ems : ["\u{1F34E}", "\u2B50", "\u{1F388}", "\u{1F41F}", "\u{1F36A}", "\u{1F697}", "\u{1F338}", "\u26BD"];
+      const EM = cntPics(g);
       const show3 = () => {
         let a = 1 + Math.floor(Math.random() * mx), b;
         do {
@@ -27342,7 +27354,7 @@ ${printCSS}</style>
         if (!list.includes(i)) {
           m++;
           miss2(b, null);
-          bubble2("\u05D6\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05DC\u05E0\u05D5");
+          bubble2(ownTry(g) || "\u05D6\u05D4 \u05DC\u05D0 \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05DC\u05E0\u05D5");
           if (g.hints && m >= 2) {
             const h = list.find((x) => !got.has(x.id));
             h && flashHint2(sv.querySelector(`[data-k="${h.id}"]`));
@@ -27412,6 +27424,9 @@ ${printCSS}</style>
   };
   const TOUCH = { fire: ["\u05D6\u05D9\u05E7\u05D5\u05E7\u05D9\u05DD", "\u05DB\u05DC \u05DC\u05D7\u05D9\u05E6\u05D4 \u05DE\u05D3\u05DC\u05D9\u05E7\u05D4 \u05D6\u05D9\u05E7\u05D5\u05E7"], balloon: ["\u05D1\u05DC\u05D5\u05DF", "\u05DE\u05D7\u05D6\u05D9\u05E7\u05D9\u05DD, \u05D5\u05D4\u05D1\u05DC\u05D5\u05DF \u05D2\u05D3\u05DC"], tower: ["\u05DE\u05D2\u05D3\u05DC", "\u05DB\u05DC \u05DC\u05D7\u05D9\u05E6\u05D4 \u05DE\u05D5\u05E1\u05D9\u05E4\u05D4 \u05E7\u05D5\u05DE\u05D4"], fish: ["\u05D3\u05D2", "\u05D4\u05D3\u05D2 \u05E9\u05D5\u05D7\u05D4, \u05D5\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD \u05D1\u05D5"] };
   const TC_COL = ["#ffb74d", "#64b5f6", "#f06292", "#aed581", "#ba68c8", "#ffd54f", "#4dd0e1"];
+  const tcMix = (c, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  const tcPal = (g) => /^#[0-9a-f]{6}$/i.test(g.tcCol || "") ? [g.tcCol, tcMix(g.tcCol, "#ffffff", 0.35), tcMix(g.tcCol, "#000000", 0.16)] : TC_COL;
+  const TC_KIND = { ball: 0, flower: 4, heart: 3, star: 5 };
   const FISH = '<svg viewBox="0 0 150 100" aria-hidden="true"><path class="t tl" d="M108 50q18-10 26-32 14 14 4 32 10 18-4 32-8-22-26-32Z"/><path class="t" d="M52 22q18-24 44-10 2 12-10 20ZM58 78q12 20 32 12l-6-18Z"/><ellipse class="f" cx="66" cy="50" rx="56" ry="34"/><path d="M12 44q14-28 54-28 36 0 52 24-24-14-54-14-32 0-52 18Z" fill="#fff" opacity=".28"/><path d="M14 60q18 24 52 24 32 0 50-20-24 10-52 10-30 0-50-14Z" fill="#000" opacity=".09"/><g fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".5"><path d="M62 36q8 6 0 14M62 54q8 6 0 14M78 30q8 6 0 14M78 46q8 6 0 14M78 62q8 6 0 12M94 38q7 6 0 13M94 54q7 6 0 12"/></g><path class="t" d="M50 54q18-4 22 10-14 10-24 2Z"/><circle cx="34" cy="42" r="11" fill="#fff"/><circle cx="32" cy="43" r="6.500" fill="#22313b"/><circle cx="34.500" cy="40" r="2.300" fill="#fff"/><circle cx="30" cy="59" r="5" fill="#ff8f7a" opacity=".5"/><path d="M13 58q7 7 15 3" fill="none" stroke="#22313b" stroke-width="3" stroke-linecap="round"/></svg>';
   let balN = 0;
   const balSVG = (c) => {
@@ -27467,7 +27482,7 @@ ${printCSS}</style>
     };
     const main = (t) => `<button class="tc-main" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_HAND}"/></svg></button>`;
     let n = 0;
-    const col = () => TC_COL[n % TC_COL.length], bg = tcScene(g.act, !!+g.tcDay);
+    const PAL = tcPal(g), col = () => PAL[n % PAL.length], bg = tcScene(g.act, !!+g.tcDay);
     if (g.act === "balloon") {
       st.innerHTML = `${bg}<div class="tc"><div class="tc-bal"></div>${main("\u05DC\u05D7\u05D9\u05E6\u05D4 \u05D0\u05E8\u05D5\u05DB\u05D4 \u05DE\u05D2\u05D3\u05D9\u05DC\u05D4 \u05D0\u05EA \u05D4\u05D1\u05DC\u05D5\u05DF")}</div>`;
       const h = st.querySelector(".tc-bal"), b = st.querySelector(".tc-main");
@@ -27550,7 +27565,7 @@ ${printCSS}</style>
       st.querySelector(".tc").onclick = () => {
         if (busy) return;
         const room = Math.max(120, st.clientHeight - b.offsetHeight - st.clientHeight * 0.05 - 50), H2 = Math.min(54, room / (N + 0.6)), w = Math.min(250, st.clientWidth * 0.6) - fl * Math.min(20, st.clientWidth * 0.03), i = document.createElement("i");
-        i.style.cssText = `width:${w}px;height:${H2}px;left:${-w / 2 + (fl % 2 ? 5 : -5)}px;bottom:${fl * H2}px;background:${TC_COL[(n + fl) % TC_COL.length]}`;
+        i.style.cssText = `width:${w}px;height:${H2}px;left:${-w / 2 + (fl % 2 ? 5 : -5)}px;bottom:${fl * H2}px;background:${PAL[(n + fl) % PAL.length]}`;
         i.innerHTML = [0, 1, 2].map((q) => `<svg viewBox="0 0 100 100">${TC_SHAPES[(n + fl + q) % TC_SHAPES.length]}</svg>`).join("");
         h.append(i);
         anim(i, [{ transform: `translateY(-${room}px)` }, { transform: "translateY(0)", offset: 0.6, easing: "ease-out" }, { transform: "translateY(-9px)", offset: 0.8 }, { transform: "none" }], { duration: 480, easing: "ease-in" });
@@ -27609,12 +27624,16 @@ ${printCSS}</style>
       f.style.left = "30%";
       f.style.top = "30%";
       setTimeout(swim, 300);
+      if (PAL !== TC_COL) {
+        f.style.setProperty("--fc", PAL[0]);
+        f.style.setProperty("--fd", PAL[2]);
+      }
       let hit = 0;
       const catchIt = () => {
         if (Date.now() - hit < 350) return;
         hit = Date.now();
         n++;
-        const c = TC_COL[n % TC_COL.length], r = f.getBoundingClientRect(), R = tc.getBoundingClientRect();
+        const c = col(), r = f.getBoundingClientRect(), R = tc.getBoundingClientRect();
         f.style.setProperty("--fc", c);
         f.style.setProperty("--fd", c === "#ffb74d" ? "#fb8c00" : "color-mix(in srgb," + c + " 78%,#000)");
         bub(r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top, 9);
