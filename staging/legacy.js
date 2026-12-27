@@ -12932,7 +12932,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     let f = parseFloat(getComputedStyle(t).fontSize) || 0;
     while (f > min && t.scrollWidth > t.clientWidth + 1) {
       f -= 1;
-      t.style.fontSize = f + "px";
+      t.style.setProperty("font-size", f + "px", "important");
     }
     const over = t.scrollWidth > t.clientWidth + 1;
     y.boxSizing = y.paddingInline = y.width = y.maxWidth = "";
@@ -17065,6 +17065,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const words_ = () => {
       wfit2(root, ".wwd b");
+      root.querySelectorAll(".sgn .tx").forEach((t) => {
+        t.style.fontSize = "";
+        noBreak2(t, 10);
+      });
       root.querySelectorAll(".shr").forEach((r) => {
         const l = [...r.querySelectorAll(".wl2")], x = (e) => {
           const q = e.closest(".wsl");
@@ -27296,7 +27300,22 @@ ${printCSS}</style>
       const next = () => ri + 1 < rs.length ? show3(ri + 1) : win2();
       const tag = (b, i, cls) => {
         b.classList.add(cls);
-        if (i.text && !b.firstChild) b.innerHTML = `<b>${esc(i.text)}</b>`;
+        if (i.text && !b.firstChild) {
+          b.innerHTML = `<b>${esc(i.text)}</b>`;
+          keep(b);
+        }
+      };
+      const keep = (b) => {
+        const l = b.firstChild, R = b.getBoundingClientRect(), z = R.width / b.offsetWidth || 1, P2 = $("#play").getBoundingClientRect(), W = P2.width / z, x = (R.left - P2.left) / z;
+        l.style.width = "max-content";
+        l.style.maxWidth = W - 16 + "px";
+        l.style.boxSizing = "border-box";
+        if (l.offsetWidth > W - 17) l.style.whiteSpace = "normal";
+        const w2 = l.offsetWidth, at = b.classList.contains("sr") ? x + b.offsetWidth - w2 : b.classList.contains("sl") ? x : x + (b.offsetWidth - w2) / 2, to = Math.max(8, Math.min(W - 8 - w2, at));
+        if (Math.abs(to - at) < 1) return;
+        l.style.left = to - x - b.clientLeft + "px";
+        l.style.right = "auto";
+        l.style.transform = `translate(0,${b.classList.contains("low") ? 6 : -6}px)`;
       };
       const ok = (b, quiet) => {
         const i = qs[qi];
