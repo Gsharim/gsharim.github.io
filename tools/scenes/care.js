@@ -280,7 +280,9 @@ D('trash', 'omer', {
 });
 
 /* ---------- step after step ---------- */
-const step = (n, f, T = 3, t = 1) => sc(n, T, t, f);
+/* a step in which something gets done (soap on the hand, bread on the board) is played once and stays done: nothing jumps back. The frames after DONE[n] would start it over, so they are left out */
+const DONE = { h2: 2.8, t1: 3.7, w1: 3.6, w3: 2.7, k1: 2.8, k2: 2.8, k3: 2.8, k4: 2.7, n1: 2.8 };
+const step = (n, f, T = 3, t = 1) => DONE[n] ? once(n, T, S => { const a = S.a; S.a = (k, e) => a.call(S, k.filter(x => x[0] <= DONE[n]), e); return f(S); }) : sc(n, T, t, f);
 /* two big hands over the sink. x, y = the wrist, the fingers go to the right (or to the left when turned over) */
 const hand = (c, sl, open) => rc(-470, -64, 330, 128, 30, sl) + rc(-160, -50, 200, 100, 40, c) + el(66, 0, 84, 66, c) + [-42, -14, 14, 42].map((y, i) => ln(`M110 ${y}L${[196, 218, 214, 190][i]} ${y * 1.12}`, c, 31)).join('') + ln([-28, 0, 28].map((y, i) => `M126 ${y}L${[190, 204, 192][i]} ${y * 1.1}`).join(''), mix(c, -.12), 4) + ln(open ? 'M30-46Q56-104 96-112' : 'M24-44Q76-84 118-74', c, 34);
 const HL = (S, x, y, r = 0, w = 'noa') => `<g transform="translate(${x} ${y}) rotate(${r})">${hand(WHO[w].s, WHO[w].t, 1)}</g>`, HR = (S, x, y, r = 0, w = 'noa') => `<g transform="translate(${x} ${y}) scale(-1 1) rotate(${r})">${hand(WHO[w].s, WHO[w].t)}</g>`;
