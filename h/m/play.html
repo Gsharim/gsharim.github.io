@@ -2834,7 +2834,7 @@ html body #play #stage .shd .ms .dr.done .fc:has(.tx) :is(.em,img){display:none}
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
   var INNER = false; /* the game is scanned by itself, also inside the site */
-  function read() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} for (k in DEF) S[k] = DEF[k]; for (k in o) S[k] = o[k]; }
+  function read() { var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} for (k in DEF) S[k] = DEF[k]; for (k in o) S[k] = o[k]; if (!S.qwv) { S.qwv = 1; S.qw = S.qwFab = S.words = true; save(); } }
   function save() {} /* the site around the game keeps the settings */
   function set(o) { for (var n in o) S[n] = o[n]; save(); apply(); }
   function calm() { return !!S.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
