@@ -11,7 +11,7 @@
 .last em{white-space:nowrap}.ls em{font-size:15.500px}@media(max-width:380px){.last em{font-size:15px;letter-spacing:-.02em}}
 @media(max-width:340px){.ln-go{font-size:15.500px;white-space:nowrap}}
 /* tablets: rows of topics with no single one left behind */
-@media(min-width:641px) and (max-width:1000px){.tps:not(.few){display:grid;gap:18px 2px}.tpl .tps:not(.few){grid-template-columns:repeat(8,1fr)}#boards .tps:not(.few){grid-template-columns:repeat(7,1fr)}.tps:not(.few) li{width:auto}}
+@media(min-width:641px) and (max-width:1000px){.tps:not(.few){display:grid;gap:18px 2px}.tpl .tps:not(.few){grid-template-columns:repeat(9,1fr)}#boards .tps:not(.few){grid-template-columns:repeat(7,1fr)}.tps:not(.few) li{width:auto}}
 @media(min-width:600px) and (max-width:640px){.bar p{flex:1 0 auto}.bar .dd{flex:0 0 auto}}
 @media(min-width:1001px) and (max-width:1180px){.th{grid-template-columns:1fr minmax(0,400px)}.th h1,#boards h1{font-size:54px;white-space:nowrap}}
 /* a big tablet or a screen standing up */

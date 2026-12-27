@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class=""><head><script src="../../m/road.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
+<html lang="he" dir="rtl" class=""><head><script src="../../m/road.js"></script><script src="../../m/lang.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
@@ -3352,6 +3352,10 @@ html body #play .ckf .fc .em{font-size:calc(var(--fh)*.66)!important;line-height
 html body #play .ckf .fc .em:not(:only-child){font-size:calc(var(--fh)*.52)!important}
 html body #play .ckf .fc .tx{font-size:calc(clamp(15px,calc(var(--s)*.17),32px)*var(--wt,1))!important;font-weight:800;line-height:1.12;text-align:center;margin:0;overflow-wrap:break-word;max-width:100%}
 html body #play .ckf .fc.only .tx{font-size:calc(clamp(14px,calc(var(--s)*.17),30px)*var(--wt,1))!important}
+/* one letter alone is what the pupil looks at, so it is as big as a picture */
+html body #play .ckf .fc.lt1 .tx{font-size:calc(var(--fh)*.62)!important}html body #play .trcg .fc.lt1 .tx{font-size:clamp(28px,calc(var(--s)*.42),64px)!important}html body #play .sgn .fc.lt1 .tx{font-size:1.7em}
+/* a quiz whose answers are our own wide pictures, with no words: the picture fills the card */
+.qswide .qsface{padding:calc(var(--pad)*.4)}html body #play .qswide .qsa .fc img{width:calc(var(--ai)*1.9);max-height:none;aspect-ratio:1.6}
 .ckslot{height:var(--nh);margin-top:6px;border-radius:6px;box-sizing:border-box;border:2px dashed rgba(125,95,62,.45);background:#f5efe4}
 .ckslot:has(.dr){border-color:transparent;background:none}
 .ckpin{position:absolute;top:-8px;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;z-index:2;background:radial-gradient(circle at 35% 32%,#fff 0 9%,var(--pin) 34%,color-mix(in srgb,var(--pin) 66%,#000) 100%);box-shadow:0 4px 5px rgba(50,25,5,.42);pointer-events:none}
@@ -5830,7 +5834,7 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 /* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
-const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)(road-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
 const safeSrc=s=>{const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&(s.startsWith(location.origin+'/')&&/\/m\/p\/[\w-]+\.(webp|png|svg)$/.test(s)||/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s)))?s:''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
@@ -6107,13 +6111,13 @@ const NEWT=[
  {id:'b-shop-bakery',type:'shop',title:'קונים במאפייה',place:'bakery',listN:2,items:SHT('🍞 לחם 4|🥐 קרואסון 3|🥨 בייגלה 2|🍪 עוגייה 1|🎂 עוגה 9|🍩 סופגנייה 3')},
  {id:'b-shop-toys',type:'shop',title:'קונים מתנה לחבר',place:'toys',listN:2,items:SHT('⚽ כדור 5|🧸 דובי 7|🚗 מכונית 6|🎈 בלון 1|🎨 צבעים 4|🎸 גיטרה 9|🚂 רכבת 8|🎲 קובייה 2')}
 ];
-if(window.ROAD)NEWT.push(...ROAD.G);
+if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));
 BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
 const TOPICS=[
  {id:'sense',n:'נוגעים ורואים',e:'👆',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
  {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
  {id:'math',n:'חשבון ומספרים',e:'🔢',c:'#e0a800',rec:['count','math','more','pattern','order','money'],t:['b-count','b-count2','b-math','b-math2','b-more','b-less','b-nums','b-pattern']},
- {id:'lang',n:'שפה וקריאה',e:'📖',c:'#3d6cf0',rec:['spell','listen','match','quiz','flash','memory'],t:['b-letters','b-spell','b-family','b-sent','b-sent2','b-opp','b-match','b-listen2']},
+ ...(window.LANG?LANG.TP.map((t,i)=>({...t,c:['#3d6cf0','#7a5cf0'][i],rec:[['quiz','listen','tf','memory','order','flash'],['spell','quiz','match','order','memory','find']][i]})):[]),
  {id:'feel',n:'רגשות וחברה',e:'💛',c:'#ffb300',rec:['whatif','flash','memory','quiz','tf','order'],t:['b-wi-friends','b-wi-class','b-quiz','b-feelmem','b-drawface','b-flash','b-help','b-calm','b-feeltf']},
  {id:'life',n:'כישורי חיים',e:'🧺',c:'#8d6e63',rec:['spot','whatif','order','sort','tf','find','quiz'],t:['b-spot-class','b-spot-yard','b-spot-bath','b-spot-body','b-ord','b-hands','b-sandwich','b-bag','b-school','b-weather']},
  {id:'money',n:'כסף וקניות',e:'🛒',c:'#00838f',rec:['shop','money','count','math'],t:['b-shop-super','b-shop-veg','b-shop-bakery','b-shop-toys','b-money','b-money2','b-money3']},
@@ -10689,7 +10693,7 @@ function bgGlide(el,key){
 const S={g:null,base:null,from:'home',mist:0,done:0,total:0,drop:null,sel:null,won:false,level:'full',student:'',t0:0,ro:null};
 const colr=(g,o,i)=>g.colorMode==='item'?(o.color||P[i%P.length]):g.colorMode==='one'?g.color:'';
 const cAttr=c=>c?`style="--c:${esc(c)}"`:'';
-const face=(o,txt=true)=>{const s=safeSrc(o.img);const vis=isSym(s)?symImg(o,'em',o.text||''):s?`<img src="${esc(s)}" alt="${esc(o.text||'')}" draggable="false">${vbadge(s)}`:o.emoji?`<span class="em">${esc(o.emoji)}</span>`:'';const showT=txt&&o.text&&(!vis||!S.g||S.g.showText!==false);const tx=showT?`<span class="tx">${esc(o.text)}</span>`:'';return `<div class="fc ${vis?'':'only'}">${vis}${tx}</div>`};
+const face=(o,txt=true)=>{const s=safeSrc(o.img);const vis=isSym(s)?symImg(o,'em',o.text||''):s?`<img src="${esc(s)}" alt="${esc(o.text||'')}" draggable="false">${vbadge(s)}`:o.emoji?`<span class="em">${esc(o.emoji)}</span>`:'';const showT=txt&&o.text&&(!vis||!S.g||S.g.showText!==false);const tx=showT?`<span class="tx">${esc(o.text)}</span>`:'';return `<div class="fc ${vis?'':'only'}${!vis&&/^[א-תA-Za-z0-9]$/.test(o.text||'')?' lt1':''}">${vis}${tx}</div>`};
 const praise=()=>{const l=String(S.g.praise||'').split(/[,،]/).map(s=>s.trim()).filter(Boolean);return l.length?l[Math.floor(Math.random()*l.length)]:['יופי!','כל הכבוד!','מצוין!','נכון!','בדיוק!','איזה יופי!'][Math.floor(Math.random()*6)]};
 /* a short word to the child stands on the instruction line, so it never hides the question or the picture; a longer one stays long enough to be read */
 function bubble(m,ok){document.querySelectorAll('#play>.bub').forEach(x=>x.remove());const b=document.createElement('div'),p=$('#pinw'),a=(p&&p.getClientRects().length?p:$('#play .ph')||$('#play')).getBoundingClientRect(),z=+getComputedStyle(document.documentElement).getPropertyValue('--az')||1,ms=Math.max(1250,650+String(m).length*60);b.className='bub'+(ok?' ok':'')+(String(m).length>22?' lng':'');b.textContent=m;b.style.setProperty('--bt',(p&&p.getClientRects().length?a.top+a.height/2:a.bottom+30)/z+'px');b.style.animationDuration=ms+'ms';$('#play').append(b);if(p)p.classList.add('hush');setTimeout(()=>{b.remove();if(p&&!$('#play>.bub'))p.classList.remove('hush')},ms+50)}
@@ -13104,15 +13108,15 @@ function quizWorld(g,st){
  const light=()=>{const b=[...box.querySelectorAll('.qsbulbs i')],n=Math.round(S.done/S.total*b.length);b.forEach((e,i)=>{if(i<n&&!e.classList.contains('on')){e.style.transitionDelay=still()?'':(i*12)+'ms';e.classList.add('on')}})};
  const fit=()=>{if(!root.isConnected||!box)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
   const n=panels().length,low=H<430&&W>H*1.3,tall=H>W*1.05,u=Math.max(.6,Math.min(1.8,tall?Math.min(W/390,H/620):Math.min(W/940,H/570))),side=W>=900?Math.min(120,W*.075):low?62:W>=600?38:12,fab=$('#qwfab'),corner=fab&&fab.offsetWidth&&side<58,room=Math.min(W-side*2-12,1500);
-  const words=panels().every(p=>!p.querySelector('.em,img')),q=box.querySelector('.qstx'),len=q?q.textContent.length:0,pic=!!box.querySelector('.qspic'),ql=len>150?.62:len>90?.74:len>50?.87:1;
+  const words=panels().every(p=>!p.querySelector('.em,img')),wide=panels().every(p=>!p.querySelector('.tx,.em')&&sceneOwn(p.querySelector('img')?.src||'')),q=box.querySelector('.qstx'),len=q?q.textContent.length:0,pic=!!box.querySelector('.qspic'),ql=len>150?.62:len>90?.74:len>50?.87:1;
   const cols=[...new Set(n===3?[3,1]:n===5?[5,3,2,1]:n===4?[4,2,1]:[n,Math.ceil(n/2),2,1])].filter(c=>c<=n),tries=[];
-  const stack=cols.filter(c=>c===1||(room-(c-1)*10)/c>=Math.max(78,96*Math.min(u,1.3))).map(c=>({c})),split=[{c:1,s:1},...(n>3?[{c:2,s:1}]:[])];
+  box.classList.toggle('qswide',wide);if(wide&&tall)cols.splice(0,cols.length-1);const stack=cols.filter(c=>c===1||(room-(c-1)*10)/c>=Math.max(78,96*Math.min(u,1.3))).map(c=>({c})),split=[{c:1,s:1},...(n>3?[{c:2,s:1}]:[])];
   tries.push(...(low?[...split,...stack]:tall?stack:[...stack,...split]));
   const vars={'--u':u.toFixed(3)+'px','--side':side+'px','--top':(low?20:Math.round(30+u*26))+'px','--foot':(low?12:Math.max(corner?58:0,Math.round(18+u*16)))+'px','--cs':(side/(W*.505)).toFixed(4)};for(const k in vars)root.style.setProperty(k,vars[k]);
   root.classList.toggle('qslow',low);root.classList.remove('brk');
-  const set=(t,k)=>{const gap=Math.max(8,(low?12:22)*u*Math.max(.6,k)),area=t.s?room*.52:room,bar=t.c===1&&n>1&&(t.s||area<700*u),pw=Math.min((area-gap*(t.c-1))/t.c,bar?620*u:n===2?430*u:360*u);
+  const set=(t,k)=>{const gap=Math.max(8,(low?12:22)*u*Math.max(.6,k)),area=t.s?room*.52:room,bar=t.c===1&&n>1&&(t.s||area<700*u),pw=Math.min((area-gap*(t.c-1))/t.c,bar?620*u:n===2?430*u:360*u)*(wide?k:1);
    box.classList.toggle('qsspl',!!t.s);box.classList.toggle('qsrow',bar);
-   const v={'--gap':gap.toFixed(1)+'px','--pw':Math.floor(pw)+'px','--aw':Math.ceil(t.c*Math.floor(pw)+(t.c-1)*gap+1)+'px','--qf':Math.max(14,(pic?31:38)*ql*u*k*wt).toFixed(1)+'px','--qi':((low?150:200)*u*k*im).toFixed(1)+'px','--af':Math.max(13.5,(words?29:25)*u*k*wt).toFixed(1)+'px','--ai':((bar?64:96)*u*k*im).toFixed(1)+'px','--pad':(17*u*k).toFixed(1)+'px','--lp':Math.max(15,25*u*Math.max(.6,k)).toFixed(1)+'px'};for(const x in v)box.style.setProperty(x,v[x])};
+   const v={'--gap':gap.toFixed(1)+'px','--pw':Math.floor(pw)+'px','--aw':Math.ceil(t.c*Math.floor(pw)+(t.c-1)*gap+1)+'px','--qf':Math.max(14,(pic?31:38)*ql*u*k*wt).toFixed(1)+'px','--qi':((low?150:200)*u*k*im).toFixed(1)+'px','--af':Math.max(13.5,(words?29:25)*u*k*wt).toFixed(1)+'px','--ai':(wide?pw*.47*Math.min(1,im):(bar?64:96)*u*k*im).toFixed(1)+'px','--pad':(17*u*k).toFixed(1)+'px','--lp':Math.max(15,25*u*Math.max(.6,k)).toFixed(1)+'px'};for(const x in v)box.style.setProperty(x,v[x])};
   const over=()=>{let o=root.offsetHeight-H;if(root.classList.contains('brk'))return o;const f=box.querySelector('.qsface'),in_=f.clientWidth-2*parseFloat(getComputedStyle(f).paddingLeft);box.querySelectorAll('.qsa .tx,.qsa .em').forEach(e=>{o=Math.max(o,askWide(e)-in_-1)});if(q)o=Math.max(o,askWide(q)-q.clientWidth-1);return o};
   /* only a very long word is allowed to break */
   if(!askFit(tries,set,over,.93,.6)){root.classList.add('brk');askFit(tries,set,over)}
@@ -13198,8 +13202,8 @@ function tfScene(g,st){
  const act=(v,s,shown)=>{const q=qs[qi],hit=(v===1)===(+q.ans===1),o=what(q,v),own=o.img&&sceneOwn(safeSrc(o.img)),film=own&&!RM(),bad=!hit&&!!o.img&&v===1,me0=qi;
   if(!shown){if(!hit){S.mist++;s.m++}hush()}
   if(o.img)put(o,o.text);
-  const ms=!o.img?250:!film?700:bad?2300:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500;
-  if(bad&&film)setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
+  const ms=!o.img?250:!film?700:bad&&!/lang-/.test(own[1])?2300:/lang-t-/.test(own[1])?3200:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500;
+  if(bad&&film&&!/lang-/.test(own[1]))setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
   setTimeout(()=>{if(S.g!==g||qi!==me0||!root.isConnected)return;result(v,s,hit,o,shown)},ms)};
  const result=(v,s,hit,o,shown)=>{const q=qs[qi],last=qi+1>=qs.length,solve=!hit&&(late||g.autoSolve&&s.m>=g.autoSolve&&g.autoSolve>0),head=hit?(shown?'ככה עושים נכון':'נכון!'):'לא נכון.';
   const p=panel('sjb sjr '+(hit?'yes':'no'),`<i class="sjm" aria-hidden="true">${hit?CK:XX}</i><div class="sjx" role="status"><b>${head}</b>${o.text?`<span>${esc(o.text)}</span>`:''}</div><div class="sjg"><button class="pb sjw" data-w aria-label="לראות שוב" title="לראות שוב">${ic('rst')}</button><button class="btn g" data-n>${hit||late?(last?'סיום':'הלאה'):solve?'איך עושים נכון?':'לנסות שוב'}</button></div>`);
