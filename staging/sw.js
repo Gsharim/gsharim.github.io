@@ -144,6 +144,7 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(r.url);
   if (u.origin === self.location.origin) {
     if (!TEST && /\/staging\//.test(u.pathname)) return;
+    if (/^\/films\//.test(u.pathname)) return; /* the explaining films: too heavy to keep */
     if (/^\?v=\w{8}$/.test(u.search) && /\/app\.(js|css)$/.test(u.pathname)) { e.respondWith(same(e, u.origin + u.pathname)); return; }
     e.respondWith((/\/(m|h\/m|h\/y)\/.*\.(webp|png|jpg|svg|mp3|woff2)$/.test(u.pathname) ? soon : fresh)(e, u.origin + u.pathname)); return;
   }
