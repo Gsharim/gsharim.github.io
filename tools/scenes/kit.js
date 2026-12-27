@@ -71,7 +71,7 @@ const headF = (w, mood = 'happy', { helmet, look = 0, blink = '', back } = {}) =
     shut + (shut ? '' : `<g class="${blink}">${el(-17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(17 + dx, 0, 5.4, mood == 'wow' ? 8 : 6.6, EYE)}${el(-15.5 + dx, -2.4, 1.8, 1.8, '#fff')}${el(18.5 + dx, -2.4, 1.8, 1.8, '#fff')}</g>`) + brow + (w.beard ? '' : mouth) + top + cap;
 };
 /* the head from the side, looking to the right */
-const headS = (w, mood = 'happy', { helmet } = {}) => {
+const headS = (w, mood = 'happy', { helmet, blink } = {}) => {
   const H = w.h, S = w.s, D = mix(S, -.14); let behind = '', top = '';
   if (w.hair == 'curl') { behind = [[-34, -20, 26], [-44, 8, 24], [-34, 34, 20]].map(a => el(a[0], a[1], a[2], a[2], H)).join(''); top = el(-14, -36, 26, 20, H) + el(14, -38, 22, 17, H); }
   if (w.hair == 'short') top = p('M-45 14C-56-60 34-66 42-18 24-30 4-24-6-20-10-4-24-6-26 12-30 22-42 26-45 14Z', H);
@@ -82,7 +82,7 @@ const headS = (w, mood = 'happy', { helmet } = {}) => {
   if (w.hair == 'bun') { behind = el(-44, -34, 21, 19, H); top = p('M-45 8C-56-60 34-66 43-16 24-32 4-26-6-20-12-2-34-4-45 8Z', H); }
   const mouth = { happy: p('M18 17Q30 32 38 14Q30 20 18 17Z', '#a63b3b'), calm: ln('M22 21Q30 24 36 18', '#a2543c', 4), wow: el(31, 22, 6, 8, '#8f3434'), sad: ln('M22 26Q28 18 36 23', '#a2543c', 4), angry: ln('M21 26Q28 19 37 23', '#a2543c', 4.5) + ln('M14-17l18 6', H, 5) }[mood];
   const cap = helmet ? p('M-54 0C-60-70 46-74 54-14 30-22-26-16-54 0Z', helmet) + ln('M-22-56C-26-40-28-24-26-10M12-60C16-46 18-32 18-18', mix(helmet, -.28), 6) + ln('M-10-10C-10 20 4 40 22 42', '#3b4658', 4.5) : '';
-  return behind + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + el(24, 14, 8, 6, '#f0806a', 'opacity=".32"') + el(25, -1, 5, mood == 'wow' ? 8 : 6.6, EYE) + el(26.5, -3.4, 1.7, 1.7, '#fff') + (w.beard ? p('M-14 14C-10 42 10 48 24 44 40 40 44 26 42 16 34 12 22 14 14 10 4 14-6 18-14 14Z', H) : mouth) + (w.hair == 'long' ? '' : el(-12, 6, 9, 11, D)) + top + cap;
+  return behind + el(0, 0, 44, 44, S) + el(44, 6, 7.5, 7, S) + el(24, 14, 8, 6, '#f0806a', 'opacity=".32"') + (blink ? `<g class="${blink}">` : '') + el(25, -1, 5, mood == 'wow' ? 8 : 6.6, EYE) + el(26.5, -3.4, 1.7, 1.7, '#fff') + (blink ? '</g>' : '') + (w.beard ? p('M-14 14C-10 42 10 48 24 44 40 40 44 26 42 16 34 12 22 14 14 10 4 14-6 18-14 14Z', H) : mouth) + (w.hair == 'long' ? '' : el(-12, 6, 9, 11, D)) + top + cap;
 };
 const arm = (sx, sy, ex, ey, hx, hy, w, wd = 24, sleeve = 1) => ln(`M${sx} ${sy}Q${ex} ${ey} ${hx} ${hy}`, w.s, wd - 5) + el(hx, hy, wd * .52, wd * .52, w.s) + (sleeve ? ln(`M${sx} ${sy}Q${f1((sx + ex) / 2)} ${f1((sy + ey) / 2)} ${f1((sx + 2 * ex + hx) / 4)} ${f1((sy + 2 * ey + hy) / 4)}`, mix(w.t, -.08), wd) : '');
 const legsLen = w => w.big ? 132 : 92, HD = w => w.big ? .9 : 1;
@@ -95,7 +95,7 @@ const front = (S, k, o = {}) => {
   /* an arm turns at the shoulder: it goes forward (shorter) and back, and a little away from the body, never into it */
   const swing = s => W.length ? S.gait(W, 1, .3, 1, v => `transform:rotate(${f1(-s * (2 + s * v * 3))}deg) scaleY(${f1((.95 - s * v * .06) * 100) / 100})`) : '', armG = (sd, h, key) => S.g('', S.g(o[key] ? '' : swing(sd), A(sd, h)), `translate(${sd * (wd / 2 - 11)} ${top + 21})`);
   const Lh = o.L || [-14, 78], Rh = o.R || [14, 78], body = p(`M${-wd / 2} ${top + 26}Q${-wd / 2} ${top} ${-wd / 2 + 24} ${top}H${wd / 2 - 24}Q${wd / 2} ${top} ${wd / 2} ${top + 26}L${wd / 2 + 2} ${-L + 12}Q${wd / 2} ${-L + 18} ${wd / 2 - 8} ${-L + 18}H${-wd / 2 + 8}Q${-wd / 2} ${-L + 18} ${-wd / 2 - 2} ${-L + 12}Z`, w.t) + (o.vest ? p(`M${-wd / 2} ${top + 26}Q${-wd / 2} ${top} ${-wd / 2 + 24} ${top}H-10V${-L + 14}H${-wd / 2 - 1}ZM${wd / 2} ${top + 26}Q${wd / 2} ${top} ${wd / 2 - 24} ${top}H10V${-L + 14}H${wd / 2 + 1}Z`, '#d9f22e') + rc(-wd / 2 - 1, top + 50, wd / 2 - 9, 13, 2, '#fff') + rc(10, top + 50, wd / 2 - 9, 13, 2, '#fff') : '') + (o.bag ? (o.back ? rc(-30, top + 8, 60, 70, 16, o.bag) + rc(-22, top + 40, 44, 28, 8, mix(o.bag, -.15)) : ln(`M${-wd / 2 + 17} ${top + 4}V${top + 56}M${wd / 2 - 17} ${top + 4}V${top + 56}`, o.bag, 9)) : '');
-  const head = S.g(o.headCls || '', headF(w, o.mood, { helmet: o.helmet, look: o.look, back: o.back }), `translate(0 ${top - 34 * HD(w)}) scale(${HD(w)})`);
+  const head = S.g(o.headCls || '', headF(w, o.mood, { helmet: o.helmet, look: o.look, back: o.back, blink: o.blink }), `translate(0 ${top - 34 * HD(w)}) scale(${HD(w)})`);
   return `<g>${o.noShadow ? '' : el(0, 0, 50, 10, '#1c2b3a', 'opacity=".16"')}${o.sit ? '' : leg(-17, 1) + leg(17, -1)}${S.g(bob, (o.under || '') + rc(-11, top - 10, 22, 20, 6, mix(w.s, -.12)) + (o.armsBack ? armG(-1, Lh, 'L') + armG(1, Rh, 'R') : '') + body + (o.armsBack ? '' : armG(-1, Lh, 'L') + armG(1, Rh, 'R')) + head + (o.hold || ''))}</g>`;
 };
 /* a whole person from the side, walking to the right. o.run leans and takes long steps. o.near, o.far = fixed hands from the shoulder */
@@ -105,7 +105,7 @@ const side = (S, k, o = {}) => {
   const sh = [0, top + 20], hand = (h, s) => h ? arm(0, 0, h[2] ?? h[0] * .45 - 6, h[3] ?? h[1] * .7 + 10, h[0], h[1], w, w.big ? 27 : 24) : arm(0, 0, o.run ? -12 : -5, 40, o.run ? 22 : 7, o.run ? 60 : 78, w, w.big ? 27 : 24);
   const ar = (h, s) => S.g(h || !W.length ? '' : S.gait(W, am * .85, hf, -s), hand(h, s), `translate(${sh[0]} ${sh[1]})`);
   const bob = W.length ? S.gait(W, o.run ? 9 : 4, hf / 2, 1, v => `transform:translateY(${f1(-Math.abs(v))}px)`) : '';
-  return `<g>${o.noShadow ? '' : el(0, 0, 48, 10, '#1c2b3a', 'opacity=".16"')}${S.g(bob, S.g('', ar(o.far, -1) + leg(-1) + leg(1) + rc(-10, top - 12, 22, 24, 6, mix(w.s, -.12)) + (o.bag ? rc(-54, top + 6, 40, 72, 15, o.bag) : '') + p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L27 ${-L + 14}Q26 ${-L + 18} 20 ${-L + 18}H-22Q-28 ${-L + 18} -28 ${-L + 12}Z`, w.t) + (o.vest ? p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L28 ${-L + 4}H-28Z`, '#d9f22e') + rc(-29, top + 48, 58, 13, 2, '#fff') : '') + S.g(o.headCls || '', headS(w, o.mood, { helmet: o.helmet }), `translate(2 ${top - 34 * HD(w)}) scale(${HD(w)})`) + ar(o.near, 1) + (o.hold || ''), o.run ? 'rotate(9)' : ''))}</g>`;
+  return `<g>${o.noShadow ? '' : el(0, 0, 48, 10, '#1c2b3a', 'opacity=".16"')}${S.g(bob, S.g('', ar(o.far, -1) + leg(-1) + leg(1) + rc(-10, top - 12, 22, 24, 6, mix(w.s, -.12)) + (o.bag ? rc(-54, top + 6, 40, 72, 15, o.bag) : '') + p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L27 ${-L + 14}Q26 ${-L + 18} 20 ${-L + 18}H-22Q-28 ${-L + 18} -28 ${-L + 12}Z`, w.t) + (o.vest ? p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L28 ${-L + 4}H-28Z`, '#d9f22e') + rc(-29, top + 48, 58, 13, 2, '#fff') : '') + S.g(o.headCls || '', headS(w, o.mood, { helmet: o.helmet, blink: o.blink }), `translate(2 ${top - 34 * HD(w)}) scale(${HD(w)})`) + ar(o.near, 1) + (o.hold || ''), o.run ? 'rotate(9)' : ''))}</g>`;
 };
 
 /* ---------- things that drive. The wheels stand on 0, and the front is on the right ---------- */
