@@ -2235,16 +2235,23 @@ const SNAP = 10;
 function slideScale(node){ return node.getBoundingClientRect().width / SW || 1; }
 function slideBox(node, n){ const R = node.getBoundingClientRect(), r = n.getBoundingClientRect(), k = R.width / SW || 1;
   return { x:(r.left - R.left) / k, y:(r.top - R.top) / k, w:r.width / k, h:r.height / k }; }
-function guides(node, v, h){
+function guides(node, v, h, x, y){
   node.querySelectorAll('.lguide').forEach(g => g.remove());
-  if (v) { const g = document.createElement('i'); g.className = 'lguide v'; node.appendChild(g); }
-  if (h) { const g = document.createElement('i'); g.className = 'lguide h'; node.appendChild(g); }
+  if (v) { const g = document.createElement('i'); g.className = 'lguide v'; if (x != null) g.style.left = (x - 1) + 'px'; node.appendChild(g); }
+  if (h) { const g = document.createElement('i'); g.className = 'lguide h'; if (y != null) g.style.top = (y - 1) + 'px'; node.appendChild(g); }
 }
 /* snaps a box's centre to the middle of the slide; returns the shift to add */
-function snapMid(b){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, sy = 0, v = false, h = false;
+function snapMid(b, node, me){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, sy = 0, v = false, h = false;
   if (Math.abs(cx - SW / 2) < SNAP) { sx = SW / 2 - cx; v = true; }
   if (Math.abs(cy - SH / 2) < SNAP) { sy = SH / 2 - cy; h = true; }
-  return { sx, sy, v, h }; }
+  /* and to the sides and the middles of the other things on the slide */
+  let gx = SW / 2, gy = SH / 2;
+  if (node && (!v || !h)) { let dx = 6, dy = 6; const near = (a, l, put) => { for (const m of a) for (const o of l) put(o - m, o); };
+    node.querySelectorAll('.el:not(.hid),.sc>.lblk').forEach(n => { if (n === me || !n.offsetWidth) return; const o = slideBox(node, n); if (o.w > SW * .9) return;
+      if (!v) near([b.x, cx, b.x + b.w], [o.x, o.x + o.w / 2, o.x + o.w], (d, at) => { if (Math.abs(d) < dx) { dx = Math.abs(d); sx = d; gx = at; } });
+      if (!h) near([b.y, cy, b.y + b.h], [o.y, o.y + o.h / 2, o.y + o.h], (d, at) => { if (Math.abs(d) < dy) { dy = Math.abs(d); sy = d; gy = at; } }); });
+    v = v || dx < 6; h = h || dy < 6; }
+  return { sx, sy, v, h, gx, gy }; }
 
 function wireLay(node, s){
   const C = node.querySelector(':scope > .sc'); if (!C) return;
@@ -2288,7 +2295,7 @@ window.addEventListener('pointermove', e => {
   if (d.still || d.ppl) { layDrag = null; return; }
   if (!d.moved) { d.moved = true; d.ch.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
   e.preventDefault();
-  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b);
+  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b, d.node, d.ch);
   /* never all the way out of the slide */
   let nx = d.t.x + dx + sn.sx, ny = d.t.y + dy + sn.sy;
   const ox = nx - d.t.x, oy = ny - d.t.y;
@@ -2296,7 +2303,7 @@ window.addEventListener('pointermove', e => {
   if (d.b0.y + oy + d.b0.h < 30) ny = d.t.y + 30 - d.b0.y - d.b0.h; if (d.b0.y + oy > SH - 30) ny = d.t.y + SH - 30 - d.b0.y;
   d.nx = Math.round(nx); d.ny = Math.round(ny);
   d.ch.style.translate = d.nx + 'px ' + d.ny + 'px';
-  guides(d.node, sn.v, sn.h);
+  guides(d.node, sn.v, sn.h, sn.gx, sn.gy);
 }, { passive:false });
 window.addEventListener('pointerup', () => {
   const d = layDrag; if (!d) return; layDrag = null;
@@ -2545,10 +2552,10 @@ window.addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
   const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
-  const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h });
+  const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h }, dragging.node.closest('.slide'), dragging.node);
   dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx + sn.sx)));
   dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy + sn.sy)));
-  { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h); }
+  { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h, sn.gx, sn.gy); }
   document.querySelectorAll('.efr').forEach(n => n.remove());
   dragging.moved = true;
   dragging.node.style.left = dragging.el.x + 'px';
@@ -9391,7 +9398,10 @@ const edClear=()=>{if(!sel&&!lsel)return;sel=null;lsel=null;document.querySelect
 const WSOF=id=>D.slides[slideById(id)];
 /* what is asked for from the buttons around */
 const OPS={
- clear:edClear,mid(){const s=slide();if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.round((SW-n.offsetWidth)/2);el.y=Math.round((SH-n.offsetHeight)/2);save();draw()}else OPS.lay('mid')},
+ clear:edClear,
+ /* to a place on the slide: 0 to 1 from left to right and from top to bottom */
+ at(h,v){const s=slide(),g=36,X=w=>Math.round(g+(SW-2*g-w)*h),Y=n=>Math.round(g+(SH-2*g-n)*v);if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');if(!n)return;el.x=X(n.offsetWidth);el.y=Y(n.offsetHeight);save();draw()}else if(lsel){const i=lsel.i,node=edSt.querySelector('.slide'),b=slideBox(node,node.querySelector(':scope>.sc').children[i]),t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);t.x+=X(b.w)-Math.round(b.x);t.y+=Y(b.h)-Math.round(b.y);(s.lay=s.lay||{})[i]=t;save();draw()}},
+ mid(){const s=slide();if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.round((SW-n.offsetWidth)/2);el.y=Math.round((SH-n.offsetHeight)/2);save();draw()}else OPS.lay('mid')},
  lay(a){if(!lsel)return;const s=slide(),i=lsel.i,node=edSt.querySelector('.slide'),ch=node.querySelector(':scope>.sc').children[i],t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);if(a==='back'){if(s.lay){delete s.lay[i];if(!Object.keys(s.lay).length)delete s.lay}}else{if(a==='mid'){const b=slideBox(node,ch);t.x+=Math.round(SW/2-(b.x+b.w/2));t.y+=Math.round(SH/2-(b.y+b.h/2))}else t.z=Math.max(.3,Math.min(3,Math.round(t.z*(a==='gt'?1.1:1/1.1)*100)/100));(s.lay=s.lay||{})[i]=t}save();draw()},
  alb(i,a){albumAct(slide(),i,a)},hear(t){mine=true;say(t,true)},
  try(id){mine=true;const w=edSt.querySelector('.slide'),el=slide().els.find(x=>x.id===id);if(!el)return;runAction(el,w,true);if(el.action==='reveal')setTimeout(()=>{const n=w.querySelector('.el[data-id="'+el.target+'"]');if(n)n.classList.remove('shown','hid')},1900)},
