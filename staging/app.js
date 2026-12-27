@@ -4,7 +4,8 @@
    Runs before everything else, so nothing is drawn first in the wrong size or moves before it is asked to rest */
 (()=>{const root=document.documentElement,KEY='mk_a11y';
 const DEF={size:100,contrast:false,font:false,links:false,motion:false,sounds:true,voice:true,captions:false,endRead:true,bigTargets:false,scan:false,scanMs:2500,scanSpeak:true,words:true};
-const S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in DEF)if(typeof o[k]==typeof DEF[k])S[k]=o[k];if(typeof o.qw=='boolean')S.words=o.qw}catch{}
+/* the small board ("לוח זמין") is on for everyone. A device where it was off from before gets it back once (qwv), and whoever switches it off after that keeps it off. The same in a11y.js of the engine */
+const S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};if(!o.qwv){o.qwv=1;o.qw=o.qwFab=o.words=true;localStorage.setItem(KEY,JSON.stringify(o))}for(const k in DEF)if(typeof o[k]==typeof DEF[k])S[k]=o[k];if(typeof o.qw=='boolean')S.words=o.qw}catch{}
 let up=null;try{if(parent!==window&&parent.document&&parent.A11y)up=parent.A11y}catch{}
 if(up)Object.assign(S,up.S);const apart=!up&&parent!==window&&/\/h\/(index\.html)?$/.test(location.pathname);
 /* asking to rest works like the same setting of the device */
@@ -21,7 +22,7 @@ const subs=[];
 function apply(){const c=(n,on)=>root.classList.toggle(n,!!on),z=up||apart?1:S.size/100;window.AZ=z;root.style.setProperty('--az',z);
  c('ax-contrast',S.contrast);c('ax-font',S.font);c('ax-links',S.links);c('ax-still',S.motion);c('ax-big',S.bigTargets);c('ax-scan',S.scan&&!up&&!apart);c('no-words',!S.words);media();subs.forEach(f=>f(S))}
 const A=window.A11y={S,DEF,on:f=>subs.push(f),media,apply,
- set(o){Object.assign(S,o);try{localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)||'{}'),...S,qw:S.words}))}catch{}apply();if('size' in o)dispatchEvent(new Event('resize'))},
+ set(o){Object.assign(S,o);try{localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)||'{}'),...S,qw:S.words,qwFab:S.words,qwv:1}))}catch{}apply();if('size' in o)dispatchEvent(new Event('resize'))},
  caption(t){if(up)return up.caption(t);if(!S.captions||!t)return;A.show(t)},
  /* the word, large, in the middle of the top: for captions, and for a word that was pressed while the voice is off */
  show(t){if(up)return up.show(t);let e=document.getElementById('cap');if(!e){e=document.createElement('div');e.id='cap';e.popover='manual';e.setAttribute('aria-hidden','true')}const d=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(e.parentNode!=d)d.append(e);e.textContent=t;if(e.matches(':popover-open'))e.hidePopover();e.showPopover();clearTimeout(A.t);A.t=setTimeout(()=>e.isConnected&&e.matches(':popover-open')&&e.hidePopover(),Math.max(2600,t.length*90))}};
