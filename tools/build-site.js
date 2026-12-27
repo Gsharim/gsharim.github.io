@@ -7,8 +7,8 @@
    Usage: node tools/build-site.js        (no packages needed). The built files are committed: GitHub Pages only serves files */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const S = path.join(__dirname, '..', 'staging'), A = path.join(S, 'app');
-const CSS = 'page shell timer community wizard gamedit deckwiz deckedit tale pickers voice lesson pupils prefs more remote ax states sizes touch howfilm'.split(' ');
-const JS = 'a11y touch guard road road-decks lang lang-decks tales data quick names worlds templates-data templates-worlds templates boards-data boards-worlds boards voice emoji-data newboard slides-data slides areas ax-art timer community wizard-data pic-list pickers gamedit wizard deck-data tale deckedit deckwiz lesson-data lesson-topics lesson-mix lesson pupils info-data prefs more remote states shell live howfilm page'.split(' ');
+const CSS = 'page shell timer community wizard gamedit deckwiz deckedit tale pickers hint voice lesson pupils prefs more remote ax states sizes touch howfilm'.split(' ');
+const JS = 'a11y touch guard road road-decks lang lang-decks tales data quick names worlds templates-data templates-worlds templates boards-data boards-worlds boards voice emoji-data newboard slides-data slides areas ax-art timer community wizard-data pic-list pickers hint gamedit wizard deck-data tale deckedit deckwiz lesson-data lesson-topics lesson-mix lesson pupils info-data prefs more remote states shell live howfilm page'.split(' ');
 const legal = () => {
   const s = fs.readFileSync(path.join(S, 'legal/index.html'), 'utf8'), sec = k => s.match(new RegExp('<section class="lcard" id="p-' + k + '">([\\s\\S]*?)</section>'))[1];
   const clean = h => h.replace(/<a href="#([a-z]+)(-[a-z]+)?">/g, '<a href="#info" data-if="$1">').replace(/<a href="(https:|\.\.\/vendor)/g, '<a target="_blank" rel="noopener" href="$1').replace(/\s*\n\s*/g, '').trim();
