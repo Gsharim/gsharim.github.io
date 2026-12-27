@@ -30,7 +30,7 @@
     var box = document.createElement('div'), run = 0; box.className = 'scp'; box.style.width = w + 'px'; box.style.height = Math.round(w / 1.6) + 'px';
     var put = function (v, alt, face) {
       var me = ++run, old = [].slice.call(box.children).filter(function (n) { return !n.classList.contains('scwho'); }), on = function (el) { if (me !== run) return el.remove(); el.classList.add('on'); if (x.live) setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, x.calm() ? 0 : 220); else old.forEach(function (n) { n.remove(); }); };
-      var k = own(v), photo = x.isPic(v) && !k && !/arasaac\.org|\.png(#c=|$)/.test(v) || /^data:image\/|_blob\//.test(v || '');
+      var k = own(v), photo = x.isPic(v) && !k && !(window.OWN && OWN.is(v)) && !/\.png(#c=|$)/.test(v) || /^data:image\/|_blob\//.test(v || '');
       if (photo && face && x.face && x.face(v, 310)) { var fc = document.createElement('div'); fc.className = 'scf'; fc.innerHTML = '<span>' + x.face(v, 310) + '</span>'; box.appendChild(fc); return on(fc); }
       if (!k && !photo) { var d = document.createElement('div'); d.className = 'sce'; d.innerHTML = x.pic(v || '🖼️'); box.appendChild(d); return on(d); }
       var im = document.createElement('img'); im.alt = alt || ''; im.draggable = false; im.setAttribute('decoding', 'sync'); box.appendChild(im);
