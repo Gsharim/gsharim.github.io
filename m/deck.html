@@ -1249,7 +1249,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -1649,7 +1649,7 @@ function ic(n, s){
 /* ============================= themes & types ============================= */
 const THEMES = {
   sky:{n:'שמיים', bg:'linear-gradient(#cfeeff,#eaf8ff 58%,#d9f3c0 58%,#cdeeb0)', ink:'#22323c', acc:'#1c89c4', d:'rgba(255,255,255,.55)'},
-  sand:{n:'חוף',  bg:'linear-gradient(#ffeccd,#fff6e6 58%,#ffe6c2 58%,#ffdca8)', ink:'#3d2e18', acc:'#d98324', d:'rgba(255,255,255,.55)'},
+  sand:{n:'חוף',  bg:'linear-gradient(#a9dcff,#e4f6ff 58%,#ffe6c2 58%,#ffdca8)', ink:'#3d2e18', acc:'#d98324', d:'rgba(255,255,255,.55)'},
   calm:{n:'רגוע', bg:'linear-gradient(#eef2f6,#f7fafc)', ink:'#22323c', acc:'#5d7180', d:'rgba(255,255,255,.75)'},
   night:{n:'ערב', bg:'linear-gradient(#2b3b57,#44557a)', ink:'#ffffff', acc:'#9fc2ff', d:'rgba(255,255,255,.09)'},
   mint:{n:'נענע', bg:'linear-gradient(#dff5ec,#f1fbf7 60%,#d8f0e6 60%,#c9e9db)', ink:'#1d3b33', acc:'#2f8f74', d:'rgba(255,255,255,.6)'},
@@ -2235,16 +2235,23 @@ const SNAP = 10;
 function slideScale(node){ return node.getBoundingClientRect().width / SW || 1; }
 function slideBox(node, n){ const R = node.getBoundingClientRect(), r = n.getBoundingClientRect(), k = R.width / SW || 1;
   return { x:(r.left - R.left) / k, y:(r.top - R.top) / k, w:r.width / k, h:r.height / k }; }
-function guides(node, v, h){
+function guides(node, v, h, x, y){
   node.querySelectorAll('.lguide').forEach(g => g.remove());
-  if (v) { const g = document.createElement('i'); g.className = 'lguide v'; node.appendChild(g); }
-  if (h) { const g = document.createElement('i'); g.className = 'lguide h'; node.appendChild(g); }
+  if (v) { const g = document.createElement('i'); g.className = 'lguide v'; if (x != null) g.style.left = (x - 1) + 'px'; node.appendChild(g); }
+  if (h) { const g = document.createElement('i'); g.className = 'lguide h'; if (y != null) g.style.top = (y - 1) + 'px'; node.appendChild(g); }
 }
 /* snaps a box's centre to the middle of the slide; returns the shift to add */
-function snapMid(b){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, sy = 0, v = false, h = false;
+function snapMid(b, node, me){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let sx = 0, sy = 0, v = false, h = false;
   if (Math.abs(cx - SW / 2) < SNAP) { sx = SW / 2 - cx; v = true; }
   if (Math.abs(cy - SH / 2) < SNAP) { sy = SH / 2 - cy; h = true; }
-  return { sx, sy, v, h }; }
+  /* and to the sides and the middles of the other things on the slide */
+  let gx = SW / 2, gy = SH / 2;
+  if (node && (!v || !h)) { let dx = 6, dy = 6; const near = (a, l, put) => { for (const m of a) for (const o of l) put(o - m, o); };
+    node.querySelectorAll('.el:not(.hid),.sc>.lblk').forEach(n => { if (n === me || !n.offsetWidth) return; const o = slideBox(node, n); if (o.w > SW * .9) return;
+      if (!v) near([b.x, cx, b.x + b.w], [o.x, o.x + o.w / 2, o.x + o.w], (d, at) => { if (Math.abs(d) < dx) { dx = Math.abs(d); sx = d; gx = at; } });
+      if (!h) near([b.y, cy, b.y + b.h], [o.y, o.y + o.h / 2, o.y + o.h], (d, at) => { if (Math.abs(d) < dy) { dy = Math.abs(d); sy = d; gy = at; } }); });
+    v = v || dx < 6; h = h || dy < 6; }
+  return { sx, sy, v, h, gx, gy }; }
 
 function wireLay(node, s){
   const C = node.querySelector(':scope > .sc'); if (!C) return;
@@ -2288,7 +2295,7 @@ window.addEventListener('pointermove', e => {
   if (d.still || d.ppl) { layDrag = null; return; }
   if (!d.moved) { d.moved = true; d.ch.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
   e.preventDefault();
-  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b);
+  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b, d.node, d.ch);
   /* never all the way out of the slide */
   let nx = d.t.x + dx + sn.sx, ny = d.t.y + dy + sn.sy;
   const ox = nx - d.t.x, oy = ny - d.t.y;
@@ -2296,7 +2303,7 @@ window.addEventListener('pointermove', e => {
   if (d.b0.y + oy + d.b0.h < 30) ny = d.t.y + 30 - d.b0.y - d.b0.h; if (d.b0.y + oy > SH - 30) ny = d.t.y + SH - 30 - d.b0.y;
   d.nx = Math.round(nx); d.ny = Math.round(ny);
   d.ch.style.translate = d.nx + 'px ' + d.ny + 'px';
-  guides(d.node, sn.v, sn.h);
+  guides(d.node, sn.v, sn.h, sn.gx, sn.gy);
 }, { passive:false });
 window.addEventListener('pointerup', () => {
   const d = layDrag; if (!d) return; layDrag = null;
@@ -2545,10 +2552,10 @@ window.addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
   const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
-  const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h });
+  const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h }, dragging.node.closest('.slide'), dragging.node);
   dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx + sn.sx)));
   dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy + sn.sy)));
-  { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h); }
+  { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h, sn.gx, sn.gy); }
   document.querySelectorAll('.efr').forEach(n => n.remove());
   dragging.moved = true;
   dragging.node.style.left = dragging.el.x + 'px';
@@ -4297,9 +4304,9 @@ function panelElRaw(){
       p.appendChild(g); };
     const ks = Object.keys(THEMES);
     /* one kind of background at a time; it opens on the kind that is in use now */
-    const G3 = [['place','מקומות'],['club','חוגים'],['','צבעים ונוף']], inG = (k, g) => (THEMES[k].g || '') === g;
+    const G3 = [['place','מקומות וחוגים'],['','צבעים ונוף']], inG = (k, g) => !!THEMES[k].g === !!g;
     const nowK = THEMES[curTh] ? curTh : D.theme;
-    if (bgTab === null) bgTab = (THEMES[nowK] || {}).g || '';
+    if (bgTab === null) bgTab = (THEMES[nowK] || {}).g ? 'place' : '';
     const h = document.createElement('div'); h.className = 'fh'; h.textContent = 'רקע'; p.appendChild(h);
     const bt = document.createElement('div'); bt.className = 'seg bgtabs'; bt.setAttribute('role', 'group'); bt.setAttribute('aria-label', 'סוג הרקע');
     G3.forEach(([g, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.className = bgTab === g ? 'on' : ''; b.setAttribute('aria-pressed', bgTab === g);
@@ -7006,8 +7013,8 @@ const flower = (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')"><path
 const SCENES = {
   sky:   { bg:'linear-gradient(#a9dcff,#dff3ff 62%,#f2fbff)', art:() => sunG(110, 92, 46, '#ffcf3a', 1) + cloud(330, 96, 1) + cloud(760, 70, .8, .9) + cloud(560, 170, .55, .8) +
            hill(452, 26, 2.2, .6, '#c6ec9f') + hill(488, 18, 3, 2.2, '#9fd873') + flower(90, 500, '#ff8aa8') + flower(150, 512, '#ffffff') + flower(860, 506, '#ffb03a') + flower(900, 496, '#ff8aa8') },
-  sand:  { bg:'linear-gradient(#ffd9a8,#ffeed4 60%,#fff6e6)', art:() => sunG(830, 110, 52, '#ffb53a', 1) + cloud(260, 90, .7, .85) +
-           hill(410, 8, 6, 0, '#7ccbea', ' class="wv"') + hill(424, 7, 7, 1, '#a6dcf2', ' class="wv b"') + hill(470, 20, 1.6, 2.4, '#ffd28a') + hill(500, 12, 2.6, .3, '#ffc56e') +
+  sand:  { bg:'linear-gradient(#8fd4fb,#cdeeff 60%,#eefaff)', art:() => sunG(830, 104, 52, '#ffcf3a', 1) + cloud(230, 92, .85) + cloud(560, 62, .6, .85) +
+           hill(404, 8, 6, 0, '#3fb0e3', ' class="wv"') + hill(422, 7, 7, 1, '#7fd0f0', ' class="wv b"') + hill(470, 20, 1.6, 2.4, '#ffd28a') + hill(500, 12, 2.6, .3, '#ffc56e') +
            '<g transform="translate(120 500) rotate(-14)"><path d="M0 -22 L6 -7 L22 -7 L9 3 L14 19 L0 9 L-14 19 L-9 3 L-22 -7 L-6 -7Z" fill="#ff8a5c"/></g>' + '<path transform="translate(860 508)" d="M-16 6 Q0 -22 16 6Z" fill="#fff3e0" stroke="#f3b885" stroke-width="3"/>' },
   mint:  { bg:'linear-gradient(#cdf0e2,#eafaf3 65%,#f6fdfa)', art:() => leaf(-20, 40, 1.4, 20, '#9ed9bf') + leaf(10, 120, 1, 40, '#7fcaa8') + leaf(980, 70, 1.3, 160, '#9ed9bf') + leaf(960, 150, .9, 140, '#7fcaa8') +
            hill(462, 22, 2, 1, '#bfe8d5') + hill(494, 14, 3.2, 2.6, '#98d6b9') + '<circle cx="740" cy="120" r="10" fill="#fff" opacity=".7"/><circle cx="210" cy="190" r="7" fill="#fff" opacity=".6"/>' },
@@ -9319,7 +9326,7 @@ h1,h2,h3,p{text-wrap:pretty}
 const P=(n,e)=>({n,r:'kid',e});
 const KIDS=[P('נועה','👧🏻'),P('אורי','👦🏽'),P('מאיה','👧🏾'),P('דניאל','👦🏼'),P('תמר','👧🏼'),P('יונתן','👦🏻')];
 /* five of the site's own ready decks, whole */
-TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
+TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK,...WSETS.flatMap(w=>w.DK)].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
 const kidsOf=S=>{S.forEach(x=>{if(x.type==='kidsin'){x.people=KIDS;x.title='מי הגיע היום?'}});return S};
 const DECKS=TPL.map(t=>{let S=t.mk();if(t.n==='מפגש בוקר')S=S.filter(x=>!['music','staffin'].includes(x.type));return{id:t.n,name:t.n,slides:kidsOf(S),theme:t.th,style:t.style||{}}});
 const TH={title:'sky',word:'mint',sentence:'park',three:'farm',compare:'spring',album:'sand',steps:'home',flow:'kitchen',learned:'class',question:'farm',truefalse:'mint',judge:'city',story:'park',reveal:'forest',sort:'kitchen',wheel:'party',dice:'sun',stars:'night',done:'party',feel:'sky',nownext:'class',timer:'calm',quiet:'night',change:'sand',remind:'city',rules:'class',guest:'spring',staffin:'park',class:'class',sgame:'sky',music:'party',kidsin:'class',month:'calm',season:'park',day:'sky',weather:'sun',outside:'sky'};
@@ -9391,7 +9398,10 @@ const edClear=()=>{if(!sel&&!lsel)return;sel=null;lsel=null;document.querySelect
 const WSOF=id=>D.slides[slideById(id)];
 /* what is asked for from the buttons around */
 const OPS={
- clear:edClear,mid(){const s=slide();if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.round((SW-n.offsetWidth)/2);el.y=Math.round((SH-n.offsetHeight)/2);save();draw()}else OPS.lay('mid')},
+ clear:edClear,
+ /* to a place on the slide: 0 to 1 from left to right and from top to bottom */
+ at(h,v){const s=slide(),g=36,X=w=>Math.round(g+(SW-2*g-w)*h),Y=n=>Math.round(g+(SH-2*g-n)*v);if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');if(!n)return;el.x=X(n.offsetWidth);el.y=Y(n.offsetHeight);save();draw()}else if(lsel){const i=lsel.i,node=edSt.querySelector('.slide'),b=slideBox(node,node.querySelector(':scope>.sc').children[i]),t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);t.x+=X(b.w)-Math.round(b.x);t.y+=Y(b.h)-Math.round(b.y);(s.lay=s.lay||{})[i]=t;save();draw()}},
+ mid(){const s=slide();if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.round((SW-n.offsetWidth)/2);el.y=Math.round((SH-n.offsetHeight)/2);save();draw()}else OPS.lay('mid')},
  lay(a){if(!lsel)return;const s=slide(),i=lsel.i,node=edSt.querySelector('.slide'),ch=node.querySelector(':scope>.sc').children[i],t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);if(a==='back'){if(s.lay){delete s.lay[i];if(!Object.keys(s.lay).length)delete s.lay}}else{if(a==='mid'){const b=slideBox(node,ch);t.x+=Math.round(SW/2-(b.x+b.w/2));t.y+=Math.round(SH/2-(b.y+b.h/2))}else t.z=Math.max(.3,Math.min(3,Math.round(t.z*(a==='gt'?1.1:1/1.1)*100)/100));(s.lay=s.lay||{})[i]=t}save();draw()},
  alb(i,a){albumAct(slide(),i,a)},hear(t){mine=true;say(t,true)},
  try(id){mine=true;const w=edSt.querySelector('.slide'),el=slide().els.find(x=>x.id===id);if(!el)return;runAction(el,w,true);if(el.action==='reveal')setTimeout(()=>{const n=w.querySelector('.el[data-id="'+el.target+'"]');if(n)n.classList.remove('shown','hid')},1900)},
