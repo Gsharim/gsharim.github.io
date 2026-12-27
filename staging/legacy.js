@@ -17024,6 +17024,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       pileS = sizeFor(order.length).best;
       let best = pileS, cols = 1;
       if (n) ({ best, cols, cap } = sizeFor(n));
+      if (words) root.style.setProperty("--wx", H2 < 330 ? Math.max(1.5, Math.min(3, usW * 0.88 / cols / best)).toFixed(2) : "1.5");
       root.style.setProperty("--s", best.toFixed(1) + "px");
       $("#play").style.setProperty("--s", best.toFixed(1) + "px");
       root.style.setProperty("--bw", bw.toFixed(1) + "px");
@@ -17509,15 +17510,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
         best = Math.max(34, Math.min(best, 190 * (+g.imgScale || 1)));
         sh.style.setProperty("--sz", best.toFixed(0) + "px");
-        if (c === last) return;
-        last = c;
-        sh.textContent = "";
-        for (let i = 0; i < n; i += c) {
-          const d = document.createElement("div");
-          d.className = "sw-row";
-          d.append(...shelf.slice(i, i + c).map((x) => el[x.id]));
-          sh.append(d);
+        if (c !== last) {
+          last = c;
+          sh.textContent = "";
+          for (let i = 0; i < n; i += c) {
+            const d = document.createElement("div");
+            d.className = "sw-row";
+            d.append(...shelf.slice(i, i + c).map((x) => el[x.id]));
+            sh.append(d);
+          }
         }
+        sh.querySelectorAll(".sw-tag").forEach((t) => {
+          t.style.fontSize = t.style.paddingInline = "";
+          if (t.scrollWidth <= t.clientWidth + 1) return;
+          t.style.paddingInline = "4px";
+          for (let z = parseFloat(getComputedStyle(t).fontSize); z > 10 && t.scrollWidth > t.clientWidth; z -= 0.5) t.style.fontSize = z - 0.5 + "px";
+        });
       };
       fit();
       if (S.ro) S.ro.disconnect();
