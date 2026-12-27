@@ -71,7 +71,7 @@
     g('wash2', 'quiz', 'במה מנקים?', 'לחצו על מה שמנקה', [qz('', 'במה שוטפים ידיים?', ['🧼סבון', '🍌בננה']), qz('', 'במה מצחצחים שיניים?', ['🪥מברשת_שיניים', '🥄כף'], 1), qz('', 'במה מנגבים את האף?', ['🧻נייר', '🧦גרב'], 1), qz('', 'איפה מתקלחים?', ['🚿מקלחת', '🛏️מיטה']), qz('', 'במה שוטפים שיער?', ['🧴שמפו', '🍯דבש'], 1)]),
     g('hear', 'flash', 'לוחצים ושומעים: שומרים על ניקיון', 'לחצו על התמונה, ושמעו מה עושים', map('hands-ok teeth-ok mud-ok nose-ok sneeze-ok cup-ok', function (k) { return { text: '', img: P(k), b: { text: S[k.replace('-ok', '')][4] } }; })),
     g('hearme', 'flash', 'לוחצים ושומעים: אני עושה לבד', 'לחצו על התמונה, ושמעו מה עושים', map('alarm-ok coat-ok laces-ok bag-ok plate-ok trash-ok', function (k) { return { text: '', img: P(k), b: { text: S[k.replace('-ok', '')][4] } }; }), { bgArt: 'sky' }),
-    g('mem3', 'memory', 'זיכרון קטן: נקיים ומוכנים', 'מצאו שתי תמונות אותו דבר', map('hands-ok teeth-ok coat-ok', card()), { memPair: 'same', bgArt: 'spring' }),
+    g('mem3', 'memory', 'זיכרון קטן: נקיים ומוכנים', 'מצאו שתי תמונות אותו דבר', map('hands-ok teeth-ok coat-ok', card()), { memPair: 'same', bgArt: 'garden' }),
     g('who', 'quiz', 'מי עשה כמו שצריך? נקיים', 'לחצו על מי שעשה כמו שצריך', [['hands', 0], ['mud', 1], ['nose', 1], ['trash', 0], ['tap', 1], ['laundry', 0]].map(function (x) { return qz('', 'מי עשה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('clean2', 'balloon', 'פוצצו את מה שמנקה אותנו', 'פוצצו רק בלונים של דברים שמנקים', es('🧼סבון 🪥מברשת_שיניים 🚿מקלחת 🧴שמפו', { ok: 1 }).concat(es('🍕פיצה ⚽כדור 🚗מכונית')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
@@ -90,7 +90,7 @@
     steps('omorning', 'סדר פעולות: הבוקר שלי', 'morning', { bgArt: 'sky' }),
     steps('oevening', 'סדר פעולות: הערב שלי', 'evening'),
     steps('osandwich', 'סדר פעולות: מכינים כריך', 'sandwich', { bgArt: 'kitchen' }),
-    steps('onose', 'סדר פעולות: מנגבים את האף', 'nose', { bgArt: 'park' }),
+    steps('onose', 'סדר פעולות: מנגבים את האף', 'nose', { bgArt: 'garden' }),
     /* and what then */
     g('wclean', 'whatif', 'מה יקרה אם? נקיים ובריאים', '', wi([
       ['הגיע הזמן לאכול, והידיים מלוכלכות.', 'hands-ask', ['שוטפים ידיים בסבון', 'hands-ok'], ['אוכלים בכיף, והבטן מרגישה טוב', 'hands-ok'], ['אוכלים מיד', 'hands'], ['החיידקים נכנסים, והבטן כואבת', 'hands-hit']],

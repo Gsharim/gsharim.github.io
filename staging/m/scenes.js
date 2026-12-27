@@ -61,7 +61,7 @@
       };
       var act = function (o) {
         var r = out(o), k = own(r.img), film = k && !x.calm(); if (r.img) P.put(r.img, r.say); if (x.hush) x.hush();
-        setTimeout(function () { if (Q.isConnected) told(o, r); }, !r.img ? 250 : !film ? 700 : /^lang-t-/.test(k) ? 3200 : !o.ok && /-(hit|stop)$/.test(k) ? 2300 : /-go$/.test(k) ? 2600 : /-wait$/.test(k) ? 4200 : 1500);
+        setTimeout(function () { if (Q.isConnected) told(o, r); }, film && window.WFILM && WFILM(k) || (!r.img ? 250 : !film ? 700 : /^lang-t-/.test(k) ? 3200 : !o.ok && /-(hit|stop)$/.test(k) ? 2300 : /-go$/.test(k) ? 2600 : /-wait$/.test(k) ? 4200 : 1500));
       };
       var told = function (o, r) {
         var free = opts.every(function (z) { return !z.ok; }), good = o.ok || free, head = free ? '' : good ? 'נכון!' : 'לא נכון.';
