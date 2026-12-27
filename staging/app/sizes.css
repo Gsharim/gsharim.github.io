@@ -98,3 +98,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 /* the smallest phone lying down: the question gets the room, and the picture beside it waits for the end */
 @media(max-width:640px) and (max-height:430px) and (orientation:landscape){:is(#wz,#dw,#ln):not(.ed) .wz-v{display:none}:is(#wz,#dw,#ln):not(.ed) .wz-ft{padding-block:6px 8px}:is(#wz,#dw,#ln):not(.ed) .wz-ft .go{height:44px}}
 @media(max-height:460px) and (orientation:landscape){#sure{padding:14px 20px 16px}#sure .su-i{display:none}#sure h2{font-size:22px}#sure p{margin:6px 0 12px;font-size:16px}#ln.mx .wz-ft{flex-wrap:nowrap}#ln.mx .ln-bk{flex:1;min-width:0}#ln.mx .wz-ft [data-z=next]{flex:none;min-width:120px}}
+/* the help button above the tray of the slides */
+#hb{transition:bottom .25s}@media(max-width:1160px){.tray-on #hb{bottom:122px}}@media(max-width:640px){.tray-on #hb{bottom:172px}}@media(min-width:541px) and (max-width:640px) and (max-height:500px){.tray-on #hb{bottom:172px!important}}
+/* beside the film the longest name still fits in its own half */
+@media(min-width:1001px){#boards .first h1{font-size:57px}}@media(min-width:1001px) and (max-width:1180px){#boards .first h1{font-size:46px}}

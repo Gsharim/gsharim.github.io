@@ -28,6 +28,7 @@ const mnode=(o,n)=>{if(o.nodeType!=1){if(o.data!=n.data)o.data=n.data;return o}
  for(const a of[...n.attributes])if(a.name=='class'){const c=[a.value,...MRUN.filter(x=>o.classList.contains(x)&&!n.classList.contains(x))].join(' ').trim();if(o.className!=c)o.className=c}else if(o.getAttribute(a.name)!=a.value&&!(a.name=='style'&&o._u))o.setAttribute(a.name,a.value);
  for(const a of[...o.attributes])if(!n.hasAttribute(a.name)&&!(a.name=='style'&&(o._u||o._sg))&&!(a.name=='open'&&o.tagName=='DETAILS')){if(a.name=='class'){const k=MRUN.filter(x=>o.classList.contains(x));if(k.length){o.className=k.join(' ');continue}}o.removeAttribute(a.name)}
  if(o.tagName=='INPUT'){const v=n.getAttribute('value')??'';if(o.type!='file'&&o.value!=v)o.value=v;return o}
+ if(o.matches('.wz-ga')){if(o.value!=n.value)o.value=n.value;return o}
  mkids(o,n);return o};
 const mkids=(o,n)=>{let c=[...o.childNodes].filter(x=>!x._own);const nw=[...n.childNodes],nk=nw.map(mkey);nw.forEach((x,i)=>{const k=nk[i];if(c[0]&&mkey(c[0])==k)return mnode(c.shift(),x);const j=c.findIndex(q=>mkey(q)==k);
   if(j<0){c[0]?o.insertBefore(x,c[0]):o.append(x);if(x.nodeType==1&&x.animate&&!mstill()&&!/^(I|U|SVG|SPAN|B)$/i.test(x.tagName))x.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});return}

@@ -17,7 +17,7 @@ const dots3='<svg class="i dt" viewBox="0 0 24 24" aria-hidden="true"><circle cx
 /* which part of each background its circle shows */
 const THX={park:100,farm:100,kitchen:100,home:100,spring:100,sand:100,city:100,party:0,night:100,forest:100};
 /* a row that goes on past its edge fades there, and turns with the wheel of a mouse */
-const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(e.deltaY&&!e.deltaX&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
+const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
 /* my presentations: a ready one that was kept, or a new one that was built here */
 const MYD=[],keepD=()=>DM.keep();
 const mworld=m=>m.sl?sworld(m):m.ks?kworld(m.ks,'#8a7bf0 #dcd5ff'):dworld(DECKS[m.d]);
@@ -103,6 +103,8 @@ function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ר
   L.forEach((li,n)=>{const to=li.box(),im=li.querySelector('img').cloneNode();Object.assign(im.style,{position:'fixed',zIndex:25,left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',borderRadius:'10px',pointerEvents:'none',transformOrigin:'0 0'});document.body.append(im);li.style.opacity=0;
    im.animate([{transform:`translate(${src.left-to.left}px,${src.top-to.top}px) scale(${src.width/to.width})`,easing:'cubic-bezier(.45,0,.2,1)'},{transform:'none'}],{duration:520,delay:n*90,fill:'backwards'}).finished.finally(()=>{im.remove();li.style.opacity='';li.animate([{transform:'scale(1.080)'},{transform:'none'}],{duration:220,easing:'ease-out'})})})});
  let td=null,tw=0;ol.addEventListener('click',e=>{const li=e.target.closest('li');if(!li||tw)return;const n=[...ol.children].indexOf(li),nx=ol.children[n+1]||ol.children[n-1];deck.splice(n,1);li.remove();count();(nx?nx.querySelector('button'):typ.querySelector('button')).focus({preventScroll:true})});
+ /* on a narrow screen the help button stands above the tray, never on its green button */
+ new IntersectionObserver(([e])=>document.documentElement.classList.toggle('tray-on',e.isIntersecting)).observe(tray);
  /* dragging in the tray changes the order */
  ol.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li&&e.pointerType!='touch'&&!e.button)td={li,x:e.cx}});
  addEventListener('pointermove',e=>{if(!td)return;if(!td.on){if(Math.abs(e.cx-td.x)<8)return;td.on=1;td.li.classList.add('dr')}const C=[...ol.children],n=C.indexOf(td.li),t=C.find(x=>{if(x==td.li)return;const r=ol.box(),l=r.left+x.offsetLeft-ol.offsetLeft-ol.scrollLeft;const a=x._x??0;const b=x.box();return!x._m&&e.cx>b.left+b.width*.25&&e.cx<b.right-b.width*.25});
