@@ -105,10 +105,14 @@
     return res[k] || (res[k] = new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])([ושהלבכמ]{0,2})(?:' + out.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?=$|[^\u05d0-\u05eaA-Za-z0-9])', 'g'));
   }
   function swap(v, re) { return /^(https?:|data:|blob:|\/_blob\/)/.test(v) || MARK.test(v) ? v : v.replace(re, '$1$2תלמיד'); }
-  function named(t) { var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
+  /* the child of a social story. Its sentences say "my name is", so here also a name that is an everyday word is never sent to be read aloud */
+  var tales = {};
+  function tale(n) { n = String(n || '').trim(); if (n.length < 2) return; tales[n] = 1; names([n]); }
+  function inTale(t) { t = String(t || ''); return Object.keys(tales).some(function (n) { return t.indexOf(n) >= 0 && new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])[\u05d5\u05e9\u05d4\u05dc\u05d1\u05db\u05de]{0,2}' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\u05d0-\u05eaA-Za-z0-9])').test(t); }); }
+  function named(t) { if (inTale(t)) return true; var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
   function words(o) { var re = nameRe(true); return re ? walk(o, function (v) { return swap(v, re); }) : o; }
   function veil(o, extra) { var re = nameRe(false, extra); return re ? walk(o, function (v) { var x = swap(v, re); return x === v ? v : hide(v, x); }) : o; }
-  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); return l; }
+  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); var t = d.style && d.style.tale; if (t && t.n && !MARK.test(t.n)) l.push(t.n); return l; }
 
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
   var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
@@ -123,6 +127,10 @@
       if (s.type === 'wheel') (s.names || []).forEach(function (x, i, a) { a[i] = H(x, 'שם ' + (++row)); });
       if (s.type === 'month') (s.events || []).forEach(function (v) { if (v.y && v.t) v.t = H(v.t, 'יום הולדת ' + (++day)); });
     });
+    /* a social story is told by one child. The account gets it closed like every name (peopleOf). What is shared has no name and no photo at all */
+    var t = d.style && d.style.tale, me = t && t.g === 'g' ? 'הילדה' : 'הילד';
+    if (share && t && (t.n || t.p)) { var tn = t.n, tp = t.p, re = tn ? new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])([\u05d5\u05e9\u05dc\u05d1\u05db\u05de]{0,2})' + tn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\u05d0-\u05eaA-Za-z0-9])', 'g') : null;
+      d = walk(d, function (v) { return tp && v === tp ? '🙂' : re && !/^(https?:|data:|\/_blob\/)/.test(v) ? v.replace(re, '$1$2' + me) : v; }); d.style.tale = { id: t.id, g: t.g }; }
     return share ? d : walk(d, function (v) { return pic(v) && v.indexOf('data:') === 0 ? hide(v, '🙂') : v; });
   }
   function pic(v) { return typeof v === 'string' && /^(data:image\/|\/_blob\/)/.test(v); }
@@ -263,7 +271,7 @@
   var net = window.fetch;
   if (net) window.fetch = function (a, o) { var m = typeof a === 'string' && /^(https?:\/\/[^\/]+)?\/_blob\/([\w-]+)/.exec(a); return m && (!m[1] || m[1] === location.origin) ? get(m[2]).then(function (b) { return b || (window.Sync ? Sync.file(m[2]) : null); }).then(function (b) { return b ? new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : new Response('', { status: 404 }); }) : net.call(window, a, o); };
 
-  window.Private = { names: names, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
+  window.Private = { names: names, tale: tale, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
     kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut,
     wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe,
     hash: hash, rnd: rnd, arrive: arrive, drop: drop, list: list, ungone: ungone, hidden: hidden, adopt: adopt, keysOf: keysOf, newKey: newKey, openKey: openKey, lock: lock, unlock: unlock, wire: wire, packet: packet, packetHead: packetHead, tag: tag, lockFile: lockFile, unlockFile: unlockFile, retry: retry, nameList: function () { return byUser[user] || []; }, onchange: null };

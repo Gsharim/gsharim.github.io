@@ -5,8 +5,8 @@ const RC=window.CORE,cp1=o=>JSON.parse(JSON.stringify(o));
 const SYMV='https://gesher-ronaramon.github.io/vendor/',SCN=['bathroom','body','classroom','kitchen','yard'];
 /* our own moving scenes (tools/scenes): in what is saved by the public address, here as a picture that stands still */
 const ROADU='https://gsharim.github.io/staging/m/p/';
-const symUrl=k=>/^(road|lang)-/.test(k)?ROADU+k+'.svg':SCN.includes(k)?SYMV+'scene/'+k+'.svg':/^\d+$/.test(k)?`https://static.arasaac.org/pictograms/${k}/${k}_300.png`:SYMV+'sym/'+k+'.png';
-const symKey=u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_300\.png$/.exec(u)||/^https:\/\/gsharim\.github\.io\/(?:staging\/)?m\/p\/((?:road|lang)-[\w-]+)\.svg(?:#still)?$/.exec(u)||/^https:\/\/gesher-ronaramon\.github\.io\/vendor\/(?:sym|scene)\/([\w-]+)\.(?:png|svg)$/.exec(u);return m&&window.PIC&&PIC[m[1]]?m[1]:''};
+const symUrl=k=>/^(road|lang|tale)-/.test(k)?ROADU+k+'.svg':SCN.includes(k)?SYMV+'scene/'+k+'.svg':/^\d+$/.test(k)?`https://static.arasaac.org/pictograms/${k}/${k}_300.png`:SYMV+'sym/'+k+'.png';
+const symKey=u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_300\.png$/.exec(u)||/^https:\/\/gsharim\.github\.io\/(?:staging\/)?m\/p\/((?:road|lang|tale)-[\w-]+)\.svg(?:#still)?$/.exec(u)||/^https:\/\/gesher-ronaramon\.github\.io\/vendor\/(?:sym|scene)\/([\w-]+)\.(?:png|svg)$/.exec(u);return m&&window.PIC&&PIC[m[1]]?m[1]:''};
 /* every picture inside a thing: f(address) gives the new one */
 const eachImg=(o,f)=>{if(Array.isArray(o))o.forEach(x=>eachImg(x,f));else if(o&&typeof o=='object')for(const k in o)if(k=='img'&&typeof o[k]=='string'&&o[k])o[k]=f(o[k]);else if(typeof o[k]=='object')eachImg(o[k],f);return o};
 const inPic=o=>eachImg(o,u=>{const k=symKey(u);return k?'@'+k:u}),outPic=o=>eachImg(o,u=>u[0]=='@'?symUrl(u.slice(1)):u.startsWith('m/p/')||/\/m\/p\/[\w-]+\.\w+(#still)?$/.test(u)?symUrl(u.replace(/.*\/([\w-]+)\.\w+(#still)?$/,'$1')):u);
@@ -75,13 +75,13 @@ const ST0='כללי',STR={
 
 /* ---------- presentations. m: n name, th background, st style, sl slides, ls the lesson it was made in, pv small pictures of the slides (only on this device) ---------- */
 const eachStr=(o,f)=>Array.isArray(o)?o.map(x=>eachStr(x,f)):o&&typeof o=='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,eachStr(v,f)])):typeof o=='string'?f(o):o;
-const inSl=l=>eachStr(l,u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_[35]00\.png(#c=[\d.,]+)?$/.exec(u);if(m&&PIC[m[1]])return PIC[m[1]]+(m[2]||'');const k=/(road|lang)-/.test(u)&&symKey(u);return k?PIC[k]:u}),outSl=l=>eachStr(l,u=>{const m=/^(?:https?:\/\/[^/]+(?:\/staging)?\/)?m\/p\/([\w-]+)\.\w+(?:#still)?(#c=[\d.,]+)?$/.exec(u);return m?symUrl(m[1])+(m[2]||''):u});
+const inSl=l=>eachStr(l,u=>{const m=/^https:\/\/static\.arasaac\.org\/pictograms\/(\d+)\/\1_[35]00\.png(#c=[\d.,]+)?$/.exec(u);if(m&&PIC[m[1]])return PIC[m[1]]+(m[2]||'');const k=/(road|lang|tale)-/.test(u)&&symKey(u);return k?PIC[k]:u}),outSl=l=>eachStr(l,u=>{const m=/^(?:https?:\/\/[^/]+(?:\/staging)?\/)?m\/p\/([\w-]+)\.\w+(?:#still)?(#c=[\d.,]+)?$/.exec(u);return m?symUrl(m[1])+(m[2]||''):u});
 const pvKey=(s,d)=>{const{id,gid,...r}=s;return JSON.stringify(outSl(r))+'|'+d.th+JSON.stringify(d.st||{})},pvHash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
 /* the small pictures wait in the browser, and are made again when they are missing: by the engine, quietly, one deck after another */
 const PV={m:new Map,db:null,n:'gesher-pv'+(window.STAGING?'-stg':''),q:[],E:null,
  async load(){try{PV.db=await new Promise((r,j)=>{const o=indexedDB.open(PV.n,1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onsuccess=()=>r(o.result);o.onerror=o.onblocked=()=>j()});const t=PV.db.transaction('p').objectStore('p'),[k,v]=await Promise.all(['getAllKeys','getAll'].map(f=>new Promise((r,j)=>{const q=t[f]();q.onsuccess=()=>r(q.result);q.onerror=j})));k.forEach((x,i)=>PV.m.has(x)||PV.m.set(x,v[i]))}catch{}},
  of(d){const c=PV.m.get(d.id)||{};return d.sl.map(s=>c[pvHash(pvKey(s,d))]||'')},
- put(d){const o={};(d.pv||[]).forEach((u,i)=>{if(u&&u.startsWith('data:')&&d.sl[i])o[pvHash(pvKey(d.sl[i],d))]=u});PV.m.set(d.id,o);try{PV.db?.transaction('p','readwrite').objectStore('p').put(o,d.id)}catch{}},
+ put(d){if(!d.id)return;const o={};(d.pv||[]).forEach((u,i)=>{if(u&&u.startsWith('data:')&&d.sl[i])o[pvHash(pvKey(d.sl[i],d))]=u});PV.m.set(d.id,o);try{PV.db?.transaction('p','readwrite').objectStore('p').put(o,d.id)}catch{}},
  drop(id){PV.m.delete(id);try{PV.db?.transaction('p','readwrite').objectStore('p').delete(id)}catch{}},
  wipe(){PV.m.clear();try{PV.db?.transaction('p','readwrite').objectStore('p').clear()}catch{}},
  /* n: how many slides of each are needed. done: when all of one deck are here */
@@ -95,7 +95,7 @@ addEventListener('message',e=>PV.on(e));
 const DM={s:new Map,
  out:m=>({...(m.raw||{}),id:m.id,name:m.n,theme:m.th||'sky',style:{...outSl(m.st||{}),...(m.ls?{ls:m.ls}:{})},kind:m.kind||null,slides:outSl(m.sl)}),
  js:m=>{const{updated,_own,...o}=DM.out(m);return JSON.stringify(o)},
- fill(){const old=new Map(MYD.map(m=>[m.id,m]));DM.s.clear();MYD.splice(0,MYD.length,...RC.decks().filter(d=>d&&d.id&&Array.isArray(d.slides)&&d.slides.length).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>{const{slides,...raw}=d,{ls,...st}=d.style||{},m=Object.assign(old.get(d.id)||{},{id:d.id,n:d.name||'מצגת',th:d.theme||'sky',st:inSl(st),ls:ls&&ls.T&&Array.isArray(ls.it)?ls:undefined,sl:inSl(slides),kind:d.kind||null,raw,updated:d.updated||0});m.pv=PV.of(m);DM.s.set(m.id,DM.js(m));return m}))},
+ fill(){const old=new Map(MYD.map(m=>[m.id,m]));DM.s.clear();MYD.splice(0,MYD.length,...RC.decks().filter(d=>d&&d.id&&Array.isArray(d.slides)&&d.slides.length).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>{const{slides,...raw}=d,{ls,...st}=d.style||{},m=Object.assign(old.get(d.id)||{},{id:d.id,n:d.name||'מצגת',th:d.theme||'sky',st:inSl(st),ls:ls&&ls.T&&Array.isArray(ls.it)?ls:undefined,sl:inSl(slides),kind:d.kind||null,raw,updated:d.updated||0});m.pv=PV.of(m);DM.s.set(m.id,DM.js(m));if(m.st.tale)RC.hideName(m.st.tale.n);return m}))},
  /* what changed in the list since the last time is saved, and what is not there any more is deleted */
  keep(){const now=new Set;for(const m of MYD){if(!m.id){m.id=RC.uid();delete m.raw}m.pv??=PV.of(m);now.add(m.id);const j=DM.js(m);if(DM.s.get(m.id)==j)continue;const d=RC.saveDeck(DM.out(m));m.updated=d.updated;DM.s.set(m.id,j);PV.put(m)}for(const id of[...DM.s.keys()])if(!now.has(id)){RC.dropDeck(id);DM.s.delete(id);PV.drop(id)}}};
 
