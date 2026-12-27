@@ -615,7 +615,7 @@ FEEL.DK = [];
     /* very easy: two pictures, one word */
     g('one', 'quiz', 'מה קונים?', 'לחצו על מה שקונים בסופר', [qz('', 'איפה הלחם?', ['🍞לחם', '🐘פיל']), qz('', 'איפה התפוח?', ['🍎תפוח', '🚗מכונית'], 1), qz('', 'איפה החלב?', ['🥛חלב', '🌙ירח']), qz('', 'איפה הבננה?', ['🍌בננה', '👟נעל'], 1), qz('', 'איפה הגבינה?', ['🧀גבינה', '⚽כדור'], 1)]),
     g('hear', 'flash', 'לוחצים ושומעים: ככה קונים', 'לחצו על התמונה, ושמעו מה עושים', map('list-ok cart-ok line-ok pay-ok change-ok coin-ok', function (k) { return { text: '', img: P(k), b: { text: S[k.replace('-ok', '')][4] } }; })),
-    g('mem3', 'memory', 'זיכרון קטן: בחנות', 'מצאו שתי תמונות אותו דבר', map('list-ok pay-ok spend-ok', card()), { memPair: 'same', bgArt: 'spring' }),
+    g('mem3', 'memory', 'זיכרון קטן: בחנות', 'מצאו שתי תמונות אותו דבר', map('list-ok pay-ok spend-ok', card()), { memPair: 'same', bgArt: 'garden' }),
     g('who', 'quiz', 'מי קונה יפה?', 'לחצו על מי שעושה כמו שצריך', [['cart', 0], ['line', 1], ['eggs', 0], ['hands', 1], ['coin', 0], ['pay', 1]].map(function (x) { return qz('', 'מי עושה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('first', 'shop', 'הקנייה הראשונה שלי', '', pr('🍞לחם=1 🥛חלב=1 🍎תפוח=1 🍌בננה=1'), { place: 'super', listN: 1, shopPay: 0 }),
     g('ones', 'money', 'משלמים במטבעות של שקל', 'לחצו על המטבע, ושלמו', pr('🍬סוכרייה=1 🎈בלון=2 🍪עוגייה=3 ✏️עיפרון=2'), { coins: [1] }),
@@ -623,7 +623,7 @@ FEEL.DK = [];
     judge('super', 'עשו כמו שצריך? בסופר', 'list cart-ok date eggs-ok cart list-ok open eggs toy-ok date-ok toy open-ok', { pick: 8 }),
     judge('till', 'עשו כמו שצריך? בקופה', 'line pay-ok change enough-ok pay line-ok code change-ok code-ok enough', { pick: 8 }),
     judge('shops', 'עשו כמו שצריך? בחנויות', 'try hands-ok price try-ok hands price-ok spend spend-ok'),
-    judge('mine', 'עשו כמו שצריך? עם כסף', 'coin wallet-ok found coin-ok wallet found-ok code-ok tap', { bgArt: 'park' }),
+    judge('mine', 'עשו כמו שצריך? עם כסף', 'coin wallet-ok found coin-ok wallet found-ok code-ok tap', { bgArt: 'garden' }),
     judge('all', 'עשו כמו שצריך? קניות וכסף', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('oshop', 'סדר פעולות: הולכים לקניות', 'shop'),
