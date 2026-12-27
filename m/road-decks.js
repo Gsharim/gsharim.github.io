@@ -26,5 +26,5 @@
   ];
   R.DK = DK.map((d, i) => ({ id: 22 + i, g: 'road', ...d, w: d.w + ' זהירות בדרכים בטיחות כביש' }));
   R.jS = J; R.qS = Q;
-  R.slides = (l, url) => JSON.parse(JSON.stringify(l), (k, v) => typeof v === 'string' && /^@(road|lang|tale|safe)-/.test(v) ? url(v.slice(1)) : v);
+  R.slides = (l, url) => JSON.parse(JSON.stringify(l), (k, v) => typeof v === 'string' && /^@(road|lang|tale|safe|feel|buy|care|num|when|zoo|hue)-/.test(v) ? url(v.slice(1)) : v);
 })();

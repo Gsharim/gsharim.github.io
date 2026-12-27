@@ -16624,8 +16624,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         hush2();
       }
       if (o.img) put(o, o.text);
-      const ms = !o.img ? 250 : !film ? 700 : bad && !/lang-/.test(own[1]) ? 2300 : /lang-t-/.test(own[1]) ? 3200 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500;
-      if (bad && film && !/lang-/.test(own[1])) setTimeout(() => {
+      const wf = film && window.WFILM ? WFILM(own[1].replace(/\.svg.*$/, "")) : 0, ms = wf || (!o.img ? 250 : !film ? 700 : bad && !/lang-/.test(own[1]) ? 2300 : /lang-t-/.test(own[1]) ? 3200 : /-(go)\.svg/.test(safeSrc(o.img)) ? 2600 : hit && /-wait\.svg/.test(safeSrc(o.img)) ? 4200 : 1500);
+      if (bad && film && !wf && !/lang-/.test(own[1])) setTimeout(() => {
         if (S.g === g && qi === me0) wfx2("boing");
       }, 1350);
       setTimeout(() => {
@@ -18374,7 +18374,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     const own = sceneOwn(s);
     return own ? SCENE_HOME + own[1] + ".svg#still" : typeof s === "string" && /^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s) ? s : "";
@@ -18699,6 +18699,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return g;
   }));
   if (window.SAFE) NEWT.push(...SAFE.G);
+  if (window.WSETS) WSETS.forEach((w) => NEWT.push(...w.G));
   BUILT.push(...NEWT.map((t) => __spreadProps(__spreadValues({}, norm2(__spreadValues(__spreadValues({}, TLOOK[t.id] ? { bgArt: TLOOK[t.id][0], theme: TLOOK[t.id][1] } : {}), t))), { kind: "template", builtin: true })));
   const TOPICS = [
     { id: "sense", n: "\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD", e: "\u{1F446}", c: "#5c4bd6", rec: ["touch", "draw", "balloon"], t: ["b-touch-fire", "b-touch-balloon", "b-touch-tower", "b-touch-fish", "b-spot-kitchen", "b-draw"] },
@@ -18719,6 +18720,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "move", n: "\u05EA\u05E0\u05D5\u05E2\u05D4 \u05D5\u05D4\u05E4\u05E1\u05E7\u05D5\u05EA", e: "\u{1F938}", c: "#ff6f3c", rec: ["wheel", "snakes"], t: ["b-draw", "b-move", "b-animoves", "b-wheel", "b-race", "b-snakes"] },
     { id: "focus", n: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D5\u05E7\u05E9\u05D1", e: "\u{1F9E0}", c: "#546e7a", rec: ["memory", "vanish", "odd", "shadow", "pattern"], t: ["b-vanish", "b-odd2", "b-pattern2", "b-shadow2", "b-animem"] }
   ];
+  if (window.WSETS) WSETS.forEach((w) => {
+    const t = TOPICS.find((x) => x.id == w.tp);
+    if (t && w.G.length) t.t = [...w.G.map((x) => x.id), ...t.t];
+  });
   let curTopic = "";
   const games = /* @__PURE__ */ new Map(), shared = /* @__PURE__ */ new Map(), logs = /* @__PURE__ */ new Map();
   let META = { id: "main", students: [], defaults: {}, updated: 0 };
