@@ -88,7 +88,7 @@
       if (n > 1) { bar = document.createElement('div'); bar.className = 'scs'; C.appendChild(bar); L.forEach(function (z, i) { var b = btn('scn1', String(i + 1), x.live && function () { go(i); }); b.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (z.t || '')); bar.appendChild(b); }); }
       if (x.live) L.forEach(function (z) { SCN.load(z.e); });
       var go = function (i, first) {
-        at = i; var z = L[i]; z.sc && window.PUP ? P.scene(z.sc, z.t, first && x.from) : P.put(z.e, z.t, z.me); row.innerHTML = '<div class="sct' + (String(z.t || '').length > 44 ? ' lg' : '') + '" role="status">' + x.esc(z.t || '') + '</div>';
+        at = i; var z = L[i]; z.sc && window.PUP ? P.scene(z.sc, z.t, first && x.from) : P.put(z.e, z.t, z.me); row.innerHTML = '<div class="sct' + (String(z.t || '').length > 44 ? ' lg' : '') + '" role="status"' + (z.t ? '' : ' style="visibility:hidden"') + '>' + x.esc(z.t || '') + '</div>';
         if (bar) [].forEach.call(bar.children, function (b, j) { b.className = 'scn1' + (j === i ? ' on' : j < i ? ' was' : ''); });
         if (z.t) { var h = btn('scs1', SPK, x.live && function () { x.say(z.t); }); h.setAttribute('aria-label', 'להקריא'); h.title = 'להקריא'; row.appendChild(h); }
         if (n > 1) { var b = btn('scb', i < n - 1 ? 'הלאה' : 'מהתחלה', x.live && function () { go(at < n - 1 ? at + 1 : 0); }); row.appendChild(b); if (!first && x.live) b.focus({ preventScroll: true }); }

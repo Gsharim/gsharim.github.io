@@ -7482,6 +7482,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const strong = A11Y.contrast && g.theme !== "hc";
     if (strong) g = __spreadProps(__spreadValues({}, g), { cBg: "", cCard: "", cInk: "", cGood: "", bgArt: "", bgImg: "", pattern: "" });
     if (g.type === "touch") g = __spreadProps(__spreadValues({}, g), { bgArt: "", bgImg: "", pattern: "" });
+    if (g.type === "order" && !g.bgImg && /^(home|kitchen|class|classroom|party|music)$/.test(g.bgArt)) g = __spreadProps(__spreadValues({}, g), { bgArt: "sky" });
     const th = strong ? STRONG : THEMES[g.theme] || THEMES.fun;
     pl.className = `t-${g.theme} f-${g.font || "rubik"}${g.pattern ? " pat-" + g.pattern : ""}${g.showTitle === false ? " no-title" : ""}${g.showBar === false ? " no-bar" : ""}${document.body.classList.contains("pv") ? " in-pv" : ""}`;
     pl.classList.toggle("bg-dk", g.bgArt === "space");
@@ -9136,6 +9137,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     engine.setAttribute("aria-hidden", "true");
     engine.innerHTML = TRAIN_ENGINE + '<i class="trsm"></i><i class="trsm"></i><i class="trsm"></i>';
     const fit = () => {
+      var _a;
       if (!root.isConnected) return;
       const W = st.clientWidth, H2 = st.clientHeight;
       if (W < 50 || H2 < 50) return;
@@ -9178,6 +9180,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       pf.style.minHeight = Math.ceil(q.pfH) + "px";
       pf.style.maxHeight = q.all > (best.tm || 2) ? Math.ceil(q.pfH) + "px" : "";
       pf.style.setProperty("--vp", vpad + "px");
+      (_a = line.querySelector(".trland")) == null ? void 0 : _a.remove();
+      {
+        const top = line.getBoundingClientRect().top, ys = [...set.children].map((r) => r.getBoundingClientRect().bottom - top - 6), k = st.clientWidth / (line.getBoundingClientRect().width || 1);
+        if (ys.length) line.insertAdjacentHTML("afterbegin", trainHills(W, Math.ceil(ys.at(-1) * k) + chkH + 60, ys.map((y) => y * k), best.s, g.bgArt));
+      }
       $("#play").style.setProperty("--bubt", Math.round(pf.getBoundingClientRect().top - 30) + "px");
       wfit2(root, ".trcd .tx", ".trcd");
       worldSettle2(pf);
@@ -25270,6 +25277,27 @@ ${printCSS}</style>
     const wheel = (x, y, r) => `<g class="trspin"><circle cx="${x}" cy="${y}" r="${r}" fill="#34303c" stroke="#1f1c24" stroke-width="2"/><path d="M${x - r + 3} ${y}h${2 * r - 6}M${x} ${y - r + 3}v${2 * r - 6}" stroke="#aab2bd" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="#dfe5ea"/></g>`;
     return `<svg viewBox="0 0 120 100" preserveAspectRatio="xMidYMax meet"><rect x="78" y="22" width="15" height="24" fill="#3b2f3a"/><path d="M73 12h25l-5 12H78z" fill="#2b222b"/><circle cx="63" cy="40" r="9" fill="#ffd23f"/><rect x="40" y="40" width="64" height="36" rx="15" fill="#f0575c"/><path d="M56 41v34M78 41v34" stroke="#ffd23f" stroke-width="5"/><rect x="6" y="22" width="40" height="55" rx="5" fill="#e0444a"/><rect x="1" y="14" width="50" height="11" rx="5" fill="#8f1f2b"/><rect x="14" y="31" width="24" height="21" rx="5" fill="#dff4ff" stroke="#8f1f2b" stroke-width="3"/><circle cx="103" cy="56" r="6.5" fill="#fff3a8" stroke="#8f1f2b" stroke-width="2.5"/><path d="M99 70h11l9 18H99z" fill="#6b7685"/><rect x="4" y="73" width="100" height="8" rx="3" fill="#3b3542"/>${wheel(25, 85, 14)}${wheel(62, 89, 10)}${wheel(87, 89, 10)}</svg>`;
   })();
+  const TRAIN_LAND = { snow: ["#f4f9ff", "#c3d5ea", "#8fb0a0"], space: ["#a79fcf", "#5d5490", ""], beach: ["#f7e3ae", "#e3bd72", "#6cb56a"], sea: ["#f7e3ae", "#e3bd72", "#6cb56a"] };
+  const trainHills = (W, H2, ys, s, art) => {
+    const [far, near, leaf] = TRAIN_LAND[art] || ["#c3e6a6", "#79c25c", "#5fae55"], n = ys.length, mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+    const wave = (y, a, len, ph) => {
+      let d = "";
+      for (let x = -20, k = 0; x <= W + 20; x += 16, k++) d += (k ? "L" : "M") + x + " " + (y - a * (0.5 + 0.5 * Math.sin(x / len + ph))).toFixed(1);
+      return d + `L${W + 20} ${H2}L-20 ${H2}Z`;
+    };
+    let o = "";
+    const y0 = ys[0], up = Math.min(y0 * 0.8, s * 1.55);
+    o += `<path d="${wave(y0 - up * 0.3, up * 0.7, Math.max(130, W * 0.17), 0.6)}" fill="${mix(far, "#ffffff", 0.45)}"/><path d="${wave(y0 - up * 0.12, up * 0.5, Math.max(95, W * 0.11), 2.7)}" fill="${mix(far, "#ffffff", 0.2)}"/>`;
+    if (leaf) for (let i = 0, m = Math.max(3, Math.round(W / 170)); i < m; i++) {
+      const x = (i + 0.5 + (i % 3 - 1) * 0.22) * W / m, z = s * (i % 2 ? 0.3 : 0.23), y = y0 - s * 0.04;
+      o += art === "snow" || i % 3 === 1 ? `<path d="M${x} ${y - z * 3.1}l${z * 0.95} ${z * 1.5}h${-z * 0.45}l${z * 0.6} ${z * 1.2}h${-z * 2.2}l${z * 0.6} ${-z * 1.2}h${-z * 0.45}Z" fill="${leaf}"/>` : `<path d="M${x} ${y + 4}v${-z * 1.6}" stroke="#9a6a42" stroke-width="${z * 0.32}"/><circle cx="${x}" cy="${y - z * 2}" r="${z}" fill="${leaf}"/><circle cx="${x - z * 0.3}" cy="${y - z * 2.3}" r="${z * 0.42}" fill="#fff" opacity=".16"/>`;
+    }
+    ys.forEach((y, i) => {
+      const c = mix(far, near, n > 1 ? 0.25 + 0.75 * i / (n - 1) : 0.8), room = i < n - 1 ? ys[i + 1] - y : H2 - y;
+      o += `<path d="${wave(y - 2, Math.min(s * 0.2, 16), Math.max(70, W * 0.075), i * 2.1)}" fill="${c}"/><path d="M-20 ${y - 1}H${W + 20}V${y + 9}H-20Z" fill="${mix(c, "#5a4632", 0.16)}"/><path d="${wave(y + Math.max(20, room * 0.34), Math.min(room * 0.2, 20), Math.max(90, W * 0.09), i * 1.7 + 1)}" fill="${mix(c, near, 0.45)}"/>`;
+    });
+    return `<svg class="trland" aria-hidden="true" width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}">${o}</svg>`;
+  };
   const NOTE_COLORS = ["#ffe679", "#ffc2d6", "#bfe6ff", "#cdf0b0"], PIN_COLORS = ["#e5484d", "#1c8fd6", "#3fa93f", "#f08a00", "#8e5bd0"];
   const CK_ROSETTE = '<svg viewBox="0 0 100 130"><path d="M32 62 18 122l18-10 10 16 10-60zM68 62l14 60-18-10-10 16-10-60z" fill="#1c8fd6"/><path d="m50 4 9 7 11-2 5 10 11 5-2 11 7 9-7 9 2 11-11 5-5 10-11-2-9 7-9-7-11 2-5-10-11-5 2-11-7-9 7-9-2-11 11-5 5-10 11 2z" fill="#ffc21a"/><circle cx="50" cy="44" r="27" fill="#fff6d6"/><path d="m50 26 5.3 11 12.1 1.7-8.8 8.4 2.2 12L50 53.3 39.2 59l2.2-12-8.8-8.4 12.1-1.7z" fill="#f08a00"/></svg>';
   const pageRect = (e) => {
