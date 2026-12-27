@@ -62,8 +62,8 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 /* the remote window on a phone lying down */
 @media(min-width:541px) and (max-height:500px){dialog:has(>.rm-a)[open]{display:block!important;height:auto}dialog:has(>.rm-a)>.rm-p{display:none}.rm-a{max-width:none!important;width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:22px 26px 22px 90px!important}.rm-a .rm-q{grid-column:2;grid-row:1/4;margin:0;align-self:start}}
 @media(min-width:541px) and (max-width:640px) and (max-height:500px){.tbig .tmr:not([data-s=set]) #tgo{padding:0 12px;gap:6px}.tbig .tmb{gap:6px}.tbig .tmr:not([data-s=set]) .ti{width:32px}}
-@media(min-width:641px) and (max-width:1240px){#dw .wz-sg button{padding-inline:11px;font-size:16px}}
-@media(min-width:641px) and (max-width:800px){#dw .wz-sg button{padding-inline:6px;font-size:15px;letter-spacing:-.02em}#dw .wz-sg{padding-inline:4px}}
+@media(min-width:641px) and (max-width:1300px){#dw .wz-sg button{padding-inline:11px;font-size:16px}}
+@media(min-width:641px) and (max-width:1120px){#dw .wz-sg{flex-wrap:wrap;justify-content:center;gap:8px;padding:0;background:none}#dw .wz-sg i{display:none!important}#dw .wz-sg button{height:46px;padding-inline:14px;background:#e4effa}#dw .wz-sg [aria-selected=true]{background:var(--ink);color:#fff}}
 :is(#wz,#dw,#ln) .wz-ks{max-width:100%;margin-inline:auto}@media(min-width:641px){:is(#wz,#dw) .wz-ks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:641px) and (max-width:760px) and (max-height:560px){#wz.ed .ge-pg button{padding:0 7px;font-size:14px}:is(#wz,#dw).ed .wz-v{padding:7px}#dw.ed .de-ac{gap:2px}#dw.ed .wz-v button{min-width:0}#dw.ed .wz-v .ge-pg.ic button,#dw.ed .de-ac button{width:36px;padding:0}}
 @media(max-width:640px){dialog h2~.lk,dialog .lk{white-space:nowrap;flex:none}}
