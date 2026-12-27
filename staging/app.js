@@ -690,12 +690,12 @@ CARE.DK = [];
     g('miss', 'quiz', 'איזה מספר חסר?', 'הסתכלו על השורה, ומצאו מה חסר', [qz('', '1, 2, 3, ?', [4, 6, 2]), qz('', '3, 4, ?, 6', [5, 7, 2], 1), qz('', '?, 7, 8, 9', [6, 10, 5], 2), qz('', '10, 9, 8, ?', [7, 11, 6], 1), qz('', '2, 4, 6, ?', [8, 7, 9]), qz('', '10, 20, ?, 40', [30, 21, 50], 2)], { bgArt: 'rainbow' }),
     g('pop', 'balloon', 'פוצצו את המספרים הגדולים', 'פוצצו רק מספרים גדולים מ־5', RT([6, 7, 8, 9, 10], { ok: 1 }).concat(RT([1, 2, 3, 4, 5], { ok: 0 })), { bgArt: 'sky' }),
     g('letter', 'sort', 'מספר או אות?', 'גררו כל אחד למקום שלו', RT([3, 7, 5, 8], { col: 'c1' }).concat(RT(['א', 'מ', 'ש', 'ל'], { col: 'c2' })), { cols: [bin('c1', 'מספרים', '🔢', BLUE), bin('c2', 'אותיות', '🔤', ORANGE)] }),
-    yn('jump', 'קופצים על שביל המספרים', 'j-32 j-52:4 j-14 j-62:7 j-73 j-91:7', { bgArt: 'park' }),
+    yn('jump', 'קופצים על שביל המספרים', 'j-32 j-52:4 j-14 j-62:7 j-73 j-91:7', { bgArt: 'garden' }),
     /* adding and taking away */
     steps('oadd', 'סדר פעולות: איך מחברים', 'add', { bgArt: 'garden' }),
-    yn('add', 'כמה יש ביחד?', 'a-kids a-cars:3 a-birds a-berry:4 a-ducks', { bgArt: 'park' }),
-    yn('take', 'כמה נשאר?', 'b-kids b-balloon:3 b-cookie b-frogs:2 b-candle', { bgArt: 'park' }),
-    g('story', 'quiz', 'סיפורי חשבון', 'הקשיבו לסיפור, ובחרו מספר', ['a-kids', 'b-balloon', 'a-cars', 'b-frogs', 'a-birds', 'b-cookie', 'a-ducks', 'b-candle'].map(function (k, i) { var o = A[k]; return qz('#' + k, o[0] + (k[0] == 'a' ? ' כמה ביחד?' : ' כמה נשארו?'), [o[1], o[1] + 1, o[1] - 1], i % 3); }), { bgArt: 'park' }),
+    yn('add', 'כמה יש ביחד?', 'a-kids a-cars:3 a-birds a-berry:4 a-ducks', { bgArt: 'garden' }),
+    yn('take', 'כמה נשאר?', 'b-kids b-balloon:3 b-cookie b-frogs:2 b-candle', { bgArt: 'garden' }),
+    g('story', 'quiz', 'סיפורי חשבון', 'הקשיבו לסיפור, ובחרו מספר', ['a-kids', 'b-balloon', 'a-cars', 'b-frogs', 'a-birds', 'b-cookie', 'a-ducks', 'b-candle'].map(function (k, i) { var o = A[k]; return qz('#' + k, o[0] + (k[0] == 'a' ? ' כמה ביחד?' : ' כמה נשארו?'), [o[1], o[1] + 1, o[1] - 1], i % 3); }), { bgArt: 'garden' }),
     g('plus5', 'math', 'חיבור עד 5', 'כמה יש ביחד?', [], { op: '+', max: 5, rounds: 6, mathEmoji: '🐥', bgArt: 'farm' }),
     g('minus5', 'math', 'חיסור עד 5', 'כמה נשאר?', [], { op: '-', max: 5, rounds: 6, mathEmoji: '🍪', bgArt: 'kitchen' }),
     g('both20', 'math', 'חיבור וחיסור עד 20', 'פתרו את התרגיל', [], { op: 'both', max: 20, rounds: 8, mathVis: false, bgArt: 'rainbow' }),
@@ -711,12 +711,12 @@ CARE.DK = [];
       ['למאיה אין כיסא.', 'e-chair', ['מביאים עוד כיסא', 'e-chair-fix'], ['כולם יושבים ביחד', 'e-chair-ok'], ['לא עושים כלום', 'e-chair'], ['מאיה נשארת עומדת', 'e-chair']],
       ['לעומר שלוש עוגיות, ולנועה אחת.', 'f-cookie', ['עומר נותן אחת לנועה', 'f-cookie-fix'], ['לשניהם שתיים, ושניהם שמחים', 'f-cookie-ok'], ['עומר שומר הכול', 'f-cookie'], ['נועה עצובה', 'f-cookie']],
       ['לאדם חמש קוביות, ולמאיה אחת.', 'f-cube', ['אדם נותן שתיים למאיה', 'f-cube-fix'], ['לכל אחד שלוש, ובונים ביחד', 'f-cube-ok'], ['אדם שומר הכול', 'f-cube'], ['מאיה לא יכולה לבנות', 'f-cube']]]), { bgArt: 'home' }),
-    yn('more', 'למי יש יותר?', 'm-balloon m-tower:no m-same m-balloon:no m-tower m-same:no', { bgArt: 'park' }),
-    yn('size', 'גבוה, ארוך, כבד ומלא', 'm-tall m-long:no m-heavy m-full m-tall:no m-long m-heavy:no m-full:no', { bgArt: 'park' }),
+    yn('more', 'למי יש יותר?', 'm-balloon m-tower:no m-same m-balloon:no m-tower m-same:no', { bgArt: 'garden' }),
+    yn('size', 'גבוה, ארוך, כבד ומלא', 'm-tall m-long:no m-heavy m-full m-tall:no m-long m-heavy:no m-full:no', { bgArt: 'garden' }),
     yn('half', 'זה חצי?', 'h-pizza h-breadn h-bread h-pizzan', { bgArt: 'kitchen' }),
     g('grow', 'order', 'מהקטן לגדול', 'סדרו: קודם הכי קטן, בסוף הכי גדול', es('🐜נמלה 🐭עכבר 🐶כלב 🐎סוס 🐳לווייתן'), { showNums: false, bgArt: 'jungle' }),
     g('heavy', 'sort', 'כבד או קל?', 'גררו כל דבר למקום שלו', es('🐘פיל 🚗מכונית 🛋️ספה 🚌אוטובוס', { col: 'c1' }).concat(es('🪶נוצה 🎈בלון 🍃עלה ✉️מכתב', { col: 'c2' })), { cols: [bin('c1', 'כבד', '🏋️', ORANGE), bin('c2', 'קל', '🎈', BLUE)] }),
-    g('first', 'spot', 'מי ראשון ומי אחרון?', 'הסתכלו על התור ועל המרוץ', spots('l', [['מי ראשון בתור?', 55, 82, 6, 'ראשון'], ['מי שני בתור?', 43.5, 82, 6, 'שני'], ['מי באמצע התור?', 32, 82, 6, 'באמצע'], ['מי אחרון בתור?', 8.5, 82, 6, 'אחרון']]).concat(spots('c', [['מי ראשון במרוץ?', 72, 73, 10, 'ראשון'], ['מי שני במרוץ?', 48.5, 73, 10, 'שני'], ['מי אחרון במרוץ?', 25, 73, 10, 'אחרון']])), { cols: [{ id: 'l', title: 'בתור למגלשה', img: P('line') }, { id: 'c', title: 'במרוץ', img: P('race') }], spotDots: 0, bgArt: 'park' }),
+    g('first', 'spot', 'מי ראשון ומי אחרון?', 'הסתכלו על התור ועל המרוץ', spots('l', [['מי ראשון בתור?', 55, 82, 6, 'ראשון'], ['מי שני בתור?', 43.5, 82, 6, 'שני'], ['מי באמצע התור?', 32, 82, 6, 'באמצע'], ['מי אחרון בתור?', 8.5, 82, 6, 'אחרון']]).concat(spots('c', [['מי ראשון במרוץ?', 72, 73, 10, 'ראשון'], ['מי שני במרוץ?', 48.5, 73, 10, 'שני'], ['מי אחרון במרוץ?', 25, 73, 10, 'אחרון']])), { cols: [{ id: 'l', title: 'בתור למגלשה', img: P('line') }, { id: 'c', title: 'במרוץ', img: P('race') }], spotDots: 0, bgArt: 'garden' }),
     /* numbers in real life */
     yn('life', 'המספר הנכון: מעלית, אוטובוס ובית', 'l-lift l-bus-ok l-house l-eggs-ok l-shoe l-lift-ok l-bus l-house-ok l-eggs l-shoe-ok', { pick: 8, bgArt: 'city' }),
     g('wlife', 'whatif', 'מה יקרה אם? מספרים בחיים', '', wi([
@@ -2798,10 +2798,19 @@ const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>in
  const fb=document.createElement('button');fb.className='st-fd';fb.type='button';md.append(fb);
  const fold=y=>{d.classList.toggle('fld',!!y);const t=y?'להציג את האפשרויות':'להסתיר את האפשרויות';fb.innerHTML=`${ic('st_fd')}<small aria-hidden="true">${y?'להציג':'להסתיר'}</small>`;fb.setAttribute('aria-label',t);fb.setAttribute('aria-expanded',!y);fb.title=t};fold(0);
  fb.addEventListener('click',e=>{e.stopPropagation();fold(!d.classList.contains('fld'))});
+ /* the edge between the page and the choices is pulled: wider or narrower, within limits, and what is inside rearranges itself. Kept on this device, for each editor. Pulled far beyond the smallest, the choices are put aside; two presses bring the usual width back */
+ const rs=document.createElement('div'),RK='mk_pw_'+d.id,LO=d.id=='wz'?346:300,hi=()=>Math.max(LO,Math.min(820,Math.floor(innerWidth/(window.AZ||1)-(d.id=='dw'?Math.max(172,Math.min(256,innerWidth/(window.AZ||1)*.145)):0)-492)));let pw=0;try{pw=+localStorage.getItem(RK)||0}catch{}
+ const now=()=>d.querySelector('.wz-q').offsetWidth,wset=v=>{const h=hi();v=v&&Math.round(Math.max(LO,Math.min(h,v)));v?d.style.setProperty('--pw',v+'px'):d.style.removeProperty('--pw');rs.setAttribute('aria-valuemin',LO);rs.setAttribute('aria-valuemax',h);rs.setAttribute('aria-valuenow',v||now());return v},keep=v=>{pw=v;try{v?localStorage.setItem(RK,v):localStorage.removeItem(RK)}catch{}};
+ rs.className='st-rs';rs.tabIndex=0;rs.setAttribute('role','separator');rs.setAttribute('aria-orientation','vertical');rs.setAttribute('aria-label','רוחב האפשרויות');rs.title='גוררים כדי להרחיב או להקטין. לחיצה כפולה מחזירה לרוחב הרגיל';md.append(rs);
+ rs.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();rs.focus({preventScroll:true});const x0=e.cx,w0=now();let v=0,shut=false;try{rs.setPointerCapture(e.pointerId)}catch{}d.classList.add('rsz');
+  const mv=e=>{const w=w0+e.cx-x0;if(!v&&Math.abs(w-w0)<3)return;v=wset(w);shut=w<LO-110;d.classList.toggle('rsh',shut)},up=()=>{for(const k of['pointerup','pointercancel','lostpointercapture'])rs.removeEventListener(k,up);rs.removeEventListener('pointermove',mv);d.classList.remove('rsz','rsh');if(!v)return;if(shut){wset(pw);fold(1);fb.focus({preventScroll:true})}else keep(v)};
+  rs.addEventListener('pointermove',mv);for(const k of['pointerup','pointercancel','lostpointercapture'])rs.addEventListener(k,up)});
+ rs.addEventListener('dblclick',e=>{e.stopPropagation();keep(0);wset(0)});rs.addEventListener('click',e=>e.stopPropagation());
+ rs.addEventListener('keydown',e=>{const n=now(),v={ArrowRight:n+24,ArrowLeft:n-24,Home:LO,End:hi()}[e.key];if(!v)return;e.preventDefault();e.stopPropagation();keep(wset(v))});
  /* on a screen of 1920 everything is drawn at four fifths, so the editor has the room it has on a screen of 2560, and up to there it grows back. Only with a mouse, and never for someone who asked for larger writing */
  const size=()=>{const w=innerWidth;return w<1280||w>=2560||A11y.S.size!=100||!matchMedia('(pointer:fine)').matches?1:Math.round((w<1920?.88-(w-1280)*.08/640:.8+(w-1920)*.2/640)*100)/100};
  let top0=0,nz=1;const near=k=>{if(k==nz)return;nz=k;if(k!=1&&!top0)top0=scrollY+1;A11y.near(k);if(k==1&&top0){scrollTo({top:top0-1,behavior:'instant'});top0=0}},shut0=d.close.bind(d);d.close=v=>{near(1);shut0(v)};
- const fit=()=>{near(d.open&&d.classList.contains('ed')?size():1);const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}};addEventListener('resize',()=>d.open&&fit());
+ const fit=()=>{near(d.open&&d.classList.contains('ed')?size():1);const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}if(y)wset(pw)};addEventListener('resize',()=>d.open&&fit());
  d.addEventListener('close',()=>near(1));
  /* the button of the browser or of the phone that goes back leaves the editor, and not the site. A small window that is open above it closes first */
  const mine=()=>history.state&&history.state.st;let live=0,ret=null;
