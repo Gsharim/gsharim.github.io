@@ -1,0 +1,13 @@
+/* live site only, until the next full publish (tools/promote.sh), which brings app/rows.css and replaces index.html. Then this file and rows-live.js can be deleted.
+   Categories stand in one line that scrolls, with room between them */
+#slides .rb .tps.few,#templates .tpl .tps.tps:not(.few),#games .rdy .tps.tps:not(.few),#boards #bv0 .tps.tps:not(.few),#boards #bv2 .tps.tps:not(.few){display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow:auto hidden;overscroll-behavior-x:contain;padding:8px 10px 6px;margin:26px -10px 8px}
+#slides .rb .tps.few li,#templates .tpl .tps.tps li,#games .rdy .tps.tps li,#boards #bv0 .tps.tps li,#boards #bv2 .tps.tps li{flex:0 0 96px;width:96px}
+:is(#slides .rb,#templates .tpl,#games .rdy,#boards) .tps.tps button{font-size:15px;padding-inline:0;text-wrap:balance}
+#games .rdy .tps.tps:not(.few){gap:12px;justify-content:safe center;margin-bottom:26px}#games .rdy .tps.tps li{flex-basis:92px;width:92px}
+#dw .wz-sg.wz-sg,#ln .ln-cs.ln-cs,#lnr .ln-cs.ln-cs{display:flex;flex-wrap:nowrap;justify-content:safe center!important;width:100%;max-width:100%;gap:10px;margin:14px 0 16px;padding:8px;border-radius:0;background:none;overflow:auto hidden;overscroll-behavior-x:contain}
+#dw .wz-sg.wz-sg>i,#ln .ln-cs.ln-cs>i,#lnr .ln-cs.ln-cs>i{display:none!important}
+#dw .wz-sg.wz-sg button,#ln .ln-cs.ln-cs button,#lnr .ln-cs.ln-cs button{flex:none;height:48px;padding:0 18px;font-size:17px;background:#e9f2fb;color:#3c4766}
+#dw .wz-sg.wz-sg [aria-selected=true],#ln .ln-cs.ln-cs [aria-selected=true],#lnr .ln-cs.ln-cs [aria-selected=true]{background:#d3ebff;color:#1f2747;box-shadow:inset 0 0 0 3px #1899d6}
+@media(hover:hover){:is(#slides .rb,#templates .tpl,#games .rdy,#boards) .tps.tps,#dw .wz-sg.wz-sg,#ln .ln-cs.ln-cs,#lnr .ln-cs.ln-cs{scrollbar-width:thin;scrollbar-color:#a5b1c7 transparent}:is(#slides .rb,#templates .tpl,#games .rdy,#boards) .tps.tps::-webkit-scrollbar,#dw .wz-sg.wz-sg::-webkit-scrollbar,.ln-cs.ln-cs::-webkit-scrollbar{display:block;height:8px}}
+@media(hover:none){#dw .wz-sg.wz-sg,.ln-cs.ln-cs,.tps.tps{scrollbar-width:none}#dw .wz-sg.wz-sg::-webkit-scrollbar{display:none}}
+@media(max-width:640px){#slides .rb .tps.few,#templates .tpl .tps.tps:not(.few),#games .rdy .tps.tps:not(.few),#boards #bv0 .tps.tps:not(.few),#boards #bv2 .tps.tps:not(.few){gap:10px;margin:20px -16px 6px;padding-inline:14px}#slides .rb .tps.few li,#templates .tpl .tps.tps li,#games .rdy .tps.tps li,#boards #bv0 .tps.tps li,#boards #bv2 .tps.tps li{flex-basis:84px;width:84px}#dw .wz-sg.wz-sg button,#ln .ln-cs.ln-cs button,#lnr .ln-cs.ln-cs button{height:46px;padding:0 15px;font-size:16px}}
