@@ -3209,6 +3209,8 @@ async function login(fromModal){
  const F=window.FBX;if(!F)return toast('ההתחברות עדיין נטענת. נסו שוב בעוד רגע');
  if(LOGGING)return;LOGGING=true;const attempt=++loginAttempt,owner=$('#modal .sheet'),b=owner?.querySelector('.gbtn');let timer;
  if(b){b.disabled=true;b.classList.add('wait');b.querySelector('span').textContent='פותח את חלון Google…'}renderAcct();
+ /* opened from the home screen of an iPhone, nobody tells us that the Google window was closed. The button comes back by itself, and a sign-in that is still going on goes on */
+ if(navigator.standalone)setTimeout(()=>{if(attempt!==loginAttempt||!LOGGING)return;LOGGING=false;if(b?.isConnected){b.disabled=false;b.classList.remove('wait');b.querySelector('span').textContent='המשך עם Google'}renderAcct()},4000);
  try{
   const observed=new Promise(resolve=>loginAuthResolve=resolve);
   const timeout=new Promise((_,reject)=>timer=setTimeout(()=>reject({code:'auth/login-timeout'}),AUTH_LOGIN_TIMEOUT));
