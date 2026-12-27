@@ -4949,8 +4949,9 @@ html body #play #stage .sjr.no{border-color:#ff9a5c}
 html body #play #stage .sjg .btn{min-height:60px;padding:0 28px;font-size:22px;white-space:nowrap}html body #play #stage .sjg .sjw{width:60px;height:60px;flex:none}
 @media(max-width:900px){.sjt{font-size:calc(22px*var(--fs))}html body #play #stage .sja{font-size:calc(20px*var(--fs));min-height:72px}.sjx{font-size:calc(18px*var(--fs))}.sjm{width:46px;height:46px}.sjm svg{width:28px;height:28px}}
 @media(min-width:1500px){.sjt{font-size:calc(34px*var(--fs))}.sjx{font-size:calc(28px*var(--fs))}html body #play #stage .sja{font-size:calc(30px*var(--fs))}.sjas{width:min(860px,100%)}html body #play #stage .sjg .btn{font-size:26px;min-height:68px}}
-.sj.sjtall .sjv{flex:none;height:min(62.5vw,56%)}.sj.sjtall{justify-content:flex-start;gap:18px!important}html body #play #stage .sj.sjtall .sjb{flex:none;min-height:0;justify-content:center}
+.sj.sjtall .sjv{flex:0 1 min(62.5vw,56%);min-height:120px}.sj.sjtall{justify-content:flex-start;gap:18px!important}html body #play #stage .sj.sjtall .sjb{flex:none;min-height:0;justify-content:center}
 html body #play #stage .sj.sjtall .sja{flex-direction:column;min-height:120px;gap:6px}html body #play #stage .sj.sjtall .sjr{flex:none;flex-direction:column;text-align:center;padding:18px 16px;margin:0}.sjtall .sjx{flex:none;font-size:calc(20px*var(--fs))}
+@media(max-height:720px){html body #play #stage .sj.sjtall .sjr{gap:6px;padding:10px 14px 12px}.sjtall .sjm{width:32px;height:32px}.sjtall .sjm svg{width:20px;height:20px}html body #play #stage .sj.sjtall .sjg .btn,html body #play #stage .sj.sjtall .sjg .sjw{min-height:52px;height:52px}}
 html body #play #stage .sj.sjlow{flex-direction:row;gap:14px;padding:4px 12px 8px}html body #play #stage .sj.sjlow .sjb{width:36%;min-width:230px;min-height:0;margin:0;align-self:center;padding:10px}.sjlow .sjas{grid-template-columns:1fr;gap:8px}.sjlow .sjt{font-size:19px}
 html body #play #stage .sj.sjlow .sja{min-height:60px;font-size:18px}html body #play #stage .sj.sjlow .sjr{flex-direction:column;gap:8px;padding:10px;align-self:center;text-align:center}.sjlow .sjm{display:none}.sjlow .sjx{flex:none;font-size:16px}
 .t-hc .sjp{box-shadow:0 0 0 4px #fff}html body #play.t-hc #stage .sja,html body #play.t-hc #stage .sjb,html body #play.t-hc #stage .sjr{background:#000;color:#fff}.t-hc .sjt{color:#fff}html body #play.t-hc #stage .sja.pick{background:#333}
@@ -12272,7 +12273,7 @@ function patternWorld(g,st){
 const RMC_KID=['#e9696f','#f0a02e','#45a86b','#4a97dc','#9a6bd0'];
 /* the biggest letters with which a text fits a box, breaking lines only between words */
 /* a word is never broken in the middle: the letters get smaller until the longest word fits (only below the smallest size may it break) */
-function noBreak(t,min=11){t.style.overflowWrap='normal';let f=parseFloat(getComputedStyle(t).fontSize)||0;while(f>min&&t.scrollWidth>t.clientWidth+1){f-=1;t.style.fontSize=f+'px'}if(t.scrollWidth>t.clientWidth+1)t.style.overflowWrap='anywhere'}
+function noBreak(t,min=11){const S=getComputedStyle(t),w=t.clientWidth-parseFloat(S.paddingLeft)-parseFloat(S.paddingRight),y=t.style;if(!(w>0))return;y.overflowWrap='normal';y.boxSizing='content-box';y.paddingInline='0';y.width=y.maxWidth=w+'px';let f=parseFloat(getComputedStyle(t).fontSize)||0;while(f>min&&t.scrollWidth>t.clientWidth+1){f-=1;t.style.fontSize=f+'px'}const over=t.scrollWidth>t.clientWidth+1;y.boxSizing=y.paddingInline=y.width=y.maxWidth='';if(over)y.overflowWrap='anywhere'}
 const rmcText=(t,w,h,max,cw=.62)=>{const ws=String(t).trim().split(/\s+/),go=(f,brk)=>{let n=1,x=0;for(const d of ws){let l=[...d.normalize('NFC').replace(/[\u0591-\u05c7]/g,'')].length*f*cw;if(l>w){if(!brk)return 0;if(x)n++;n+=Math.ceil(l/(w-f*cw))-1;x=w;continue}if(x&&x+f*.3+l>w){n++;x=l}else x+=(x?f*.3:0)+l}return n};
  /* a word longer than the place itself is broken only when even small letters do not help */
  const top=Math.floor(Math.min(h*.88,max||99));for(const [lo,brk] of [[12,false],[7,true]])for(let f=brk?Math.min(top,16):top;f>=lo;f--){const n=go(f,brk);if(n&&n*f*1.14<=h)return f}return 7};
@@ -12559,7 +12560,7 @@ function listenWorld(g,st){
  const card=(it,i)=>{const b=document.createElement('button');b.className='opt lsnc';b.dataset.k=it.id;b.setAttribute('aria-label',`תמונה ${i+1}`);b.style.setProperty('--c',LSN_COLORS[i%LSN_COLORS.length]);b.style.setProperty('--i',i);
   b.innerHTML=`<i class="lsnring"></i><i class="lsnring"></i><span class="lsnin"><span class="lsnf">${face({img:it.img,emoji:it.emoji},false)}</span><span class="lsneq">${'<u></u>'.repeat(9)}</span></span>`;imgBack(b,it);return{el:b,it}};
  const deal=list=>{cur=list.map(card);set.textContent='';set.append(...cur.map(c=>c.el));fit()};
- const name=c=>{const l=document.createElement('span');l.className='lsnname';l.dir='auto';l.textContent=c.it.text;c.el.querySelector('.lsnin').append(l);c.el.setAttribute('aria-label',c.it.text)};
+ const name=c=>{const l=document.createElement('span');l.className='lsnname';l.dir='auto';l.textContent=c.it.text;c.el.querySelector('.lsnin').append(l);noBreak(l);c.el.setAttribute('aria-label',c.it.text)};
  const right=(b,quiet)=>{if(s.busy==='done')return;s.busy='done';tk++;hush();const c=cur.find(x=>x.el===b);b.classList.remove('off','hint-on');b.classList.add('good','air');set.classList.add('told');name(c);
   good(b,quiet);if(quiet)streak=0;lsnFx('air',streak++);if(!still())burst(b,14,[b.style.getPropertyValue('--c'),'#ffd23f','#fff3c4'],'♪');
   const kb=document.activeElement===b;if(!S.team)setTimeout(()=>{if(ok_()&&s.busy==='done'&&cur.includes(c)){say(c.it.text,true);live()}},320);
