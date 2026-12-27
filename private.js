@@ -15,7 +15,9 @@
 
   /* ---------- the database ---------- */
   function open() {
-    return opening || (opening = new Promise(function (ok) {
+    return opening || (opening = new Promise(function (done) {
+      /* a storage that never answers counts as no storage: see L in core.html */
+      var t = setTimeout(function () { t = 0; done(null); }, 10000), ok = function (d) { if (!t) { if (d) d.close(); return; } clearTimeout(t); done(d); };
       try {
         var q = indexedDB.open(NAME, 1);
         q.onupgradeneeded = function () { q.result.createObjectStore('files', { keyPath: 'id' }); q.result.createObjectStore('kv', { keyPath: 'id' }); };

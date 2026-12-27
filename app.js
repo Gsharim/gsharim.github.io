@@ -3983,6 +3983,7 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
   if(k=='say'){const t=v.t.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim();v.act?undoT(escT(t),v.act.f):SITE.say(t)}
   if(k=='login')STM.win('login');if(k=='gate')v=='pending'?LV.sent():LV.gate(v);if(k=='terms')LV.terms(v);if(k=='win')LV.win(v);if(k=='full')STM.win('dev');
   if(k=='nologin'){if(v=='popup')STM.win('popup',0,()=>{location.href='core.html?signin=1'});else if(v=='slow')SITE.say('ההתחברות מתעכבת. אם החלון של Google פתוח, ממשיכים בו');else if(v)STM.win('nolog',0,()=>LV.login())}});
+ if(RC.noStore?.())SITE.say('האחסון בדפדפן הזה לא עונה. מה שיוצרים כאן אולי לא יישמר במכשיר');
  /* the account may have answered before the pages were ready */
  LV.uid=RC.me().uid;if(LV.uid)drBack(LV.uid);RC.changed('acct');
  for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);RC.missed=null}
@@ -4073,4 +4074,4 @@ const ORD=['home','games','templates','boards','slides','lessons','timer','commu
 let going=false;const goTo=k=>{if(cur()==k){if(k=='home')try{$('#home iframe').contentWindow.scrollTo({top:0,behavior:calm.matches?'instant':'smooth'})}catch{}else scrollTo({top:0});if(SOON[k]||k=='info')show();return}going=true;location.hash=k};window.SITEOF=()=>SITE;
 startShell();startTimer();startCommunity();startWizard();startDeckWizard();startLessons();startPupils();startPrefs();startAdmin();startStates();startLive();redeck();SITE.go=goTo;
 addEventListener('hashchange',()=>{const g=going;going=false;show(!g)});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go)});show();$('#home iframe').addEventListener('load',()=>{sbw();A11y.media()});addEventListener('resize',sbw);setTimeout(()=>warmP(()=>warm()),900);
-window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}r?BOOT.up():f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000)}else document.fonts.ready.then(()=>BOOT.up());
+window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}if(r)BOOT.up();else{f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000);/* the words and the look are here: on a slow line the drawings come while people already read */let n=0;const w=setInterval(()=>{let d=0;try{d=f.contentWindow.location.href!='about:blank'&&f.contentDocument.readyState!='loading'}catch{}if(d&&++n>7){clearInterval(w);BOOT.up()}},250)}}else document.fonts.ready.then(()=>BOOT.up());

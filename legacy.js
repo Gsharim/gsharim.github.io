@@ -18715,8 +18715,21 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let META = { id: "main", students: [], defaults: {}, updated: 0 };
   const L = {
     db: null,
+    dead: false,
+    late(ms, res, v) {
+      return setTimeout(() => {
+        this.dead = true;
+        this.db = null;
+        res(v);
+      }, ms);
+    },
     open() {
       return new Promise((res) => {
+        const t = this.late(1e4, res), ok = res;
+        res = () => {
+          clearTimeout(t);
+          ok();
+        };
         try {
           const r = indexedDB.open(window.STAGING ? "mishakiya-stg" : "mishakiya", 4);
           r.onupgradeneeded = () => {
@@ -18726,6 +18739,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
             });
           };
           r.onsuccess = () => {
+            if (this.dead) {
+              r.result.close();
+              return;
+            }
             this.db = r.result;
             this.db.onversionchange = () => {
               this.db.close();
@@ -18744,6 +18761,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     all(s) {
       return new Promise((res) => {
         if (!this.db) return res([]);
+        const t = this.late(15e3, res, []), ok = res;
+        res = (v) => {
+          clearTimeout(t);
+          ok(v);
+        };
         try {
           const q = this.db.transaction(s).objectStore(s).getAll();
           q.onsuccess = () => res(q.result || []);
@@ -19020,7 +19042,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   const personalOf = (m) => __spreadProps(__spreadValues({}, Object.fromEntries(Private.keys.filter((k) => m[k]).map((k) => [k, m[k]]))), { shortcuts: (m.shortcuts || []).filter((x) => !Private.general(x)) });
   const personalAll = () => __spreadProps(__spreadValues({}, personalOf(cleanDoc(META))), { logs: [...logs.values()].map(cleanDoc), media: [...MEDIA.values()].map(cleanDoc) });
-  const deckRows = () => new Promise((ok) => {
+  const deckRows = () => new Promise((done) => {
+    if (L.dead) return done(null);
+    let over = false;
+    const t = setTimeout(() => {
+      over = true;
+      L.dead = true;
+      done(null);
+    }, 1e4), ok = (v) => {
+      clearTimeout(t);
+      if (over) v && v.db.close();
+      else done(v);
+    };
     try {
       const q = indexedDB.open(window.STAGING ? "gesher-slides-stg" : "gesher-slides", 1);
       q.onupgradeneeded = () => q.result.createObjectStore("kv");
@@ -29450,7 +29483,8 @@ ${printCSS}</style>
           });
         }
       },
-      ready: null
+      ready: null,
+      noStore: () => L.dead
     };
     CORE.ready = new Promise((ok) => {
       CORE._ok = ok;
