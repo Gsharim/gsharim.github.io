@@ -1,10 +1,10 @@
 /* Two kinds of slides where something happens, for both presentation engines (m/deck.html and presentations/index.html):
      judge  "מה יקרה?"   one big picture and a question. The class chooses, and then sees what comes out of it. opts: {t,e,ok,img,say,simg,ssay}; s.soft = the gentler ending (simg, ssay)
-     story  "ככה עושים"  steps, each a big moving picture with a sentence. items: {t,e}
+     story  "ככה עושים"  steps, each a big moving picture with a sentence. items: {t,e}. In a social story (m/tales.js) an item with me is the child: a photo stands in a round frame, and s.who is that photo in the corner of the other pages
    Our own pictures (m/p/road-*.svg, tools/scenes) are small films: every showing takes a fresh copy, so it starts from the beginning. Any other picture or photo works too. In the editor and in small pictures everything stands still */
 (function () {
   var HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m|h|presentations)\/[^/]*$|[^/]*$/, '') + 'm/p/' : 'https://gsharim.github.io/staging/m/p/';
-  var own = function (u) { var m = /\/m\/p\/((?:road|lang)-[\w-]+)\.svg(?:#still)?$/.exec(String(u || '')); return m ? m[1] : ''; };
+  var own = function (u) { var m = /\/m\/p\/((?:road|lang|tale)-[\w-]+)\.svg(?:#still)?$/.exec(String(u || '')); return m ? m[1] : ''; };
   var still = function (u) { var k = own(u); return k ? HOME + k + '.svg#still' : u; };
   var TX = {}, load = function (u) { return TX[u] || (TX[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.text(); }).catch(function () { delete TX[u]; return ''; })); };
   var css = document.createElement('style'); css.textContent =
@@ -16,17 +16,22 @@
     '.snx .scb{appearance:none;border:0;font:inherit;font-weight:800;font-size:25px;color:#fff;background:#46a302;box-shadow:0 6px 0 #357c02;border-radius:20px;min-height:66px;padding:0 18px}.snx .scb.alt{background:#fff;color:#22323c;box-shadow:inset 0 0 0 3px #cfdbe6}.live .snx .scb{cursor:pointer}' +
     '.sc.snx.sty{flex-direction:column!important;gap:20px!important}.snx .scl{display:flex;align-items:center;gap:16px;width:100%;color:#22323c}.snx .scl .sct{flex:1;padding:12px 24px;font-size:32px}.snx .scl .scb{min-width:130px}.snx .scs{position:absolute;top:26px;bottom:134px;inset-inline-start:26px;display:flex;flex-direction:column;justify-content:center;gap:9px}' +
     '.snx .scn1{appearance:none;font:inherit;font-weight:800;width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:#fff;color:#5d7180;font-size:27px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(20,40,60,.14)}.live .snx .scn1{cursor:pointer}.snx .scn1.was{background:#58cc02;color:#fff}.snx .scn1.on{background:var(--acc,#1c89c4);color:#fff;transform:scale(1.12)}' +
+    '.snx .scp .scf{background:radial-gradient(circle at 50% 42%,#fff7d6,#ffe39a)}.snx .scp .scf>span,.snx .scwho{border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 8px #fff,0 8px 20px 4px rgba(20,40,60,.22)}.snx .scp .scf>span{position:relative;width:310px;height:310px}.snx .scwho{position:absolute;z-index:2;inset:auto;top:16px;inset-inline-end:16px;width:92px;height:92px;box-shadow:0 0 0 5px #fff,0 5px 12px 3px rgba(20,40,60,.22);opacity:1!important}.snx .scp>.scwho{width:92px!important;height:92px!important;border-radius:50%!important;display:block}.snx .scf .avpic,.snx .scwho .avpic{position:absolute;inset:0}' +
+    '.snx .scs1{appearance:none;border:0;width:66px;height:66px;flex:none;border-radius:20px;background:#fff;color:#1c89c4;display:grid;place-items:center;box-shadow:0 6px 0 rgba(20,40,60,.14)}.snx .scs1 svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.live .snx .scs1{cursor:pointer}.snx .scs1:focus-visible{outline:5px solid #1cb0f6;outline-offset:4px}' +
     '.slide img.pic.scw{width:100%!important;max-width:250px;height:auto!important;aspect-ratio:1.6;object-fit:cover;border-radius:16px;display:block;margin:0 auto}.slide [data-opts]>.scwc{flex:0 1 280px!important;padding:14px 14px 16px!important;border-radius:26px}' +
+    '.slide.t-title img.pic.scw{max-width:400px;border-radius:24px;box-shadow:0 0 0 5px #fff,0 8px 18px 4px rgba(20,40,60,.14)}' +
     '.slide.dk [data-opts]>button.card{color:#22323c!important}' +
     '@media(prefers-reduced-motion:reduce){.snx .scp>*{transition:none}}';
   document.head.appendChild(css);
+  var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
   var CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>', XX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   /* the picture's place. put() lays the new picture over the old one, so nothing blinks */
   var stage = function (w, x) {
     var box = document.createElement('div'), run = 0; box.className = 'scp'; box.style.width = w + 'px'; box.style.height = Math.round(w / 1.6) + 'px';
-    var put = function (v, alt) {
-      var me = ++run, old = [].slice.call(box.children), on = function (el) { if (me !== run) return el.remove(); el.classList.add('on'); if (x.live) setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, x.calm() ? 0 : 220); else old.forEach(function (n) { n.remove(); }); };
+    var put = function (v, alt, face) {
+      var me = ++run, old = [].slice.call(box.children).filter(function (n) { return !n.classList.contains('scwho'); }), on = function (el) { if (me !== run) return el.remove(); el.classList.add('on'); if (x.live) setTimeout(function () { old.forEach(function (n) { n.remove(); }); }, x.calm() ? 0 : 220); else old.forEach(function (n) { n.remove(); }); };
       var k = own(v), photo = x.isPic(v) && !k && !/arasaac\.org|\.png(#c=|$)/.test(v) || /^data:image\/|_blob\//.test(v || '');
+      if (photo && face && x.face && x.face(v, 310)) { var fc = document.createElement('div'); fc.className = 'scf'; fc.innerHTML = '<span>' + x.face(v, 310) + '</span>'; box.appendChild(fc); return on(fc); }
       if (!k && !photo) { var d = document.createElement('div'); d.className = 'sce'; d.innerHTML = x.pic(v || '🖼️'); box.appendChild(d); return on(d); }
       var im = document.createElement('img'); im.alt = alt || ''; im.draggable = false; im.setAttribute('decoding', 'sync'); box.appendChild(im);
       if (!k) { im.src = String(v).replace(/#c=[\d.,]*$/, ''); return on(im); }
@@ -72,11 +77,13 @@
       C.classList.add('sc', 'snx', 'sty');
       var L = (s.items || []).length ? s.items : [{ t: s.title || '', e: '🖼️' }], n = L.length, P = stage(608, x), row = document.createElement('div'), bar, at = 0; row.className = 'scl';
       C.appendChild(P.box); C.appendChild(row);
+      if (s.who && x.face && x.face(s.who, 92)) { var wh = document.createElement('span'); wh.className = 'scwho'; wh.innerHTML = x.face(s.who, 92); P.box.appendChild(wh); }
       if (n > 1) { bar = document.createElement('div'); bar.className = 'scs'; C.appendChild(bar); L.forEach(function (z, i) { var b = btn('scn1', String(i + 1), x.live && function () { go(i); }); b.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (z.t || '')); bar.appendChild(b); }); }
       if (x.live) L.forEach(function (z) { SCN.load(z.e); });
       var go = function (i, first) {
-        at = i; var z = L[i]; P.put(z.e, z.t); row.innerHTML = '<div class="sct' + (String(z.t || '').length > 44 ? ' lg' : '') + '" role="status">' + x.esc(z.t || '') + '</div>';
+        at = i; var z = L[i]; P.put(z.e, z.t, z.me); row.innerHTML = '<div class="sct' + (String(z.t || '').length > 44 ? ' lg' : '') + '" role="status">' + x.esc(z.t || '') + '</div>';
         if (bar) [].forEach.call(bar.children, function (b, j) { b.className = 'scn1' + (j === i ? ' on' : j < i ? ' was' : ''); });
+        if (z.t) { var h = btn('scs1', SPK, x.live && function () { x.say(z.t); }); h.setAttribute('aria-label', 'להקריא'); h.title = 'להקריא'; row.appendChild(h); }
         if (n > 1) { var b = btn('scb', i < n - 1 ? 'הלאה' : 'מהתחלה', x.live && function () { go(at < n - 1 ? at + 1 : 0); }); row.appendChild(b); if (!first && x.live) b.focus({ preventScroll: true }); }
         if (!first) { x.say(z.t || ''); if (i === n - 1 && n > 2) x.burst(); }
       };
