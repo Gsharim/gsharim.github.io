@@ -14,6 +14,9 @@ const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?T.t.map(i=>TBY[i]):m
 const tcard=g=>`<li><button class="card" data-tpl="${g.id}">${tworld(g)}<b>${g.n}</b></button></li>`;
 const dd=(id,t)=>`<details class="dd" id="${id}"><summary><span>${t}</span>${down}</summary><div></div></details>`;
 const credit=`<button class="lk cr" data-say="הסמלים: ARASAAC, ממשלת אראגון, יוצר: Sergio Palao, רישיון CC BY-NC-SA">קרדיטים</button>`;
+/* the ready games on the games page itself: the common topics, eight games, and the way to all the rest in the same topic */
+const RDT=['','holiday','lang','read','math','feel','life','food','road'],RDN=8;
+const rdyB=()=>`<section class="types rdy" id="rdy" aria-labelledby="rdh"><h2 id="rdh">תבניות ${pill('מוכנות')}</h2><ul class="tps" role="group" aria-label="נושאים">${RDT.map(i=>i?TOPIC.find(t=>t.id==i):{id:'',e:'🎮',n:'מכל הנושאים'}).map(t=>`<li><button data-rt="${t.id}" aria-pressed="${!t.id}"><i aria-hidden="true">${t.e}</i>${t.n}</button></li>`).join('')}<li><button data-go="templates" data-all><i aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg></i>עוד נושאים</button></li></ul><ul class="tg" id="rdg" aria-live="off"></ul><button class="go wt" id="rda" data-go="templates"></button></section>`;
 const tplPage=()=>`<main id="templates" hidden><div class="tpl"><div class="th"><div><h1><span class="sg" style="background:#a65cf2;box-shadow:inset 0 -6px 0 #7f38cc"><svg viewBox="0 0 24 24" aria-hidden="true" style="margin-top:-5px"><path d="M4.500 4.500h6v6h-6ZM13.500 4.500h6v6h-6ZM4.500 13.500h6v6h-6ZM13.500 13.500h6v6h-6Z"/></svg></span>תבניות מוכנות</h1><p class="say">הכול מוכן, רק ${pill('לבחור')}</p></div>
 <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4"/></svg><input type="search" id="tq" placeholder="מה מלמדים היום?" aria-label="חיפוש תבנית" autocomplete="off"><button type="button" id="tqx" aria-label="ניקוי החיפוש" hidden>${cross}</button></label></div>
 <ul class="tps" role="tablist" aria-label="נושאים">${[{id:'',e:'🎮',n:'הכול'},...TOPIC].map(t=>`<li role="none"><button role="tab" data-t="${t.id}" aria-selected="${!t.id}" tabindex="${t.id?-1:0}" aria-controls="tg"><i aria-hidden="true">${t.e}</i>${t.n}</button></li>`).join('')}</ul>
@@ -32,15 +35,25 @@ function startTemplates(){
   set('#dk',st.k,st.k?NAME[st.k]:'כל המשחקים',b('k','','כל המשחקים',st.k)+CAT.map(c=>`<small>${c[0]}</small>`+c[1].map(k=>b('k',k,NAME[k],st.k)).join('')).join(''));
   set('#dl',st.l,st.l?LVN[st.l]:'כל הרמות',b('l','','כל הרמות',st.l)+Object.entries(LVN).map(([v,n])=>b('l',v,n,st.l)).join(''))};
  const go=(o,d)=>{Object.assign(st,{n:FIRST},o);if(st.t||st.q||st.k)st.n=Math.max(st.n,12);st.b=st.n;document.querySelectorAll('#templates .tps button').forEach(b=>{const on=b.dataset.t==st.t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,d))};
- document.querySelector('.tps').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!=st.t){go({t:b.dataset.t});b.parentNode.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest',inline:'center'})}});
- document.querySelector('.tps').addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const b=[...document.querySelectorAll('#templates .tps button')],n=b[(b.findIndex(x=>x.dataset.t==st.t)+d+b.length)%b.length];n.focus();n.click()});
+ document.querySelector('#templates .tps').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!=st.t){go({t:b.dataset.t});b.parentNode.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest',inline:'center'})}});
+ document.querySelector('#templates .tps').addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const b=[...document.querySelectorAll('#templates .tps button')],n=b[(b.findIndex(x=>x.dataset.t==st.t)+d+b.length)%b.length];n.focus();n.click()});
  let wait;$('#tq').addEventListener('input',e=>{clearTimeout(wait);wait=setTimeout(()=>go({q:e.target.value,t:e.target.value?'':st.t}),160)});$('#tqx').onclick=()=>{$('#tq').value='';go({q:''});$('#tq').focus()};
- $('.bar').addEventListener('click',e=>{const b=e.target.closest('div button');if(!b)return;const d=b.closest('details');d.open=false;d.querySelector('summary').focus();go('k' in b.dataset?{k:b.dataset.k}:{l:b.dataset.l})});
+ $('#templates .bar').addEventListener('click',e=>{const b=e.target.closest('div button');if(!b)return;const d=b.closest('details');d.open=false;d.querySelector('summary').focus();go('k' in b.dataset?{k:b.dataset.k}:{l:b.dataset.l})});
  document.addEventListener('click',e=>document.querySelectorAll('.dd[open]').forEach(d=>d.contains(e.target)||(d.open=false)));document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.dd[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
  $('#tless').onclick=()=>fold(g,st.b,$('#templates .bar'),()=>{st.n=st.b;$('#tless').hidden=true;$('#more').hidden=false;$('#more').focus({preventScroll:true})});
  $('#more').onclick=()=>{const n=g.children.length;st.n+=STEP;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};
  const look=$('#look');
  g.addEventListener('click',e=>{if(e.target.id=='all'){$('#tq').value='';return go({q:'',t:'',k:'',l:''})}const c=e.target.closest('[data-tpl]');if(c)openT(c.dataset.tpl)});
+ window.showT=t=>{$('#tq').value='';go({t,q:'',k:'',l:''})};
+ /* the same games on the games page */
+ let rt='';const rg=$('#rdg'),rd=d=>{const l=rt?[...TOPIC.find(t=>t.id==rt).t]:mix.map(x=>x.id),L=l.map(i=>TBY[i]);if(rt=='holiday')L.sort((a,b)=>soon(a)-soon(b));drop(rg);rg.innerHTML=L.slice(0,RDN).map(tcard).join('');watch(rg);
+  $('#rda').innerHTML=(rt&&L.length>RDN?`לכל ${L.length} התבניות: ${TOPIC.find(t=>t.id==rt).n}`:`לכל ${TPL.length} התבניות`)+ic('back');$('#rda').dataset.rt=L.length>RDN?rt:'';
+  if(d&&!calm.matches)[...rg.children].forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
+ const rset=t=>{rt=t;$('#rdy').querySelectorAll('.tps [data-rt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rt==t))};
+ REST.games=()=>{if(rt){rset('');rd()}pick(0)};
+ $('#rdy').addEventListener('click',e=>{const c=e.target.closest('[data-tpl]');if(c)return openT(c.dataset.tpl);if(e.target.closest('[data-all]'))return showT('');if(e.target.closest('#rda'))return showT($('#rda').dataset.rt);
+  const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!=rt){rset(b.dataset.rt);flow(rg,()=>rd(1));b.parentNode.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest',inline:'center'})}});rd();
+ REST.templates=()=>{if(!st.t&&!st.k&&!st.l&&!$('#tq').value)return;$('#tq').value='';go({t:'',k:'',l:'',q:''},0)};
  window.showK=k=>{$('#tq').value='';go({t:'',q:'',l:'',k})};
  window.openT=id=>{const t=TBY[id];
   look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in">${t.i.slice(0,7).map(([p,w])=>`<li><span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>${w}</li>`).join('')}</ul>`:'<div style="height:20px"></div>'}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}להתאים לכיתה שלי</button></div></div>`;
