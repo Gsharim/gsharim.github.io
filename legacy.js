@@ -130,7 +130,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     }
     const w = (h) => at[h] === void 0 ? far : at[h];
     holFor = key;
-    return holIds = HOLT.map((t, i) => [t.id, w(t.h), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
+    return holIds = [...window.FEST ? FEST.G.map((g) => ({ id: g.id, h: g.id.split("-")[2] })) : [], ...HOLT].map((t, i) => [t.id, w(t.h), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
   }, deckBack2 = function(id) {
     FORDECK = false;
     setTimeout(() => {
@@ -18487,7 +18487,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|body)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     s = OWN.key(s);
     const own = sceneOwn(s);
@@ -18765,7 +18765,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     ["birthday", "memory", "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D9\u05D5\u05DD \u05D4\u05D5\u05DC\u05D3\u05EA", { bgArt: "party", theme: "candy", items: holItems("\u05E2\u05D5\u05D2\u05D4=2579=\u{1F382}|\u05DE\u05EA\u05E0\u05D4=25381=\u{1F381}|\u05D1\u05DC\u05D5\u05DF=8313=\u{1F388}|\u05DB\u05EA\u05E8=25016=\u{1F451}|\u05E0\u05E8=6242=\u{1F56F}\uFE0F|\u05DC\u05E8\u05E7\u05D5\u05D3=35747=\u{1F483}") }]
   ].map(([h, type, title, x], i) => ({ id: `b-hol-${h}-${type}`, h, g: __spreadValues({ type, title }, x) }));
   BUILT.push(...HOLT.map(({ id, g }) => __spreadProps(__spreadValues({}, norm2(__spreadValues({ id }, g))), { kind: "template", builtin: true })));
-  const HOLDAY = { tubishvat: ["Shevat 15"], purim: ["Adar 15", "Adar II 15"], pesach: ["Nisan 21"], memorial: ["Iyar 4"], independence: ["Iyar 5"], shavuot: ["Sivan 6"], rosh: ["Tishri 2"], sukkot: ["Tishri 22"], hanukkah: ["Tevet 2"] };
+  const HOLDAY = { tubishvat: ["Shevat 15"], purim: ["Adar 15", "Adar II 15"], pesach: ["Nisan 21"], memorial: ["Iyar 4"], independence: ["Iyar 5"], lag: ["Iyar 18"], shavuot: ["Sivan 6"], rosh: ["Tishri 2"], sukkot: ["Tishri 22"], hanukkah: ["Tevet 2"] };
   let holIds = null, holFor = "";
   const SPOTT = (k, l) => ({ cols: [{ id: "sc", title: "", img: "https://gesher-ronaramon.github.io/vendor/scene/" + k + ".svg" }], items: l.split("|").map((p) => {
     const [t, xy, q] = p.split("="), [x, y, r] = xy.split(",").map(Number);
@@ -18828,13 +18828,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "food", n: "\u05D0\u05D5\u05DB\u05DC \u05D5\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA", e: "\u{1F34E}", c: "#ff4b4b", rec: ["plate", "meal", "sort", "find", "odd", "quiz"], t: ["b-plate", "b-plate2", "b-plate3", "b-meal", "b-meal2", "b-ndrink", "b-nmatch", "b-nquiz", "b-ntf", "b-nodd", "b-nballoon", "b-nmem", "b-nfind", "b-nord", "b-ncount", "b-nlisten", "b-sort", "b-mem", "b-find", "b-veg", "b-listen", "b-body", "b-odd"] },
     ...window.ROAD ? [{ id: "road", n: "\u05D6\u05D4\u05D9\u05E8\u05D5\u05EA \u05D1\u05D3\u05E8\u05DB\u05D9\u05DD", e: "\u{1F6B8}", c: "#2f97dd", rec: ["tf", "order", "whatif", "spot", "sort", "quiz"], t: [...ROAD.G.map((x) => x.id), "b-tf", "b-trans"] }] : [],
     { id: "safety", n: "\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA \u05D1\u05D1\u05D9\u05EA \u05D5\u05D1\u05D7\u05D5\u05E5", e: "\u{1F6E1}\uFE0F", c: "#f4511e", rec: ["tf", "whatif", "spot", "order", "quiz", "sort"], t: [...window.SAFE ? SAFE.G.map((x) => x.id) : [], "b-wi-safe", "b-spot-kitchen", "b-tf", "b-safe", "b-emerg", "b-trans", "b-transpz"] },
+    { id: "school", n: "\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8 \u05D5\u05DB\u05D9\u05EA\u05D4", e: "\u{1F3EB}", c: "#2e9e6b", rec: ["tf", "order", "whatif", "spot", "sort", "quiz"], t: ["b-wi-class", "b-spot-class", "b-spot-yard", "b-school", "b-bag"] },
+    { id: "town", n: "\u05D0\u05E0\u05E9\u05D9\u05DD \u05D5\u05DE\u05E7\u05D5\u05DE\u05D5\u05EA", e: "\u{1F3E5}", c: "#00897b", rec: ["tf", "order", "whatif", "spot", "quiz", "match"], t: [] },
     { id: "colors", n: "\u05E6\u05D1\u05E2\u05D9\u05DD \u05D5\u05E6\u05D5\u05E8\u05D5\u05EA", e: "\u{1F3A8}", c: "#ab47bc", rec: ["draw", "memory", "pattern", "find", "sort", "balloon"], t: ["b-draw", "b-drawgrid", "b-colors", "b-shapes", "b-balloon2", "b-pattern"] },
     { id: "move", n: "\u05EA\u05E0\u05D5\u05E2\u05D4 \u05D5\u05D4\u05E4\u05E1\u05E7\u05D5\u05EA", e: "\u{1F938}", c: "#ff6f3c", rec: ["wheel", "snakes"], t: ["b-draw", "b-move", "b-animoves", "b-wheel", "b-race", "b-snakes"] },
     { id: "focus", n: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D5\u05E7\u05E9\u05D1", e: "\u{1F9E0}", c: "#546e7a", rec: ["memory", "vanish", "odd", "shadow", "pattern"], t: ["b-vanish", "b-odd2", "b-pattern2", "b-shadow2", "b-animem"] }
   ];
   if (window.WSETS) WSETS.forEach((w) => {
     const t = TOPICS.find((x) => x.id == w.tp);
-    if (t && w.G.length) t.t = [...w.G.map((x) => x.id), ...t.t];
+    if (t && t.id != "holiday" && w.G.length) t.t = [...w.G.map((x) => x.id), ...t.t];
   });
   let curTopic = "";
   const games = /* @__PURE__ */ new Map(), shared = /* @__PURE__ */ new Map(), logs = /* @__PURE__ */ new Map();

@@ -18487,7 +18487,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school|mind|sense|home|trip|net|sci)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     s = OWN.key(s);
     const own = sceneOwn(s);
@@ -18830,6 +18830,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "safety", n: "\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA \u05D1\u05D1\u05D9\u05EA \u05D5\u05D1\u05D7\u05D5\u05E5", e: "\u{1F6E1}\uFE0F", c: "#f4511e", rec: ["tf", "whatif", "spot", "order", "quiz", "sort"], t: [...window.SAFE ? SAFE.G.map((x) => x.id) : [], "b-wi-safe", "b-spot-kitchen", "b-tf", "b-safe", "b-emerg", "b-trans", "b-transpz"] },
     { id: "school", n: "\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8 \u05D5\u05DB\u05D9\u05EA\u05D4", e: "\u{1F3EB}", c: "#2e9e6b", rec: ["tf", "order", "whatif", "spot", "sort", "quiz"], t: ["b-wi-class", "b-spot-class", "b-spot-yard", "b-school", "b-bag"] },
     { id: "town", n: "\u05D0\u05E0\u05E9\u05D9\u05DD \u05D5\u05DE\u05E7\u05D5\u05DE\u05D5\u05EA", e: "\u{1F3E5}", c: "#00897b", rec: ["tf", "order", "whatif", "spot", "quiz", "match"], t: [] },
+    ...window.WTOP ? WTOP() : [],
     { id: "colors", n: "\u05E6\u05D1\u05E2\u05D9\u05DD \u05D5\u05E6\u05D5\u05E8\u05D5\u05EA", e: "\u{1F3A8}", c: "#ab47bc", rec: ["draw", "memory", "pattern", "find", "sort", "balloon"], t: ["b-draw", "b-drawgrid", "b-colors", "b-shapes", "b-balloon2", "b-pattern"] },
     { id: "move", n: "\u05EA\u05E0\u05D5\u05E2\u05D4 \u05D5\u05D4\u05E4\u05E1\u05E7\u05D5\u05EA", e: "\u{1F938}", c: "#ff6f3c", rec: ["wheel", "snakes"], t: ["b-draw", "b-move", "b-animoves", "b-wheel", "b-race", "b-snakes"] },
     { id: "focus", n: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D5\u05E7\u05E9\u05D1", e: "\u{1F9E0}", c: "#546e7a", rec: ["memory", "vanish", "odd", "shadow", "pattern"], t: ["b-vanish", "b-odd2", "b-pattern2", "b-shadow2", "b-animem"] }
