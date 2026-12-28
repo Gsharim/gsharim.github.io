@@ -18487,7 +18487,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|body)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     s = OWN.key(s);
     const own = sceneOwn(s);
