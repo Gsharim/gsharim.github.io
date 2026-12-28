@@ -1,5 +1,5 @@
 /* the site's 224 ready games: k = kind of game, n = name, lv = levels (e, m, h), i = what is inside, o = what its picture shows */
-const TOPIC=[{"id":"sense","e":"👆","n":"נוגעים ורואים","t":["b-touch-fire","b-touch-balloon","b-touch-tower","b-touch-fish","b-spot-kitchen","b-draw"]},
+const TOPIC=[{"id":"sense","e":"🎵","n":"מוזיקה וחושים","t":["b-touch-fire","b-touch-balloon","b-touch-tower","b-touch-fish","b-spot-kitchen","b-draw"]},
 {"id":"holiday","e":"🕎","n":"חגים","t":["b-hol-tubishvat-order","b-hol-tubishvat-memory","b-hol-tubishvat-sort","b-hol-purim-memory","b-hol-purim-listen","b-hol-purim-find","b-hol-pesach-sort","b-hol-pesach-memory","b-hol-pesach-listen","b-hol-memorial-order","b-hol-independence-find","b-hol-independence-memory","b-hol-shavuot-find","b-hol-shavuot-memory","b-hol-rosh-listen","b-hol-rosh-memory","b-hol-rosh-find","b-hol-sukkot-find","b-hol-sukkot-memory","b-hol-hanukkah-order","b-hol-hanukkah-memory","b-hol-hanukkah-listen","b-hol-shabbat-find","b-hol-shabbat-memory","b-hol-birthday-order","b-hol-birthday-memory"]},
 {"id":"math","e":"🔢","n":"חשבון ומספרים","t":["b-count","b-count2","b-math","b-math2","b-more","b-less","b-nums","b-pattern"]},
 {"id":"lang","e":"💬","n":"שפה ומילים","t":["b-lg-two","b-lg-hear","b-lg-who2","b-lg-mem3","b-lg-first","b-lg-wear","b-match","b-listen2","b-lg-where","b-lg-does","b-lg-whom","b-lg-und","b-lg-what","b-lg-lverb","b-lg-lplace","b-lg-room","b-lg-memv","b-lg-grow","b-lg-grow2","b-lg-uses","b-lg-pairs","b-lg-fam","b-lg-fam3","b-lg-opp2","b-lg-opp3","b-lg-riddle","b-lg-wh","b-lg-many","b-lg-heshe","b-lg-st1","b-lg-st1q","b-lg-st2","b-lg-st2q","b-opp"]},
@@ -17,7 +17,7 @@ const TOPIC=[{"id":"sense","e":"👆","n":"נוגעים ורואים","t":["b-to
 ...WTOP().map(({id,e,n,t})=>({id,e,n,t})),
 {"id":"colors","e":"🎨","n":"צבעים וצורות","t":["b-draw","b-drawgrid","b-colors","b-shapes","b-balloon2","b-pattern"]},
 {"id":"move","e":"🤸","n":"תנועה והפסקות","t":["b-draw","b-move","b-animoves","b-wheel","b-race","b-snakes"]},
-{"id":"focus","e":"🧠","n":"זיכרון וקשב","t":["b-vanish","b-odd2","b-pattern2","b-shadow2","b-animem"]}];
+{"id":"focus","e":"🧠","n":"זיכרון וחשיבה","t":["b-vanish","b-odd2","b-pattern2","b-shadow2","b-animem"]}];
 const TPL=[
 {"id":"b-touch-fire","k":"touch","n":"נוגעים ורואים זיקוקים","lv":"e","i":[],"o":{"v":"fire","p":0}},
 {"id":"b-touch-balloon","k":"touch","n":"מחזיקים והבלון גדל","lv":"e","i":[],"o":{"v":"balloon","p":1}},
