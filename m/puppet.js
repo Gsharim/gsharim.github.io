@@ -437,7 +437,8 @@
   var go = function (root, sc, o) {
     var op = opt(sc, o), all = root.querySelector('[data-all]'), ob = root.querySelector('[data-bg]'), nb = frag(bg(sc, op)), gl = op.glide && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) ? op.glide : 0, old = {}, sets = [], gone = [], turned = [];
     clearTimeout(root._pt); root.classList.remove('pup-gl'); [].forEach.call(root.querySelectorAll('.pup-out'), function (e) { e.remove(); }); [].forEach.call(root.querySelectorAll('.pup-w'), function (e) { e.classList.remove('pup-w'); }); [].forEach.call(root.querySelectorAll('.pup-new'), function (e) { e.classList.remove('pup-new'); });
-    if (nb.getAttribute('data-bg') != ob.getAttribute('data-bg')) { ob.parentNode.insertBefore(nb, ob); if (gl) { ob.style.transition = 'opacity .6s'; ob.removeAttribute('data-bg'); ob.classList.add('pup-ob'); gone.push(ob); } else ob.remove(); }
+    /* without the place (on a slide) there is no background to change */
+    if (ob && nb.getAttribute('data-bg') != ob.getAttribute('data-bg')) { ob.parentNode.insertBefore(nb, ob); if (gl) { ob.style.transition = 'opacity .6s'; ob.removeAttribute('data-bg'); ob.classList.add('pup-ob'); gone.push(ob); } else ob.remove(); }
     [].forEach.call(all.children, function (e) { old[e.getAttribute('data-o')] = e; });
     var prev = null;
     list(sc).forEach(function (x) {
