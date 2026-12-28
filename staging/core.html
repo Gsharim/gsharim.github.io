@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/sounds.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3083,7 +3083,7 @@ const NEWT=[
 if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));if(window.SAFE)NEWT.push(...SAFE.G);if(window.WSETS)WSETS.forEach(w=>NEWT.push(...w.G));
 BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
 const TOPICS=[
- {id:'sense',n:'נוגעים ורואים',e:'👆',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
+ {id:'sense',n:'מוזיקה וחושים',e:'🎵',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
  {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
  {id:'math',n:'חשבון ומספרים',e:'🔢',c:'#e0a800',rec:['count','math','more','pattern','order','money'],t:['b-count','b-count2','b-math','b-math2','b-more','b-less','b-nums','b-pattern']},
  ...(window.LANG?LANG.TP.map((t,i)=>({...t,c:['#3d6cf0','#7a5cf0'][i],rec:[['quiz','listen','tf','memory','order','flash'],['spell','quiz','match','order','memory','find']][i]})):[]),
@@ -3781,7 +3781,7 @@ const VLANG={...LANGS,ar:{v:'ar-XA',name:'ar-XA-Wavenet-A'}};
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 /* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
 const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
-let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
+let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return !!(window.SNDS&&SNDS.busy())||CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
 async function trText(t,to){if(window.Private&&Private.named(t))return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
@@ -3843,11 +3843,18 @@ function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.crea
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#lmenu,.plang')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0)}
 /* pictures are not read. An old iPad does not know this kind of search, and there nothing is taken out */
 let NOSAY=/\uFE0F/g;try{NOSAY=new RegExp('[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u200D\\u20E3]','gu')}catch(e){}
-function say(t,force,raw){
+/* some pictures have a real sound (m/sounds.js): a dog barks, and then the word is said. "only": the sound without the word, so there is something to guess. "word": the word without the sound */
+const sndTxt=t=>String(t||'').replace(NOSAY,' ').replace(/\s+/g,' ').trim();
+function itemSnd(t){const g=S.g;if(!window.SNDS||!g||QUIET())return'';for(const i of g.items||[]){const q=i.opts&&i.opts.length;for(const x of q?i.opts:[i,i.b])if(x&&sndTxt(x.text)===t){const n=SNDS.of(x.img)||(q?'':SNDS.of(i.img));if(n)return n}}return''}
+function say(t,force,raw,how){
  t=String(t||'').replace(/_{2,}/g,' ... ').replace(NOSAY,' ').replace(/([?!])\s*\.(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();if(!t||!/[0-9A-Za-z\u00c0-\u06ff]/.test(t))return;if(MUTE){if(ASKED&&MBASE!==null)toast('הקול כבוי. לחיצה על הרמקול למעלה תחזיר אותו');return}
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
- if(A11Y.voice===false&&!ASKED)return;
+ const may=A11Y.voice!==false||ASKED,sn=raw||how==='word'?'':itemSnd(t);
+ if(sn){hush();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}const g=S.g,word=()=>{if(may&&S.g===g)sayOn(t,raw)};SNDS.play(AC,sn,how==='only'?null:word,word);return}
+ if(window.SNDS)SNDS.stop();if(may)sayOn(t,raw);
+}
+function sayOn(t,raw){
  if(CLOUD)return cloudSay(t,raw);
  if(!raw&&nowLang()!=='he'){
   const sequence=++CSEQ,language=nowLang();translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
@@ -3860,7 +3867,7 @@ function sayName(n,rest=''){n=String(n||'').trim();if(!n||MUTE)return;if(!VOICES
  if(CLOUD&&(!window.speechSynthesis||!pickVoice('he'))){try{captionShow(n+rest)}catch(e){}if(rest)say(rest.replace(/^, /,'').trim());return}
  hush();try{captionShow(n+rest)}catch(e){}if(A11Y.voice===false&&!ASKED)return;
  const web=t=>webSay(t);if(rest&&nowLang()!=='he'){const q=CSEQ;translateContent(rest.replace(/^, /,''),nowLang()).then(t=>{if(q===CSEQ)web(n+', '+t)}).catch(()=>web(n+rest));return}web(n+rest)}
-function hush(){CSEQ++;try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function hush(){CSEQ++;if(window.SNDS)SNDS.stop();try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- images ---------- */
 /* 5GB is shared by the whole project, not per user */
@@ -9525,7 +9532,7 @@ function listenWorld(g,st){
  /* the radio moves exactly as long as it speaks */
  const live=()=>{clearInterval(liveT);const t0=Date.now();root.classList.add('on');liveT=setInterval(()=>{if(!ok_())return clearInterval(liveT);if(party||Date.now()-t0<1100||(speechBusy()&&Date.now()-t0<9000))return;clearInterval(liveT);root.classList.remove('on')},150)};
  const muted=()=>{if(MUTE&&!document.body.classList.contains('pv'))bubble('הקול כבוי. צריך להדליק אותו כדי לשחק')};
- const speak=slow=>{s.heard=true;const o=g.rate;if(slow)g.rate=(+o||1)*.74;try{say(r.text,true)}finally{g.rate=o}live()};
+ const speak=slow=>{s.heard=true;const o=g.rate;if(slow)g.rate=(+o||1)*.74;try{say(r.text,true,false,'only')}finally{g.rate=o}live()};
  /* waits for the instruction (or for the name of the next player) to end */
  const tell=(slow,ms)=>{const my=++tk;let n=0;const w=()=>{if(my!==tk||!ok_()||S.won||s.busy)return;if(speechBusy()&&n++<90)return setTimeout(w,130);speak(slow)};setTimeout(w,ms)};
  const lit=()=>{const it=r;let p=[...pads.children].find(x=>!x.firstChild);if(!p){pads.firstElementChild.remove();p=document.createElement('i');pads.append(p)}p.innerHTML=face({img:it.img,emoji:it.emoji},false);imgBack(p,{emoji:it.emoji});p.className='lit'};
@@ -9535,7 +9542,7 @@ function listenWorld(g,st){
  const name=c=>{const l=document.createElement('span');l.className='lsnname';l.dir='auto';l.textContent=c.it.text;c.el.querySelector('.lsnin').append(l);noBreak(l);c.el.setAttribute('aria-label',c.it.text)};
  const right=(b,quiet)=>{if(s.busy==='done')return;s.busy='done';tk++;hush();const c=cur.find(x=>x.el===b);b.classList.remove('off','hint-on');b.classList.add('good','air');set.classList.add('told');name(c);
   good(b,quiet);if(quiet)streak=0;lsnFx('air',streak++);if(!still())burst(b,14,[b.style.getPropertyValue('--c'),'#ffd23f','#fff3c4'],'♪');
-  const kb=document.activeElement===b;if(!S.team)setTimeout(()=>{if(ok_()&&s.busy==='done'&&cur.includes(c)){say(c.it.text,true);live()}},320);
+  const kb=document.activeElement===b;if(!S.team)setTimeout(()=>{if(ok_()&&s.busy==='done'&&cur.includes(c)){say(c.it.text,true,false,'word');live()}},320);
   S.done=ri+1;prog();setTimeout(()=>{if(!ok_())return;const from=b.querySelector('.lsnf').getBoundingClientRect(),free=[...pads.children].find(x=>!x.firstChild)||pads.lastElementChild;warc(b.querySelector('.lsnf'),from,free.getBoundingClientRect(),{up:46,ms:480},()=>{if(ok_()){lit();wfx('deal')}})},still()?0:560);
   nextQ(true,()=>{ri++;if(ri>=order.length)return finale();if(still()){show();kb&&cur[0].el.focus();return}
    set.classList.add('out');setTimeout(()=>{if(!ok_())return;show();kb&&cur[0].el.focus()},260)})};
