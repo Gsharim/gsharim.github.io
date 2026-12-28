@@ -5,11 +5,11 @@ const RWB=[[-1,'m10 6 6 6-6 6'],[1,'m14 6-6 6 6 6']].map(([d,p])=>`<button class
 let rwT=0,rwS=null;addEventListener('wheel',e=>{const s=e.target.closest?.('.rwx')||null;if(e.timeStamp-rwT>260)rwS=s;rwT=e.timeStamp},{passive:true,capture:true});
 const rwUp=s=>{let tm=0;s._rw=1;s.classList.add('edg');
  const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};
- const mid=jump=>{const a=s.querySelector('[aria-selected=true],[aria-pressed=true]');if(!a||!s.clientWidth||s.scrollWidth<=s.clientWidth+4)return;const A=a.box(),B=s.box();if(jump&&A.left>=B.left+50&&A.right<=B.right-50)return;s.scrollBy({left:A.left+A.width/2-B.left-B.width/2,behavior:jump||mstill()?'instant':'smooth'});clearTimeout(tm);if(!jump)tm=setTimeout(()=>mid(1),700)};
+ const mid=jump=>{const a=s.querySelector('[aria-selected=true],[aria-pressed=true],[aria-current=true]');if(!a||!s.clientWidth||s.scrollWidth<=s.clientWidth+4)return;const A=a.box(),B=s.box();if(jump&&A.left>=B.left+50&&A.right<=B.right-50)return;s.scrollBy({left:A.left+A.width/2-B.left-B.width/2,behavior:jump||mstill()?'instant':'smooth'});clearTimeout(tm);if(!jump)tm=setTimeout(()=>mid(1),700)};
  /* whoever moves the row by hand is not pulled back */
  for(const t of['wheel','pointerdown','touchstart'])s.parentNode.addEventListener(t,()=>clearTimeout(tm),{passive:true,capture:true});
  s.addEventListener('scroll',f,{passive:true});let w=0;new ResizeObserver(()=>{f();if(s.clientWidth!=w){w=s.clientWidth;mid(1)}}).observe(s);
- new MutationObserver(l=>{f();if(l.some(m=>m.type=='attributes'&&m.target.getAttribute(m.attributeName)=='true'))mid()}).observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed']});
+ new MutationObserver(l=>{f();if(l.some(m=>m.type=='attributes'&&m.target.getAttribute(m.attributeName)=='true'))mid()}).observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-current']});
  s.addEventListener('wheel',e=>{if(rwS!=s.parentNode||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const x=Math.abs(s.scrollLeft),m=s.scrollWidth-s.clientWidth;if(m<5||(e.deltaY>0?x>=m-2:x<=2))return;e.preventDefault();s.scrollLeft-=e.deltaY*(e.deltaMode==1?30:1)},{passive:false});
  f();mid(1)};
 {const all=r=>r.querySelectorAll('.rwx>:last-child').forEach(s=>s._rw||rwUp(s));

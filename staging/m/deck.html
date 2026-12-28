@@ -5586,6 +5586,14 @@ function presentFit(p){
   h.style.width = Math.round(SW * sc) + 'px'; h.style.height = Math.round(SH * sc) + 'px';
   Object.assign(node.style, { transform:'scale(' + sc + ')', transformOrigin:'top right', position:'absolute', top:0, right:0 });
 }
+/* marks that were made on a slide (who came, the weather, stars) stay while the show is open, also after leaving the slide and coming back.
+   Games on a slide, sound and moving things start again. KEEPS is on only while presenting (the site asks for it) */
+let KEEPS = null; const KEEPNO = /^(question|truefalse|reveal|sort|judge|dice|timer|quiet|done|outside|story|music|sgame|game)$/;
+/* the name of a slide is taken when it is first shown: a mark may be written into the slide itself, and its id may be new every time */
+const KEEPK = new WeakMap(), keepKey = s => { if (!KEEPK.has(s)) KEEPK.set(s, pIdx + JSON.stringify(s, (k, v) => k === 'id' ? undefined : v)); return KEEPK.get(s); };
+const keepPut = p => { const h = p._holder; if (!KEEPS || !h || !h._hit || KEEPNO.test(p._s.type) || h._node.querySelector('iframe,video,audio')) return; KEEPS.set(h._key, h._node); };
+/* a slide that has something to press waits for the arrows: a press beside a card is a child that missed, and must not skip the slide */
+const pressable = n => /^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|VIDEO|AUDIO|LABEL)$/.test(n.tagName) || n.onclick || n.onpointerdown || n.isContentEditable || n.hasAttribute('data-say') || n.draggable || /^(pointer|grab|move)$/.test(getComputedStyle(n).cursor);
 const presentGo = d => { const n = pStep(d); if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
 function presentSlide(p){
   const s = D.slides[pIdx], oldSl = p._holder, oldR = oldSl && oldSl.getBoundingClientRect();
@@ -5594,14 +5602,13 @@ function presentSlide(p){
   /* from one drawn scene to the next: the picture stays, and whoever is in it moves (m/puppet.js) */
   const drawn = q => q && q.type === 'story' && q.items && q.items.length === 1 && q.items[0].sc, glide = oldSl && p._s !== s && drawn(p._s) && drawn(s) && (p._s.th || '') === (s.th || '') && !calmNow();
   if (window.PUP) PUP.from = glide ? p._s.items[0].sc : null; if (glide) holder.className += ' pstay';
-  holder._node = renderSlide(s, 'present'); holder.appendChild(holder._node); if (window.PUP) PUP.from = null;
+  keepPut(p); holder._key = keepKey(s); holder._node = KEEPS && KEEPS.get(holder._key) || renderSlide(s, 'present'); if (KEEPS && KEEPS.has(holder._key)) holder._hit = 1; holder.appendChild(holder._node); if (window.PUP) PUP.from = null;
   p._holder = holder; p._s = s; p._i = pIdx; presentFit(p);
-  /* like PowerPoint: a click on an empty spot of the slide moves on. Anything that does something keeps its own click */
-  let pdn = null; holder.addEventListener('pointerdown', e => { pdn = [e.clientX, e.clientY, Date.now()]; }, true);
+  /* like PowerPoint: on a slide with nothing to press, a click moves on. Anything that does something keeps its own click */
+  let pdn = null; holder.addEventListener('pointerdown', e => { holder._hit = 1; pdn = [e.clientX, e.clientY, Date.now()]; }, true);
   holder.addEventListener('click', e => { if (!pdn || Math.hypot(e.clientX - pdn[0], e.clientY - pdn[1]) > 8 || Date.now() - pdn[2] > 800) return; if (pTool || e.defaultPrevented || window.getSelection && String(window.getSelection())) return;
-    for (let n = e.target; n && n !== holder; n = n.parentElement) {
-      if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|VIDEO|AUDIO|LABEL)$/.test(n.tagName) || n.onclick || n.onpointerdown || n.isContentEditable || n.hasAttribute('data-say') || n.draggable) return;
-      const c = getComputedStyle(n).cursor; if (c === 'pointer' || c === 'grab' || c === 'move') return; }
+    for (let n = e.target; n && n !== holder; n = n.parentElement) if (pressable(n)) return;
+    if ([...holder.querySelectorAll('*')].some(n => (n.onclick || !n.closest('.sayable')) && pressable(n))) return;   /* words that are only read aloud do not count */
     if (!window.__rt) presentGo(1); });
   /* the slide that was showing stays underneath while the new one comes in, so there is never a black frame between them */
   if (oldSl) { oldSl.querySelectorAll('iframe,video,audio').forEach(n => n.remove());
@@ -5694,7 +5701,7 @@ function presentShell(){
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
   if (!present) return;
-  if (e.key === 'Escape') { const pm = document.querySelector('.pmenu'); if (pm) { pm.remove(); return; } closePresent(); }   /* an open menu closes first, the show goes on */
+  if (e.key === 'Escape') { if (e.defaultPrevented) return; const pm = document.querySelector('.pmenu'); if (pm) { pm.remove(); return; } closePresent(); }   /* an open menu closes first, the show goes on */
   if (e.key === 'PageDown' || e.key === 'ArrowDown') { pGo(1); return; }
   if (e.key === 'PageUp' || e.key === 'ArrowUp') { pGo(-1); return; }
   if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
@@ -9392,6 +9399,8 @@ playSiteGame=s=>up({game:{gid:s.gid||'',n:s.title||'משחק',k:s.gtype||'memory
 /* quiet until somebody really presses */
 const loud=say,ring=chime;say=(...a)=>{if(mine)loud(...a)};chime=(...a)=>{if(mine)ring(...a)};const nm=sayName;sayName=(...a)=>{if(mine)nm(...a)};
 drawPresent=()=>{const i=pIdx;pIdx=shown;/* an empty press asks the page for the next slide */up({want:i})};
+/* Escape after a press on the slide is heard here and not by the page around, so the page is told, and closes the window that holds the slide */
+closePresent=()=>up({esc:1});
 const show=(i,d=dn)=>{if(i===shown&&d===dn)return;pDir=d!==dn||i>shown?'next':'prev';dn=d;D=DECKS[d];pIdx=shown=i;hushSay();presentSlide(stage)};
 addEventListener('resize',()=>presentFit(stage));
 /* the hand: shows once what can be done here, and leaves the moment a person comes */
@@ -9497,7 +9506,7 @@ addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditab
  if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
  if(lsel&&d){e.preventDefault();const t=Object.assign({x:0,y:0,z:1},(s.lay||{})[lsel.i]);t.x+=d[0]*q;t.y+=d[1]*q;(s.lay=s.lay||{})[lsel.i]=t;save();draw();return}
  if((k==='Enter'||k===' ')&&e.target.matches('.lblk,.el')){e.preventDefault();if(e.target.matches('.el')){sel=e.target.dataset.id;lsel=null}else{lsel={sid:s.id,i:[...e.target.parentNode.children].indexOf(e.target)};sel=null}edZ.firstChild._key='';draw()}},true);
-addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
+addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;PDAY={};if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!mine){mine=true;run++;hand.classList.remove('on','dn')}up({touch:1})},true);
 addEventListener('wheel',e=>{if(ed){if(e.ctrlKey||e.metaKey){e.preventDefault();edZoom(ZOOM*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006),e.clientX,e.clientY)}else if(ZOOM<=1)e.preventDefault();return}if(e.ctrlKey)return;e.preventDefault();up({wheel:e.deltaMode===1?e.deltaY*36:e.deltaY,x:e.deltaX})},{passive:false});
 show(0);up({ready:1,sizes:DECKS.map(d=>d.slides.length)})}
