@@ -45,11 +45,68 @@
     'p-lib': 'ספרייה', 'p-gym': 'אולם ספורט', 'p-music': 'חדר מוזיקה', 'p-art': 'חדר אומנות', 'p-wc': 'שירותים', 'p-eat': 'חדר אוכל', 'p-office': 'מזכירות', 'p-yard': 'חצר',
     'w-teacher': 'מורה', 'w-aide': 'סייעת', 'w-guard': 'שומר', 'w-driver': 'נהג', 'w-escort': 'מלווה', 'w-principal': 'מנהל', 'w-fixer': 'אב הבית'
   };
+  /* the whole sentence of the question "as it should be, or not": first what happened (who, where), then what the child does. See "קודם הסיטואציה" in AGENTS.md */
+  var B = {
+    hand: 'המורה שאלה שאלה, וילדה הרימה יד. הילד צועק את התשובה',
+    'hand-ok': 'המורה שאלה שאלה. הילד מרים יד, ומחכה שיקראו לו',
+    chairs: 'שיעור עכשיו. הילד מתנדנד על הכיסא',
+    'chairs-ok': 'שיעור עכשיו. הילד יושב, והכיסא עומד יציב',
+    run: 'במסדרון הולכת ילדה עם מגש צבעים. הילד רץ מולה',
+    'run-ok': 'במסדרון הולכת ילדה עם מגש צבעים. הילד הולך לאט',
+    desk: 'שיעור ציור. הילדה מציירת על השולחן, ולא על הדף',
+    'desk-ok': 'שיעור ציור. הילדה מציירת על הדף',
+    toy: 'המורה מסבירה מה עושים. הילדה משחקת במכונית',
+    'toy-ok': 'המורה מסבירה מה עושים. הילדה שמה את המכונית בתיק, ומקשיבה',
+    leave: 'המורה כותבת על הלוח, ולא רואה. הילד יוצא מהכיתה בלי לומר',
+    'leave-ok': 'הילד צריך לשירותים. הוא מראה למורה כרטיס לפני שהוא יוצא',
+    sand: 'שני ילדים בארגז החול. הילד זורק חול על הילדה',
+    'sand-ok': 'שני ילדים בארגז החול. הם בונים יחד ארמון',
+    bell: 'הפעמון צלצל, וכולם נעמדו בתור. הילדה ממשיכה לשחק בכדור',
+    'bell-ok': 'הפעמון צלצל, וכולם נעמדו בתור. גם הילדה נעמדת בתור',
+    fence: 'הכדור עף מעבר לגדר, ליד הכביש. הילד מטפס על הגדר',
+    'fence-ok': 'הכדור עף מעבר לגדר, ליד הכביש. הילד מבקש עזרה מהמורה',
+    food: 'ארוחת עשר. הילד לוקח לילדה את הכריך מהקופסה',
+    'food-ok': 'ארוחת עשר. כל אחד אוכל מהקופסה שלו',
+    door: 'יוצאים להפסקה. כל הילדים נדחפים בדלת יחד',
+    'door-ok': 'יוצאים להפסקה. הילדים יוצאים אחד אחרי השני',
+    drum: 'הילד סותם את האוזניים, כי הרעש כואב לו. הילדה מתופפת חזק לידו',
+    'drum-ok': 'רעש חזק כואב לילד. הילדה מתופפת בשקט, והוא עם אוזניות',
+    bstand: 'ההסעה נוסעת. הילד עומד וקופץ, ולא חגור',
+    'bstand-ok': 'ההסעה נוסעת. הילדים יושבים וחגורים',
+    bnoise: 'הנהג נוהג. הילדה צועקת לידו',
+    'bnoise-ok': 'הנהג נוהג. הילדה קוראת ספר בשקט, עם אוזניות',
+    bbag: 'ההסעה הגיעה. הילד יורד, והתיק שלו נשאר בפנים',
+    'bbag-ok': 'ההסעה הגיעה. הילד יורד עם התיק על הגב',
+    stuck: 'הדף קשה לילדה. היא כועסת, ומקמטת אותו',
+    'stuck-ok': 'הדף קשה לילדה. היא מרימה יד, והמורה באה לעזור',
+    pencil: 'העיפרון של הילד נשבר. הוא לוקח לילדה את העיפרון בכוח',
+    'pencil-ok': 'העיפרון של הילד נשבר. הוא מבקש מהילדה עיפרון, ומקבל',
+    find: 'הילד צריך מספריים. הוא מרוקן תיק של ילדה אחרת',
+    'find-ok': 'הילד צריך מספריים. הוא שואל את המורה איפה הן',
+    wait: 'חבר מדבר עם לוח תקשורת, ועוד לא סיים. הילד הולך',
+    'wait-ok': 'חבר מדבר עם לוח תקשורת. הילד מחכה עד שהוא מסיים',
+    puzzle: 'הילדה גמרה לשחק. היא הולכת, וחלקי הפאזל נשארים על הרצפה',
+    'puzzle-ok': 'הילדה גמרה לשחק. היא מחזירה את חלקי הפאזל לקופסה',
+    caps: 'הילד גמר לצייר. הוא הולך, והטושים נשארים פתוחים',
+    'caps-ok': 'הילד גמר לצייר. הוא סוגר כל טוש בפקק שלו',
+    bagf: 'הילד הגיע לכיתה. הוא משאיר את התיק באמצע הדרך',
+    'bagf-ok': 'הילד הגיע לכיתה. הוא תולה את התיק במקום',
+    books: 'הילדה גמרה לקרוא. היא הולכת, והספרים נשארים על הרצפה',
+    'books-ok': 'הילדה גמרה לקרוא. היא מחזירה את הספר למדף',
+    board: 'המורה קראה לילדה לצייר על הלוח. ילד אחר קפץ, ומצייר במקומה',
+    'board-ok': 'המורה קראה לילדה לצייר על הלוח. הילד מחכה לתור שלו',
+    comp: 'שעון החול נגמר, וילד מחכה. הילדה ממשיכה לשחק במחשב',
+    'comp-ok': 'שעון החול נגמר, וילד מחכה. הילדה נותנת לו את המקום',
+    'b3-ok': 'הפסקה עכשיו. הילדים רצים בחצר, ומשחקים בכדור'
+  };
+  /* the same act where it is all right: running, and the reason. The picture is one of the steps */
+  var A = { 'b3-ok': ['b3', 'בחצר יש מקום לרוץ. במסדרון הולכים.'] };
   /* one situation as an item of the game "as it should be, or not": 'hand', or the right way 'hand-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
-      : { text: s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
+    if (A[k]) return { text: B[k], img: P(A[k][0]), ans: 1, yes: { text: A[k][1] }, no: { text: 'דווקא עשו כמו שצריך. ' + A[k][1] } };
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+      : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
   var ST = {
@@ -92,13 +149,13 @@
     g('pop', 'balloon', 'פוצצו את מה ששמים בקלמר', 'פוצצו רק בלונים של דברים לקלמר', es('✏️עיפרון 🖍️צבע ✂️מספריים 📏סרגל', { ok: 1 }).concat(es('🍕פיצה 🚗מכונית 🛏️מיטה')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
     judge('class', 'עשו כמו שצריך? בשיעור', 'hand chairs-ok toy leave-ok desk hand-ok chairs toy-ok'),
-    judge('halls', 'עשו כמו שצריך? יוצאים ונכנסים', 'run bell-ok door leave run-ok bell door-ok leave-ok'),
+    judge('halls', 'עשו כמו שצריך? יוצאים ונכנסים', 'run bell-ok door b3-ok leave run-ok bell door-ok leave-ok'),
     judge('break', 'עשו כמו שצריך? בהפסקה', 'sand food-ok fence drum-ok food sand-ok drum fence-ok', { bgArt: 'garden' }),
     judge('ride', 'עשו כמו שצריך? בהסעה', 'bstand bnoise-ok bbag bstand-ok bnoise bbag-ok', { bgArt: 'city' }),
     judge('help', 'עשו כמו שצריך? מבקשים עזרה', 'stuck pencil-ok find wait-ok pencil stuck-ok wait find-ok'),
     judge('tidy', 'עשו כמו שצריך? מסדרים את הכיתה', 'puzzle caps-ok bagf books-ok caps puzzle-ok books bagf-ok'),
     judge('turns', 'עשו כמו שצריך? מחכים לתור', 'board comp-ok door board-ok comp door-ok'),
-    judge('all', 'עשו כמו שצריך? בבית הספר', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('all', 'עשו כמו שצריך? בבית הספר', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' b3-ok', { pick: 8 }),
     /* step by step */
     steps('omorn', 'סדר פעולות: מגיעים לכיתה', 'morning'),
     steps('oride', 'סדר פעולות: נוסעים בהסעה', 'ride', { bgArt: 'city' }),
@@ -136,7 +193,7 @@
       ['הזמן שלי במחשב נגמר.', 'comp', 'קמים, ונותנים תור', 'שנינו משחקים', 'ממשיכים לשחק', 'הוא לא מספיק לשחק']])),
     /* sorting, matching, finding */
     g('sort', 'sort', 'כמו שצריך, או לא? בכיתה', 'גררו כל תמונה למקום שלה', map('hand-ok run-ok caps-ok', card({ col: 'c1' })).concat(map('chairs desk bagf', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
-    g('voice', 'sort', 'קול שקט או קול חזק?', 'איפה מדברים בשקט, ואיפה מותר קול חזק? גררו', map('p-lib m4 bnoise-ok', function (k, i) { return { text: ['בספרייה', 'בשיעור', 'בהסעה'][i], img: P(k), col: 'c1' }; }).concat(map('p-yard p-gym b3', function (k, i) { return { text: ['במגלשה', 'באולם ספורט', 'במשחק כדור'][i], img: P(k), col: 'c2' }; })), { cols: [bin('c1', 'קול שקט', '🤫', BLUE), bin('c2', 'קול חזק', '📣', ORANGE)] }),
+    g('voice', 'sort', 'קול שקט או קול חזק?', 'איפה מדברים בשקט, ואיפה מותר קול חזק? גררו', map('p-lib m4 bnoise-ok', function (k, i) { return { text: ['בספרייה', 'בשיעור', 'בהסעה'][i], img: P(k), col: 'c1' }; }).concat(map('p-yard p-gym b3', function (k, i) { return { text: ['במגלשה', 'באולם ספורט', 'במשחק כדור'][i], img: P(k), col: 'c2' }; })), { cols: [bin('c1', 'קול שקט', '🤫', BLUE), bin('c2', 'קול חזק', '🗣️', ORANGE)] }),
     g('where', 'sort', 'לאן זה חוזר? מסדרים את הכיתה', 'גררו כל דבר למקום שלו', es('📚ספר 📖סיפור 📓מחברת', { col: 'c1' }).concat(es('✏️עיפרון 🖍️צבע ✂️מספריים', { col: 'c2' }), es('🧩פאזל 🧸דובי ⚽כדור', { col: 'c3' })), { cols: [bin('c1', 'למדף', '📚', BLUE), bin('c2', 'לקלמר', '✏️', ORANGE), bin('c3', 'למשחקים', '🧸', GREEN)] }),
     g('when', 'sort', 'בשיעור או בהפסקה?', 'מתי עושים את זה? גררו', map('hand-ok toy-ok board-ok', card({ col: 'c1' })).concat(map('sand-ok b2 b3', card({ col: 'c2' }))), { cols: [bin('c1', 'בשיעור', '✏️', PURPLE), bin('c2', 'בהפסקה', '⚽', GREEN)] }),
     g('match', 'match', 'ומה עושים במקום? בבית הספר', 'לכל תמונה, מצאו מה כדאי לעשות', [['hand', 'מרימים יד'], ['run', 'הולכים לאט'], ['bagf', 'תולים את התיק'], ['caps', 'סוגרים בפקק'], ['pencil', 'מבקשים יפה']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),
@@ -164,7 +221,7 @@
     g('listen', 'listen', 'שומעים ומוצאים: בבית הספר', 'הקשיבו למשפט, ולחצו על התמונה', OKS.filter(function (k, i) { return i % 2 == 0; }).map(function (k) { return { text: S[k.replace('-ok', '')][4], img: P(k) }; })),
     g('listenw', 'listen', 'שומעים ומוצאים: מי זה?', 'הקשיבו, ולחצו על התמונה', [['w-teacher', 'המורה מלמדת בכיתה'], ['w-aide', 'הסייעת עוזרת ליד השולחן'], ['w-guard', 'השומר עומד בשער'], ['w-driver', 'הנהג אומר שלום ליד ההסעה'], ['w-escort', 'המלווה עוזרת לחגור'], ['w-principal', 'המנהל נותן תעודה'], ['w-fixer', 'אב הבית מתקן כיסא']].map(function (x) { return { text: x[1], img: P(x[0]) }; })),
     g('spell', 'spell', 'בונים מילים: בית ספר', 'הסתכלו על התמונה ובנו את המילה', es('🎒תיק 📖ספר ✏️עיפרון 🪑כיסא 📏סרגל'), { ghost: true }),
-    g('duty', 'wheel', 'מי תורן היום? תפקידים בכיתה', 'סובבו את הגלגל, וקבלו תפקיד', es('🧹מטאטאים 📚מחזירים_ספרים 🚪פותחים_את_הדלת 🪴משקים_עציץ 🗑️זורקים_לפח ✏️מחלקים_עפרונות'), { sticker: '' }),
+    g('duty', 'wheel', 'מי תורן היום? תפקידים בכיתה', 'סובבו את הגלגל, וקבלו תפקיד', es('🧹מטאטאים 📚מחזירים_ספרים 🚪פותחים_את_הדלת 🌱משקים_עציץ 🗑️זורקים_לפח ✏️מחלקים_עפרונות'), { sticker: '' }),
     g('play', 'wheel', 'במה משחקים בהפסקה?', 'סובבו את הגלגל, ובחרו משחק', es('⚽כדור 🧩פאזל 🖍️ציור 📖ספר 🥁תוף 🎈בלון'), { sticker: '', bgArt: 'garden' })
   ];
   window.SCHOOL = WSET('school', { tp: 'school', sg: ['school', '🏫', 'בית ספר וכיתה'], jb: 'b-school-all', S: S, N: N, J: J, G: G, ST: ST });
