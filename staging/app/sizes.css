@@ -54,7 +54,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(max-height:560px) and (min-width:641px){.de-em{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}}
 @media(max-width:640px){.ed .ge-r:not(.wz-tf){position:relative;padding-left:44px}.ed .ge-r:not(.wz-tf)>.ge-d{position:absolute;left:0;top:50%;margin-top:-22px}}
 @media(min-width:1001px){.tbig .tck{width:min(100cqw - 280px,78cqh)}}
-@media(max-width:360px){#sd:not(.cu) .bt{flex-direction:column;align-items:stretch}#sd:not(.cu) .bt .go{justify-content:center;flex:none;height:50px;font-size:16px}}
+@media(max-width:340px){#sd:not(.cu) .bt{flex-direction:column;align-items:stretch}#sd:not(.cu) .bt .go{justify-content:center;flex:none;height:50px;font-size:16px}}
 @media(min-width:541px) and (max-width:640px) and (max-height:500px){.tbig .tmc{inset:0 14px 0 auto;width:46%;padding:0;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:12px}.tbig .tmq{flex:none;width:100%}.tbig :is(.tq,.tr) button{height:44px}.tbig .tmp{padding-right:50%;gap:6px}.tbig .ds{height:60px;left:0;right:0}.tbig .tck{margin-bottom:40px;width:min(100cqw - 128px,100cqh - 90px)}.tbig .tst{margin-bottom:104px}}
 /* a board on a phone lying down: the word that was said sits in the bar, and the pictures get the whole height */
 @media(min-width:541px) and (max-height:500px){.m-board .fc{height:60px;padding:0 14px;background:none!important;box-shadow:none;z-index:2;pointer-events:none}.m-board .fc button{pointer-events:auto;height:46px}.m-board .fn{display:none}.bh{inset:0}.bh .bd{padding:64px 14px 12px!important;gap:0;overflow:hidden auto}.bh .bub{position:absolute!important;inset:3px 0 auto!important;width:fit-content;height:auto!important;padding:0!important;margin:0 auto!important}.bh .bub span{height:42px;font-size:22px;padding:0 24px}.bh .ks{flex:1 0 auto;grid-template-rows:repeat(var(--r),minmax(74px,1fr));gap:8px!important}.bh .ks button{padding:4px!important;border-radius:20px!important;gap:0}.bh .ks .sy{width:min(60cqh,74cqw)!important;height:min(60cqh,74cqw)!important}.bh .ks span{font-size:clamp(13.5px,min(15cqh,17cqw),24px)!important;line-height:1.05}.bh.sen .bd{padding-top:92px!important}}
@@ -104,3 +104,11 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(min-width:1001px){#boards .first h1{font-size:57px}}@media(min-width:1001px) and (max-width:1180px){#boards .first h1{font-size:46px}}
 /* a list right under a field keeps its distance */
 #dw .wz-lb+.wz-ls{margin-top:16px}
+/* two buttons that begin an area stand side by side. What decides is the room beside the film, not the size of the screen, so they get smaller before one of them falls under the other */
+.first>div:has(>.bt){container-type:inline-size}
+@media(min-width:1001px){@container (max-width:430px){.first .bt{gap:10px}.first .bt .go{padding-inline:17px;gap:9px;font-size:19px}}
+  @container (max-width:365px){.first .bt{gap:8px}.first .bt .go{padding-inline:13px;gap:7px;font-size:17px}}}
+@container (max-width:310px){.first .bt .go{padding-inline:9px;gap:5px;font-size:15.500px}.first .bt .go .i{width:20px;height:20px}}
+@media(max-width:640px){#look .bt{width:100%;flex-flow:row wrap;gap:8px}#look .bt .go{flex:1 1 auto;padding:0 8px;gap:6px;font-size:15.500px}#look .bt .go .i{width:20px;height:20px}#look .bt .lk{flex:1 0 100%;justify-content:center}}
+@media(max-width:380px){#look .bt .go{padding:0 5px;font-size:15px}#look .bt .go .i,#look .bt .go svg{display:none}}
+@media(min-width:341px) and (max-width:374px){#sd:not(.cu):not(.kn) .bt{gap:8px}#sd:not(.cu):not(.kn) .bt .go{flex:1 1 auto;padding:0 5px}}
