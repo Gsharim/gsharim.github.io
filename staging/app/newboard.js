@@ -96,7 +96,7 @@ function startNew(redraw){const $=q=>document.querySelector(q),nb=$('#nb'),X=$('
   else if(d.bg!=null){bgN=+d.bg;nb.querySelectorAll('[data-bg]').forEach((y,i)=>y.setAttribute('aria-pressed',i==bgN));paintBg()}
   else if(d.who){who=d.who;nb.querySelectorAll('[data-who]').forEach(y=>y.setAttribute('aria-pressed',y==b))}
   else if(b.id=='nbr'&&wm&&wm.reset)sure('להחזיר את המילים המקוריות?','המילים שבחרתם יוחלפו.','להחזיר',()=>{const was=cards;cards=wm.reset().map(c=>({...c,o:c.w}));sel=-1;draw();tell('המילים המקוריות חזרו',()=>{cards=was;sel=-1;draw()})})
-  else if(b.id=='nbr')sure('להחזיר ללוח המקורי?','כל מה ששיניתם בלוח הזה יימחק. אי אפשר להחזיר.','להחזיר',()=>{const id=ed.id;BD.reset(ed);nb.close();redraw(BBY[id],'','הלוח חזר למקור')})
+  else if(b.id=='nbr')sure('להחזיר ללוח המקורי?','כל מה ששיניתם בלוח הזה יימחק.','להחזיר',()=>{const id=ed.id;const back=BD.reset(ed);nb.close();redraw(BBY[id],'','');undoT('הלוח חזר למקור',()=>{back();redraw(BBY[id],'','')})})
   else if(b.id=='nbv')save()});
  $('.src').addEventListener('keydown',e=>{const s={ArrowLeft:1,ArrowRight:-1}[e.key];if(!s)return;tab=(tab+s+3)%3;list();nb.querySelector(`[data-src="${tab}"]`).focus()});
  /* the word is written on the card itself. A picture of the teacher's own that had no name keeps the word it was given */
