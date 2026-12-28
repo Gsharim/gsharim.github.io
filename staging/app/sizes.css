@@ -112,3 +112,5 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(max-width:640px){#look .bt{width:100%;flex-flow:row wrap;gap:8px}#look .bt .go{flex:1 1 auto;padding:0 8px;gap:6px;font-size:15.500px}#look .bt .go .i{width:20px;height:20px}#look .bt .lk{flex:1 0 100%;justify-content:center}}
 @media(max-width:380px){#look .bt .go{padding:0 5px;font-size:15px}#look .bt .go .i,#look .bt .go svg{display:none}}
 @media(min-width:341px) and (max-width:374px){#sd:not(.cu):not(.kn) .bt{gap:8px}#sd:not(.cu):not(.kn) .bt .go{flex:1 1 auto;padding:0 5px}}
+/* the largest letters on a phone leave a page of about 260: the pairs stay side by side without their icons, and nothing is cut */
+@media(max-width:310px){.first .bt .go{padding-inline:6px;font-size:15px;min-width:0}.first .bt .go .i,.first .bt .go svg{display:none}.lk.ln-go{white-space:normal;height:auto;min-height:44px;max-width:100%;text-align:start;line-height:1.25}#timer .th{gap:8px}#timer .th .hw{width:46px;padding:0;justify-content:center}#timer .th .hw span{display:none}}
