@@ -35,12 +35,29 @@
     'x-elephant': ['לפיל יש כנפיים, והוא עף', 'לפיל אין כנפיים. הוא הולך על ארבע רגליים.'], 'x-turtle': ['הצב משיג את הסוס', 'הסוס רץ מהר, והצב הולך לאט.'], 'x-fish': ['יוצאים לטיול עם דג', 'דג חי במים, ואין לו רגליים.'], 'x-dogegg': ['הכלב יושב על ביצים', 'תרנגולת יושבת על ביצים. לכלבה נולדים גורים.'], 'x-lion': ['האריה מפחד מהארנב', 'האריה גדול וחזק, והארנב הוא זה שבורח.'],
     'h-cow-no': ['הפרה גרה בקן', 'פרה גדולה וכבדה. היא גרה בחווה.'], 'h-bird-no': ['הציפור גרה בים', 'ציפור גרה בקן על העץ.'], 'h-fish-no': ['הדג גר על העץ', 'דג חי רק במים.']
   };
+  /* the whole sentence of the question "as it should be, or not": first what happened (who, where), then what the child does. The same act can be right in one situation and wrong in another, so it is never asked about alone. A situation that is not here is clear from its own few words */
+  var B = {
+    water: 'הכלב צמא, והקערה שלו ריקה. הילדה ממשיכה לשחק',
+    'water-ok': 'הכלב צמא, והקערה שלו ריקה. הילדה שמה לו מים',
+    walk: 'הכלב צריך לצאת החוצה. הילד ממשיך לשחק בטלפון',
+    'walk-ok': 'הכלב צריך לצאת החוצה. הילד יוצא איתו לטיול',
+    sleep: 'הכלב ישן. הילדה מעירה אותו',
+    'sleep-ok': 'הכלב ישן. הילדה נותנת לו לישון',
+    plant: 'הפרח בעציץ צמא. הילדה ממשיכה לשחק',
+    'plant-ok': 'הפרח בעציץ צמא. הילדה משקה אותו',
+    bee: 'דבורה עפה ליד הילדה. היא מנפנפת בידיים',
+    'bee-ok': 'דבורה עפה ליד הילדה. היא עומדת בשקט, והדבורה עפה לפרח',
+    snake: 'יש נחש על הדשא. הילד מתקרב אליו',
+    'snake-ok': 'יש נחש על הדשא. הילד מתרחק ממנו עם אבא',
+    nest: 'הציפור שומרת על הביצים שלה. הילדה נוגעת בקן',
+    'nest-ok': 'הציפור שומרת על הביצים שלה. הילדה מסתכלת מרחוק'
+  };
   var J = function (k) {
     if (X[k]) { var real = k[0] == 'a'; return { text: X[k][0], img: P(k), ans: real ? 1 : 0, yes: { text: X[k][1] }, no: { text: X[k][1] } }; }
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a], y;
-    if (ok) return { text: s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } };
+    if (ok) return { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } };
     y = { img: P(k + '-hit'), text: s[2] }; if (s[3]) y.soft = { img: P(k + '-stop'), text: s[3] };
-    return { text: s[0], img: P(k), ans: 0, yes: y, no: { img: P(k + '-ok'), text: s[1] } };
+    return { text: B[k] || s[0], img: P(k), ans: 0, yes: y, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what grows, one step after the other */
   var ST = {
