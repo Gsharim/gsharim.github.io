@@ -155,6 +155,8 @@
   /* a game: items that came from the pupils' list, and every picture that is written inside it */
   function game(g, share) {
     var n = 0; g = JSON.parse(JSON.stringify(g));
+    /* run and jump: the pupil who runs. In a shared copy a drawn child runs instead */
+    if (share && g.type === 'run') { g.items = []; if (g.runWho === 'kid') g.runWho = g.runGirl ? 'g1' : 'b1'; }
     (g.items || []).forEach(function (x) { if (!x || !x.stu) return; n++; if (share) { x.text = 'תלמיד ' + n; if (pic(x.img)) x.img = ''; delete x.stu; } else { x.text = hide(x.text, 'תלמיד ' + n); } });
     if (g.pnames) g.pnames = share ? '' : hide(g.pnames, 'שחקן 1, שחקן 2, שחקן 3, שחקן 4');
     return share ? g : dataOut(g);

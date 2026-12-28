@@ -78,16 +78,19 @@ touch:[['.ha',tr([0,X0,IO],[.14,'translateY(14px)',IO],[.24,'translateY(-8px)',I
 const LONG={spell:4600,flash:5000,memory:4800,vanish:4400,find:5000,spot:4600,count:5000,sort:5200,draw:4600,puzzle:4800,snakes:4600,tf:4400,wheel:4600};
 let uid=0;
 const own=s=>{const n=++uid;return s.replace(/id="(\w+)"/g,`id="$1-${n}"`).replace(/url\(#(\w+)\)/g,`url(#$1-${n})`)};
-const world=(k,c='')=>`<span class="sn ${c}" data-w="${k}"><svg class="wsv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${own(W[k]())}</svg></span>`;
+/* run and jump: its pictures are taken from the game itself, one for each place it can start at. runQ = what the scene needs to know about a game (the same as RUNO in the engine) */
+const joyRunPic=a=>'m/p/joy-run-'+(a||'park')+'.webp',runQ=g=>{const k=g.runWho=='kid'?(g.items||[]).find(i=>i.stu):null,girl=!!+g.runGirl;return{who:/^[bg][12]$/.test(g.runWho)?g.runWho:girl?'g1':'b1',girl,face:k?picU(k):'',at:g.runAt||'park'}};
+const runCard=(g,at,c)=>{const o=runQ(g),n=o.face?own(`<defs><clipPath id="rf"><circle cx="268" cy="48" r="33"/></clipPath></defs><circle cx="268" cy="48" r="37" fill="#fff"/><image href="${escW(CROP.base(o.face))}" x="235" y="15" width="66" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#rf)"/>`):'';return scCard({sc:joyRunPic(o.at)},'run',`${at} data-joy="run" data-run="${escW(JSON.stringify(o))}"`,c).replace('</svg></span>',()=>n+'</svg></span>')};
+const world=(k,c='')=>k=='run'?runCard({},'',c):`<span class="sn ${c}" data-w="${k}"><svg class="wsv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${own(W[k]())}</svg></span>`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* the card of a whole screen touch game plays the real scene, small and without sound, for a few seconds. Then its picture comes back */
 let joyF;const joyFile=()=>window.JOY?Promise.resolve():joyF??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='m/joy-play.js';s.onload=ok;s.onerror=()=>{joyF=null;s.remove();no()};document.head.append(s)});
-function joyCard(sn,k,done){let api,b,t,h,off=0;const end=()=>{if(off)return;off=1;clearTimeout(t);clearInterval(h);const q=b;if(q){q.style.opacity=0;setTimeout(()=>{api.stop();q.remove()},320)}sn._p=null;done&&done()};sn._p=[{cancel:end}];
- joyFile().then(()=>{if(off||!sn.isConnected)return end();b=document.createElement('span');b.className='jy';b.setAttribute('aria-hidden','true');sn.append(b);api=JOY.run(k,b,{live:()=>b.isConnected,ctx:()=>null,demo:1});requestAnimationFrame(()=>b.style.opacity=1);h=setInterval(()=>api.auto(),620);t=setTimeout(end,5600)}).catch(end)}
+function joyCard(sn,k,done){const run=sn.dataset.run?JSON.parse(sn.dataset.run):runQ(TBY[sn.dataset.t]?.o?.run||{});let api,b,t,h,off=0;const end=()=>{if(off)return;off=1;clearTimeout(t);clearInterval(h);const q=b;if(q){q.style.opacity=0;setTimeout(()=>{api.stop();q.remove()},320)}sn._p=null;done&&done()};sn._p=[{cancel:end}];
+ joyFile().then(()=>{if(off||!sn.isConnected)return end();b=document.createElement('span');b.className='jy';b.setAttribute('aria-hidden','true');sn.append(b);api=JOY.run(k,b,{live:()=>b.isConnected,ctx:()=>null,demo:1,run});requestAnimationFrame(()=>b.style.opacity=1);h=setInterval(()=>api.auto(),620);t=setTimeout(end,5600)}).catch(end)}
 /* plays one full round. When the pointer has left, the round still ends softly at rest */
 function play(sn,done){ if(sn._p)return; if(calm.matches){done&&done();return}
   if(sn.dataset.w=='type')return playType(sn,done);
-  {const j=sn.dataset.joy||TBY[sn.dataset.t]?.o?.joy;if(j)return joyCard(sn,j,done)}
+  {const q=TBY[sn.dataset.t]?.o,j=sn.dataset.joy||q?.joy||(q?.run?'run':'');if(j)return joyCard(sn,j,done)}
   if(sn.dataset.sc){const i=sn.querySelector('image'),u=i.getAttribute('href');if(!u.endsWith('#still')){done&&done();return}let t;const end=()=>{if(!t)return;clearTimeout(t);t=0;i.setAttribute('href',u);sn._p=null;done&&done()};i.setAttribute('href',u.slice(0,-6));sn._p=[{cancel:end}];t=setTimeout(end,6000);return}
   const k=sn.dataset.w,D=LONG[k]||4000,an=(motion(sn)||[]).flatMap(([q,kf])=>[...sn.querySelectorAll(q)].map(e=>e.animate(kf,{duration:D,fill:'none'})));
   if(!an.length){done&&done();return}

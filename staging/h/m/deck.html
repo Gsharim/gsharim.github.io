@@ -4767,7 +4767,7 @@ function monthFields(s){
 }
 
 /* ---- games from the site inside a deck ---- */
-const GTN = {memory:'זיכרון',sort:'מיון לקבוצות',order:'סידור לפי סדר',match:'התאמה',quiz:'בחירה והשלמה',tf:'נכון או לא נכון',find:'מצאו את',spell:'בניית מילה',count:'ספירה',flash:'כרטיסיות',wheel:'גלגל מזל',money:'קניות בשקלים',math:'תרגילי חשבון',clock:'מה השעה?',puzzle:'פאזל',snakes:'סולמות ונחשים',shadow:'מה הצל?',listen:'מה שמעת?',pattern:'מה חסר בדוגמה?',odd:'מה לא שייך?',vanish:'מה נעלם?',balloon:'בלונים',plate:'צלחת בריאה',meal:'בונים ארוחה',more:'איפה יש יותר?',draw:'ציור'};
+const GTN = {run:'רצים וקופצים',memory:'זיכרון',sort:'מיון לקבוצות',order:'סידור לפי סדר',match:'התאמה',quiz:'בחירה והשלמה',tf:'נכון או לא נכון',find:'מצאו את',spell:'בניית מילה',count:'ספירה',flash:'כרטיסיות',wheel:'גלגל מזל',money:'קניות בשקלים',math:'תרגילי חשבון',clock:'מה השעה?',puzzle:'פאזל',snakes:'סולמות ונחשים',shadow:'מה הצל?',listen:'מה שמעת?',pattern:'מה חסר בדוגמה?',odd:'מה לא שייך?',vanish:'מה נעלם?',balloon:'בלונים',plate:'צלחת בריאה',meal:'בונים ארוחה',more:'איפה יש יותר?',draw:'ציור'};
 const STG = /\/staging\//.test(location.pathname);
 function myGames(){ return new Promise(res => { let r; try { r = indexedDB.open(STG ? 'mishakiya-stg' : 'mishakiya'); } catch(e){ return res([]); }
   r.onupgradeneeded = () => { try { r.transaction.abort(); } catch(e){} };

@@ -49,3 +49,5 @@
 /* the touch games are many: groups with a title, and the real scene moves over the picture of a card */
 #wz .wz-bd .wz-gh{position:static;height:auto;margin:26px 4px 12px;padding:0;background:none;color:var(--ink);font-size:20px;font-weight:800}#wz .wz-bd .wz-gh:first-child{margin-top:4px}
 .jy{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;border-radius:inherit;overflow:hidden}.jy canvas{position:absolute;inset:0;width:100%;height:100%}
+/* who runs: the pupil's face is a circle, as in the game */
+.wz-ti .wz-th.rn-k{position:relative}.wz-ti .wz-th.rn-k>img,.wz-ti .wz-th.rn-k>.cut{position:absolute;inset:6% 0;margin:auto;height:88%;width:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 30%;box-shadow:0 0 0 3px #fff}.wz-ti .wz-th.rn-k .cut img{height:auto;aspect-ratio:auto;border-radius:0;object-fit:fill;box-shadow:none}.rn-l+.kw{margin-top:18px;scroll-margin:12px}.kw+.dw-f{margin-bottom:22px}
