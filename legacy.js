@@ -1328,7 +1328,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }
   }, speechBusy2 = function() {
     try {
-      return CPEND > 0 || !!(CAUD && !CAUD.paused && !CAUD.ended) || window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
+      return !!(window.SNDS && SNDS.busy()) || CPEND > 0 || !!(CAUD && !CAUD.paused && !CAUD.ended) || window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
     } catch (e) {
       return false;
     }
@@ -1430,7 +1430,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       };
       document.addEventListener("click", off);
     }, 0);
-  }, say2 = function(t, force, raw) {
+  }, itemSnd2 = function(t) {
+    const g = S.g;
+    if (!window.SNDS || !g || g.sound === false || A11Y.sounds === false) return "";
+    for (const i of g.items || []) {
+      const q = i.opts && i.opts.length;
+      for (const x of q ? i.opts : [i, i.b]) if (x && sndTxt(x.text) === t) {
+        const n = SNDS.of(x.img) || (q ? "" : SNDS.of(i.img));
+        if (n) return n;
+      }
+    }
+    return "";
+  }, say2 = function(t, force, raw, how) {
     t = String(t || "").replace(/_{2,}/g, " ... ").replace(NOSAY, " ").replace(/([?!])\s*\.(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim();
     if (!t || !/[0-9A-Za-z\u00c0-\u06ff]/.test(t)) return;
     if (MUTE) {
@@ -1443,7 +1454,22 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       captionShow3(t);
     } catch (e) {
     }
-    if (A11Y.voice === false && !ASKED) return;
+    const may = A11Y.voice !== false || ASKED, sn = raw || how === "word" ? "" : itemSnd2(t);
+    if (sn) {
+      hush2();
+      try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+      }
+      const g = S.g, word = () => {
+        if (may && S.g === g) sayOn2(t, raw);
+      };
+      SNDS.play(AC, sn, how === "only" ? null : word, word);
+      return;
+    }
+    if (window.SNDS) SNDS.stop();
+    if (may) sayOn2(t, raw);
+  }, sayOn2 = function(t, raw) {
     if (CLOUD) return cloudSay(t, raw);
     if (!raw && nowLang() !== "he") {
       const sequence = ++CSEQ, language = nowLang();
@@ -1488,6 +1514,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     web(n + rest);
   }, hush2 = function() {
     CSEQ++;
+    if (window.SNDS) SNDS.stop();
     try {
       CAUD && CAUD.pause();
     } catch (e) {
@@ -5755,6 +5782,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (KITSRC) kit.textContent = KITSRC;
     else kit.src = new URL("a11y.js", location.href).href;
     doc.getElementById("app").before(kit);
+    if (g.type === "touch" && isJoy(g.act)) {
+      const j = doc.createElement("script");
+      j.textContent = "window.JOY_AT=" + JSON.stringify(JOY_AT) + ";" + (g._joy || "");
+      delete g._joy;
+      doc.getElementById("app").before(j);
+    }
     {
       const own = doc.createElement("script");
       if (OWNSRC) own.textContent = OWNSRC;
@@ -14177,7 +14210,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const o = g.rate;
       if (slow) g.rate = (+o || 1) * 0.74;
       try {
-        say2(r.text, true);
+        say2(r.text, true, false, "only");
       } finally {
         g.rate = o;
       }
@@ -14248,7 +14281,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const kb = document.activeElement === b;
       if (!S.team) setTimeout(() => {
         if (ok_() && s.busy === "done" && cur.includes(c)) {
-          say2(c.it.text, true);
+          say2(c.it.text, true, false, "word");
           live();
         }
       }, 320);
@@ -18053,6 +18086,60 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const r = pl.getBoundingClientRect();
       fire((e.clientX - r.left) * W / r.width, Math.min(H2 * 0.74, (e.clientY - r.top) * H2 / r.height));
     }, any: () => fire(W * (0.16 + Math.random() * 0.68), H2 * (0.2 + Math.random() * 0.27)), count: () => parts.length };
+  }, tcJoy2 = function(g, st, live) {
+    const pl = $("#play");
+    st.innerHTML = '<div class="tc-bg tc-joy"></div><div class="tc tc-jt"><button class="tc-all" aria-label="\u05DC\u05D2\u05E2\u05EA \u05D1\u05DE\u05E1\u05DA"></button></div>';
+    const box = st.querySelector(".tc-joy"), b = st.querySelector(".tc-all"), mute = () => QUIET() || g.sound === false;
+    let api = null, want = 0;
+    const ctx = () => {
+      if (mute()) return null;
+      try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        if (AC.state === "suspended") AC.resume();
+        return AC;
+      } catch (e) {
+        return null;
+      }
+    };
+    const top = () => {
+      const h = pl.querySelector(".ph");
+      if (!h || !h.offsetHeight) return 0;
+      const a = h.getBoundingClientRect(), p = box.getBoundingClientRect();
+      return Math.max(0, (a.bottom - p.top) * (box.offsetHeight / (p.height || 1)));
+    };
+    b.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      ctx();
+      try {
+        b.setPointerCapture(e.pointerId);
+      } catch (er) {
+      }
+      if (api) api.down(e);
+    });
+    b.addEventListener("pointermove", (e) => {
+      if (api) (e.getCoalescedEvents && e.pointerType !== "mouse" && e.getCoalescedEvents().length ? e.getCoalescedEvents().slice(-4) : [e]).forEach((q) => api.move({ pointerId: e.pointerId, clientX: q.clientX, clientY: q.clientY }));
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => b.addEventListener(t, (e) => api && api.up(e)));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    b.addEventListener("click", (e) => {
+      if (e.detail === 0) {
+        ctx();
+        if (api) api.auto();
+        else want = 1;
+      }
+    });
+    joyLoad().then(() => {
+      if (!live()) return;
+      if (!JOY.has(g.act)) {
+        g.act = "fire";
+        return ENG.touch(g, st);
+      }
+      api = JOY.run(g.act, box, { live, ctx, top, rm: RM(), soft: g.theme === "calm" });
+      pl.classList.toggle("tc-day", api.bright());
+      if (want) api.auto();
+    }).catch(() => {
+      if (live()) st.innerHTML = '<div class="tc-no"><p>\u05D4\u05DE\u05E9\u05D7\u05E7 \u05D4\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05DF. \u05D1\u05D5\u05D3\u05E7\u05D9\u05DD \u05E9\u05D9\u05E9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8, \u05D5\u05DE\u05E0\u05E1\u05D9\u05DD \u05E9\u05D5\u05D1.</p><button class="btn g">\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1</button></div>', st.querySelector(".btn").onclick = () => tcJoy2(g, st, live);
+    });
   }, n4Mini2 = function(g) {
     if (g.type === "touch") return `<div class="n4-mini">${touchArt(g.act)}</div>`;
     if (g.type === "shop") return `<div class="n4-mini" style="background:#dff3ff">${shopArt(g.place)}</div>`;
@@ -18487,7 +18574,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, syncRead = syncRead2, syncWrite = syncWrite2, syncStart = syncStart2, syncDraw = syncDraw2, nameSweep = nameSweep2, personalOpen = personalOpen2, leaving = leaving2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, admKeep = admKeep2, admRecall = admRecall2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, memberAgain = memberAgain2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, okTone = okTone2, quietBtn = quietBtn2, quietMedia = quietMedia2, setQuiet = setQuiet2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heNum = heNum2, heFix = heFix2, voiceParts = voiceParts2, setSlang = setSlang2, langMenu = langMenu2, say = say2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, morph = morph2, settingsPaint = settingsPaint2, settingsFill = settingsFill2, settingsInner = settingsInner2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, symGrid = symGrid2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, noBreak = noBreak2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfScene = tfScene2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, linkWin = linkWin2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, syncRead = syncRead2, syncWrite = syncWrite2, syncStart = syncStart2, syncDraw = syncDraw2, nameSweep = nameSweep2, personalOpen = personalOpen2, leaving = leaving2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, admKeep = admKeep2, admRecall = admRecall2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, memberAgain = memberAgain2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, okTone = okTone2, quietBtn = quietBtn2, quietMedia = quietMedia2, setQuiet = setQuiet2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heNum = heNum2, heFix = heFix2, voiceParts = voiceParts2, setSlang = setSlang2, langMenu = langMenu2, itemSnd = itemSnd2, say = say2, sayOn = sayOn2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, morph = morph2, settingsPaint = settingsPaint2, settingsFill = settingsFill2, settingsInner = settingsInner2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, symGrid = symGrid2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, noBreak = noBreak2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfScene = tfScene2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, tcJoy = tcJoy2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, linkWin = linkWin2, pvMsg = pvMsg2, startAccount = startAccount2;
   let _f;
   const FONTCSS = () => {
     var _a;
@@ -18509,7 +18596,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return a;
   };
   const P = ["#1cb0f6", "#ff9600", "#58cc02", "#ff4b4b", "#ce82ff", "#ffc800", "#ff86d0", "#2bb3a3", "#4b4b4b"];
-  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+  const SCENE_HOME = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/, "") + "m/p/" : "https://gsharim.github.io/staging/m/p/", sceneOwn = (s) => typeof s === "string" && /(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school|mind|sense|home|trip|net|sci)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
   const safeSrc = (s) => {
     s = OWN.key(s);
     const own = sceneOwn(s);
@@ -18836,7 +18923,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   if (window.WSETS) WSETS.forEach((w) => NEWT.push(...w.G));
   BUILT.push(...NEWT.map((t) => __spreadProps(__spreadValues({}, norm2(__spreadValues(__spreadValues({}, TLOOK[t.id] ? { bgArt: TLOOK[t.id][0], theme: TLOOK[t.id][1] } : {}), t))), { kind: "template", builtin: true })));
   const TOPICS = [
-    { id: "sense", n: "\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD \u05D5\u05E8\u05D5\u05D0\u05D9\u05DD", e: "\u{1F446}", c: "#5c4bd6", rec: ["touch", "draw", "balloon"], t: ["b-touch-fire", "b-touch-balloon", "b-touch-tower", "b-touch-fish", "b-spot-kitchen", "b-draw"] },
+    { id: "sense", n: "\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4 \u05D5\u05D7\u05D5\u05E9\u05D9\u05DD", e: "\u{1F3B5}", c: "#5c4bd6", rec: ["touch", "draw", "balloon"], t: ["b-touch-fire", "b-touch-balloon", "b-touch-tower", "b-touch-fish", "b-spot-kitchen", "b-draw"] },
     { id: "holiday", n: "\u05D7\u05D2\u05D9\u05DD", e: "\u{1F54E}", c: "#a560e8", rec: ["memory", "find", "listen", "order", "sort"], get t() {
       return holidayIds2();
     } },
@@ -18852,6 +18939,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     { id: "safety", n: "\u05D1\u05D8\u05D9\u05D7\u05D5\u05EA \u05D1\u05D1\u05D9\u05EA \u05D5\u05D1\u05D7\u05D5\u05E5", e: "\u{1F6E1}\uFE0F", c: "#f4511e", rec: ["tf", "whatif", "spot", "order", "quiz", "sort"], t: [...window.SAFE ? SAFE.G.map((x) => x.id) : [], "b-wi-safe", "b-spot-kitchen", "b-tf", "b-safe", "b-emerg", "b-trans", "b-transpz"] },
     { id: "school", n: "\u05D1\u05D9\u05EA \u05E1\u05E4\u05E8 \u05D5\u05DB\u05D9\u05EA\u05D4", e: "\u{1F3EB}", c: "#2e9e6b", rec: ["tf", "order", "whatif", "spot", "sort", "quiz"], t: ["b-wi-class", "b-spot-class", "b-spot-yard", "b-school", "b-bag"] },
     { id: "town", n: "\u05D0\u05E0\u05E9\u05D9\u05DD \u05D5\u05DE\u05E7\u05D5\u05DE\u05D5\u05EA", e: "\u{1F3E5}", c: "#00897b", rec: ["tf", "order", "whatif", "spot", "quiz", "match"], t: [] },
+    ...window.WTOP ? WTOP() : [],
     { id: "colors", n: "\u05E6\u05D1\u05E2\u05D9\u05DD \u05D5\u05E6\u05D5\u05E8\u05D5\u05EA", e: "\u{1F3A8}", c: "#ab47bc", rec: ["draw", "memory", "pattern", "find", "sort", "balloon"], t: ["b-draw", "b-drawgrid", "b-colors", "b-shapes", "b-balloon2", "b-pattern"] },
     { id: "move", n: "\u05EA\u05E0\u05D5\u05E2\u05D4 \u05D5\u05D4\u05E4\u05E1\u05E7\u05D5\u05EA", e: "\u{1F938}", c: "#ff6f3c", rec: ["wheel", "snakes"], t: ["b-draw", "b-move", "b-animoves", "b-wheel", "b-race", "b-snakes"] },
     { id: "focus", n: "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D5\u05E7\u05E9\u05D1", e: "\u{1F9E0}", c: "#546e7a", rec: ["memory", "vanish", "odd", "shadow", "pattern"], t: ["b-vanish", "b-odd2", "b-pattern2", "b-shadow2", "b-animem"] }
@@ -20221,6 +20309,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     NOSAY = new RegExp("[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u200D\\u20E3]", "gu");
   } catch (e) {
   }
+  const sndTxt = (t) => String(t || "").replace(NOSAY, " ").replace(/\s+/g, " ").trim();
   const QUOTA = 5 * 1024 * 1024 * 1024, VMAX = 100 * 1024 * 1024;
   const fmtB = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + "GB" : b >= 1048576 ? Math.round(b / 1048576) + "MB" : Math.max(0, Math.round((b || 0) / 1024)) + "KB";
   const cloudOK = () => !!(AUTH && window.FBX && window.FBX.st && navigator.onLine !== false);
@@ -23202,10 +23291,26 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       saveFile(fname(name) + ".json", data);
     });
   }
+  function joyIn(g) {
+    return __async(this, null, function* () {
+      if (g.type === "touch" && isJoy(g.act)) try {
+        const r = yield fetch(JOY_AT + "joy-play.js");
+        if (r.ok) g._joy = yield r.text();
+        const p = yield (yield fetch(joyPic(g.act))).blob();
+        g._joy += ";window.JOY_PIC=" + JSON.stringify(yield new Promise((k) => {
+          const f = new FileReader();
+          f.onload = () => k(f.result);
+          f.readAsDataURL(p);
+        }));
+      } catch (e) {
+      }
+      return g;
+    });
+  }
   function exportPlayer(g) {
     return __async(this, null, function* () {
       toast2("\u05DE\u05DB\u05D9\u05DF \u05E7\u05D5\u05D1\u05E5\u2026");
-      const gi = yield inlineImgs(g);
+      const gi = yield joyIn(yield inlineImgs(g));
       gi.lockExit = false;
       const ok = yield saveFile(fname(g.title) + ".html", playerHTML2(gi));
       if (ok) modal2(`<h3>\u05D4\u05E7\u05D5\u05D1\u05E5 \u05DE\u05D5\u05DB\u05DF</h3><p>\u05E9\u05DC\u05D7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D5\u05D1\u05E5 \u05DC\u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD \u05D0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05DD (\u05D1\u05D5\u05D5\u05D8\u05E1\u05D0\u05E4, \u05D1\u05DE\u05D9\u05D9\u05DC \u05D0\u05D5 \u05D1\u05DB\u05D5\u05E0\u05DF). \u05E4\u05D5\u05EA\u05D7\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5 \u05D1\u05DB\u05DC \u05D3\u05E4\u05D3\u05E4\u05DF, \u05D2\u05DD \u05D1\u05DC\u05D9 \u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05D1\u05DC\u05D9 \u05D7\u05E9\u05D1\u05D5\u05DF. \u05D4\u05DE\u05E9\u05D7\u05E7 \u05E0\u05E4\u05EA\u05D7 \u05D9\u05E9\u05E8 \u05D1\u05DE\u05E1\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7.</p><div class="row"><button class="btn g" data-close>\u05D4\u05D1\u05E0\u05EA\u05D9</button></div>`);
@@ -27597,6 +27702,19 @@ ${printCSS}</style>
     cart();
   };
   const TOUCH = { fire: ["\u05D6\u05D9\u05E7\u05D5\u05E7\u05D9\u05DD", "\u05DB\u05DC \u05DC\u05D7\u05D9\u05E6\u05D4 \u05DE\u05D3\u05DC\u05D9\u05E7\u05D4 \u05D6\u05D9\u05E7\u05D5\u05E7"], balloon: ["\u05D1\u05DC\u05D5\u05DF", "\u05DE\u05D7\u05D6\u05D9\u05E7\u05D9\u05DD, \u05D5\u05D4\u05D1\u05DC\u05D5\u05DF \u05D2\u05D3\u05DC"], tower: ["\u05DE\u05D2\u05D3\u05DC", "\u05DB\u05DC \u05DC\u05D7\u05D9\u05E6\u05D4 \u05DE\u05D5\u05E1\u05D9\u05E4\u05D4 \u05E7\u05D5\u05DE\u05D4"], fish: ["\u05D3\u05D2", "\u05D4\u05D3\u05D2 \u05E9\u05D5\u05D7\u05D4, \u05D5\u05E0\u05D5\u05D2\u05E2\u05D9\u05DD \u05D1\u05D5"] };
+  const isJoy = (a) => !!window.JOY_AT && /^[a-z]+$/.test(a || "") && !TOUCH[a], joyPic = (a) => window.JOY_PIC || JOY_AT + "p/joy-" + a + ".webp";
+  let joyP = null;
+  const joyLoad = () => window.JOY ? Promise.resolve() : joyP || (joyP = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = JOY_AT + "joy-play.js";
+    s.onload = ok;
+    s.onerror = () => {
+      joyP = null;
+      s.remove();
+      no();
+    };
+    document.head.append(s);
+  }));
   const TC_COL = ["#ffb74d", "#64b5f6", "#f06292", "#aed581", "#ba68c8", "#ffd54f", "#4dd0e1"];
   const tcMix = (c, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
   const tcPal = (g) => /^#[0-9a-f]{6}$/i.test(g.tcCol || "") ? [g.tcCol, tcMix(g.tcCol, "#ffffff", 0.35), tcMix(g.tcCol, "#000000", 0.16)] : TC_COL;
@@ -27630,6 +27748,7 @@ ${printCSS}</style>
  <g class="tc-sway" fill="none" stroke-linecap="round" stroke-width="15"><path d="M96 262q-34-44 0-88t-4-92" stroke="#2f9e63"/><path d="M142 266q26-40-2-80t8-70" stroke="#45b878"/><path d="M182 264q-20-30 4-56" stroke="#2f9e63"/></g><g class="tc-sway b" fill="none" stroke-linecap="round" stroke-width="15"><path d="M1450 262q-32-46 2-92t-2-88" stroke="#45b878"/><path d="M1500 266q26-36-2-74t8-66" stroke="#2f9e63"/></g>
  <g fill="#ff7f8f"><path d="M250 270q-8-60-44-78a13 13 0 0 1 14-22q20 10 30 32 0-40-14-60a13 13 0 0 1 24-12q14 24 14 62 14-22 34-28a13 13 0 0 1 8 24q-34 16-38 82Z"/></g><g fill="#ffb347"><path d="M1330 274q-4-46-34-62a12 12 0 0 1 12-20q16 8 26 26 0-34-10-52a12 12 0 0 1 22-10q12 24 10 56 12-18 28-22a12 12 0 0 1 8 22q-28 14-32 62Z"/></g><g fill="#c08be8"><circle cx="1220" cy="262" r="30"/><circle cx="1184" cy="272" r="20"/><circle cx="1256" cy="272" r="22"/></g><g fill="#fff" opacity=".35"><circle cx="1212" cy="250" r="5"/><circle cx="1230" cy="258" r="4"/><circle cx="1182" cy="266" r="4"/></g><path d="M470 286l8-15 8 15 17 2-12 12 3 17-16-8-16 8 3-17-12-12Z" fill="#ff9d5c"/><g fill="#8fa6b5"><ellipse cx="620" cy="292" rx="40" ry="17"/><ellipse cx="664" cy="298" rx="24" ry="11" fill="#a9bcc8"/></g></svg></div>` : act === "tower" ? `<div class="tc-bg tc-room ${d ? "d" : ""}"><svg class="tc-win" viewBox="0 0 220 240"><rect width="220" height="226" rx="16" fill="#fff"/><rect x="14" y="14" width="192" height="198" rx="6" fill="${d ? "#aee0ff" : "#16224c"}"/>${d ? '<circle cx="160" cy="58" r="22" fill="#ffd84d"/><path d="M14 180q50-40 100-16t92-14v62H14Z" fill="#8fd17a"/>' : '<circle cx="156" cy="62" r="24" fill="#fff0b8"/><circle cx="146" cy="56" r="21" fill="#16224c"/><g fill="#fff"><circle cx="50" cy="50" r="3"/><circle cx="84" cy="90" r="2.500"/><circle cx="44" cy="140" r="2.500"/><circle cx="170" cy="150" r="3"/><circle cx="120" cy="40" r="2"/></g>'}<path d="M106 14h8v198h-8zM14 108h192v8H14z" fill="#fff"/><path d="M-8 212h236v18H-8z" fill="#e8d3b4"/></svg><svg class="tc-shf" viewBox="0 0 260 150"><path d="M0 112h260v13H0z" fill="#c08a55"/><path d="M22 125v18M238 125v18" stroke="#a06f3e" stroke-width="9"/><rect x="18" y="42" width="24" height="70" rx="4" fill="#ff8b94"/><rect x="45" y="30" width="22" height="82" rx="4" fill="#7cc5ff"/><rect x="70" y="50" width="26" height="62" rx="4" fill="#ffd35c"/><circle cx="150" cy="84" r="28" fill="#c98d5c"/><circle cx="128" cy="60" r="11" fill="#c98d5c"/><circle cx="172" cy="60" r="11" fill="#c98d5c"/><ellipse cx="150" cy="93" rx="13" ry="10" fill="#f2d5b2"/><circle cx="140" cy="78" r="3.500" fill="#3a2a1c"/><circle cx="160" cy="78" r="3.500" fill="#3a2a1c"/><circle cx="150" cy="89" r="3.500" fill="#3a2a1c"/><path d="M206 112V78h36v34z" fill="#8bd48b"/><path d="M224 78q-22-8-18-34 18 6 18 34 0-28 18-34 4 26-18 34" fill="#3fae6a"/></svg><div class="tc-wood"></div><div class="tc-rug"></div></div>` : `<div class="tc-bg tc-out ${d ? "d" : ""}">${d ? "" : tcStars()}${d ? '<i class="tc-sun"></i>' : '<i class="tc-moon"></i>'}${act === "balloon" || d ? tcClouds : ""}${tcHills(d, act === "fire")}<div class="${act === "fire" ? "tc-lake" : "tc-grass"}">${act === "fire" ? "<canvas></canvas>" : ""}</div></div>`;
   const touchArt = (k) => {
+    if (isJoy(k)) return `<img src="${joyPic(k)}" alt="" onerror="this.remove()">`;
     const bg = (a, b) => `<rect width="160" height="104" fill="${a}"/><rect y="52" width="160" height="52" fill="${b}" opacity=".45"/>`, ring = (x, y, r, m, c, w) => Array.from({ length: m }, (_, i) => {
       const a = i * 2 * Math.PI / m, q = (t) => `${(x + Math.cos(a) * r * t).toFixed(1)} ${(y + Math.sin(a) * r * t).toFixed(1)}`;
       return `<path d="M${q(0.45)}L${q(0.92)}" stroke="${c}" stroke-width="1.100" opacity=".7"/><circle cx="${q(1).split(" ")[0]}" cy="${q(1).split(" ")[1]}" r="${w}" fill="${c}"/><circle cx="${q(1).split(" ")[0]}" cy="${q(1).split(" ")[1]}" r="${w * 0.45}" fill="#fff"/>`;
@@ -27655,6 +27774,7 @@ ${printCSS}</style>
       a.onfinish = () => done && done();
     };
     const main = (t) => `<button class="tc-main" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_HAND}"/></svg></button>`;
+    if (isJoy(g.act)) return tcJoy2(g, st, live);
     let n = 0;
     const PAL = tcPal(g), col = () => PAL[n % PAL.length], bg = tcScene(g.act, !!+g.tcDay);
     if (g.act === "balloon") {
@@ -29006,7 +29126,7 @@ ${printCSS}</style>
       },
       gameFile(g) {
         return __async(this, null, function* () {
-          const gi = yield inlineImgs(norm2(clone(g)));
+          const gi = yield joyIn(yield inlineImgs(norm2(clone(g))));
           gi.lockExit = false;
           return { name: fname(g.title) + ".html", html: playerHTML2(gi) };
         });
