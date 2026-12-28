@@ -5747,6 +5747,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (KITSRC) kit.textContent = KITSRC;
     else kit.src = new URL("a11y.js", location.href).href;
     doc.getElementById("app").before(kit);
+    {
+      const own = doc.createElement("script");
+      if (OWNSRC) own.textContent = OWNSRC;
+      else if (OWNAT) own.src = OWNAT;
+      doc.getElementById("app").before(own);
+    }
     ["worlds", "polish", "play-screens", "book"].forEach((id) => {
       const ws = document.getElementById(id);
       if (ws) doc.getElementById("app").before(doc.importNode(ws, true));
@@ -23220,6 +23226,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   let KITSRC = "";
   if (window.A11yKit && /^http/.test(location.protocol)) setTimeout(() => fetch("a11y.js").then((r) => r.ok ? r.text() : "").then((t) => {
     if (!/<\/script/i.test(t)) KITSRC = t;
+  }).catch(() => {
+  }), 1500);
+  let OWNSRC = "";
+  const OWNAT = /^http/.test(location.protocol) ? new URL("m/own.js", location.href).href : "";
+  if (OWNAT) setTimeout(() => fetch(OWNAT).then((r) => r.ok ? r.text() : "").then((t) => {
+    if (t.includes("w.OWN") && !/<\/script/i.test(t)) OWNSRC = t.replace("location.href", () => JSON.stringify(OWNAT));
   }).catch(() => {
   }), 1500);
   const DEV = { desk: [1280, 800], tab: [1180, 820], phone: [390, 844] };
