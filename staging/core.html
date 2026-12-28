@@ -2904,7 +2904,7 @@ const ART={
 };
 
 /* ---------- data ---------- */
-const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',design:'',pick:0,stages:1,pzPeek:0,pzSide:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
+const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',design:'',pick:0,stages:1,pzPeek:0,pzSide:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,okSnd:false,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
 /* a photo in a puzzle is cut, never squashed. The photo itself is not touched: the item only remembers the middle of the part we see (cx, cy, 0 to 1), how close it is (cz) and the photo's own ratio (ca) */
 const pzGrid=g=>{const n=Math.max(2,Math.min(48,+g.pieces||4)),rows=Math.max(1,Math.round(Math.sqrt(n*3/4)));return {rows,cols:Math.ceil(n/rows)}};
 const isPhoto=o=>{const s=safeSrc(o&&o.img);return !!s&&!isSym(s)&&!videoOf(s)};
@@ -3730,7 +3730,13 @@ function ask(text,ok,fn,danger,back=null){modal(`<h3>${esc(text)}</h3><div class
 /* ---------- sound & voice ---------- */
 let AC,MUTE=false;
 /* the accessibility window can silence every game at once: QUIET = sounds and music. Reading is checked in say(): with the voice off nothing is read by itself, only a press on a speaker (ASKED) is */
-const QUIET=()=>MUTE||A11Y.sounds===false;
+/* "only when right": a game that has right answers keeps quiet on presses, drags, mistakes and between questions, and no music. QUIET holds every sound of every world, and okTone() alone passes it. Reading aloud is not touched */
+let OKNOW=false;
+const okOnly=g=>!!g&&(g.okSnd===true||A11Y.okSnd===true)&&SCORED(g.type)&&!(g.type==='spot'&&g.spotMode==='free')&&!(g.type==='snakes'&&!(g.items||[]).length);
+const QUIET=()=>MUTE||A11Y.sounds===false||!OKNOW&&okOnly(S.g);
+const okPlay=k=>{OKNOW=true;try{sfx(k)}finally{OKNOW=false}};
+/* one right answer, one sound. An answer that the game showed by itself (S.shown) has none */
+function okTone(item){if(!okOnly(S.g))return;S.aided=!!S.shown;S.shown=false;const n=Date.now(),said=!item&&n-(S.okd||0)<900;S.okd=item?n:0;/* the last thing on a plate was already heard when it landed */if(!S.aided&&!said)okPlay('ok')}
 /* the speaker in the bar of a game: silences this game only (effects, music, reading, videos), or brings it back. The words board keeps talking, it is the pupil's voice */
 let MBASE=null;const allQuiet=()=>MUTE||A11Y.sounds===false&&A11Y.voice===false;
 function quietBtn(){const b=document.getElementById('p-m');if(!b)return;const q=allQuiet(),l=q?'להפעיל את הקול':'להשתיק';b.innerHTML=ic(q?'mute':'snd');b.title=l;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',q)}
@@ -7703,7 +7709,7 @@ function prog(){const i=$('#pbar'),n=S.all||S.total;i&&(i.style.width=(n?Math.mi
 function burst(el,n,cols,glyph){try{if(!el||RM())return;const g=S.g;if(g&&(g.theme==='calm'||g.confetti===false))return;const host=$('#play');if(!host||host.hidden)return;const r0=el.getBoundingClientRect();if(!r0.width)return;const bz=host.offsetWidth&&host.getBoundingClientRect().width/host.offsetWidth||1,r={left:r0.left/bz,top:r0.top/bz,width:r0.width/bz,height:r0.height/bz},cx=r.left+r.width/2,cy=r.top+r.height/2,C=cols||P;
  for(let i=0;i<(n||10);i++){const d=document.createElement('i');d.className='fxp'+(glyph&&i%4===0?' fxg':'');const a=Math.PI*2*i/(n||10)+Math.random()*.6,dist=(r.width*.55+30)+Math.random()*(r.width*.5+30);
   d.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist-20}px;--c:${C[i%C.length]};--s:${6+Math.random()*8}px;--rt:${Math.random()*360}deg`;if(glyph&&i%4===0)d.textContent=glyph;host.append(d);setTimeout(()=>d.remove(),900)}}catch(e){}}
-function good(el,quiet){if(!S.world){sfx('ok');burst(el||S.lastEl,9,null,'✦')}if(S.team){const c=S.team[S.turn];if(!quiet)S.pts[c]=(S.pts[c]||0)+1;if(S.g&&S.g.type!=='memory')nextTurn();else teamBar()}if(el){el.classList.remove('popin');void el.offsetWidth;el.classList.add('popin')}if(!quiet&&Math.random()<.55)bubble(praise(),true)}
+function good(el,quiet){okTone();if(!S.world){sfx('ok');burst(el||S.lastEl,9,null,'✦')}if(S.team){const c=S.team[S.turn];if(!quiet)S.pts[c]=(S.pts[c]||0)+1;if(S.g&&S.g.type!=='memory')nextTurn();else teamBar()}if(el){el.classList.remove('popin');void el.offsetWidth;el.classList.add('popin')}if(!quiet&&Math.random()<.55)bubble(praise(),true)}
 function miss(el,hintEl){
  S.mist++;if(!S.world)sfx('no');if(S.team)setTimeout(nextTurn,600);
  if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.dataset.m=(+el.dataset.m||0)+1}
@@ -7820,7 +7826,7 @@ function goalPin(g){
 function begin(lv,who,team){
  clearInterval(S.timer);S.team=team&&team.length>1?team:null;S.pts={};S.turn=0;
  const g=pickPool(applyLevel(norm(clone(S.base)),lv));
- Object.assign(S,{g,level:lv,student:who||'',pos:[],mist:0,done:0,total:0,drop:null,sel:null,won:false,t0:Date.now()});
+ Object.assign(S,{g,level:lv,student:who||'',pos:[],shown:false,aided:false,okd:0,mist:0,done:0,total:0,drop:null,sel:null,won:false,t0:Date.now()});
  $('.win')&&$('.win').remove();
  $('#play').classList.remove('pre');$('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;goalPin(g);
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
@@ -7921,7 +7927,7 @@ function win(extra=''){
  if(S.next){const go=S.next;S.next=null;S.done=S.total;prog();return go()}
  musicResume=false;stopMusic();
  if(S.won)return;S.won=true;S.done=S.total;prog();
- const g=S.g;sfx('win');
+ const g=S.g;if(!okOnly(g))sfx('win');else if(!S.aided&&g.type!=='snakes'&&!(S.mist&&g.feedback==='check'&&['quiz','tf'].includes(g.type)))okPlay('win');
  if(A11Y.endRead&&g.type==='order'&&g.items.length>=3){const tx=g.items.filter(i=>i.text&&!i.img&&!i.emoji&&!i.e).map(i=>i.text).join(' ');if(tx&&g.items.every(i=>i.text))setTimeout(()=>say(tx,true),500)}
  const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3;
  const secs=Math.round((Date.now()-S.t0)/1000);
@@ -8042,14 +8048,14 @@ function board(st,cfg){
   if(occ&&occ!==el){miss(el);bubble('המקום הזה כבר תפוס. נסו מקום אחר');return}
   if(cfg.ok(el,t))return place(el,t);
   const h=cfg.hint(el);miss(el,h);if(cfg.missed)cfg.missed(el,t,rect(el));if(cfg.why&&+el.dataset.m>=2){const w=cfg.why(el);if(w){bubble(w);say(w)}}
-  if(g.autoSolve&&+el.dataset.m>=g.autoSolve&&h&&!(cfg.one&&cfg.body(h).querySelector('.dr')))setTimeout(()=>{if(!el.isConnected||el.classList.contains('done')||!S.g)return;bubble('ככה זה נכון',true);place(el,h,true)},750);
+  if(g.autoSolve&&+el.dataset.m>=g.autoSolve&&h&&!(cfg.one&&cfg.body(h).querySelector('.dr')))setTimeout(()=>{if(!el.isConnected||el.classList.contains('done')||!S.g)return;bubble('ככה זה נכון',true);S.shown=true;place(el,h,true)},750);
  };
  if(chk)chk.onclick=()=>{
   unsel();
   let all=true;
   st.querySelectorAll('.dt:not([data-tray]) .dr:not(.done)').forEach(el=>{const t=el.closest('.dt');if(cfg.ok(el,t)){el.classList.add('good','done');el.removeAttribute('tabindex')}else{all=false;S.mist++;el.classList.add('bad');setTimeout(()=>{if(!el.isConnected||el.classList.contains('done')||!el.classList.contains('bad'))return;const r0=cfg.back&&el.getBoundingClientRect();el.classList.remove('bad');home(el);upd();if(cfg.back)cfg.back(el,r0)},1200)}});
   S.done=st.querySelectorAll('.dt:not([data-tray]) .dr.done').length;prog();
-  if(all&&S.done>=S.total){if(cfg.outro)setTimeout(()=>{if(S.g===g)win()},cfg.outro());else{sfx('ok');win()}}else{sfx('no');bubble('חלק חוזרים למטה. נסו שוב')}
+  if(all&&S.done>=S.total){okTone();if(cfg.outro)setTimeout(()=>{if(S.g===g)win()},cfg.outro());else{sfx('ok');win()}}else{sfx('no');bubble('חלק חוזרים למטה. נסו שוב')}
   chk.hidden=true;
  };
  upd();
@@ -8067,7 +8073,7 @@ function wrongPick(b,corr,s,right,off){
  s.m++;miss(b,null);
  if(off&&S.g.hints)b.classList.add('off');
  if(S.g.hints&&s.m>=2)flashHint(corr);
- if(S.g.autoSolve&&s.m>=S.g.autoSolve&&corr){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g){corr.classList.remove('off');bubble('זאת התשובה הנכונה',true);right(corr,true)}},850)}
+ if(S.g.autoSolve&&s.m>=S.g.autoSolve&&corr){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g){corr.classList.remove('off');bubble('זאת התשובה הנכונה',true);S.shown=true;right(corr,true)}},850)}
 }
 const nextQ=(ok,go)=>{const g0=S.g;setTimeout(()=>{let n=0;const w=()=>{if(!S.g||S.g!==g0||$('#play').hidden)return;if(ok&&speechBusy()&&n++<70)return setTimeout(w,150);go()};w()},ok?1100:700)};
 /* ---------- game worlds: every game type gets its own scene, motion and sound (no teacher settings) ---------- */
@@ -8484,7 +8490,7 @@ function countWorld(g,st){
   later(()=>nextQ(true,()=>{if(!root.isConnected)return;ri+1>=rs.length?finish():leave()}),t+(still()?300:700))};
  const wrong=(b)=>{s.m++;s.busy=true;miss(b,null);wfx('boing');const corr=ans.querySelector(`[data-v="${n}"]`),solve=S.g.autoSolve&&s.m>=S.g.autoSolve;
   if(S.g.hints)b.classList.add('off');
-  back(()=>{if(solve)return S.g.hints?together(()=>{bubble('זאת התשובה הנכונה',true);ok(corr,true)}):later(()=>{bubble('זאת התשובה הנכונה',true);ok(corr,true)},500);
+  back(()=>{if(solve)return S.g.hints?together(()=>{bubble('זאת התשובה הנכונה',true);S.shown=true;ok(corr,true)}):later(()=>{bubble('זאת התשובה הנכונה',true);S.shown=true;ok(corr,true)},500);
    if(S.g.hints&&s.m>=2)return together(()=>{flashHint(corr);s.busy=false});s.busy=false})};
  const answer=(b)=>{if(!b||s.busy||b.classList.contains('off'))return;stopHand();+b.dataset.v===n?ok(b):wrong(b)};
  /* the full basket is carried off, and the next bed grows */
@@ -8595,7 +8601,7 @@ function mathWorld(g,st){
    later(()=>{const light=n<ans;s.m++;w.classList.add('nope');miss(w,null);w.classList.remove('nope');say2(light?'קל מדי':'כבד מדי');wfx('boing');say(light?'קל מדי':'כבד מדי')},still()?60:420);
    later(()=>{const f=on.getBoundingClientRect();on.remove();put.innerHTML='<span class="blzghost">?</span>';tilt(ans);say2('=');const back=()=>{if(mine!==round)return;w.classList.remove('out');if(S.g.hints)w.classList.add('off');
      const corr=bench.querySelector(`[data-v="${ans}"]`),solve=S.g.autoSolve&&s.m>=S.g.autoSolve,free=()=>{s.busy=false};
-     const end=()=>{if(solve){bubble('זאת התשובה הנכונה',true);later(()=>{free();choose(corr,null,true)},700)}else{if(S.g.hints&&s.m>=2)flashHint(corr);free()}};
+     const end=()=>{if(solve){bubble('זאת התשובה הנכונה',true);later(()=>{free();S.shown=true;choose(corr,null,true)},700)}else{if(S.g.hints&&s.m>=2)flashHint(corr);free()}};
      S.g.hints&&s.m>=2?together(end):end()};
     if(still())back();else warc(on,f,src.getBoundingClientRect(),{up:50,ms:420},back)},still()?1300:1750)};
   if(still())return landed();on.style.visibility='hidden';warc(src,r,to,{up:from?20:Math.min(120,st.clientHeight*.16),ms:from?200:460},landed)};
@@ -9939,7 +9945,7 @@ function plateWorld(g,st){
  const throwOut=(el,quiet)=>{const a=el.getBoundingClientRect(),f=item(el);el.classList.add('gone');el.classList.remove('hinted');el.disabled=true;left--;tell();bin.classList.add('open');if(!quiet){wfx('pick');say(f.text)}
   if(left<=0)busy=true;
   warc(el,a,mouth(),{up:Math.max(40,Math.min(130,a.top-st.getBoundingClientRect().top)),ms:calm?380:560,spin:calm?0:(a.left>mouth().left?-220:220)},()=>{if(!root.isConnected||S.g!==g)return;el.remove();bin.classList.remove('open');react(bin,'gulp',520);wfx('bin');const d=pip.querySelector('i:not(.on)');d&&d.classList.add('on');
-   if(!quiet){wfx('note',streak++);burst(bin,9,['#56bd94','#fff3c4','#ffd23f'],'★');if(S.team){good(null);}}
+   if(!quiet){okTone(1);wfx('note',streak++);burst(bin,9,['#56bd94','#fff3c4','#ffd23f'],'★');if(S.team){good(null);}}
    if(left<=0)later(clear,still()?200:420)})};
  /* the plate is right: it shines, and the food that stays is happy */
  const clear=()=>{busy=true;pl.classList.add('clean');wfx('full');const els=[...pl.querySelectorAll('.pcf:not(.gone)')];
@@ -9955,7 +9961,7 @@ function plateWorld(g,st){
   const own=ownTry(S.g);bubble(own||'המאכל הזה נשאר בצלחת');if(f.text)say(own||f.text+'. זה מאכל בריא, הוא נשאר בצלחת');
   if(!home&&!still()){const a=el.getBoundingClientRect(),b=mouth(),z=pmZoom(),dx=(b.left-a.left)*.3/z,dy=(b.top-a.top)*.3/z-24;el.style.zIndex=8;el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) rotate(10deg)`,offset:.4,easing:'ease-in'},{transform:'translate(0,4%) scale(1.1,.9)',offset:.8},{transform:'translate(0,0)'}],{duration:560,easing:'ease-out'}).onfinish=()=>{el.style.zIndex=''}}
   const goal=pl.querySelector('.pcf[data-ok="0"]:not(.gone)');if(!goal)return;
-  if(+S.g.autoSolve&&misses>=+S.g.autoSolve){misses=0;busy=true;return later(()=>{busy=false;bubble('ככה זה נכון',true);throwOut(goal,true)},900)}
+  if(+S.g.autoSolve&&misses>=+S.g.autoSolve){misses=0;busy=true;return later(()=>{busy=false;bubble('ככה זה נכון',true);S.shown=left<=1;throwOut(goal,true)},900)}
   if(S.g.hints&&misses>=2)later(()=>{if(!goal.isConnected||goal.classList.contains('gone'))return;goal.classList.remove('hinted');void goal.offsetWidth;goal.classList.add('hinted');react(bin,'flap',900)},700)};
  const act=(el,home)=>{if(busy||!el.isConnected||el.classList.contains('gone')||S.won)return;el.dataset.ok==='1'?stays(el,home):throwOut(el)};
  /* a tap is enough; food can also be dragged off the plate */
@@ -10803,7 +10809,7 @@ const ENG={
    /* a press takes the food out, and so does dragging it off the plate */
    const out=b=>{if(!b||b.classList.contains('out')||s.busy)return;
     if(b.dataset.ok==='1'){S.mist++;sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');{const f=its.find(x=>x.id===b.dataset.k);bubble('זה מאכל בריא, הוא נשאר בצלחת');if(f&&f.text)say(f.text+'. זה מאכל בריא, הוא נשאר בצלחת')}return}
-    sfx('flip');b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');const h=bin.querySelector('i:not(.on)');if(h){h.className='on';h.innerHTML=face(its.find(x=>x.id===b.dataset.k),false)}}
+    sfx('flip');okTone(1);b.classList.add('out');const bin=$('#plbin');if(bin){bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');const h=bin.querySelector('i:not(.on)');if(h){h.className='on';h.innerHTML=face(its.find(x=>x.id===b.dataset.k),false)}}
     const f=its.find(x=>x.id===b.dataset.k);if(f&&f.text)say(f.text);setTimeout(()=>b.remove(),700);left--;upd();
     if(left<=0){s.busy=true;setTimeout(()=>{const w=$('#plw');w&&w.classList.add('done');good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},450)}};
    $('#plw').onclick=e=>out(e.target.closest('.pf'));
@@ -10826,7 +10832,7 @@ const ENG={
     if(sel.dataset.c!==w.dataset.c){S.mist++;sfx('no');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');{const f=g.items.find(x=>x.id===sel.dataset.k),c=use.find(x=>x.id===f.col);bubble('לא כאן. נסו חלק אחר בצלחת');if(f&&f.text&&c&&c.title)say(f.text+' שייך ל'+c.title)}return}
     const d=w.querySelector('.mld'),el=document.createElement('span');el.className='mli';w.classList.add('has');
     el.style.cssText=`--r:${Math.round(Math.random()*24-12)}deg`;el.innerHTML=sel.innerHTML;d.append(el);
-    sel.classList.remove('sel');sel.classList.add('gone');sel.disabled=true;left--;sfx('ok');
+    sel.classList.remove('sel');sel.classList.add('gone');sel.disabled=true;left--;sfx('ok');okTone(1);
     if(left<=0){setTimeout(()=>{good(null);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=R)win();else show()})},350)}};
    const q=st.querySelector('.mlq'),pick=b=>{st.querySelectorAll('.mlf.sel').forEach(x=>x.classList.remove('sel'));sel=b;if(b){b.classList.add('sel');sfx('tap');sayFood(b)}};
    q.onclick=e=>{const fb=e.target.closest('.mlf');if(fb)return pick(fb===sel?null:fb);const w=e.target.closest('.mlw');if(!w||!sel)return;const b=sel;put(b,w);if(b.disabled)sel=null};
@@ -10963,7 +10969,7 @@ ENG.spot=(g,st)=>{
    if(free){if(!b)return;const i=its.find(x=>x.id===b.dataset.k);w.querySelectorAll('.sp-b>b').forEach(x=>x.remove());const fresh=!b.classList.contains('open');b.classList.remove('open');tag(b,i,'open');if(fresh){sfx('ok');S.done++;prog()}say((i.b.text||'').trim()||i.text,true);if(its.every(x=>B[x.id].classList.contains('open'))&&!s.busy){s.busy=true;nextQ(true,()=>setTimeout(next,900))}return}
    if(s.busy)return;const corr=B[qs[qi].id];if(b===corr)return ok(b);
    s.m++;const t=document.createElement('i');t.className='sp-tap';t.style.left=(key&&b?b.offsetLeft+b.offsetWidth/2:e.clientX-R.left)+'px';t.style.top=(key&&b?b.offsetTop+b.offsetHeight/2:e.clientY-R.top)+'px';w.append(t);setTimeout(()=>t.remove(),700);miss(null);
-   if(g.hints&&s.m>=2)flashHint(corr);if(g.autoSolve&&s.m>=g.autoSolve){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g===g){bubble('הנה, כאן',true);ok(corr,true)}},900)}};
+   if(g.hints&&s.m>=2)flashHint(corr);if(g.autoSolve&&s.m>=g.autoSolve){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g===g){bubble('הנה, כאן',true);S.shown=true;ok(corr,true)}},900)}};
   if(free){g.instr=instr;$('#pin').textContent=instr}else ask(ri===0);
  };
  show(0);
@@ -10990,7 +10996,7 @@ ENG.whatif=(g,st)=>{
    st.scrollTop=0;if(g.speak&&(qi>0||again))say(again?'מה עוד אפשר לעשות?':q.text);
    st.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)then(ps.find(p=>p.i===+b.dataset.i))}};
   const then=p=>{
-   const yes=+p.a.ok===1;if(!seen.has(p.i)&&!yes)S.mist+=0;seen.add(p.i);sfx(yes?'ok':'flip');$('#pinw').classList.add('in-game');
+   const yes=+p.a.ok===1;if(!seen.has(p.i)&&!yes)S.mist+=0;seen.add(p.i);sfx(yes?'ok':'flip');if(yes)okTone();$('#pinw').classList.add('in-game');
    st.innerHTML=`<div class="wi"><div class="wi-then"><div class="wi-c a pc">${pic(p.a)}${p.a.text?`<span>${esc(p.a.text)}</span>`:''}</div><svg class="wi-ar n4-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_ARROW}"/></svg><div class="wi-c r ${yes?'yes':'no'} pc">${pic(p.b)}${p.b.text?`<span>${esc(p.b.text)}</span>`:''}</div></div>
    <div class="wi-go">${yes?`<button class="btn g" data-wn>${qi+1<qs.length?'לסיפור הבא':'סיימתי'}</button>${ps.some(x=>!seen.has(x.i))?'<button class="btn w wi-alt" data-wb>ומה אם עושים אחרת?</button>':''}`:'<button class="btn g" data-wb>לנסות דרך אחרת</button>'}<button class="btn w wi-snd" data-ws aria-label="לשמוע שוב" title="לשמוע שוב">${ic('snd')}</button></div></div>`;
    st.scrollTop=0;const tell=f=>say([p.a.text,p.b.text].filter(Boolean).join('. '),f);if(g.speak)tell();
