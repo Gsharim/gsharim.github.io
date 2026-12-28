@@ -11701,13 +11701,19 @@ if(SHELL){
   hasPersonal,
   /* ----- games ----- */
   games:()=>[...games.values()].map(wrapG),played,
-  saveGame(g){const c=norm(Private.out(clone(g)));delete c.shared;delete c.builtin;persist(c);return wrapG(games.get(c.id))},
+  saveGame(g){const c=norm(Private.out(clone(g)));delete c.shared;delete c.builtin;/* the pages do not carry the link: it stays as it is until openLink or closeLink */{const o=games.get(c.id);c.pub=!!o?.pub;c.pubPics=!!o?.pubPics}persist(c);return wrapG(games.get(c.id))},
   dropGame(id){const g=games.get(id);if(!g)return null;const k=wrapG(g);remove(id);return k},
   look:t=>clone(newLook(t)),problem:g=>problem(norm(clone(g))),norm:g=>norm(clone(g)),
   setPlayed:id=>markPlayed(id),log:l=>{addLog({...l,id:l.id||uid()});changed('logs')},logs:()=>[...logs.values()].map(l=>({...l})),
   dropLogs(ids){if(window.Sync)Sync.touch();const l=[];for(const id of ids){const x=logs.get(id);if(!x)continue;l.push(x);logs.delete(id);L.del('log',id)}return ()=>{for(const x of l)addLog(x)}},
   async gameFile(g){const gi=await inlineImgs(norm(clone(g)));gi.lockExit=false;return {name:fname(g.title)+'.html',html:playerHTML(gi)}},
   save:(name,data)=>saveFile(name,data),fname,
+  /* ----- a link for pupils: an open copy of the game (pubPut), without pupils' names. own = there are the teacher's own pictures in it, only = cards that are nothing but such a picture ----- */
+  link(id){const g=games.get(id);return g?{on:!!g.pub,pics:!!g.pubPics,own:!!myPics(g),only:onlyPics(g),url:new URL('./',location.href).href+'#play-'+id}:null},
+  async openLink(id,pics){const g=games.get(id);if(!g||!AUTH||!canCreate()||navigator.onLine===false)throw Error('net');const was=!!g.pub,put=(pub,p)=>persist({...games.get(id),pub,pubPics:p});put(true,!!pics);await pubQ[id];
+   /* pubPut is quiet when it fails, so the link counts only when the copy is really there */
+   if(!window.STAGING){const d=await race(window.FBX.db.doc('pub/'+id).getFresh()).catch(()=>null);if(!d||!d.exists||!!d.data().pubPics!==!!pics){put(was,!!g.pubPics);if(!was)unpublish(id);throw Error('net')}}return this.link(id)},
+  async closeLink(id){if(navigator.onLine===false)throw Error('net');await race(window.FBX.db.doc('pub/'+id).delete());Private.unshare(window.FBX,'pub:'+id).catch(()=>{});const g=games.get(id);if(g)persist({...g,pub:false,pubPics:false});return this.link(id)},
   async word(html,title){return saveFile(fname(title)+'.docx',await printWord(html))},
   async gamesFile(ids){const l=(ids?ids.map(i=>games.get(i)).filter(Boolean):[...games.values()]);return JSON.stringify({app:'mishakiya',v:2,games:await Promise.all(l.map(inlineImgs))})},
   importGames:t=>importText(t),
