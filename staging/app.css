@@ -8,6 +8,12 @@
 @font-face{font-family:'Noto Sans Hebrew';src:url(h/noto-he.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:'Varela Round';src:url(h/varela-he.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:'Secular One';src:url(h/secular-he.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Amatic SC';src:url(h/amatic-la.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Amatic SC';src:url(h/amatic-he.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Frank Ruhl Libre';src:url(h/frank-la.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Frank Ruhl Libre';src:url(h/frank-he.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Playpen Sans Hebrew';src:url(h/playpen-la.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Playpen Sans Hebrew';src:url(h/playpen-he.woff2) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 /* the player of the films (film.js). Everything above the words "home page only" also goes into app.css, for the films of the areas */
 .film{position:relative;z-index:3;aspect-ratio:16/9;border:9px solid #fff;border-radius:32px;overflow:hidden;background:#d3ecff;box-shadow:0 26px 60px #2a5a8a38;cursor:pointer;-webkit-tap-highlight-color:#0000;color:#fff;isolation:isolate}
 .film video,.f-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.film video{opacity:0;background:#d3ecff}.film.f-rdy video{opacity:1}.film.f-rdy video.f-nxv{opacity:0}
@@ -552,6 +558,24 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .mks li>[data-n]::after{content:"";position:absolute;z-index:3;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:#ffffffe6;box-shadow:0 0 0 2px #8fa6c2}#dw .mks .mk>[data-n]::after{background:var(--link) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.500 4 4 8-8.500'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 0 0 2px #fff}#dw .mks .mk>[data-n]{box-shadow:0 0 0 4px var(--link)}#dw .mks .dw-ix{display:none}.mks .de-gh{z-index:4}.mks li{cursor:pointer}
 #dw .de-cx [data-y=sdelM]{color:#c02a20}.de-cx [data-y=smkx]{background:var(--ink)!important;color:#fff}
 @media(hover:none){#dw .dw-st.mks .de-dt{display:none}}@media(max-width:640px){#dw.ed .de-cx p[role=status]{font-size:14px;white-space:nowrap}.mks li>[data-n]::after{width:22px;height:22px;top:3px;right:3px}}
+/* how the words look */
+.de-aa{font-family:Rubik,sans-serif;font-weight:800;font-size:19px;direction:ltr}
+#dem .de-th{display:block;padding:8px 6px 4px;font-size:15px}
+#dem:has(.de-tf){width:318px;max-width:calc(100vw - 20px);padding:8px}
+#dem .de-tf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#dem .de-tf button,#dem .de-ts button,#dem .de-tr{min-height:44px;margin:0;padding:2px 4px;justify-content:center;text-align:center;border-radius:12px;background:#f1f6fa;border:2px solid transparent}
+#dem .de-tf button{font-size:19px}#dem .de-tf button[data-v="f:hand"]{font-size:27px;font-weight:700}
+#dem .de-ts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#dem .de-ts button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:20px;line-height:1.2;font-family:Georgia,serif}
+#dem .de-ts small{font-family:Rubik,sans-serif;font-size:12px;margin-top:3px}
+#dem :is(.de-tf,.de-ts) button[aria-checked=true]{border-color:#1cb0f6;background:#e4f5fe}
+#dem .de-tc{display:flex;flex-wrap:wrap;gap:8px;padding:2px 6px}
+#dem .de-tc button{width:30px;height:30px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--k);box-shadow:inset 0 0 0 1px #c3d2e2}
+#dem .de-tc button.no{background:linear-gradient(135deg,#fff 44%,#e2574c 45% 55%,#fff 56%)}
+#dem .de-tc button[aria-checked=true]{box-shadow:0 0 0 2px #fff,0 0 0 4.5px #1cb0f6}
+#dem .de-tr{width:100%;margin-top:10px;font-size:15px}
+.de-tw{width:100%;justify-content:center;gap:8px}
+#dem:has(.de-tf){overflow-y:auto}
 /* the window that shows how a photo is cut (crop.js), and a small picture of the chosen part */
 #dec{width:min(720px,calc(100*var(--vw)) - 28px);padding:34px}#dec h2{font-size:34px;font-weight:800;letter-spacing:-.03em}.de-ch{margin:6px 0 0;font-size:17px;color:var(--soft)}
 #dec canvas{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100*var(--vh) - 460px);margin:16px auto 14px;border-radius:24px;touch-action:none;cursor:grab;background:#eef4fb;box-shadow:0 0 0 1px #d5e0eb}#dec canvas:active{cursor:grabbing}#dec.lk1 canvas{max-height:min(460px,calc(100*var(--vh) - 370px))}

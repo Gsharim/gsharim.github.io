@@ -686,6 +686,13 @@ button{font:inherit;color:inherit}
 .slide.dz-dots .deco{background:radial-gradient(circle,rgba(255,255,255,.55) 0 5px,transparent 6px) 0 0/46px 46px}
 .slide.ft-round{font-family:'Varela Round',Rubik,sans-serif}
 .slide.ft-hand{font-family:'Amatic SC',Rubik,sans-serif;font-weight:700}
+@font-face{font-family:'Secular One';font-weight:400;font-display:swap;src:url(../h/secular-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Secular One';font-weight:400;font-display:swap;src:url(../h/secular-he.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Frank Ruhl Libre';font-weight:400 900;font-display:swap;src:url(../h/frank-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Frank Ruhl Libre';font-weight:400 900;font-display:swap;src:url(../h/frank-he.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Playpen Sans Hebrew';font-weight:400 800;font-display:swap;src:url(../h/playpen-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Playpen Sans Hebrew';font-weight:400 800;font-display:swap;src:url(../h/playpen-he.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+.slide.ft-title{font-family:'Secular One',Rubik,sans-serif}.slide.ft-book{font-family:'Frank Ruhl Libre',serif}.slide.ft-kids{font-family:'Playpen Sans Hebrew',Rubik,sans-serif}
 .slide.ft-hand .card{font-size:1.15em}
 
 /* ---- richer slides ---- */
@@ -2425,9 +2432,11 @@ function renderEl(s, el, mode){
   d.dataset.id = el.id;
   const live = mode === 'present';
   if (el.kind === 'text') {
-    d.innerHTML = '<div style="font-size:'+el.size+'px;color:'+el.color+';font-weight:'+(el.bold?800:600)+';background:rgba(255,255,255,.9);border-radius:14px;padding:8px 16px;white-space:pre">'+esc(el.text)+'</div>';
+    d.innerHTML = '<div style="font-size:'+el.size+'px;color:'+el.color+';font-weight:'+(el.bold?800:500)+';background:rgba(255,255,255,.9);border-radius:14px;padding:8px 16px;white-space:pre">'+esc(el.text)+'</div>';
+    tsBox(d.firstElementChild, el);
   } else if (el.kind === 'button') {
     d.innerHTML = '<div style="height:'+(el.size*2.1)+'px;padding:0 '+(el.size*1.3)+'px;border-radius:18px;background:'+el.color+';color:#fff;font-size:'+el.size+'px;font-weight:800;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.22)">'+esc(el.text)+'</div>';
+    tsBox(d.firstElementChild, el);
     if (live) d.onclick = e => { e.stopPropagation(); runAction(el, d.closest('.slide')); };
   } else if (el.kind === 'video') {
     d.innerHTML = vidHTML(el);
@@ -2460,6 +2469,15 @@ function renderEl(s, el, mode){
       d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; }
   }
   return d;
+}
+
+/* the look of the words on a text or a button that was added. A text has a white box behind it unless another colour, or none, was chosen */
+function tsBox(n, el){
+  const t = el.ts; if (!t) return;
+  if (t.f && TFONT[t.f]) { n.style.fontFamily = TFONT[t.f]; if (t.f === 'hand') n.style.fontSize = Math.round(el.size * 1.25) + 'px'; }
+  if (t.i) n.style.fontStyle = 'italic';
+  if (t.u || t.s) { n.style.textDecorationLine = (t.u ? 'underline ' : '') + (t.s ? 'line-through' : ''); n.style.textDecorationThickness = '.09em'; n.style.textUnderlineOffset = '.16em'; }
+  if (el.kind === 'text' && t.h) n.style.background = t.h === 'none' ? 'transparent' : t.h;
 }
 
 /* writing straight on the slide: double click (or the pencil on the toolbar) turns the words of a text or a button into a typing place */
@@ -6216,9 +6234,9 @@ function editablePaths(s){
 }
 function wireInline(node, s){
   const { T, E } = editablePaths(s), used = new Set();
-  const leaves = [...node.querySelectorAll('div,span,b')].filter(n => !n.closest('.el') && !n.closest('.deco') && n.childElementCount === 0);
+  const leaves = [...node.querySelectorAll('div,span,b,x-t')].filter(n => !n.closest('.el') && !n.closest('.deco') && n.childElementCount === 0);
   const find = v => leaves.find(n => !used.has(n) && n.textContent.trim() === String(v).trim());
-  T.forEach(p => { const n = find(getP(s, p)); if (n) { used.add(n); n.dataset.f = p; n.classList.add('ed-t'); n.title = 'לחיצה לעריכת הכיתוב'; } });
+  textLeaves(node, s, T, used).forEach(([p, n]) => { n.dataset.f = p; n.classList.add('ed-t'); n.title = 'לחיצה לעריכת הכיתוב'; });
   E.forEach(p => { const n = find(getP(s, p)); if (n) { used.add(n); n.dataset.e = p; n.classList.add('ed-e'); n.title = 'לחיצה להחלפת התמונה'; } });
   node.addEventListener('click', e => {
     if (e.target.closest('.el')) return;
@@ -7219,6 +7237,35 @@ Object.assign(THEMES, {
 });
 Object.assign(TPLC, { garden:'#46a302', pool:'#1c89c4', music:'#7b4fd6', sport:'#e07800', art:'#e0457b', cooking:'#d9483b', riding:'#a0613a', trip:'#46a302', theatre:'#7b4fd6', yoga:'#a06bff', computer:'#1c89c4', library:'#c0392b' });
 const EMO_RE = /^[\p{Extended_Pictographic}\u200d\ufe0f\u20e3#*0-9\p{Emoji_Modifier}\s]+$/u;
+/* ---------- the look of the words: font, bold, slanted, lines, colour and a colour behind them ----------
+   { f, b, i, u, s, c, h }. On something that was added it is el.ts (bold and colour stay el.bold and el.color).
+   On the words of the slide itself it sits beside the words (items[n].ts, opts[n].ts, a.ts, b.ts), so it moves with them, and s.ts[path] for the rest */
+const TFONT = { rubik:'Rubik,system-ui,sans-serif', round:"'Varela Round',Rubik,sans-serif", hand:"'Amatic SC',Rubik,sans-serif",
+  title:"'Secular One',Rubik,sans-serif", book:"'Frank Ruhl Libre',serif", kids:"'Playpen Sans Hebrew',Rubik,sans-serif" };
+function tsOf(s, p){ const m = /^(opts|items)\.(\d+)\.t$|^([ab])\.t$/.exec(p); if (!m) return s.ts && s.ts[p]; const o = m[3] ? s[m[3]] : (s[m[1]] || [])[+m[2]]; return o && o.ts; }
+function tsCss(t){ let c = '';
+  if (t.f && TFONT[t.f]) c += 'font-family:' + TFONT[t.f] + ';' + (t.f === 'hand' ? 'font-size:1.25em;' : '');
+  if (t.b != null) c += 'font-weight:' + (t.b ? 800 : 500) + ';';
+  if (t.i) c += 'font-style:italic;';
+  if (t.u || t.s) c += 'text-decoration-line:' + (t.u ? 'underline ' : '') + (t.s ? 'line-through' : '') + ';text-decoration-thickness:.09em;text-underline-offset:.16em;';
+  if (t.c) c += 'color:' + t.c + ';';
+  if (t.h && t.h !== 'none') c += 'background:' + t.h + ';border-radius:.22em;padding:0 .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone;';
+  return c; }
+/* the elements that show the words of a slide, one for each path */
+function textLeaves(node, s, paths, used){
+  const leaves = [...node.querySelectorAll('div,span,b,x-t')].filter(n => !n.closest('.el') && !n.closest('.deco') && n.childElementCount === 0), out = [];
+  const left = [];
+  paths.forEach(p => { const v = String(getP(s, p)).trim(), n = leaves.find(n => !used.has(n) && n.textContent.trim() === v); if (n) { used.add(n); out.push([p, n]); } else left.push([p, v]); });
+  /* words that stand beside a picture inside one element get an element of their own */
+  if (left.length) { const tw = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), L = []; let n; while ((n = tw.nextNode())) if (n.parentElement && !n.parentElement.closest('.el,.deco,svg,x-t')) L.push(n);
+    left.forEach(([p, v]) => { const i = L.findIndex(n => n && n.nodeValue.trim() === v); if (i < 0) return; const k = document.createElement('x-t'); L[i].replaceWith(k); k.appendChild(L[i]); L[i] = null; used.add(k); out.push([p, k]); }); }
+  return out; }
+function tsApply(wrap, s){
+  const T = editablePaths(s).T.filter(p => tsOf(s, p)); if (!T.length) return;
+  textLeaves(wrap, s, T, new Set()).forEach(([p, n]) => { const css = tsCss(tsOf(s, p)); if (!css) return;
+    if (n.tagName === 'X-T') { n.style.cssText = css; return; }
+    const k = document.createElement('x-t'); k.style.cssText = css; k.textContent = n.textContent; n.textContent = ''; n.appendChild(k); });
+}
 const _renderSlide = renderSlide;
 renderSlide = function(s, mode, thKey, stArg){
   const wrap = _renderSlide(s, mode, thKey, stArg);
@@ -7290,6 +7337,7 @@ renderSlide = function(s, mode, thKey, stArg){
   if (s.type === 'title') wrap.classList.add('t-title');
   /* the same content in another mood: each type may offer looks (SOPTS vb) that only change how it is dressed */
   wrap.classList.add('ty-' + s.type); if (s.vb && s.vb !== 'card') wrap.classList.add('vb-' + s.vb); if (s.vb === 'giant' && String(s.title || '').length > 22) wrap.classList.add('vb-long');
+  tsApply(wrap, s);
   return wrap;
 };
 
@@ -8588,6 +8636,7 @@ svg.ck{width:62%;height:62%;display:block;margin:auto}
 .el.typing{cursor:text;z-index:30}
 .el .etyping{outline:3px dashed var(--acc,#1cb0f6);outline-offset:4px;cursor:text;user-select:text;-webkit-user-select:text;caret-color:currentColor;min-width:1ch}
 .el .btxt{white-space:pre}
+.edm .tsel:not(.editing){outline:3px dashed #1cb0f6;outline-offset:4px;border-radius:6px}
 </style>
 <style id="fitpic">
 .pic.pcut{position:relative;display:inline-block;height:1em;max-width:none;overflow:hidden;vertical-align:middle;border-radius:.1em;flex:none}
@@ -9371,9 +9420,13 @@ const act=async()=>{const my=++run,go=()=>my===run&&!mine;await wait(900);if(!go
 /* a small picture of a slide, for the row of slides and for the cards of my presentations */
 /* a picture inside the small picture has to be written in it */
 const INL=new Map,inl=n=>Promise.all([...n.querySelectorAll('img[src],.pup image[href]')].map(async im=>{const at=im.tagName=='IMG'?'src':'href',u=im.getAttribute(at);if(/^data:/.test(u))return;im.removeAttribute('onerror');if(!INL.has(u))INL.set(u,(async()=>{if(/\.svg(#|$)/.test(u))try{const g=new Image;g.src=u;await g.decode();const c=document.createElement('canvas');c.width=960;c.height=600;c.getContext('2d').drawImage(g,0,0,960,600);return c.toDataURL('image/webp',.85)}catch(e){}for(const a of u.includes('_500.png')?[u,u.replace('_500.png','_300.png')]:[u])try{const r=await fetch(a,{signal:AbortSignal.timeout?.(6000)});if(!r.ok)continue;const b=await createImageBitmap(await r.blob()).catch(()=>null);if(!b)continue;const k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.85)}catch(e){}return''})());const d=await INL.get(u);d?im.setAttribute(at,d):INL.delete(u)}));
-let cssT='';const snapOne=async(q,th,st,Z)=>{let u='';try{const n=renderSlide(q.s,'thumb',th,st);await inl(n);const x=new XMLSerializer().serializeToString(n),im=new Image;
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW*Z}" height="${SH*Z}" viewBox="0 0 ${SW} ${SH}"><foreignObject width="${SW}" height="${SH}"><html xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he"><style>${cssT} *{animation:none!important}</style><body style="margin:0;background:none">${x}</body></html></foreignObject></svg>`);
-  await im.decode();await new Promise(r=>setTimeout(r,snapQ.w?140:/hand|round/.test(st.font)?380:220));snapQ.w=1;const c=document.createElement('canvas');c.width=SW*Z;c.height=SH*Z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/webp',.82)}catch(e){}up({snap:{id:q.id,u}})};
+const FFILE={"Secular One":['secular',400],"Frank Ruhl Libre":['frank','400 900'],"Playpen Sans Hebrew":['playpen','400 800']},FFD=new Map,
+ fileFaces=async(n,st)=>{const all=n.outerHTML+' '+({title:'Secular One',book:'Frank Ruhl Libre',kids:'Playpen Sans Hebrew'}[st.font]||''),want=Object.keys(FFILE).filter(k=>all.includes(k));
+ return(await Promise.all(want.flatMap(k=>['la','he'].map(x=>{const f=FFILE[k][0]+'-'+x;if(!FFD.has(f))FFD.set(f,fetch('../h/'+f+'.woff2').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.readAsDataURL(b)})).catch(()=>{FFD.delete(f);return''}));
+ return FFD.get(f).then(u=>u?`@font-face{font-family:'${k}';font-weight:${FFILE[k][1]};src:url(${u}) format('woff2');unicode-range:${x=='he'?'U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F':'U+0000-00FF,U+2000-206F'}}`:'')})))).join('')};
+let cssT='';const snapOne=async(q,th,st,Z)=>{let u='';try{const n=renderSlide(q.s,'thumb',th,st);await inl(n);const ff=await fileFaces(n,st);const x=new XMLSerializer().serializeToString(n),im=new Image;
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW*Z}" height="${SH*Z}" viewBox="0 0 ${SW} ${SH}"><foreignObject width="${SW}" height="${SH}"><html xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he"><style>${cssT}${ff} *{animation:none!important}</style><body style="margin:0;background:none">${x}</body></html></foreignObject></svg>`);
+  await im.decode();await new Promise(r=>setTimeout(r,snapQ.w?140:ff||/hand|round/.test(st.font)?380:220));snapQ.w=1;const c=document.createElement('canvas');c.width=SW*Z;c.height=SH*Z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/webp',.82)}catch(e){}up({snap:{id:q.id,u}})};
 /* the letters inside a drawn picture load a moment after the picture itself, so every picture waits for them. A few are made side by side, in the order they were asked for */
 const snapQ=async(l,th,st,big)=>{const Z=big?1.5:.5,L=[...l];cssT||=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;');
  await Promise.all(Array.from({length:big?1:3},async()=>{while(L.length){await snapOne(L.shift(),th,st||{},Z);await new Promise(r=>setTimeout(r))}}))};
@@ -9387,7 +9440,12 @@ const eChg=t=>{if(edOp)return;const s=slide(),j=JSON.stringify(s);if(j===edWas)r
 let edDn=null,edHold='';
 /* what is edited above the slide is not seen in it meanwhile */
 const holdS=document.head.appendChild(document.createElement('style')),hold=id=>{edHold=id;holdS.textContent=id?'#canvasWrap .el[data-id="'+CSS.escape(id)+'"],.szoom .el[data-id="'+CSS.escape(id)+'"]{visibility:hidden!important}':''};
-const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&!!(s.lay||{})[l],...(edDn?{dn:1}:{})})};
+/* the words whose look can be changed now: the ones that were pressed, or all of those in the chosen part */
+let etx=null;
+const edTx=l=>{if(sel)return null;const n=[...edSt.querySelector('#canvasWrap').children].find(x=>x._s&&!x._out);if(!n)return null;const all=[...n.querySelectorAll('[data-f]')];
+ all.forEach(x=>x.classList.toggle('tsel',x.dataset.f===etx));
+ if(etx&&all.some(x=>x.dataset.f===etx))return[etx];if(l==null)return null;const b=n.querySelector(':scope>.sc').children[l],r=b?all.filter(x=>b===x||b.contains(x)).map(x=>x.dataset.f):[];return r.length?r:null};
+const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&!!(s.lay||{})[l],tx:edTx(l),...(edDn?{dn:1}:{})})};
 const over=(f,g)=>function(...a){return ed?g.apply(this,a):f.apply(this,a)};
 save=over(save,()=>eChg());draw=over(draw,()=>{if(edOp)return;stageSync(edSt);edTab();placeBar()});
 placeBar=over(placeBar,()=>{elFrame();eTell()});stripSync=over(stripSync,()=>{});drawThumbs=over(drawThumbs,()=>{});nudgeSide=over(nudgeSide,()=>{});
@@ -9398,7 +9456,7 @@ const layFrame0=layFrame;layFrame=function(...a){layFrame0(...a);if(ed){document
 const fit0=fitStage;fitStage=over(fit0,()=>{const W0=desk.clientWidth;if(!W0)return;ZOOM=Math.max(1,ZOOM);const sc=W0/SW*ZOOM,wrap=edZ.firstChild;wrap.style.width=Math.round(SW*sc)+'px';wrap.style.height=Math.round(SH*sc)+'px';edZ.classList.toggle('scr',ZOOM>1.01);[...wrap.children].forEach(n=>{if(n._s)Object.assign(n.style,{transform:'scale('+sc+')',transformOrigin:'top right',position:'absolute',top:'0',right:'0'})});const f=wrap.querySelector('.lfr,.efr');if(f)f.style.setProperty('--ik',String(Math.min(2.4,1/sc)))});
 const edTab=()=>{edSt.querySelectorAll('.lblk').forEach(n=>{n.tabIndex=0});edSt.querySelectorAll('.el').forEach(n=>{n.tabIndex=0})};
 const edZoom=(z,x,y)=>{if(edHold)z=1;ZOOM=Math.max(1,ZOOM);zoomSet(Math.max(1,z),x,y);eUp({zoom:ZOOM})};
-const edClear=()=>{if(!sel&&!lsel)return;sel=null;lsel=null;document.querySelectorAll('.lfr,.efr').forEach(n=>n.remove());edSt.querySelectorAll('.lsel,.el.sel').forEach(n=>n.classList.remove('lsel','sel'));eTell()};
+const edClear=()=>{if(etx&&!sel&&!lsel){etx=null;return eTell()}if(!sel&&!lsel)return;etx=null;sel=null;lsel=null;document.querySelectorAll('.lfr,.efr').forEach(n=>n.remove());edSt.querySelectorAll('.lsel,.el.sel').forEach(n=>n.classList.remove('lsel','sel'));eTell()};
 const WSOF=id=>D.slides[slideById(id)];
 /* what is asked for from the buttons around */
 const OPS={
@@ -9418,11 +9476,11 @@ const EOPS={norm(){dayNorm()},dmv(w,a,b){dayMove(WSOF(w),a,b)},dpos(ids,b){dayPl
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
  if(!ed){run++;hand.classList.remove('on','dn');hushSay();mine=false;stage.replaceChildren();stage._holder=null;shown=-1;stage.style.display='none'}ed=true;present=false;
  if(m.sl)D={id:'e',slides:m.sl.map(same),theme:m.th,style:m.st||{}};else{D.theme=m.th;D.style=m.st||{};const k=slideById(m.s.id);if(k>=0)D.slides[k]=same(m.s)}
- for(const k in m.view||{})DAYVIEW[k+'@e']=m.view[k];cur=Math.max(0,slideById(m.cur));if(m.op){edOp=true;try{EOPS[m.op[0]](...m.op.slice(1))}finally{edOp=false}eUp({all:{sl:D.slides,cur:slide().id}})}if(was&&was.id!==slide().id)lsel=null;const s=slide();if(m.hold!==undefined)hold(m.hold);if(m.sel!==undefined)sel=m.sel;if(sel&&!(s.els||[]).some(e=>e.id===sel))sel=null;if(m.fresh)justAdded=m.fresh;
- desk.hidden=false;const th=s.th||D.theme;if(was&&was.id===s.id&&edTh!==th&&!calmNow())bgFade(document.getElementById('canvasWrap'));edTh=th;edWas=JSON.stringify(s);const nw=!edZ.firstChild.firstChild;stageSync(edSt,nw);fitStage();edTab();placeBar();
+ for(const k in m.view||{})DAYVIEW[k+'@e']=m.view[k];cur=Math.max(0,slideById(m.cur));if(m.op){edOp=true;try{EOPS[m.op[0]](...m.op.slice(1))}finally{edOp=false}eUp({all:{sl:D.slides,cur:slide().id}})}if(was&&was.id!==slide().id){lsel=null;etx=null}const s=slide();if(m.hold!==undefined)hold(m.hold);if(m.sel!==undefined)sel=m.sel;if(sel&&!(s.els||[]).some(e=>e.id===sel))sel=null;if(m.fresh)justAdded=m.fresh;
+ desk.hidden=false;const th=s.th||D.theme;if(was&&was.id===s.id&&edTh!==th&&!calmNow())bgFade(document.getElementById('canvasWrap'));edTh=th;edWas=JSON.stringify(s);const nw=!edZ.firstChild.firstChild;stageSync(edSt,nw);fitStage();edTab();placeBar();if(etx||lsel)eTell();
  requestAnimationFrame(()=>up({on:cur}))};
 const edOff=()=>{if(!ed)return;hold('');ed=false;sel=null;lsel=null;ZOOM=1;edZ.firstChild.replaceChildren();edZ.firstChild._key='';desk.hidden=true;stage.style.display='';present=true;shown=-1};
-desk.addEventListener('pointerdown',e=>{if(!e.target.closest('.lblk,.lfr,.el,.efr'))edClear()},true);
+desk.addEventListener('pointerdown',e=>{const f=e.target.closest('[data-f]');if(f)etx=f.dataset.f;else if(!e.target.closest('.lfr,.efr')){const was=etx;etx=null;if(was&&!sel&&!lsel)setTimeout(eTell)}if(!e.target.closest('.lblk,.lfr,.el,.efr'))edClear()},true);
 /* the first press on a picture chooses it, so it can be moved. Another press opens the window of pictures */
 let edPr=false;desk.addEventListener('pointerdown',e=>{focus();const n=e.target.closest('.lblk');edPr=!!n&&lsel&&n.classList.contains('lsel')},true);desk.addEventListener('click',e=>{if(e.detail&&!edPr&&e.target.closest('.ed-e')&&e.target.closest('.lblk'))e.stopImmediatePropagation()},true);
 /* pressing on something that was added chooses it, and leaves the part that was chosen before */
