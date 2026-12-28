@@ -2559,8 +2559,10 @@ window.addEventListener('pointermove', e => {
   const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
   const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
   const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h }, dragging.node.closest('.slide'), dragging.node);
-  dragging.el.x = Math.max(0, Math.min(SW - w, Math.round(dragging.ox + dx + sn.sx)));
-  dragging.el.y = Math.max(0, Math.min(SH - h, Math.round(dragging.oy + dy + sn.sy)));
+  /* a character may stand partly outside, for example only its face, large */
+  const pu = dragging.el.kind === 'pup';
+  dragging.el.x = Math.max(pu ? 60 - w : 0, Math.min(pu ? SW - 60 : SW - w, Math.round(dragging.ox + dx + sn.sx)));
+  dragging.el.y = Math.max(pu ? 60 - h : 0, Math.min(pu ? SH - 60 : SH - h, Math.round(dragging.oy + dy + sn.sy)));
   { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h, sn.gx, sn.gy); }
   document.querySelectorAll('.efr').forEach(n => n.remove());
   dragging.moved = true;
@@ -9356,10 +9358,15 @@ const snapQ=async(l,th,st,big)=>{const Z=big?1.5:.5,L=[...l];cssT||=[...document
  await Promise.all(Array.from({length:big?1:3},async()=>{while(L.length){await snapOne(L.shift(),th,st||{},Z);await new Promise(r=>setTimeout(r))}}))};
 /* ---------- the work table: the same slide, changed by hand. What is chosen and what was changed is told to the page around it ---------- */
 let ed=false,edN=0,edWas='',edOp=false,edTh='';const edCb={},eUp=m=>up({ed:m});
+/* with a finger the thing itself moves, and not the page */
+document.head.appendChild(document.createElement('style')).textContent='.edm .el,.edm .szoom:not(.scr) .lblk,.edm .lblk.lsel{touch-action:none}';
 const desk=document.createElement('div');desk.className='main edm';desk.hidden=true;desk.innerHTML='<div class="stage"><div class="sthead"><div class="sbadge"></div></div><div class="szoom"><div id="canvasWrap"></div></div></div>';document.body.append(desk);
 const edSt=desk.firstChild,edZ=desk.querySelector('.szoom'),edAsk=(k,m,f)=>{const id=++edN;edCb[id]=f;eUp({[k]:{id,...m}})};
 const eChg=t=>{if(edOp)return;const s=slide(),j=JSON.stringify(s);if(j===edWas)return;eUp({chg:{id:s.id,a:edWas,b:j,t:t?1:0}});edWas=j};
-const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&!!(s.lay||{})[l]})};
+let edDn=null,edHold='';
+/* what is edited above the slide is not seen in it meanwhile */
+const holdS=document.head.appendChild(document.createElement('style')),hold=id=>{edHold=id;holdS.textContent=id?'#canvasWrap .el[data-id="'+CSS.escape(id)+'"],.szoom .el[data-id="'+CSS.escape(id)+'"]{visibility:hidden!important}':''};
+const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&!!(s.lay||{})[l],...(edDn?{dn:1}:{})})};
 const over=(f,g)=>function(...a){return ed?g.apply(this,a):f.apply(this,a)};
 save=over(save,()=>eChg());draw=over(draw,()=>{if(edOp)return;stageSync(edSt);edTab();placeBar()});
 placeBar=over(placeBar,()=>{elFrame();eTell()});stripSync=over(stripSync,()=>{});drawThumbs=over(drawThumbs,()=>{});nudgeSide=over(nudgeSide,()=>{});
@@ -9369,7 +9376,7 @@ openPic=over(openPic,o=>edAsk('pic',{v:o.value||''},v=>o.onPick(v)));fitPic=over
 const layFrame0=layFrame;layFrame=function(...a){layFrame0(...a);if(ed){document.querySelectorAll('.lbar').forEach(n=>n.remove());eTell()}};
 const fit0=fitStage;fitStage=over(fit0,()=>{const W0=desk.clientWidth;if(!W0)return;ZOOM=Math.max(1,ZOOM);const sc=W0/SW*ZOOM,wrap=edZ.firstChild;wrap.style.width=Math.round(SW*sc)+'px';wrap.style.height=Math.round(SH*sc)+'px';edZ.classList.toggle('scr',ZOOM>1.01);[...wrap.children].forEach(n=>{if(n._s)Object.assign(n.style,{transform:'scale('+sc+')',transformOrigin:'top right',position:'absolute',top:'0',right:'0'})});const f=wrap.querySelector('.lfr,.efr');if(f)f.style.setProperty('--ik',String(Math.min(2.4,1/sc)))});
 const edTab=()=>{edSt.querySelectorAll('.lblk').forEach(n=>{n.tabIndex=0});edSt.querySelectorAll('.el').forEach(n=>{n.tabIndex=0})};
-const edZoom=(z,x,y)=>{ZOOM=Math.max(1,ZOOM);zoomSet(Math.max(1,z),x,y);eUp({zoom:ZOOM})};
+const edZoom=(z,x,y)=>{if(edHold)z=1;ZOOM=Math.max(1,ZOOM);zoomSet(Math.max(1,z),x,y);eUp({zoom:ZOOM})};
 const edClear=()=>{if(!sel&&!lsel)return;sel=null;lsel=null;document.querySelectorAll('.lfr,.efr').forEach(n=>n.remove());edSt.querySelectorAll('.lsel,.el.sel').forEach(n=>n.classList.remove('lsel','sel'));eTell()};
 const WSOF=id=>D.slides[slideById(id)];
 /* what is asked for from the buttons around */
@@ -9390,15 +9397,18 @@ const EOPS={norm(){dayNorm()},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
  if(!ed){run++;hand.classList.remove('on','dn');hushSay();mine=false;stage.replaceChildren();stage._holder=null;shown=-1;stage.style.display='none'}ed=true;present=false;
  if(m.sl)D={id:'e',slides:m.sl.map(same),theme:m.th,style:m.st||{}};else{D.theme=m.th;D.style=m.st||{};const k=slideById(m.s.id);if(k>=0)D.slides[k]=same(m.s)}
- for(const k in m.view||{})DAYVIEW[k+'@e']=m.view[k];cur=Math.max(0,slideById(m.cur));if(m.op){edOp=true;try{EOPS[m.op[0]](...m.op.slice(1))}finally{edOp=false}eUp({all:{sl:D.slides,cur:slide().id}})}if(was&&was.id!==slide().id)lsel=null;const s=slide();if(m.sel!==undefined)sel=m.sel;if(sel&&!(s.els||[]).some(e=>e.id===sel))sel=null;if(m.fresh)justAdded=m.fresh;
+ for(const k in m.view||{})DAYVIEW[k+'@e']=m.view[k];cur=Math.max(0,slideById(m.cur));if(m.op){edOp=true;try{EOPS[m.op[0]](...m.op.slice(1))}finally{edOp=false}eUp({all:{sl:D.slides,cur:slide().id}})}if(was&&was.id!==slide().id)lsel=null;const s=slide();if(m.hold!==undefined)hold(m.hold);if(m.sel!==undefined)sel=m.sel;if(sel&&!(s.els||[]).some(e=>e.id===sel))sel=null;if(m.fresh)justAdded=m.fresh;
  desk.hidden=false;const th=s.th||D.theme;if(was&&was.id===s.id&&edTh!==th&&!calmNow())bgFade(document.getElementById('canvasWrap'));edTh=th;edWas=JSON.stringify(s);const nw=!edZ.firstChild.firstChild;stageSync(edSt,nw);fitStage();edTab();placeBar();
  requestAnimationFrame(()=>up({on:cur}))};
-const edOff=()=>{if(!ed)return;ed=false;sel=null;lsel=null;ZOOM=1;edZ.firstChild.replaceChildren();edZ.firstChild._key='';desk.hidden=true;stage.style.display='';present=true;shown=-1};
+const edOff=()=>{if(!ed)return;hold('');ed=false;sel=null;lsel=null;ZOOM=1;edZ.firstChild.replaceChildren();edZ.firstChild._key='';desk.hidden=true;stage.style.display='';present=true;shown=-1};
 desk.addEventListener('pointerdown',e=>{if(!e.target.closest('.lblk,.lfr,.el,.efr'))edClear()},true);
 /* the first press on a picture chooses it, so it can be moved. Another press opens the window of pictures */
 let edPr=false;desk.addEventListener('pointerdown',e=>{focus();const n=e.target.closest('.lblk');edPr=!!n&&lsel&&n.classList.contains('lsel')},true);desk.addEventListener('click',e=>{if(e.detail&&!edPr&&e.target.closest('.ed-e')&&e.target.closest('.lblk'))e.stopImmediatePropagation()},true);
 /* pressing on something that was added chooses it, and leaves the part that was chosen before */
 document.addEventListener('input',e=>{if(!ed||!e.target.isContentEditable)return;if(e.target.dataset.f)return eChg(1);const n=e.target.closest('.el'),el=n&&(slide().els||[]).find(x=>x.id===n.dataset.id),v=e.target.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'');if(el&&v.trim()){el.text=el.kind==='button'?v.replace(/\s*\n\s*/g,' ').trim():v;eChg(1)}});
+/* the page around hears when a press on the slide has ended, what was pressed and whether it was moved */
+addEventListener('pointerdown',e=>{if(!ed||e.button)return;const c=q=>e.target.closest&&e.target.closest(q);edDn={x:e.clientX,y:e.clientY,el:c('.el')&&c('.el').dataset.id,lay:!!c('.lblk'),no:!!c('.efr,.lfr,.lbar,.fbar,[contenteditable],input,textarea')}},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const d=edDn;if(!d)return;setTimeout(()=>{edDn=null;if(!ed||d.no)return;const r=edZ.firstChild.getBoundingClientRect(),k=r.width/SW;eUp({tap:{id:d.el&&sel===d.el?sel:null,lay:!d.el&&d.lay&&lsel?lsel.i:null,mv:n==='pointercancel'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>5,x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}})},0)},true);
 addEventListener('resize',()=>{if(ed)fitStage()});
 /* the keys of the work table are only its own: the editor of the site inside must not hear them */
 addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditable&&e.target.dataset.f){e.preventDefault();e.stopImmediatePropagation();return e.target.blur()}if(!ed||e.target.isContentEditable||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(!/^(Tab|Enter| )$/.test(e.key))e.stopImmediatePropagation();const s=slide(),k=e.key,el=sel&&(s.els||[]).find(x=>x.id===sel);
