@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/sounds.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script src="m/joy.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/own.js"></script><script src="m/again.js"></script><script src="m/again-pool.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/sounds.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script src="m/joy.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2905,7 +2905,7 @@ const ART={
 };
 
 /* ---------- data ---------- */
-const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',design:'',pick:0,stages:1,pzPeek:0,pzSide:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,okSnd:false,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
+const DEF={spotMode:'ask',spotDots:1,place:'super',listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',design:'',pick:0,stages:1,pzPeek:0,pzSide:0,type:'memory',kind:'game',title:'',folder:'',instr:'',focus:'',endMsg:'כל הכבוד!',theme:'fun',bgArt:'',colorMode:'item',color:'#1cb0f6',size:2,font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,okSnd:false,music:false,confetti:true,hints:true,autoSolve:0,levels:false,lvFix:'',bank:'',startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pub:false,cBg:'',cCard:'',cInk:'',cGood:'',pattern:'',bgImg:'',shape:'',depth:'',scale:0,imgScale:1,showTitle:true,showBar:true,coins:[1,2,5,10],showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pkinds:['AB','AAB','ABC'],pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',fav:false,wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
 /* a photo in a puzzle is cut, never squashed. The photo itself is not touched: the item only remembers the middle of the part we see (cx, cy, 0 to 1), how close it is (cz) and the photo's own ratio (ca) */
 const pzGrid=g=>{const n=Math.max(2,Math.min(48,+g.pieces||4)),rows=Math.max(1,Math.round(Math.sqrt(n*3/4)));return {rows,cols:Math.ceil(n/rows)}};
 const isPhoto=o=>{const s=safeSrc(o&&o.img);return !!s&&!isSym(s)&&!videoOf(s)};
@@ -3026,6 +3026,8 @@ const BUILT=[
  {id:'b-ncount',type:'count',title:'כמה פירות?',instr:'לחצו על כל פרי כדי לספור, ואז בחרו מספר',items:[mkI('🍎','כמה תפוחים?',{n:4}),mkI('🍌','כמה בננות?',{n:3}),mkI('🍇','כמה ענבים?',{n:6}),mkI('🍓','כמה תותים?',{n:5}),mkI('🍊','כמה תפוזים?',{n:7})]},
  {id:'b-nlisten',type:'listen',title:'מה שמעת? ירקות',items:[mkI('🥕','גזר'),mkI('🥦','ברוקולי'),mkI('🍅','עגבנייה'),mkI('🥒','מלפפון'),mkI('🌽','תירס'),mkI('🥬','חסה')]}
 ].map(g=>{const L=TLOOK[g.id];if(L){if(!g.bgArt)g.bgArt=L[0];if(!g.theme)g.theme=L[1]}(SYMTPL[g.id]||[]).forEach((id,i)=>{if(id&&g.items[i])g.items[i].img=symURL(id)});return {...norm(g),kind:'template',builtin:true}});
+/* ready games ask how hard, unless the game itself says otherwise (m/again.js) */
+const askLv=g=>{if(window.AGAIN&&g.builtin&&AGAIN.asks(g))g.levels=true;return g};
 /* holiday templates: "text=symbol=emoji", the emoji shows only if the symbol cannot load. h = the holiday, used to put the nearest one first */
 const holItems=(list,x)=>list.split('|').map(c=>{const [t,s,e]=c.split('=');return mkI(e||'',t,{img:symURL(/^\d+$/.test(s)?+s:s),...x})});
 const HOLT=[
@@ -3091,7 +3093,7 @@ const NEWT=[
  {id:'b-shop-toys',type:'shop',title:'קונים מתנה לחבר',place:'toys',listN:2,items:SHT('⚽ כדור 5|🧸 דובי 7|🚗 מכונית 6|🎈 בלון 1|🎨 צבעים 4|🎸 גיטרה 9|🚂 רכבת 8|🎲 קובייה 2')}
 ];
 if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));if(window.SAFE)NEWT.push(...SAFE.G);if(window.WSETS)WSETS.forEach(w=>NEWT.push(...w.G));
-BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
+BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));window.AGAIN&&AGAIN.init({BUILT,norm,clone,hasFace,symURL});BUILT.forEach(askLv);
 const TOPICS=[
  {id:'sense',n:'מוזיקה וחושים',e:'🎵',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
  {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
@@ -3124,8 +3126,11 @@ const L={db:null,dead:false,
  late(ms,res,v){return setTimeout(()=>{this.dead=true;this.db=null;res(v)},ms)},
  open(){return new Promise(res=>{const t=this.late(10000,res),ok=res;res=()=>{clearTimeout(t);ok()};try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{if(this.dead){r.result.close();return}this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשרים ופתחו את האתר שוב.')}catch(e){res()}})},
  all(s){return new Promise(res=>{if(!this.db)return res([]);const t=this.late(15000,res,[]),ok=res;res=v=>{clearTimeout(t);ok(v)};try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
- put(s,o){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).put(clone(o))}catch(e){}},
- del(s,id){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).delete(id)}catch(e){}}
+ put(s,o){const c=clone(o);this.go(s,q=>q.put(c))},
+ del(s,id){this.go(s,q=>q.delete(id))},
+ /* an iPhone that comes back from the background may cut the connection while the page stays open. Then a new one, once */
+ go(s,f){if(!this.db)return;const job=()=>{const t=this.db.transaction(s,'readwrite');t.onabort=()=>{if(/quota/i.test(t.error?.name||''))window.CORE?.noRoom?.()};f(t.objectStore(s))};try{job()}catch(e){this.back().then(()=>{try{this.db&&job()}catch(x){}})}},
+ back(){return this.bk=this.bk||new Promise(ok=>{const end=d=>{this.bk=null;if(d&&!this.dead){this.db=d;d.onversionchange=()=>{d.close();this.db=null}}ok()};try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onsuccess=()=>end(r.result);r.onerror=()=>end()}catch(e){end()}})}
 };
 let DB=null,ASSETS=null,TTS=null,DL=null,U=null,ME=null,PRIV=null,OWNER=false,warned=false,KIOSK=null,ACST='checking',AUTH=null,bigWarn=false;
 /* the new site (index.html) keeps this page hidden inside it and shows everything itself: see window.CORE at the end */
@@ -3220,6 +3225,7 @@ async function syncAll(db){
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){left.logs=(left.logs||0)+1;if(!logs.has(r.id)){logs.set(r.id,r);L.put('log',r)}}})}catch(e){left.failed=1}
  await moveHome(db,left);nameSweep();
  setSync(navigator.onLine===false?'off':left.failed?'err':'ok');
+ if(!left.failed)setTimeout(freeRun,5000);
  if(!left.failed)syncN=0;else if(navigator.onLine!==false)syncW=setTimeout(()=>{syncW=0;if(DB&&PRIV)syncAll(DB)},waitFor(syncN++));
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
@@ -3288,6 +3294,7 @@ function syncStart(){if(!window.Sync||!AUTH||KIOSK||EMBED||META.owner!==AUTH.uid
    for(const [id,b] of Object.entries(await transferBlobs()))await Private.arrive(id,b)},
   /* the first time that two devices meet: notes that were written on both are kept, one after the other */
   both:(d,k,a,b)=>{if(d==='m'&&k[0]==='['&&JSON.parse(k)[2]==='notes'&&a&&b&&a!==b)return b.includes(a)?b:a.includes(b)?a:b+'\n'+a;if(d==='m'&&k==='f')return [...new Set([...b,...a])];if(d==='m'&&k==='o')return [...new Set([...b,...a])]},
+  uses:()=>usedSaved()+usedOpen(),
   names:()=>{for(const [id,g] of [...games]){const x=Private.show(g);if(JSON.stringify(x)!==JSON.stringify(g)){games.set(id,x);L.put('g',x)}}},
   bytes:(n,full)=>{if(META.bytes!==n){META.bytes=n;L.put('meta',META);usageSync()}syncFull=full},
   state:()=>{const e=$('#sync-line');if(e)e.textContent=syncLine()},redraw:syncDraw}).catch(()=>{})}
@@ -3336,12 +3343,12 @@ async function moveHome(db,left){const uid0=AUTH?.uid,P=PRIV,F=window.FBX;if(!ui
  if(!need||done||left.failed||navigator.onLine===false){if(!need||done){HOLD=false;if(metaPend)metaFlush()}return}
  /* quietly: closed packets take the place of the old copy. If it does not work out, nothing is deleted and the next visit tries again */
  try{const r=await moveRun(db,uid0,P,decks,stale,old());HOLD=false;metaFlush();try{if(window.STAGING)localStorage.setItem(flag,'1')}catch(e){}if(r.bad.length)console.warn('move',r.bad);if(view==='home')renderHome()}catch(e){console.warn('move',e&&e.message)}}
-async function moveRun(db,uid0,P,decks,stale,urls){const F=window.FBX,map={},list=Object.keys(urls);let gone=0;
- const pull=async path=>{const id=Private.fromUrl(path);if(!Private.has(id)){let r=null;try{const c=await caches.open('gesher-pics');r=await c.match(urls[path])}catch(e){}if(!r||r.type==='opaque')r=await fetch(urls[path]);if(!r.ok){if(r.status===404||r.status===403&&!window.STAGING||r.status===410){gone++;return}throw Error('net')}try{await Private.put(id,await r.blob())}catch(e){throw Error(/quota/i.test(e.name+e.message)?'quota':'net')}}map[path]=id};
+async function moveRun(db,uid0,P,decks,stale,urls){const F=window.FBX,map={},list=Object.keys(urls),keep=new Set();let gone=0;
+ const pull=async path=>{const id=Private.fromUrl(path);if(!Private.has(id)){let r=null;try{const c=await caches.open('gesher-pics');r=await c.match(urls[path])}catch(e){}if(!r||r.type==='opaque')r=await fetch(urls[path]);if(!r.ok){if(r.status===404||r.status===410){gone++;return}/* not allowed now is not the same as gone: that file is not swept away below */if(r.status===403&&!window.STAGING){gone++;keep.add(path);return}throw Error('net')}try{await Private.put(id,await r.blob())}catch(e){throw Error(/quota/i.test(e.name+e.message)?'quota':'net')}}map[path]=id};
  for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(pull));
  /* what is shared stays where people already see it */
  const keepFor=(o,by)=>{for(const [path,url] of Object.entries(Private.oldUrls(o,uid0)))if(map[path])Private.shareAdopt(map[path],url,by)};
- const keep=new Set();for(const c of ((await race(db.collection('community').get())).docs||[]).map(d=>d.data()))if(c.uid===uid0){keepFor(c,'comm:'+c.id);Object.keys(Private.oldUrls(c,uid0)).forEach(x=>keep.add(x))}
+ for(const c of ((await race(db.collection('community').get())).docs||[]).map(d=>d.data()))if(c.uid===uid0){keepFor(c,'comm:'+c.id);Object.keys(Private.oldUrls(c,uid0)).forEach(x=>keep.add(x))}
  for(const g of games.values())if(g.pub){let o=g;try{const x=await race(db.doc('pub/'+g.id).get());if(x.exists)o=x.data()}catch(e){throw Error('net')}const u=Object.keys(Private.oldUrls(o,uid0));keepFor(o,'pub:'+g.id);if(u.length)g.pubPics=true;u.forEach(x=>keep.add(x))}
  const mv=o=>Private.moveUrls(o,uid0,map);
  for(const [id,g] of [...games]){const x=mv(cleanDoc(g)),named=x.type==='wheel'&&(x.items||[]).some(i=>(META.students||[]).includes(i.text));if(named||g.pubPics||JSON.stringify(x)!==JSON.stringify(cleanDoc(g)))persist(x)}
@@ -3904,7 +3911,7 @@ async function shrink(file,max,q){
 async function procImg(file,mx,onp){
  if(file&&/^video\//.test(file.type))return procVideo(file,onp);
  let compressed;try{compressed=await shrink(file,Math.max(mx||0,900),.82)}catch(e){}
- if(compressed&&window.Private)try{const u=await Private.add(compressed);onp&&onp(1);return u}catch(e){}
+ if(compressed&&window.Private)try{const u=await Private.add(compressed);onp&&onp(1);return u}catch(e){/* no room: the teacher is told (onfull), and nothing pretends to be kept */if(Private.noRoom(e))throw Error('room')}
  return procImgLocal(file,mx);
 }
 async function procVideo(file,onp){
@@ -3921,9 +3928,18 @@ async function procVideo(file,onp){
 }
 /* a file that nothing uses any more is deleted from this computer */
 async function cloudFree(src){
- if(typeof src!=='string')return;const v=videoOf(src),all=JSON.stringify([META,[...games.values()],[...MEDIA.values()],window.DECKS_ALL?.()||[]])+['gs-draft','gs-drafts','gs-ddraft','gs-ddrafts','gs-ldraft','gs-ldrafts','gs-mkdraft','gs-clip'].map(k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}).join();
- for(const id of Private.ids(src+(v&&v.vid||'')))if(!all.includes(id))await Private.del(id);
+ if(typeof src!=='string')return;const v=videoOf(src),l=Private.ids(src+(v&&v.vid||'')),k=freeKey();if(!l.length)return;
+ await(freeQ=freeQ.then(async()=>Private.kvPut(k,[...new Set([...(await Private.kv(k)||[]),...l])])).catch(()=>{}));clearTimeout(freeT);freeT=setTimeout(freeRun,1500);
 }
+/* A picture is deleted only when it is certain that nothing needs it: not on this device, not in what is open and not saved yet, and not in the account, where another device may have put it in a presentation a minute ago.
+   Without internet, or when the account does not answer, the picture waits in a list, and the next visit goes on */
+let freeT=0,freeQ=Promise.resolve();const freeKey=()=>'free:'+(AUTH?.uid||'');
+const usedSaved=()=>JSON.stringify([META,[...games.values()],[...MEDIA.values()],window.DECKS_ALL?.()||[]])+['gs-draft','gs-drafts','gs-ddraft','gs-ddrafts','gs-ldraft','gs-ldrafts','gs-mkdraft','gs-clip'].map(k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}).join(),usedOpen=()=>{try{return TOPWIN.WORKING?TOPWIN.WORKING():''}catch(e){return ''}};
+function freeRun(){return freeQ=freeQ.then(async()=>{const k=freeKey(),who=AUTH?.uid,l=await Private.kv(k)||[];if(!l.length||L.dead||HOLD)return;let there='';
+  if(who){if(!DB||!PRIV||navigator.onLine===false)return;if(window.Sync&&Sync.on())await Sync.now();
+   const P=PRIV,S=await Promise.all([P,P+'/lists/decks',P+'/lists/boardparts',P+'/lists/meta'].map(c=>race(DB.collection(c).get())));if(S.some(s=>s.metadata&&s.metadata.fromCache))return;
+   there=JSON.stringify(Private.show(S.flatMap(s=>(s.docs||[]).map(d=>{const x=clone(d.data());for(const f of ['deck','data'])if(typeof x[f]==='string')try{x[f]=JSON.parse(x[f])}catch(e){}return x}))))}
+  if(freeKey()!==k||L.dead)return;const wait=[];for(const id of l){if(usedOpen().includes(id)){wait.push(id);continue}if(!there.includes(id)&&!usedSaved().includes(id))await Private.del(id)}await Private.kvPut(k,wait)}).catch(()=>{})}
 function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
 function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1&enablejsapi=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
 /* pressing twice on a stored file shows it large, over the window; closing goes back to the same place */
@@ -3953,7 +3969,7 @@ async function procImgLocal(file,mx){
   let alpha=false;try{const d=cx2.getImageData(0,0,cv.width,cv.height).data;for(let q=3;q<d.length;q+=16)if(d[q]<250){alpha=true;break}}catch(e){alpha=true}
   const fmt=alpha?'image/png':'image/jpeg';
   if(ASSETS){try{const blob=await new Promise(r=>cv.toBlob(r,fmt,.86));if(blob){const a=await ASSETS.upload(blob);if(a&&a.id)return'/_blob/'+a.id}}catch(e){}}
-  return cv.toDataURL(fmt,.8);
+  const u=cv.toDataURL(fmt,.8);if(u.length<200)throw Error('empty');return u;
  }finally{URL.revokeObjectURL(url)}
 }
 const nameOf=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^(img|image|dsc|photo|screenshot|whatsapp.*)\s*\d*$/i,'').trim().slice(0,40);
@@ -5871,7 +5887,9 @@ function fitRow(t){if(!t.offsetWidth)return;const edge=t.getBoundingClientRect()
 function fitRows(root){root.querySelectorAll('.hs-track').forEach(t=>{fitRow(t);if(rowFit)rowFit.observe(t)})}
 const fmtD=t=>{const d=new Date(t);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 const fmtS=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' שנ׳';
-const LV={easy:'קל',mid:'בינוני',full:'מלא'};
+const LV={easy:'קל',mid:'בינוני',full:'קשה'};
+/* the level that was chosen last, for the next game too. Remembered only while the page is open */
+let LVLAST='mid';
 /* difficulty in the templates tab: which templates suit a level, and the settings a template opens with at that level. No level chosen = the template's own settings */
 const DLV={easy:'קל',mid:'בינוני',hard:'קשה'};
 const DFIT={flash:'e',wheel:'e',draw:'e',touch:'e',draw:'e',spell:'mh',clock:'mh',snakes:'mh',meal:'mh',
@@ -6106,7 +6124,7 @@ function renderDash(mineAll,TP){
 $('#b-quick').onclick=quickCreate;
 const getG=id=>games.get(id)||shared.get(id)||BUILT.find(b=>b.id===id)||COMM.get(id);
 function newGame(type,folder){if(!canCreate()){closeM&&closeM();return needAccess()}const g=norm({...newLook(type),type,folder:folder||''});persist(g);edit(games.get(g.id),true)}
-function copyOf(g,kind,title){const c=norm({...clone(g),id:uid(),kind,builtin:false,pub:false,title:title??g.title});delete c.shared;delete c.pubPics;delete c._sp;return c}
+function copyOf(g,kind,title){const c=norm({...clone(g),id:uid(),kind,builtin:false,pub:false,title:title??g.title,bank:g.builtin&&window.AGAIN&&AGAIN.has(g.id)?g.id:g.bank||''});delete c.shared;delete c.pubPics;delete c._sp;return c}
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('article[data-use],article[data-edit]')){e.preventDefault();e.target.click()}});
 $('#home').addEventListener('click',e=>{
  {const gt=e.target.closest('[data-goto]');if(gt){setTab(gt.dataset.goto,'top');return}
@@ -7743,7 +7761,7 @@ function optSpeakers(){const g=S.g;if(!g||!g.speak||g.optSay===false)return;for(
 new MutationObserver(optSpeakers).observe($('#play'),{childList:true,subtree:true});
 function flashHint(h){if(!h)return;h.classList.remove('hint-on');void h.offsetWidth;h.classList.add('hint-on')}
 function applyLevel(g,lv){
- if(!g.levels||!lv||lv==='full')return g;
+ if(!g.levels&&!g.lvFix||!lv||lv==='full')return g;
  const f=lv==='easy'?.45:.7;
  const pick=(arr,k)=>{if(arr.length<=k)return arr;const idx=shuffle(arr.map((_,i)=>i)).slice(0,k).sort((a,b)=>a-b);return idx.map(i=>arr[i])};
  const its=g.items.filter(i=>g.type==='clock'?i.time:hasFace(i)),n=its.length,k=Math.max(2,Math.ceil(n*f));
@@ -7774,7 +7792,7 @@ function launchGame(g,from){
  try{if(from!=='hash'&&from!=='kiosk')location.replace('#play-'+g.id)}catch(e){}
  const studs=META.students||[];
  picStop();picNeed(picSrcs(g,40));
- if(g.startScreen===false&&!KIOSK)return begin(S.level&&g.levels?S.level:'full',S.student);
+ if(g.startScreen===false&&!KIOSK)return begin(g.levels?LVLAST:g.lvFix||'full',S.student);
  startScreen();
 }
 /* a game that went out as a link or a file carries its credits with it, on the first screen only */
@@ -7784,14 +7802,14 @@ function startScreen(){
  const g=S.base,st=$('#stage'),studs=[];S.world='';st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  $('#pinw').hidden=true;S.drop=null;$('#play').classList.add('pre');
  const first=g.items.find(hasVis)||g.items.find(hasFace);
- let lv=S.level&&g.levels?S.level:(g.levels?'easy':'full'),who=S.student||'',mode=S.team&&S.team.length>1?'team':'one',team=(S.team||[]).filter(n=>studs.includes(n));
+ let lv=g.levels?LVLAST:g.lvFix||'full',who=S.student||'',mode=S.team&&S.team.length>1?'team':'one',team=(S.team||[]).filter(n=>studs.includes(n));
  const canTeam=studs.length>1&&SCORED(g.type)&&!['wheel','flash'].includes(g.type);if(!canTeam)mode='one';
  const draw=()=>{
-  st.innerHTML=`<div class="start">${['spot','shop','touch'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:ART[g.type]?`<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
+  st.innerHTML=`<div class="start${g.levels&&SCORED(g.type)?' hl':''}">${['spot','shop','touch'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:ART[g.type]?`<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
   <div class="pin" style="padding:0"><button class="pb" data-si aria-label="השמעת ההוראה">${ic('snd')}</button><span>${esc(g.instr)}</span></div>
   ${studs.length?`${canTeam?`<div class="mmode"><button class="${mode==='one'?'on':''}" data-mode="one">תלמיד אחד</button><button class="${mode==='team'?'on':''}" data-mode="team">תחרות בין תלמידים</button></div>`:''}
    <h3>${mode==='team'?'מי משתתף בתחרות? <small>(בוחרים 2 או יותר)</small>':'מי משחק?'}</h3><div class="who whoav">${(mode==='team'?studs:['',...studs]).map(s=>`<button class="pc ${mode==='team'?(team.includes(s)?'on':''):(who===s?'on':'')}" data-who="${esc(s)}">${s?avatar(s,'sav lg'):'<span class="sav lg guest">🙂</span>'}<b>${esc(s||'אורח')}</b>${mode==='team'&&team.includes(s)?'<i class="tick">✓</i>':''}</button>`).join('')}</div>`:''}
-  ${g.levels&&SCORED(g.type)?`<h3>איזו רמה?</h3><div class="who">${[['easy','קל'],['mid','בינוני'],['full','מלא']].map(([v,l])=>`<button class="pc ${lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>`:''}
+  ${g.levels&&SCORED(g.type)?`<h3>איזו רמה?</h3><div class="who lvs">${Object.entries(LV).map(([v,l])=>`<button class="pc ${lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>`:''}
   <button class="btn g go" data-go ${mode==='team'&&team.length<2?'disabled':''}>${ic('play')}${mode==='team'?(team.length<2?'בוחרים לפחות 2 תלמידים':'מתחילים את התחרות'):'מתחילים'}</button>${KIOSK&&!EMBED&&!document.body.classList.contains('pv')?'<button class="st-cred" data-cred>קרדיטים ופרטיות</button>':''}</div>`;
  };
  draw();playFocus(st.querySelector('[data-go]:not([disabled])')||st);
@@ -7799,7 +7817,7 @@ function startScreen(){
  st.onclick=e=>{
   const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;sfx('tap');return keep(`[data-mode="${mode}"]`)}
   const w=e.target.closest('[data-who]');if(w){const n=w.dataset.who;sfx('tap');if(mode==='team'){team=team.includes(n)?team.filter(x=>x!==n):[...team,n];if(team.includes(n))sayName(n)}else{who=n;if(who)sayName(who)}return keep(`[data-who="${CSS.escape(n)}"]`)}
-  const l=e.target.closest('[data-lv]');if(l){lv=l.dataset.lv;sfx('tap');return keep(`[data-lv="${lv}"]`)}
+  const l=e.target.closest('[data-lv]');if(l){lv=LVLAST=l.dataset.lv;sfx('tap');return keep(`[data-lv="${lv}"]`)}
   if(e.target.closest('[data-si]'))return say(g.instr,true);
   if(e.target.closest('[data-cred]'))return creditsCard();
   if(e.target.closest('[data-go]')){if(mode==='team'&&team.length<2)return;st.onclick=null;begin(lv,mode==='team'?'':who,mode==='team'?shuffle(team.slice()):null)}
@@ -7863,11 +7881,13 @@ function goalPin(g){
 }
 function begin(lv,who,team){
  clearInterval(S.timer);S.team=team&&team.length>1?team:null;S.pts={};S.turn=0;
- const g=pickPool(applyLevel(norm(clone(S.base)),lv));
+ const base=norm(clone(S.base));if(!base.levels)lv=base.lvFix||'full';
+ /* new things in every round, and as hard as was chosen (m/again.js) */
+ const g=(window.AGAIN&&AGAIN.round(base,base.levels||base.lvFix?lv:''))||pickPool(applyLevel(norm(clone(S.base)),lv));
  Object.assign(S,{g,level:lv,student:who||'',pos:[],shown:false,aided:false,okd:0,mist:0,done:0,total:0,drop:null,sel:null,won:false,t0:Date.now()});
  $('.win')&&$('.win').remove();
  $('#play').classList.remove('pre');$('#pinw').hidden=false;$('#pinw').classList.toggle('in-game',g.type==='listen');$('#pin').textContent=g.instr;goalPin(g);
- $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
+ $('#pst').textContent=[who,S.base.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
  const st=$('#stage');st.onclick=null;growBy(1);grownFor=null;S.world='';S.gr=null;st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  teamBar(true);
  runGame(g,st);picNeed(picSrcs(g,400));
@@ -7958,6 +7978,7 @@ $('#play').addEventListener('click',e=>{
  if(b.id==='p-s')return say(S.g.instr,true);
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
  if(b.dataset.other!=null){$('.win')&&$('.win').remove();return startScreen()}
+ if(b.dataset.like!=null){const n=AGAIN.like(S.base);$('.win')&&$('.win').remove();return n&&launchGame(n,S.from)}
  if(b.dataset.exit!=null)return exitPlay();
  if(b.dataset.gset!=null){const src=games.get(S.base.id)||S.base;SAVEASK=null;exitPlay();setTimeout(()=>edit(src),30);return}
 });
@@ -7967,15 +7988,15 @@ function win(extra=''){
  if(S.won)return;S.won=true;S.done=S.total;prog();
  const g=S.g;if(!okOnly(g))sfx('win');else if(!S.aided&&g.type!=='snakes'&&!(S.mist&&g.feedback==='check'&&['quiz','tf'].includes(g.type)))okPlay('win');
  if(A11Y.endRead&&g.type==='order'&&g.items.length>=3){const tx=g.items.filter(i=>i.text&&!i.img&&!i.emoji&&!i.e).map(i=>i.text).join(' ');if(tx&&g.items.every(i=>i.text))setTimeout(()=>say(tx,true),500)}
- const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3;
+ const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3,like=window.AGAIN&&AGAIN.like(S.base);
  const secs=Math.round((Date.now()-S.t0)/1000);
- if(SCORED(g.type)||g.type==='flash')addLog({id:uid(),gid:S.base.id,title:g.title||T[g.type].n,type:g.type,student:S.student||'',level:g.levels?S.level:'',mist:S.mist,secs,stars:SCORED(g.type)?n:0,date:Date.now()});
+ if(SCORED(g.type)||g.type==='flash')addLog({id:uid(),gid:S.base.id,title:g.title||T[g.type].n,type:g.type,student:S.student||'',level:S.base.levels?S.level:'',mist:S.mist,secs,stars:SCORED(g.type)?n:0,date:Date.now()});
  setTimeout(()=>{
   if(!S.g)return;
   const w=document.createElement('div');w.className='win';
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
-  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${(META.students||[]).length||g.levels?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
+  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${(META.students||[]).length?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':S.base.levels&&SCORED(g.type)?'<button class="btn w" data-other>רמה אחרת</button>':like&&!EMBED?'<button class="btn w" data-like>משחק אחר כזה</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
   $('#play').append(w);embedTell('done');playFocus(w.querySelector('.wc'));
   if(g.confetti&&g.theme!=='calm'&&!RM()){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';w.prepend(c);setTimeout(()=>c.remove(),4200)}}
   const wn=S.team?(wins.length>1?'':wins[0]):S.student,wt=S.team?(wn?' ניצח!':'תיקו!'):g.endMsg||'כל הכבוד!';if(!wn)say(wt);else if(S.g.speak)sayName(wn,S.team?wt:', '+wt);
@@ -9945,8 +9966,8 @@ const PCN_BIN='<svg viewBox="0 0 100 118" aria-hidden="true"><ellipse cx="52" cy
 const PCN_FORK='<svg viewBox="0 0 40 200" aria-hidden="true"><path d="M10 6v42c0 12 4 17 7 20l-2 118a5 5 0 0 0 10 0L23 68c3-3 7-8 7-20V6" fill="#d5dbe2" stroke="#aab3bd" stroke-width="1.5"/><path d="M8 4h4v44H8zM18 4h4v44h-4zM28 4h4v44h-4z" fill="#e6eaef" stroke="#aab3bd"/></svg>',PCN_KNIFE='<svg viewBox="0 0 40 200" aria-hidden="true"><path d="M15 6c12 6 15 34 14 92H15z" fill="#e6eaef" stroke="#aab3bd" stroke-width="1.5"/><path d="M15 98h11l1 88a6 6 0 0 1-12 0z" fill="#c4ccd5" stroke="#aab3bd" stroke-width="1.5"/></svg>';
 const PCN_SMILE='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="37" cy="43" r="4.4" fill="#4a3424"/><circle cx="63" cy="43" r="4.4" fill="#4a3424"/><path d="M34 57q16 17 32 0" fill="none" stroke="#4a3424" stroke-width="4.4" stroke-linecap="round"/><circle cx="29" cy="54" r="5" fill="#ff9d9d" opacity=".65"/><circle cx="71" cy="54" r="5" fill="#ff9d9d" opacity=".65"/></svg>';
 function plateWorld(g,st){
- const all=((S.base&&g.levels&&S.base.items)||g.items).filter(hasFace),okI=all.filter(i=>+i.ok),badI=all.filter(i=>!+i.ok),calm=g.theme==='calm',still=()=>calm||RM()||!st.animate,later=(f,ms)=>setTimeout(()=>{if(S.g===g&&root.isConnected)f()},ms);
- const ask=g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא',lv=g.levels?({easy:.6,mid:.8})[S.level]||1:1;
+ const all=((S.base&&g.levels&&!g._ag&&S.base.items)||g.items).filter(hasFace),okI=all.filter(i=>+i.ok),badI=all.filter(i=>!+i.ok),calm=g.theme==='calm',still=()=>calm||RM()||!st.animate,later=(f,ms)=>setTimeout(()=>{if(S.g===g&&root.isConnected)f()},ms);
+ const ask=g.plateQ||g.instr||'הוציאו מהצלחת את מה שלא בריא',lv=g.levels&&!g._ag?({easy:.6,mid:.8})[S.level]||1:1;
  S.total=Math.max(1,Math.min(30,+g.rounds||5));S.world='plate';st.classList.add('wfull');document.body.classList.add('wplay');
  pmClean();
  st.innerHTML=`<div class="picn${calm?' calm':''}"><div class="pcncl" aria-hidden="true"></div><i class="pcnct f" aria-hidden="true">${PCN_FORK}</i><i class="pcnct k" aria-hidden="true">${PCN_KNIFE}</i><div class="pcnpl"></div><div class="pcnbin">${PCN_BIN}<div class="pcnpip"></div></div><span class="pcq" aria-hidden="true">?</span><div class="pcnsr" aria-live="polite"></div></div>`;
@@ -10021,7 +10042,7 @@ const KCN_CHEF='<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M14 130c0
 const KCN_SPOON='<svg viewBox="0 0 60 150" aria-hidden="true"><ellipse cx="30" cy="122" rx="19" ry="25" fill="#d49a5c" stroke="#9a6430" stroke-width="3"/><ellipse cx="30" cy="124" rx="11" ry="16" fill="#b97b42"/><path d="M26 99 27 6a3 3 0 0 1 6 0l1 93z" fill="#d49a5c" stroke="#9a6430" stroke-width="3" stroke-linejoin="round"/></svg>';
 const KCN_CLOCHE='<svg viewBox="0 0 200 188" aria-hidden="true"><defs><linearGradient id="kcdome" x1="0" x2="1"><stop offset="0" stop-color="#b8c2cc"/><stop offset=".3" stop-color="#fbfdff"/><stop offset=".62" stop-color="#cbd4dd"/><stop offset="1" stop-color="#8f9ca8"/></linearGradient></defs><circle cx="100" cy="14" r="11" fill="#e2b23c" stroke="#a97c14" stroke-width="2"/><path d="M6 174C6 78 42 25 100 25s94 53 94 149z" fill="url(#kcdome)" stroke="#8a97a3" stroke-width="2"/><path d="M30 128c4-42 20-68 44-80" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/><rect x="1" y="170" width="198" height="14" rx="7" fill="#dde4ea" stroke="#8a97a3" stroke-width="2"/></svg>';
 function mealWorld(g,st){
- const all=((S.base&&g.levels&&S.base.items)||g.items).filter(hasFace),cols=g.cols.slice(0,4),by=c=>all.filter(i=>i.col===c.id),use=cols.filter(c=>by(c).length),n=use.length,byId=Object.fromEntries(all.map(i=>[i.id,i]));
+ const all=((S.base&&g.levels&&!g._ag&&S.base.items)||g.items).filter(hasFace),cols=g.cols.slice(0,4),by=c=>all.filter(i=>i.col===c.id),use=cols.filter(c=>by(c).length),n=use.length,byId=Object.fromEntries(all.map(i=>[i.id,i]));
  const calm=g.theme==='calm',check=g.feedback==='check',still=()=>calm||RM()||!st.animate,later=(f,ms)=>setTimeout(()=>{if(S.g===g&&root.isConnected)f()},ms),bags=use.map(c=>pmBag(by(c)));
  S.total=Math.max(1,Math.min(30,+g.rounds||4));S.world='meal';st.classList.add('wfull');document.body.classList.add('wplay');
  pmClean();
@@ -10064,7 +10085,7 @@ function mealWorld(g,st){
  const goHome=(el,r0)=>worldGoHome(el,r0,calm);
  const back=el=>{const s=worldSlot(slots,el,brd);s.append(el);free(el);return s};
  const step=()=>{cnt++;S.done=ri+cnt/foods.length;prog();if(cnt>=foods.length){busy=true;later(served,still()?500:900)}};
- const show=()=>{const per=Math.max(1,Math.min(3,g.levels&&S.level==='easy'?1:+g.mealPer||2));foods=shuffle(bags.flatMap(b=>b(per)));cnt=0;busy=false;slots={};
+ const show=()=>{const per=Math.max(1,Math.min(3,g.levels&&!g._ag&&S.level==='easy'?1:+g.mealPer||2));foods=shuffle(bags.flatMap(b=>b(per)));cnt=0;busy=false;slots={};
   let r;do{r=Math.floor(Math.random()*MEALRIM.length)}while(r===rim);rim=r;pl.style.setProperty('--rim',MEALRIM[r][0]);pl.style.setProperty('--rim2',MEALRIM[r][1]);
   secs.forEach(s=>{s.querySelector('.kcd').textContent='';s._key=''});brd.textContent='';brd.scrollTop=0;root.classList.toggle('kwds',words());
   foods.forEach(f=>{const s=document.createElement('div');s.className='kfs wslot';s.innerHTML=`<div class="dr kfd${hasVis(f)?safeSrc(f.img)?' ph':'':' wd'}" tabindex="0" role="button" aria-label="${esc(f.text||'מאכל')}" data-k="${esc(f.id)}">${hasVis(f)?`<span class="kfv">${face(f,false)}</span>${f.text?`<span class="kft${lab()?'':' off'}">${esc(f.text)}</span>`:''}`:`<span class="kfw">${esc(f.text)}</span>`}</div>`;slots[f.id]=s;brd.append(s)});
@@ -10391,7 +10412,7 @@ function sortWorld(g,st){
   /* an extra row may reach into the empty air above the baskets, never push them off the screen */
   const spill=st.scrollHeight-st.clientHeight;if(spill>0&&spill<bh*.2){shf.style.marginBottom=-spill+'px';bks.querySelectorAll('.bk').forEach(pile)}
   if(bks.firstElementChild)$('#play').style.setProperty('--bubt',Math.round((shf.getBoundingClientRect().bottom+bks.getBoundingClientRect().top+bh*.36)/2)+'px')};
- const words_=()=>{wfit(root,'.wwd b');root.querySelectorAll('.sgn .tx').forEach(t=>{t.style.fontSize='';noBreak(t,10)});/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important');/* a word is never broken in its middle */t.style.overflowWrap='normal';for(let z=parseFloat(getComputedStyle(t).fontSize);z>10&&t.offsetWidth&&t.scrollWidth>t.clientWidth;z-=.5)t.style.setProperty('font-size',z-.5+'px','important');if(t.scrollWidth<=t.clientWidth)return;t.style.overflowWrap=''});
+ const words_=()=>{wfit(root,'.wwd b');root.querySelectorAll('.sgn .tx').forEach(t=>{t.style.fontSize='';noBreak(t,10)});/* a name never lies on the name beside it */root.querySelectorAll('.shr').forEach(r=>{const l=[...r.querySelectorAll('.wl2')],x=e=>{const q=e.closest('.wsl');return q.offsetLeft+q.offsetWidth/2};l.forEach((t,i)=>{const d=Math.min(...[l[i-1],l[i+1]].filter(Boolean).map(o=>Math.abs(x(o)-x(t))));t.style.maxWidth=d<Infinity&&d>30?Math.min(d-3,t.closest('.wsl').offsetWidth*1.18).toFixed(0)+'px':''})});root.querySelectorAll('.wl2').forEach(t=>t.style.webkitLineClamp='');wfit(root,'.wl2');root.querySelectorAll('.wl2').forEach(t=>{if(parseFloat(t.style.fontSize)<12)t.style.setProperty('font-size','12px','important');/* a word is never broken in its middle */t.style.overflowWrap='normal';for(let z=parseFloat(getComputedStyle(t).fontSize);z>10&&t.offsetWidth&&t.scrollWidth>t.clientWidth;z-=.5)t.style.setProperty('font-size',z-.5+'px','important');/* a long name takes a third line, it does not end in dots */if(t.scrollHeight>t.clientHeight+4)t.style.webkitLineClamp=3;if(t.scrollWidth<=t.clientWidth)return;t.style.overflowWrap=''});
   /* a name of two lines pushes the next shelf down, so that nothing stands on it; with no room for that it takes one line */
   const R=[...root.querySelectorAll('.shr')],two=[];R.forEach(r=>r.style.marginBottom='');root.querySelectorAll('.wl2.one').forEach(t=>t.classList.remove('one'));const h0=st.scrollHeight;
   R.slice(0,-1).forEach((r,i)=>{const l=[...r.querySelectorAll('.wl2')].filter(t=>t.offsetWidth),o=Math.max(0,...l.map(t=>t.getBoundingClientRect().bottom))-R[i+1].getBoundingClientRect().top-2;if(o>1){two.push(r);r.style.marginBottom=(parseFloat(getComputedStyle(r).marginBottom)+o).toFixed(0)+'px'}});
@@ -11718,7 +11739,7 @@ if(SHELL){
  loginModal=why=>tell('login',typeof why==='string'?why:'');needAccess=()=>tell('gate',CORE.me().state);
  /* a window of this page that the new site has no copy of: the hidden page comes up, with the window alone on it */
  {const up=()=>{const m=!!(!$('#modal').hidden||document.querySelector('.gl-back,#vplayer,#bigview'));if(m!==up.v){up.v=m;tell('win',m)}};new MutationObserver(up).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(up).observe(document.body,{childList:true})}
- if(window.Private)Private.onarrive=id=>tell('pic',id);
+ if(window.Private){Private.onarrive=id=>tell('pic',id);let at=0;Private.onfull=()=>{if(Date.now()-at<4000)return;at=Date.now();tell('full')}}
  if(window.SiteLegal)SiteLegal.ask=(name,yes,no)=>tell('terms',{yes,no});
 
  /* games */
@@ -11735,7 +11756,9 @@ if(SHELL){
    if(!m.size)try{const d=JSON.parse(localStorage.getItem(DECKK.replace(/:lib$/,''))||'null');if(d&&Array.isArray(d.slides)){d.id=d.id||uid();m.set(d.id,d)}}catch(e){}
    this.l=[...m.values()]},
   keep(){const js=JSON.stringify(this.l);try{localStorage.setItem(DECKK,js)}catch(e){try{localStorage.setItem(DECKK,JSON.stringify(noPics(this.l)))}catch(x){}}
-   const db=this.db;if(db)try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(js,DECKK);t.onerror=t.onabort=()=>tell('full')}catch(e){}},
+   const db=this.db,put=db=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(js,DECKK);t.onerror=t.onabort=()=>tell('full')};if(db)try{put(db)}catch(e){/* the connection was cut (see L.go): a new one, and what is written is the list as it is then */this.db=null;deckRows().then(r=>{if(r&&r.db){this.db=r.db;this.keep()}})}},
+  /* pictures that were written inside a presentation move out of it, each one after its file is certain */
+  async tidy(d){await Private.wait();const i=this.l.indexOf(d);if(i<0)return;const o=Private.outSure(d);if(JSON.stringify(o)!==JSON.stringify(d)){this.l[i]=o;this.keep()}this.push(o)},
   /* the pupils came to this device after the decks: their names go back into the decks */
   names(){let ch=false;(this.l||[]).forEach((d,i)=>{if(AUTH&&d._own&&d._own!==AUTH.uid)return;const s=Private.show(d);if(JSON.stringify(s)!==JSON.stringify(d)){this.l[i]=s;ch=true}});if(ch)this.keep()},
   path:()=>PRIV+'/lists/decks/',
@@ -11860,7 +11883,7 @@ if(SHELL){
   async unpack(f,pw){const own=AUTH?.uid,d=await Private.unpack(f,pw||'');if(own!==AUTH?.uid)return;personalMerge(d);for(const [id,g] of [...games])games.set(id,Private.show(g));metaPut();quiet()},
   /* ----- decks ----- */
   decks:()=>(DK.l||[]).filter(d=>!d._own||!AUTH||d._own===AUTH.uid).map(d=>window.FBX&&!AUTH&&d._own?Private.deck(d,true):clone(d)),
-  saveDeck(d){d=Private.out(clone(d));if(AUTH)d._own=AUTH.uid;d.updated=Date.now();const i=DK.l.findIndex(x=>x.id===d.id);if(i<0)DK.l.unshift(d);else DK.l[i]=d;DK.keep();DK.push(d);return clone(d)},
+  saveDeck(d){d=Private.outSure(clone(d));if(AUTH)d._own=AUTH.uid;d.updated=Date.now();const i=DK.l.findIndex(x=>x.id===d.id);if(i<0)DK.l.unshift(d);else DK.l[i]=d;DK.keep();JSON.stringify(d).includes('"data:')?DK.tidy(d):DK.push(d);return clone(d)},
   dropDeck(id){const i=DK.l.findIndex(x=>x.id===id);if(i<0)return ()=>{};const d=DK.l.splice(i,1)[0];DK.keep();if(AUTH&&DB&&PRIV&&!window.STAGING)DB.doc(DK.path()+id).set({id,updated:Date.now(),deleted:true}).catch(cloudFail);return ()=>{d.updated=Date.now();DK.l.splice(i,0,d);DK.keep();DK.push(d)}},
   /* ----- community ----- */
   async comm(force){if(!window.FBX)await new Promise((r,no)=>{addEventListener('fbready',r,{once:true});setTimeout(()=>window.FBX?r():no(Error('net')),9000)});if(force||!COMM.size||Date.now()-commT>120000){const s=await race(window.FBX.db.collection('community').get());COMM.clear();for(const d of s.docs||[]){const g=d.data();if(g&&g.id&&communityKind(g)){g.shared=true;COMM.set(g.id,g)}}commT=Date.now()}return this.commNow()},
@@ -11899,6 +11922,8 @@ if(SHELL){
    async put(n,o){const p=this.at(n),K=await Sync.key();await FBX.db.doc(p).set(await Private.wire(K,JSON.stringify(o),p))},
    listen(n,cb){const p=this.at(n);let off=null,dead=0,job=Promise.resolve();Sync.key().then(K=>{if(!dead)off=FBX.listen(p,d=>{if(d&&d.d)job=job.then(()=>Private.unlock(K,d.d,p)).then(t=>{if(!dead)cb(JSON.parse(t))}).catch(()=>{})})}).catch(()=>{});return()=>{dead=1;off&&off()}},
    drop(n){return FBX.db.doc(this.at(n)).delete().catch(()=>{})}},
+  /* files that wait on this device and did not reach the account */
+  held:()=>!!(AUTH&&window.Sync&&Sync.on()&&(syncFull||Sync.state()==='fail')),noRoom:()=>window.Private?.onfull?.(),
   ready:null,noStore:()=>L.dead};
  CORE.ready=new Promise(ok=>{CORE._ok=ok});route=()=>CORE._ok(true);
  try{TOPWIN.CORE_UP&&TOPWIN.CORE_UP(CORE)}catch(e){}
@@ -14653,7 +14678,7 @@ html body #pinw{transition:opacity .15s}html body #pinw.hush{opacity:0}
 /* end screen: play again and finish side by side and equal, another student under them, and the teacher's settings as a quiet last line */
 html body #play .wc .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:18px auto 0}
 html body #play .wc .row .btn{width:100%;margin:0;min-width:0;justify-content:center;padding-inline:10px;min-height:60px}
-html body #play .wc .row [data-other]{grid-column:1/-1}
+html body #play .wc .row [data-other],html body #play .wc .row [data-like]{grid-column:1/-1}
 html body #play .wc .row [data-gset]{grid-column:1/-1;justify-self:center;width:auto;min-height:44px;padding:0 14px;background:none;border:0;box-shadow:none;color:inherit;opacity:.75;font-size:15px}
 html body #play .wc .row [data-gset]:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 html body #play .win>.wc{position:relative;z-index:1}html body #play .win>.cf{z-index:0}
@@ -14929,6 +14954,9 @@ html body #play .start .sf{width:calc(270px*var(--is,1));height:calc(230px*var(-
 html body #play .start .n4-mini{width:420px}html body #play .start .st-art{width:270px;height:176px}html body #play .start .st-art svg{height:140px}
 html body #play .start h2{font-size:44px}html body #play .start .pin{font-size:26px}html body #play .start .btn.go{font-size:26px;min-height:72px;min-width:300px;justify-content:center}}
 /* a phone on its side: picture beside the words, so "start" is on screen without scrolling */
+/* with the question how hard, the picture gives up height so that the start button is seen without scrolling */
+@media (min-height:561px){html body #play .start.hl{gap:12px}html body #play#play .start.hl>:is(.sf,.dw-startart,.st-art):first-child{height:clamp(84px,calc(100vh / var(--az,1) - 500px),calc(230px*var(--is,1)))}html body #play .start.hl .sf .fc .em{font-size:clamp(62px,calc(68vh / var(--az,1) - 342px),calc(150px*var(--is,1)))}html body #play .start.hl .sf img{max-height:100%}html body #play .start.hl .btn.go{margin-top:8px}}
+@media (min-height:561px) and (max-width:640px){html body #play#play .start.hl>:is(.sf,.dw-startart,.st-art):first-child{height:clamp(84px,calc(100vh / var(--az,1) - 470px),210px)}}
 @media (max-height:520px) and (min-width:560px){html body #play .start{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;row-gap:8px;align-items:center;justify-items:start;text-align:start;width:auto;max-width:720px;padding:14px 24px}
 html body #play .start>:is(.sf,.n4-mini,.dw-startart,.st-art):first-child{grid-column:1;grid-row:1/9;margin:0}html body #play .start>*{grid-column:2}
 html body #play .start .sf{width:170px;height:150px}html body #play .start .sf .fc .em{font-size:92px}html body #play .start .n4-mini{width:210px}html body #play .start .dw-startart{width:170px;height:118px}html body #play .start .st-art{width:170px;height:112px}html body #play .start .st-art svg{height:88px}

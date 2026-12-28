@@ -97,7 +97,7 @@
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
   var bin = function (id, title, emoji, color) { return { id: id, title: title, emoji: emoji, color: color }; }, GREEN = '#58cc02', ORANGE = '#ff7a59', BLUE = '#1cb0f6';
   var RT = function (l, more) { return l.map(function (x, i) { return mk({ text: String(x) }, typeof more == 'function' ? more(x, i) : more); }); };
-  var near = function (n, i) { var a = i % 2 ? n + 1 : Math.max(1, n - 1) == n ? n + 2 : n - 1, b = i % 3 ? n + 2 : n > 2 ? n - 2 : n + 3; return [n, a, b]; };
+  var near = function (n, i) { var a = i % 2 ? n + 1 : Math.max(1, n - 1) == n ? n + 2 : n - 1, b = i % 3 ? n + 2 : n > 2 ? n - 2 : n + 3; if (b === a) b = a + 1; return [n, a, b]; };
   var spots = function (pic, l) { return l.map(function (x) { return { text: x[4], col: pic, x: x[1], y: x[2], r: x[3], b: { text: x[0] } }; }); };
   var G = [
     /* very easy: one press, one picture */
