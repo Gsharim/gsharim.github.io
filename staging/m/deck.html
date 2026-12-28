@@ -6049,7 +6049,11 @@ function daySwap(ws, a, b){
 function dayPut(s, ws, n){ dayLeave(s); D.slides.splice(D.slides.indexOf(s), 1);
   const L = daySeq(ws, n), at = L.length ? dayRun(L[L.length - 1])[1] + 1 : dayFirstEnd(ws);
   D.slides.splice(at, 0, s); cur = at; dayJoin(s, ws, n); }
-/* dragging in the list only changes the order. Who sees the slide (every day, or one day) stays as it was, and a button in the message changes it */
+/* one slide goes to another day, and joins what is there. The rest of its day stays */
+function dayTo(s, ws, n){ const q = seqOf(s), c = D.slides[cur]; if (q && q.ws === ws && q.i === n) return;
+  if (q && s.title) s.title = String(s.title).split('יום ' + DAYN[q.i]).join('יום ' + DAYN[n]);
+  dayPut(s, ws, n); cur = Math.max(0, D.slides.indexOf(c)); }
+/* dragging in the list changes the order. A slide that leaves the box of its day is shown every day, and a button in the message changes it */
 function moveThumb(f, t){
   if (f === t) return; const a = D.slides[f], q0 = seqOf(a), c = D.slides[cur], V = dayVis(), down = t > f;
   const T = D.slides[t], W = V.filter(z => z !== a), at = W.indexOf(T) + (down ? 1 : 0), prev = W[at - 1], next = W[at];
@@ -6068,7 +6072,8 @@ function moveThumb(f, t){
     else if (mine(qn)) D.slides.splice(after(next) - 1, 0, a);
     else D.slides.splice(beside(), 0, a);
     if (D.slides.indexOf(a) < D.slides.indexOf(q0.ws)) { dayLeave(a); msg = 'לפני שבוחרים יום, השקופית מוצגת בכל הימים'; }
-    else if (!mine(qp) && !mine(qn)) { msg = 'השקופית זזה, והיא עדיין רק ביום ' + DAYN[q0.i]; act = ['בכל הימים', () => { if (D.slides.includes(a)) dayEvery(a); }]; }
+    /* out of the box of its day: only this slide goes, and it is shown every day. The day stays where it was, also when it is empty now */
+    else if (!mine(qp) && !mine(qn)) { dayLeave(a); msg = 'השקופית מוצגת עכשיו בכל הימים'; act = ['רק ביום ' + DAYN[q0.i], () => { if (D.slides.includes(a)) dayOnly(a, q0.ws, q0.i); }]; }
   }
   /* "which day" that moved below slides of its days: they follow it */
   if (a.dayGo) { const k = D.slides.indexOf(a), up = D.slides.filter((z, j) => { const q = j < k && seqOf(z); return q && q.ws === a; });
@@ -9405,7 +9410,7 @@ const OPS={
  type(id){const n=edSt.querySelector('.el[data-id="'+id+'"]');if(n){focus();editElText(slide().els.find(x=>x.id===id),n)}},
  zoom(z){edZoom(z)}};
 /* changes of the row of slides, for presentations with a schedule for every day */
-const EOPS={norm(){dayNorm()},dmv(w,a,b){dayMove(WSOF(w),a,b)},dpos(ids,b){dayPlace(ids,b)},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
+const EOPS={norm(){dayNorm()},dmv(w,a,b){dayMove(WSOF(w),a,b)},dpos(ids,b){dayPlace(ids,b)},dto(id,w,n){dayTo(WSOF(id),WSOF(w),n)},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
  add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},week(w,i,l){dayCopyAll(WSOF(w),i,l)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
  move(f,t){moveThumb(f,t)},settle(id){daySettle([WSOF(id)]);cur=slideById(id)},off(w){const ws=WSOF(w);D.slides.forEach(z=>{if(z._dayOf===w){delete z._dayOf;delete z._dayN}});delete ws.dayGo}};
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
