@@ -114,8 +114,9 @@ function startNew(redraw){const $=q=>document.querySelector(q),nb=$('#nb'),X=$('
   if(!calm.matches)[...C.children].forEach(x=>{if(x==l)return;const a=box.get(x),b=x.box();if(a.left!=b.left||a.top!=b.top)x.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.3,1)'})})});
  addEventListener('pointerup',()=>{if(!drag)return;const on=drag.on;drag=null;nb.classList.remove('mv');if(on){sel=-1;draw();C.addEventListener('click',e=>{e.stopPropagation()},{capture:true,once:true});setTimeout(()=>C.dispatchEvent(new Event('click')),30)}});
  /* pictures from the computer go into the storage first, and are taken from there. The names of the files are not used */
- const store=async F=>{F=[...F].filter(f=>f.type.startsWith('image/'));if(!F.length||!mayMake())return;tell(F.length>1?'מוסיפים את התמונות…':'מוסיפים את התמונה…');let bad=0;const N=[];for(const f of F)try{await createImageBitmap(f);const x=await STR.add(f,dir);if(!N.includes(x))N.push(x)}catch{bad++}
+ const store=async F=>{F=[...F];if(!F.length||!mayMake())return;tell(F.length>1?'מוסיפים את התמונות…':'מוסיפים את התמונה…');const{N,bad,heic,room}=await STR.many(F,dir);if(!N.length&&!bad){clearTimeout(note);note=0;strip()}
   if(N.length){tab=0;Q.value='';list();pane[0].querySelector('.scr').scrollTop=0;if(!calm.matches)N.forEach((x,i)=>pane[0].querySelector(`[data-n="${x.id}"]`).animate([{transform:'scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:i*50,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}))}if(bad)tell(bad>1?'חלק מהתמונות לא נפתחו':'את התמונה הזאת אי אפשר לפתוח')};
  $('#nbf').onchange=e=>{const f=[...e.target.files];e.target.value='';store(f)};
+ WORKS.push(['#nb',()=>cards]);
  nb.addEventListener('dragover',e=>e.preventDefault());nb.addEventListener('drop',e=>{e.preventDefault();store(e.dataTransfer.files)});nb.addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();store(e.clipboardData.files)}});
  return open1}

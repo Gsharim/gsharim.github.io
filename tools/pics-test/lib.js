@@ -1,0 +1,44 @@
+/* A small copy of the world for the test of the pictures: the site as it is served, an account that lives in memory and is shared by all the "devices",
+   and real pictures. Nothing here touches the real account. */
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium,webkit}=require('playwright');
+const T={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',mp3:'audio/mpeg',mp4:'video/mp4',json:'application/json'};
+/* dirs: where a file is looked for, in this order. use() changes the version of the site, as a publish does */
+exports.serve=dirs=>new Promise(ok=>{const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);let f;for(const d of s.dirs){f=path.join(d,u);if(f.endsWith('/'))f+='index.html';try{if(fs.statSync(f).isDirectory()){r.writeHead(301,{location:u+'/'});return r.end()}}catch{f='';continue}break}
+  if(!f){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)});s.dirs=dirs;s.use=d=>s.dirs=d;s.listen(0,'127.0.0.1',()=>{s.url='http://127.0.0.1:'+s.address().port+'/';ok(s)})});
+const deep=(a,b)=>{for(const k in b){const x=b[k];a[k]=x&&typeof x=='object'&&!Array.isArray(x)&&a[k]&&typeof a[k]=='object'&&!Array.isArray(a[k])?deep(a[k],x):x}return a};
+/* the account. fail(op,path,size): true = the server refuses this one */
+exports.account=()=>{const D=new Map([['members/tst1',JSON.stringify({status:'approved',email:'t@example.com',name:'מורה בדיקה',created:1})]]);D.fail=()=>false;D.log=[];return D};
+const inPage=()=>{if(!/core\.html/.test(location.pathname))return;
+ const off=()=>navigator.onLine===false,hang=()=>new Promise(()=>{}),call=(o,p,v)=>window.top.__db(o,p,v===undefined?null:JSON.stringify(v)).then(r=>{if(r==='!')throw Object.assign(Error('refused'),{code:'storage/unknown'});return r==null?null:JSON.parse(r)});
+ const snap=v=>({exists:v!=null,data:()=>v}),w=(o,p,v)=>off()?hang():call(o,p,v),rd=(o,p)=>off()?Promise.reject(Error('unavailable')):call(o,p);
+ const db={doc:p=>({set:o=>w('set',p,o),merge:o=>w('merge',p,o),get:async()=>snap(await rd('get',p)),getFresh:async()=>snap(await rd('get',p)),delete:()=>w('del',p)}),collection:p=>{const g=async()=>({docs:(await rd('list',p)).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}});return{get:g,getFresh:g,getPlain:g}}};
+ const st={read:async p=>{const r=await rd('fget',p);if(!r)throw Error('file 404');return(await fetch(r)).blob()},upload:async(p,b,on)=>{const d=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});if(off())throw Object.assign(Error('net'),{code:'storage/retry-limit-exceeded'});await call('fset',p,d);on&&on(1);return'https://firebasestorage.googleapis.com/v0/b/x/o/'+encodeURIComponent(p)+'?alt=media'},delUrl:p=>w('fdel',p),sweep:async()=>0,wipe:async()=>0};
+ let cb=null;const U={uid:'tst1',email:'t@example.com',emailVerified:true,displayName:'מורה בדיקה',photoURL:'',getIdToken:async()=>'t'};
+ const F={st,db,login:async()=>({user:U}),loginRedirect:async()=>{},redirectResult:async()=>null,logout:async()=>cb&&cb(null),dropUser:async()=>{},onUser:c=>{cb=c;setTimeout(()=>c(U),50)},listen:()=>()=>{}};
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{window.FBX=window.Private?Private.wrap(F):F;window.dispatchEvent(new Event('fbready'))},0))};
+let br;exports.stop=()=>br&&br.close();
+/* one device: its own storage, the same account */
+exports.device=async(S,D,o={})=>{br=br||await(process.env.BROWSER=='webkit'?webkit:chromium).launch({args:process.env.BROWSER=='webkit'?[]:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+ const c=await br.newContext({viewport:{width:o.w||1440,height:o.h||900},hasTouch:!!o.touch,isMobile:!!o.touch,reducedMotion:'reduce',serviceWorkers:'allow'});
+ await c.addInitScript(inPage);if(o.init)await c.addInitScript(o.init);
+ await c.exposeBinding('__db',(s,op,p,v)=>{D.log.push(op+' '+p);if(D.fail(op,p,(v||'').length))return'!';if(op=='set'||op=='fset')D.set(p,v);else if(op=='merge')D.set(p,JSON.stringify(deep(JSON.parse(D.get(p)||'{}'),JSON.parse(v))));else if(op=='del'||op=='fdel')D.delete(p);else if(op=='get'||op=='fget')return D.get(p)??null;else if(op=='list')return JSON.stringify([...D].filter(([k])=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(([k,x])=>[k.slice(p.length+1),JSON.parse(x)]));return null});
+ const d={c,errs:[],said:[]};d.W=ms=>new Promise(r=>setTimeout(r,ms));
+ d.open=async()=>{const p=d.p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>d.errs.push(e.message.slice(0,200)));await p.goto(S.url+'#slides',{timeout:60000});await p.waitForFunction(()=>window.APP_UP,null,{timeout:40000});
+  await p.waitForFunction(()=>window.RC&&RC.me().can,null,{timeout:20000}).catch(()=>{});await d.W(700);if(await p.$('#mo .oath')){await p.click('#mo .oath');await p.click('#mo [data-m=y]');await d.W(700)}return p};
+ d.close=async()=>{await d.p.close({runBeforeUnload:false})};
+ d.ev=(f,a)=>d.p.evaluate(f,a);
+ d.synced=(ms=30000)=>d.p.waitForFunction(()=>{const w=document.getElementById('core').contentWindow;return w.Sync&&Sync_ok(w);function Sync_ok(w){return !w.Sync.waiting()}},null,{timeout:ms,polling:200}).then(()=>true,()=>false);
+ /* a presentation with n places for pictures, open in the editor */
+ d.deck=async(name,n=1)=>{await d.ev(([name,n])=>{const sl=[];for(let i=0;i<n;i++)sl.push(smp('word',{title:'שקופית '+(i+1)}));MYD.unshift({n:name,th:'sky',st:{},pv:[],sl});keepD();redeck();openDw({my:MYD[0],i:0,all:1})},[name,n]);await d.W(1800)};
+ d.edit=async(name,i=0)=>{await d.ev(([name,i])=>openDw({my:MYD.find(m=>m.n==name),i,all:1}),[name,i]);await d.W(1800)};
+ d.slide=async i=>{await d.ev(i=>document.querySelector(`#dw [data-z=sl][data-n="${i}"]`).click(),i);await d.W(500)};
+ d.shut=async()=>{await d.ev(()=>document.querySelector('#dw .st-bk,#dw .dx').click());await d.W(900)};
+ /* the picture of the open slide, exactly as a teacher does it: press the picture, upload, press the new one, keep */
+ d.put=async files=>{const{p}=d;await p.locator('#dw [data-y=pic][data-p="emoji"]').first().click();await p.waitForFunction(()=>document.querySelector('#nb').open||document.querySelector('#dec').open);if(await d.ev(()=>document.querySelector('#dec').open))await p.click('#dec [data-c=new]');await d.W(300);
+  const had=await d.ev(()=>STO.length);await p.setInputFiles('#nbf',files);if(!await p.waitForFunction(n=>STO.length>=n,had+[].concat(files).length,{timeout:20000}).catch(()=>0))return false;await d.W(400);await p.locator('#nbx .pane:not([hidden]) [data-n] .ph').first().click();await p.waitForFunction(()=>document.querySelector('#dec').open);await d.W(250);await p.click('#dec [data-c=ok]');return true};
+ /* every picture of a presentation: does it really open here, and what colour is it? 'away' = only the sign that it did not arrive */
+ d.see=name=>d.ev(async name=>{const m=MYD.find(m=>m.n==name);if(!m)return['no deck'];const out=[];for(const s of m.sl){const v=s.emoji||'';if(!/_blob\//.test(v)){out.push(/^data:/.test(v)?'data':'none');continue}const u=v.replace(/#.*/,'');let r;try{r=await fetch(u)}catch{out.push('error');continue}if(!r.ok||r.headers.get('X-Away')){out.push('away');continue}
+   try{const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=1;c.getContext('2d').drawImage(b,b.width/2,b.height/2,1,1,0,0,1,1);const[x,y,z]=c.getContext('2d').getImageData(0,0,1,1).data;out.push([x,y,z].map(n=>n>127?1:0).join('')+(b.width>=800||b.height>=800?'':' small'))}catch{out.push('broken')}}return out},name);
+ return d};
+/* a photo as a phone makes it: 12 megapixels, with noise so that it is heavy. The colour in the middle says which one it is */
+exports.photo=async(rgb,w=4032,h=3024,q=.95)=>{br=br||await chromium.launch({args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});const p=await br.newPage(),b=await p.evaluate(async([rgb,w,h,q])=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),n=document.createElement('canvas');n.width=n.height=256;const y=n.getContext('2d'),d=y.createImageData(256,256);for(let i=0;i<d.data.length;i++)d.data[i]=i%4==3?255:Math.random()*255;y.putImageData(d,0,0);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,w,h);x.fillStyle=`rgb(${[...rgb].map(k=>k*255).join()})`;x.fillRect(w*.2,h*.2,w*.6,h*.6);const l=await new Promise(r=>c.toBlob(r,'image/jpeg',q)),a=new Uint8Array(await l.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)},[rgb,w,h,q]);await p.close();return{name:'IMG_'+(1000+parseInt(rgb,2))+'.JPG',mimeType:'image/jpeg',buffer:Buffer.from(b,'base64')}};
