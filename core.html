@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/body.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/own.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2806,7 +2806,7 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 /* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
-const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|body)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
 const safeSrc=s=>{s=OWN.key(s);const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s))?OWN.pic(s):''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
@@ -3048,11 +3048,11 @@ const HOLT=[
 ].map(([h,type,title,x],i)=>({id:`b-hol-${h}-${type}`,h,g:{type,title,...x}}));
 BUILT.push(...HOLT.map(({id,g})=>({...norm({id,...g}),kind:'template',builtin:true})));
 /* the last day of each holiday in the Hebrew calendar: the topic opens on the nearest holiday. Old browsers without that calendar keep the order above */
-const HOLDAY={tubishvat:['Shevat 15'],purim:['Adar 15','Adar II 15'],pesach:['Nisan 21'],memorial:['Iyar 4'],independence:['Iyar 5'],shavuot:['Sivan 6'],rosh:['Tishri 2'],sukkot:['Tishri 22'],hanukkah:['Tevet 2']};
+const HOLDAY={tubishvat:['Shevat 15'],purim:['Adar 15','Adar II 15'],pesach:['Nisan 21'],memorial:['Iyar 4'],independence:['Iyar 5'],lag:['Iyar 18'],shavuot:['Sivan 6'],rosh:['Tishri 2'],sukkot:['Tishri 22'],hanukkah:['Tevet 2']};
 let holIds=null,holFor='';
 function holidayIds(){const today=new Date(),key=today.toDateString();if(holIds&&holFor===key)return holIds;const far=999,at={};
  try{const F=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'});for(let i=0;i<390;i++){const p=F.formatToParts(new Date(today.getFullYear(),today.getMonth(),today.getDate()+i,12)),v=k=>(p.find(x=>x.type===k)||{}).value,d=v('month')+' '+v('day');for(const h in HOLDAY)if(at[h]===undefined&&HOLDAY[h].includes(d))at[h]=i}}catch(e){}
- const w=h=>at[h]===undefined?far:at[h];holFor=key;return holIds=HOLT.map((t,i)=>[t.id,w(t.h),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
+ const w=h=>at[h]===undefined?far:at[h];holFor=key;/* the games of m/fest.js carry their holiday in their name, and stand before the older ones */return holIds=[...(window.FEST?FEST.G.map(g=>({id:g.id,h:g.id.split('-')[2]})):[]),...HOLT].map((t,i)=>[t.id,w(t.h),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
 /* templates of the new games. spot places: name=x,y,r=question */
 const SPOTT=(k,l)=>({cols:[{id:'sc',title:'',img:'https://gesher-ronaramon.github.io/vendor/scene/'+k+'.svg'}],items:l.split('|').map(p=>{const [t,xy,q]=p.split('='),[x,y,r]=xy.split(',').map(Number);return {text:t,b:{text:q||''},col:'sc',x,y,r}})});
 const WIT=(img,text,...o)=>({...(typeof img==='number'?{img:symURL(img)}:{emoji:img}),text,opts:o.flatMap(([ok,p1,t1,p2,t2])=>[[p1,t1,ok],[p2,t2,0]].map(([p,t,k])=>({...(typeof p==='number'?{img:symURL(p)}:{emoji:p}),text:t,ok:k})))});
@@ -3095,12 +3095,14 @@ const TOPICS=[
  {id:'food',n:'אוכל ובריאות',e:'🍎',c:'#ff4b4b',rec:['plate','meal','sort','find','odd','quiz'],t:['b-plate','b-plate2','b-plate3','b-meal','b-meal2','b-ndrink','b-nmatch','b-nquiz','b-ntf','b-nodd','b-nballoon','b-nmem','b-nfind','b-nord','b-ncount','b-nlisten','b-sort','b-mem','b-find','b-veg','b-listen','b-body','b-odd']},
  ...(window.ROAD?[{id:'road',n:'זהירות בדרכים',e:'🚸',c:'#2f97dd',rec:['tf','order','whatif','spot','sort','quiz'],t:[...ROAD.G.map(x=>x.id),'b-tf','b-trans']}]:[]),
  {id:'safety',n:'בטיחות בבית ובחוץ',e:'🛡️',c:'#f4511e',rec:['tf','whatif','spot','order','quiz','sort'],t:[...(window.SAFE?SAFE.G.map(x=>x.id):[]),'b-wi-safe','b-spot-kitchen','b-tf','b-safe','b-emerg','b-trans','b-transpz']},
+ {id:'school',n:'בית ספר וכיתה',e:'🏫',c:'#2e9e6b',rec:['tf','order','whatif','spot','sort','quiz'],t:['b-wi-class','b-spot-class','b-spot-yard','b-school','b-bag']},
+ {id:'town',n:'אנשים ומקומות',e:'🏥',c:'#00897b',rec:['tf','order','whatif','spot','quiz','match'],t:[]},
  {id:'colors',n:'צבעים וצורות',e:'🎨',c:'#ab47bc',rec:['draw','memory','pattern','find','sort','balloon'],t:['b-draw','b-drawgrid','b-colors','b-shapes','b-balloon2','b-pattern']},
  {id:'move',n:'תנועה והפסקות',e:'🤸',c:'#ff6f3c',rec:['wheel','snakes'],t:['b-draw','b-move','b-animoves','b-wheel','b-race','b-snakes']},
  {id:'focus',n:'זיכרון וקשב',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
 ];
 /* the games of the newer topics (m/sets.js) stand first in the topic they belong to */
-if(window.WSETS)WSETS.forEach(w=>{const t=TOPICS.find(x=>x.id==w.tp);if(t&&w.G.length)t.t=[...w.G.map(x=>x.id),...t.t]});
+if(window.WSETS)WSETS.forEach(w=>{const t=TOPICS.find(x=>x.id==w.tp);if(t&&t.id!='holiday'&&w.G.length)t.t=[...w.G.map(x=>x.id),...t.t]});
 let curTopic='';
 
 /* ---------- storage ---------- */
