@@ -1676,7 +1676,7 @@ const CATS = [
 const FLOWMAX = 8;
 const ALBMAX = 9;   /* photos in one album slide */   /* steps that still fit one row and stay readable */
 const TYPES = {
-  title:{n:'שער', c:'show', i:'full', d:'כותרת גדולה ותמונה, לפתיחה או לחלק חדש'},
+  title:{n:'שקופית פתיחה', c:'show', i:'full', d:'כותרת גדולה ותמונה, לפתיחה או לחלק חדש'},
   word:{n:'מילה ותמונה', c:'show', i:'text', d:'מילה גדולה אחת באמצע'},
   sentence:{n:'משפט ותמונה', c:'show', i:'message', d:'הסוג הנפוץ ביותר'},
   three:{n:'שלושה כרטיסים', c:'show', i:'cards', d:'אוצר מילים, אפשרויות'},
@@ -3108,7 +3108,7 @@ const KINDS = {
   story:{n:'סיפור חברתי', d:'משפט ותמונה בכל שקופית', c:'#a560e8', th:'calm'},
   lesson:{n:'שיעור', d:'פתיחה, הסבר, שאלה וסיכום', c:'#12a37f', th:'mint'},
   quiz:{n:'חידון', d:'שאלות עם משוב מיד', c:'#ff4b4b', th:'sky'},
-  blank:{n:'מצגת ריקה', d:'מתחילים משקופית שער ובונים לבד', c:'#7a8f9d', th:'sky'},
+  blank:{n:'מצגת ריקה', d:'מתחילים משקופית פתיחה ובונים לבד', c:'#7a8f9d', th:'sky'},
   chain:{n:'מאפס, חוליה אחרי חוליה', d:'בוחרים שקופיות וסטים מוכנים, והם מתחברים למצגת אחת', c:'#1cb0f6', th:'sky'}
 };
 const KGROUPS = [
@@ -3976,7 +3976,7 @@ function wzRender(soft){
     if (!W.named) { W.name = W.name || W.title.trim() || (W.kind === 'blank' ? 'מצגת חדשה' : KINDS[W.kind].n); W.named = true; }
     const n = buildDeck().length;
     body = '<div class="wz-ready">' + ic('check') + '</div><h2 class="wz-h">המצגת מוכנה! איך נקרא לה?</h2><p class="wz-p">' +
-      (W.kind === 'blank' ? 'מתחילים משקופית שער אחת, ומוסיפים שקופיות בסטודיו.' : n + ' שקופיות מחכות לכם. השם יופיע ב"המצגות שלי", והכול נשמר אוטומטית.') + '</p>' +
+      (W.kind === 'blank' ? 'מתחילים משקופית פתיחה אחת, ומוסיפים שקופיות בסטודיו.' : n + ' שקופיות מחכות לכם. השם יופיע ב"המצגות שלי", והכול נשמר אוטומטית.') + '</p>' +
       '<input id="wzname" class="inp wz-name" data-f="name" maxlength="60" value="' + esc(W.name) + '" aria-label="שם המצגת">';
   }
   const why = W.kind ? wzWhy(k) : '';

@@ -18,3 +18,14 @@
 @media(max-height:560px) and (min-width:641px){.rwx:has(>.tps){margin-top:18px}:is(#dw,#wz,#ln) .rwx:has(>.seg){margin:6px 0 10px}.rwx>.rwc button{height:44px;font-size:16px}}
 /* three displays of the boards, on a narrow phone or with larger writing: a long name takes two lines */
 @media(max-width:400px){.mvw button{flex:1 1 0;min-width:0;white-space:normal;text-wrap:balance;height:72px}}
+
+/* the heading of a list stands at the right in every area, on every screen. Its search is beside it, or under it on a narrow one (the owner, Dec 28 2026) */
+.types:not(.rdy)>h2{width:var(--w);margin-inline:auto;text-align:start}.types:not(.rdy)>.rwx:has(>.seg){width:var(--w);margin-inline:auto}.types:not(.rdy)>.rwx>.seg{margin-inline:0 auto}.rdy .rwx>.tps{justify-content:flex-start}#lnr .ln-th{text-align:start}#lnr .ln-lk{justify-content:flex-start}#lnr .rwx>.rwc{justify-content:flex-start}
+@media(max-width:1000px){:is(.rb,.rdy) .th{gap:16px;text-align:start}:is(.rb,.rdy) .th .find{width:100%;margin:0}.rwx>.tps,.rdy .rwx>.tps{justify-content:flex-start}}
+@media(max-width:640px){.types:not(.rdy)>.rwx:has(>.seg){width:100%}.types:not(.rdy)>.rwx>.seg{justify-content:flex-start}}
+/* in a long list the topics and the search stay at hand: a narrow line under the menu, that shows when the real ones went up */
+.fbr{position:fixed;z-index:18;top:86px;left:0;right:0;width:min(1240px,100% - 40px);margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 14px;border-radius:33px;background:#fff;box-shadow:0 0 0 1px #e8eaf2,0 10px 30px #232a4521;opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .2s,transform .2s,visibility .2s}.fbr.on{opacity:1;visibility:visible;transform:none}
+.fbr .find{flex:0 0 250px;height:48px;padding:0 16px;gap:10px;border-radius:24px;background:#eef4fb;box-shadow:none}.fbr .find:focus-within{box-shadow:inset 0 0 0 3px var(--blue)}.fbr .find input{min-width:0;width:100%;font-size:17px}.fbr .rwx:has(>.rwc){flex:1;min-width:0;margin:0}.fbr .rwx>.rwc{display:flex;justify-content:flex-start;padding:4px 6px}.fbr .rwx>.rwc button{flex:none;height:44px;border-radius:22px;font-weight:700;white-space:nowrap}.fbr .rwc [aria-pressed=true],.fbr .rwc [aria-pressed=true]:hover{background:#d3ebff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--blue)}.fbr .rw-b{width:44px;height:44px;margin-top:-22px}.fbr .sy,.fbr .rwc img{width:28px;height:28px}
+.ax-contrast .fbr{box-shadow:0 0 0 2px #000}
+@media(max-width:640px){.fbr{top:76px;width:calc(100% - 24px);padding:5px 5px 5px 7px;gap:2px}.fbr .find{flex:0 0 46px;height:46px;padding:0 11px;transition:none}.fbr .find input{opacity:0;cursor:pointer}.fbr .find:is(:focus-within,:has(input:not(:placeholder-shown))){flex:1}.fbr .find:is(:focus-within,:has(input:not(:placeholder-shown))) input{opacity:1}.fbr .find:is(:focus-within,:has(input:not(:placeholder-shown)))+.rwx{display:none}}
+@media(max-height:500px){.fbr{display:none}}
