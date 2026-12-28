@@ -135,11 +135,12 @@
     return o;
   }
   function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-  function draw(id, type, from, n, used) {
-    var seen = SEEN[id] || (SEEN[id] = {}), l = mix(from.slice()).map(function (i, k) { return [i, seen[key(i)] || 0, k]; }), out = [];
-    l.sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; });
+  /* first: what comes before the rest in the first round, the game's own things */
+  function draw(id, type, from, n, used, first) {
+    var seen = SEEN[id] || (SEEN[id] = {}), l = mix(from.slice()).map(function (i, k) { return [i, seen[key(i)] || 0, k, first && first.indexOf(i) < 0 ? 1 : seen['#' + key(i)] || 0]; }), out = [];
+    l.sort(function (a, b) { return a[1] - b[1] || a[3] - b[3] || a[2] - b[2]; });
     for (var k = 0; k < l.length && out.length < n; k++) { var c = clash(type, l[k][0]); if (c.some(function (x) { return used[x]; })) continue; c.forEach(function (x) { used[x] = 1; }); out.push(l[k][0]); }
-    out.forEach(function (i) { seen[key(i)] = TURN[id]; }); return out;
+    out.forEach(function (i) { var k = key(i); seen[k] = TURN[id]; seen['#' + k] = (seen['#' + k] || 0) + 1; }); return out;
   }
   function size(g, m, have, lv, own) {
     var lo = Math.min(have, MIN[g.type] || 3), hi = Math.max(MAX[g.type] || m, own ? m : 0), mid = Math.min(m, hi), n;
@@ -196,7 +197,7 @@
         pool.push(c);
       });
     }
-    var used = {}, n, out = null, d = function (from, k) { return draw(id, type, from, k, used); };
+    var used = {}, n, out = null, d = function (from, k) { return draw(id, type, from, k, used, type === 'tf' && TURN[id] === 1 ? its : null); };
     var yes = pool.filter(function (i) { return +i.ok; }), no = pool.filter(function (i) { return !+i.ok; });
     if (own && lv === 'full' && (free || !+g.pick)) out = its;
     else if (free) out = d(pool, its.length);
