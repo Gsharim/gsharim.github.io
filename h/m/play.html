@@ -6161,7 +6161,7 @@ const TOPICS=[
  ...(window.WTOP?WTOP():[]),
  {id:'colors',n:'צבעים וצורות',e:'🎨',c:'#ab47bc',rec:['draw','memory','pattern','find','sort','balloon'],t:['b-draw','b-drawgrid','b-colors','b-shapes','b-balloon2','b-pattern']},
  {id:'move',n:'תנועה והפסקות',e:'🤸',c:'#ff6f3c',rec:['wheel','snakes'],t:['b-draw','b-move','b-animoves','b-wheel','b-race','b-snakes']},
- {id:'focus',n:'זיכרון וקשב',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
+ {id:'focus',n:'זיכרון וחשיבה',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
 ];
 /* the games of the newer topics (m/sets.js) stand first in the topic they belong to */
 if(window.WSETS)WSETS.forEach(w=>{const t=TOPICS.find(x=>x.id==w.tp);if(t&&t.id!='holiday'&&w.G.length)t.t=[...w.G.map(x=>x.id),...t.t]});
