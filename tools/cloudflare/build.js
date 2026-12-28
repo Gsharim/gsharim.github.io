@@ -18,4 +18,11 @@ for (const base of ['', 'staging/']) for (const f in EDITS) {
   for (const [from, to] of EDITS[f]) { const c = (t.match(from) || []).length; if (!c) throw Error(base + f + ': not found ' + from); n += c; t = t.replace(from, () => to); }
   fs.writeFileSync(p, t);
 }
+/* the work that teachers saved in the browser at gsharim.github.io is received here; ok.txt tells that address that this one can be reached (tools/move/go.js) */
+{
+  const p = path.join(OUT, 'move/index.html'), t = fs.readFileSync(p, 'utf8'), old = "var OLD = 'https://gesher-ronaramon.github.io'";
+  if (!t.includes(old)) throw Error('move/index.html: not found ' + old);
+  fs.writeFileSync(p, t.replace(old, "var OLD = 'https://gsharim.github.io'")); n++;
+  fs.writeFileSync(path.join(OUT, 'move/ok.txt'), 'gsharim');
+}
 console.log('dist ready,', n, 'changes');
