@@ -28920,6 +28920,11 @@ ${printCSS}</style>
         const c = norm2(Private.out(clone(g)));
         delete c.shared;
         delete c.builtin;
+        {
+          const o = games.get(c.id);
+          c.pub = !!(o == null ? void 0 : o.pub);
+          c.pubPics = !!(o == null ? void 0 : o.pubPics);
+        }
         persist2(c);
         return wrapG(games.get(c.id));
       },
@@ -28962,6 +28967,40 @@ ${printCSS}</style>
       },
       save: (name, data) => saveFile(name, data),
       fname,
+      /* ----- a link for pupils: an open copy of the game (pubPut), without pupils' names. own = there are the teacher's own pictures in it, only = cards that are nothing but such a picture ----- */
+      link(id) {
+        const g = games.get(id);
+        return g ? { on: !!g.pub, pics: !!g.pubPics, own: !!myPics(g), only: onlyPics(g), url: new URL("./", location.href).href + "#play-" + id } : null;
+      },
+      openLink(id, pics) {
+        return __async(this, null, function* () {
+          const g = games.get(id);
+          if (!g || !AUTH || !canCreate2() || navigator.onLine === false) throw Error("net");
+          const was = !!g.pub, put = (pub, p) => persist2(__spreadProps(__spreadValues({}, games.get(id)), { pub, pubPics: p }));
+          put(true, !!pics);
+          yield pubQ[id];
+          if (!window.STAGING) {
+            const d = yield race(window.FBX.db.doc("pub/" + id).getFresh()).catch(() => null);
+            if (!d || !d.exists || !!d.data().pubPics !== !!pics) {
+              put(was, !!g.pubPics);
+              if (!was) unpublish2(id);
+              throw Error("net");
+            }
+          }
+          return this.link(id);
+        });
+      },
+      closeLink(id) {
+        return __async(this, null, function* () {
+          if (navigator.onLine === false) throw Error("net");
+          yield race(window.FBX.db.doc("pub/" + id).delete());
+          Private.unshare(window.FBX, "pub:" + id).catch(() => {
+          });
+          const g = games.get(id);
+          if (g) persist2(__spreadProps(__spreadValues({}, g), { pub: false, pubPics: false }));
+          return this.link(id);
+        });
+      },
       word(html, title) {
         return __async(this, null, function* () {
           return saveFile(fname(title) + ".docx", yield printWord(html));
