@@ -69,12 +69,18 @@
     });
     out2 = out.filter(function (i) { return !drop[i.img]; }); return out2;
   }
-  /* questions: one in a line, the right answer first. 🍎 What is it?|apple|pear */
+  /* questions: one in a line, the right answer first. 🍎 What is it?|apple|pear
+     *safe Who is careful?: this question for every situation of the world, the picture of the right way against the other one.  ~quiz ~sent: the questions of other games */
   function asks(str) {
-    return str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
-      var p = l.split('|'), m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(\s]+)\s+(.*)$/.exec(p[0]), i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0];
-      i.opts = p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); }); i.ans = 0; return i;
+    var o = [];
+    str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (!s) throw new Error('again: ' + x); o = o.concat(clone(s.items)); }); return; }
+      var p = l.split('|'), m = /^\*([a-z]+)\s+(.*)$/.exec(l), i;
+      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: [{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }], ans: 0 }); }); return; }
+      m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
+      i.opts = p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); }); i.ans = 0; o.push(i);
     });
+    return o;
   }
   /* what every ready "yes or no" game says about a picture, by the picture */
   function said() {
