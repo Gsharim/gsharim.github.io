@@ -34,7 +34,7 @@ const lnPool=(S)=>{const M=S.T,lv=S.lv,ps=lnPs(M),mix=ps.length>1,P=new Map,TS=n
  ps.forEach((T,pi)=>{const W=lnPw(S,pi),st=!!T.st,add=(k,p,m,s)=>put(k+lnZ(pi),p,m,s,pi);
  if(mix&&!st&&T.n!=M.n)add('open',1,1,smp('title',{title:T.n,sub:'',emoji:em(T,W)}));
  if(T.hi=='feel')add('ask',0,2,smp('feel',{title:T.ask}));else if(T.hi=='outside')add('ask',0,2,smp('outside'));else if(T.ask)add('ask',0,2,smp('sentence',{title:T.ask,emoji:'💬'}));
- const sn=w=>/^@(road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-/.test(w[0]),big=w=>smp('story',{title:w[1],items:[{t:w[1],e:lnU(w[0])}]});
+ const sn=w=>/^@(road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school|mind|sense|home|trip|net|sci)-/.test(w[0]),big=w=>smp('story',{title:w[1],items:[{t:w[1],e:lnU(w[0])}]});
  (T.sc||'').split(' ').filter(Boolean).forEach((k,i)=>add('jd'+i,2,1.5,smp('judge',ROAD.slides([k[0]=='q'?LANG.qS(k.slice(2),i%2):/^l-/.test(k)?LANG.jS(...k.slice(2).split(':'),i%2):k.startsWith('c-')?ROAD.qS(k.slice(2)):k.startsWith('s-')?SAFE.jS(k.slice(2)):k[0]=='@'?lnWS(k)[0].jS(lnWS(k)[1]):ROAD.jS(k)],x=>PIC[x])[0])));
  if(st){add('flow',1,2,smp(W.filter(sn).length>1?'story':'flow',{title:T.n,items:W.map(w=>({e:lnU(w[0]),t:w[1]}))}));W.forEach((w,i)=>add('w:'+w[1],1,1,sn(w)?big(w):smp('steps',{title:w[1],emoji:lnU(w[0]),num:i+1,of:W.length})))}
  else{W.forEach(w=>add('w:'+w[1],1,1,sn(w)?big(w):smp('word',{title:w[1],emoji:lnU(w[0])})));if(W.length>3)add('three',1,1.5,smp('three',{title:T.n,items:W.slice(0,3).map(w=>({e:lnU(w[0]),t:w[1]}))}))}

@@ -4,14 +4,14 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 17;
+var VERSION = 18;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
 /* the new pages, the engine with the account (core.html), the player of games and the player of presentations. The pictures around them are kept when they are first seen */
-var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/own.js', 'm/road.js', 'm/road-decks.js', 'm/lang.js', 'm/lang-decks.js', 'm/safe.js', 'm/safe-decks.js', 'm/sets.js', 'm/feel.js', 'm/feel-decks.js', 'm/buy.js', 'm/buy-decks.js', 'm/care.js', 'm/care-decks.js', 'm/num.js', 'm/num-decks.js', 'm/when.js', 'm/when-decks.js', 'm/zoo.js', 'm/zoo-decks.js', 'm/hue.js', 'm/hue-decks.js', 'm/cook.js', 'm/cook-decks.js', 'm/fest.js', 'm/fest-decks.js', 'm/town.js', 'm/town-decks.js', 'm/body.js', 'm/body-decks.js', 'm/school.js', 'm/school-decks.js', 'm/tales.js', 'm/scenes.js', 'm/puppet-art.js', 'm/puppet.js', 'm/puppet-moves.js', 'm/puppet-close.js', 'm/deck.html', 'm/tha.webp', 'heebo-he.woff2', 'heebo-la.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/own.js', 'm/road.js', 'm/road-decks.js', 'm/lang.js', 'm/lang-decks.js', 'm/safe.js', 'm/safe-decks.js', 'm/sets.js', 'm/feel.js', 'm/feel-decks.js', 'm/buy.js', 'm/buy-decks.js', 'm/care.js', 'm/care-decks.js', 'm/num.js', 'm/num-decks.js', 'm/when.js', 'm/when-decks.js', 'm/zoo.js', 'm/zoo-decks.js', 'm/hue.js', 'm/hue-decks.js', 'm/cook.js', 'm/cook-decks.js', 'm/fest.js', 'm/fest-decks.js', 'm/town.js', 'm/town-decks.js', 'm/body.js', 'm/body-decks.js', 'm/school.js', 'm/school-decks.js', 'm/mind.js', 'm/mind-decks.js', 'm/sense.js', 'm/sense-decks.js', 'm/home.js', 'm/home-decks.js', 'm/trip.js', 'm/trip-decks.js', 'm/net.js', 'm/net-decks.js', 'm/sci.js', 'm/sci-decks.js', 'm/tales.js', 'm/scenes.js', 'm/puppet-art.js', 'm/puppet.js', 'm/puppet-moves.js', 'm/puppet-close.js', 'm/deck.html', 'm/tha.webp', 'heebo-he.woff2', 'heebo-la.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
