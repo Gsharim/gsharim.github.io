@@ -11,7 +11,7 @@
   var TEST = /^\/staging(\/|$)/.test(location.pathname), NAME = 'gesher-private' + (TEST ? '-stg' : '');
   var DEV = /\/_blob\/([\w-]+)/, DEVALL = /\/_blob\/([\w-]+)/g, MINE = /https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/users%2F([\w-]+)%2Fm%2F([\w.%-]+?)(\?[\w=&%.-]*)?(?=$|["'\\#\s)])/g;
   var MARK = /[\u200B\u200C]{32}/, user = '', opening = null;
-  var hid = {}, back = {}, whose = {}, have = {}, ups = {};
+  var hid = {}, back = {}, whose = {}, have = {}, sure = {}, held = {}, ups = {}; /* sure: written for certain. held: could not be written, and waits in the memory */
 
   /* ---------- the database ---------- */
   function open() {
@@ -21,17 +21,24 @@
       try {
         var q = indexedDB.open(NAME, 1);
         q.onupgradeneeded = function () { q.result.createObjectStore('files', { keyPath: 'id' }); q.result.createObjectStore('kv', { keyPath: 'id' }); };
-        q.onsuccess = function () { var d = q.result; d.onversionchange = function () { d.close(); opening = null; }; ok(d); };
-        q.onerror = function () { ok(null); };
+        q.onsuccess = function () { var d = q.result; d.onversionchange = function () { d.close(); opening = null; }; d.onclose = function () { opening = null; }; ok(d); };
+        q.onerror = function () { opening = null; ok(null); };
       } catch (e) { ok(null); }
     }));
   }
-  function run(store, mode, fn) {
-    return open().then(function (d) {
+  /* an iPhone that comes back from the background may cut the connection, while the page stays open. So one more try, with a new connection */
+  function run(store, mode, fn, again) {
+    var mine = open();
+    return mine.then(function (d) {
       if (!d) throw Error('storage');
-      return new Promise(function (ok, no) { var t = d.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = function () { ok(r && r.result); }; t.onerror = t.onabort = function () { no(t.error || Error('storage')); }; });
+      return new Promise(function (ok, no) { var t = d.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = function () { ok(r && r.result); }; t.onerror = t.onabort = function () { no(t.error || r && r.error || Error('storage')); }; });
+    }).catch(function (e) {
+      if (again || noRoom(e) || e && e.message === 'storage' && opening === mine) throw e;
+      if (opening === mine) { opening = null; mine.then(function (d) { try { if (d) d.close(); } catch (x) {} }); }
+      return run(store, mode, fn, true);
     });
   }
+  function noRoom(e) { return !!e && /quota/i.test((e.name || '') + (e.message || '')); }
   function kv(id) { return run('kv', 'readonly', function (s) { return s.get(id); }).then(function (r) { return r ? r.v : undefined; }, function () { return undefined; }); }
   function kvPut(id, v) { return run('kv', 'readwrite', function (s) { return s.put({ id: id, v: v, owner: user }); }); }
   function kvDel(id) { return run('kv', 'readwrite', function (s) { return s.delete(id); }).catch(function () {}); }
@@ -44,25 +51,28 @@
     run('files', 'readonly', function (s) { return s.getAllKeys(); }).catch(function () { return []; })
   ]).then(function (r) {
     r[0].forEach(function (x) { if (x.id.indexOf('names:') === 0) byUser[x.id.slice(6)] = x.v || []; if (x.id.indexOf('h:') === 0) { hid[x.id.slice(2)] = x.v; whose[x.id.slice(2)] = x.owner || ''; back[x.owner + '\n' + x.v] = x.id.slice(2); } if (x.id === 'ups') ups = x.v || {}; });
-    r[1].forEach(function (k) { have[k] = 1; });
+    r[1].forEach(function (k) { have[k] = sure[k] = 1; });
   });
 
   /* ---------- files ---------- */
   function put(id, blob) { return arrive(id, blob).then(function (r) { hint(); return r; }); }
-  function arrive(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { if (window.Private && Private.onarrive) Private.onarrive(id); return '/_blob/' + id; }, function (e) { delete have[id]; throw e; }); }
+  function arrive(id, blob) { keep(); have[id] = 1; return run('files', 'readwrite', function (s) { return s.put({ id: id, blob: blob, type: blob.type || '', owner: user, at: Date.now() }); }).then(function () { sure[id] = 1; delete held[id]; if (window.Private && Private.onarrive) Private.onarrive(id); return '/_blob/' + id; }, function (e) { delete have[id]; if (noRoom(e) && window.Private && Private.onfull) Private.onfull(); throw e; }); }
   function add(blob) { return put(rnd(), blob); }
-  function get(id) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { return r ? r.blob : null; }, function () { return null; }); }
+  function get(id) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { return r ? r.blob : held[id] || null; }, function () { return held[id] || null; }); }
   /* deleted by the teacher: sync.js takes it off the account and the other devices too */
-  function del(id) { var u = user; delete have[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }).catch(function () {}).then(function () { return u ? goneQ = goneQ.then(function () { return kv('gone:' + u); }).then(function (g) { g = g || {}; g[id] = 1; return kvPut('gone:' + u, g); }).catch(function () {}) : 0; }).then(hint); }
+  function del(id) { var u = user; delete have[id]; delete sure[id]; delete held[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }).catch(function () {}).then(function () { return u ? goneQ = goneQ.then(function () { return kv('gone:' + u); }).then(function (g) { g = g || {}; g[id] = 1; return kvPut('gone:' + u, g); }).catch(function () {}) : 0; }).then(hint); }
   var goneQ = Promise.resolve();
   function ungone(u, ids) { return goneQ = goneQ.then(function () { return kv('gone:' + u); }).then(function (g) { g = g || {}; ids.forEach(function (i) { delete g[i]; }); return kvPut('gone:' + u, g); }).catch(function () {}); }
   /* deleted on another device, before t */
-  function drop(id, t) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!r || r.at > t) return; delete have[id]; delete urls[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }); }).catch(function () {}); }
+  function drop(id, t) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!r || r.at > t) return; delete have[id]; delete sure[id]; delete urls[id]; return run('files', 'readwrite', function (s) { return s.delete(id); }); }).catch(function () {}); }
+  /* deleted on another device, but something here still shows it: it counts as new, and goes back to the account */
+  function again(id, t) { return run('files', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!r) return; r.at = Math.max(Date.now(), t + 1); return run('files', 'readwrite', function (s) { return s.put(r); }); }).catch(function () {}); }
   function list() { return run('files', 'readonly', function (s) { return s.getAll(); }).then(function (l) { return l.filter(mine).map(function (x) { return { id: x.id, size: x.blob.size, type: x.type, at: x.at || 0 }; }); }); }
   function hint() { if (window.Private && window.Private.onchange) window.Private.onchange(); }
   function bytes(u) { var m = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(u); if (!m) return null; var raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), b = new Uint8Array(raw.length), i; for (i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return new Blob([b], { type: m[1] }); }
   /* a picture written inside a game becomes a file here, and the game keeps only its address. The same picture always gets the same address */
-  function fromData(u) { var c = u.indexOf('#') > 0 ? u.slice(u.indexOf('#')) : '', b = c ? u.slice(0, u.indexOf('#')) : u, id = 'd' + hash(b); if (!have[id]) { try { put(id, bytes(b)).catch(function () {}); } catch (e) { return ''; } } return '/_blob/' + id + c; }
+  var saving = Promise.resolve();
+  function fromData(u) { var c = u.indexOf('#') > 0 ? u.slice(u.indexOf('#')) : '', b = c ? u.slice(0, u.indexOf('#')) : u, id = 'd' + hash(b); if (!have[id]) { var f; try { f = bytes(b); saving = Promise.all([saving, put(id, f).catch(function () { held[id] = f; })]); } catch (e) { return ''; } } return '/_blob/' + id + c; }
   /* a file that an earlier version put on the server. The address here is made from the address there, so two computers agree on it */
   function fromUrl(path) { return 'u' + hash(decodeURIComponent(path)); }
   function ids(o) { var s = typeof o === 'string' ? o : JSON.stringify(o) || '', out = {}, m; s = s.replace(/%2F_blob%2F/g, '/_blob/'); DEVALL.lastIndex = 0; while ((m = DEVALL.exec(s))) out[m[1]] = 1; return Object.keys(out); }
@@ -149,6 +159,9 @@
     if (g.pnames) g.pnames = share ? '' : hide(g.pnames, 'שחקן 1, שחקן 2, שחקן 3, שחקן 4');
     return share ? g : dataOut(g);
   }
+  /* the same, but a picture leaves the thing it is written in only after the file is written for certain. wait() is over when all of them were tried */
+  function outSure(o) { return walk(o, function (v) { if (!/^data:(image|video)\//.test(v)) return v; var x = fromData(v), m = DEV.exec(x); return m && sure[m[1]] ? x : v; }); }
+  function wait() { return saving; }
   function dataOut(o) { return walk(o, function (v) { return v.indexOf('data:') === 0 && /^data:(image|video)\//.test(v) ? fromData(v) : v; }); }
 
   /* the teacher's own record. Only what is listed here may leave: a new kind of detail stays on the computer until someone adds it on purpose */
@@ -263,7 +276,7 @@
       }).then(function () { return m.data; });
     });
   }
-  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; whose = {}; have = {}; byUser[user] = []; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
+  function wipe() { return Promise.all(['files', 'kv'].map(function (st) { return run(st, 'readonly', function (s) { return s.getAll(); }).then(function (l) { return run(st, 'readwrite', function (s) { l.forEach(function (x) { if (mine(x) && x.id !== 'ups') s.delete(x.id); }); }); }).catch(function () {}); })).then(function () { hid = {}; back = {}; whose = {}; have = {}; sure = {}; held = {}; byUser[user] = []; }); } /* 'ups' stays: only what was shared in public, so that it can still be taken down */
 
   /* ---------- showing a file when the service worker is not there yet, and a quiet sign when the file has not arrived from another device ---------- */
   var AWAY = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#eef4f8"/><g fill="none" stroke="#6d8594" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="30" width="68" height="46" rx="6"/><path d="M50 90h20M60 76v14M38 66l14-14 10 10 6-6 12 12"/></g></svg>'), urls = {};
@@ -279,7 +292,7 @@
   if (net) window.fetch = function (a, o) { var m = typeof a === 'string' && /^(https?:\/\/[^\/]+)?\/_blob\/([\w-]+)/.exec(a); return m && (!m[1] || m[1] === location.origin) ? get(m[2]).then(function (b) { return b || (window.Sync ? Sync.file(m[2]) : null); }).then(function (b) { return b ? new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } }) : new Response('', { status: 404 }); }) : net.call(window, a, o); };
 
   window.Private = { names: names, tale: tale, named: named, words: words, ready: ready, user: function (u) { user = u || ''; }, add: add, put: put, get: get, del: del, has: function (id) { return !!have[id]; }, ids: ids, fromData: fromData, fromUrl: fromUrl, bytes: bytes, oldUrls: oldUrls, moveUrls: moveUrls,
-    kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut,
+    kv: kv, kvPut: kvPut, kvDel: kvDel, walk: walk, hide: hide, show: show, plain: plain, deck: deck, game: game, meta: meta, clean: clean, keys: PRIV, general: open1, isPic: pic, out: dataOut, outSure: outSure, wait: wait, noRoom: noRoom, again: again,
     wrap: wrap, share: share, shareUp: shareUp, shareAdopt: shareAdopt, unshare: unshare, shared: shared, pack: pack, head: head, unpack: unpack, wipe: wipe,
     hash: hash, rnd: rnd, arrive: arrive, drop: drop, list: list, ungone: ungone, hidden: hidden, adopt: adopt, keysOf: keysOf, newKey: newKey, openKey: openKey, lock: lock, unlock: unlock, wire: wire, packet: packet, packetHead: packetHead, tag: tag, lockFile: lockFile, unlockFile: unlockFile, retry: retry, nameList: function () { return byUser[user] || []; }, onchange: null };
 })();

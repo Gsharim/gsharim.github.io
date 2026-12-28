@@ -15,7 +15,7 @@
   'use strict';
   var P = window.Private, TEST = /^\/staging(\/|$)/.test(location.pathname), BOX = TEST ? 'safestg' : 'safe', DIR = TEST ? 'vs' : 'v';
   var PART = 700000, WAIT = 2500, LIMIT = 500 * 1048576, BIG = 20 * 1048576;
-  var F = null, uid = '', app = null, K = null, base = {}, stamp = '', timer = 0, running = null, again = false, state = 'off', last = 0, lost = {}, full = false, seen = {}, gen = 0, touched = false;
+  var F = null, uid = '', app = null, K = null, base = {}, stamp = '', timer = 0, running = null, again = false, fails = 0, refused = {}, state = 'off', last = 0, lost = {}, full = false, seen = {}, gen = 0, touched = false;
   function ready() { return !!(P && F && uid && window.crypto && crypto.subtle && window.Promise); }
   function race(p) { return Promise.race([p, new Promise(function (r, no) { setTimeout(function () { no(Error('slow')); }, 20000); })]); }
   function box(id) { return F.db.doc('data/users/' + uid + '/lists/' + BOX + '/' + id); }
@@ -82,7 +82,8 @@
   /* what came from another device goes in, except where the teacher changed the same thing while we were waiting for the network */
   function apply(name, cur, take, out) {
     var skipped = {}; seen[name] = {};
-    if (name === 'f') { var gone = []; each(take, function (k, x) { if (x.d) gone.push(k); }); return Promise.all(gone.map(function (id) { return P.drop(id, out[id].t); })).then(function () { return skipped; }); }
+    if (name === 'f') { var gone = []; each(take, function (k, x) { if (x.d) gone.push(k); }); var used = gone.length && app.uses ? app.uses() : ''; /* what is shown here in something the other device did not know about stays, and goes up again */
+      return Promise.all(gone.map(function (id) { return used.indexOf(id) >= 0 ? P.again(id, out[id].t) : P.drop(id, out[id].t); })).then(function () { return skipped; }); }
     if (name === 'n') { if (take.l && take.l.v) P.names(take.l.v); return Promise.resolve(skipped); } /* joined with the names that are here; the next round sends the joined list */
     if (name.charAt(0) === 'h') { var add = {}; each(take, function (k, x) { if (!x.d) add[k] = x.v; }); return P.adopt(add).then(function () { if (Object.keys(add).length && app.names) app.names(); return skipped; }); }
     if (!Object.keys(take).length) return Promise.resolve(skipped);
@@ -104,14 +105,14 @@
       var gone = r[1] || {}, have = {}, todo;
       r[0].forEach(function (x) { have[x.id] = x; });
       each(gone, function (id) { if (!have[id]) { if (cur[id]) sum -= cur[id].s || 0; delete cur[id]; } });
-      todo = r[0].filter(function (x) { var y = base.f.e[x.id]; return !cur[x.id] && (!y || !y.d || x.at > y.t); }).sort(function (a, b) { return a.size - b.size; });
-      full = false; var g = gen, sent = 0, bytes = 0;
+      todo = r[0].filter(function (x) { var y = base.f.e[x.id]; return !cur[x.id] && (!y || !y.d || x.at > y.t); }).sort(function (a, b) { return (refused[a.id] || 0) - (refused[b.id] || 0) || a.size - b.size; }); /* those that were refused before wait for the end */
+      full = false; var g = gen, sent = 0, bytes = 0, bad = 0;
       return chain(todo, function (x) {
-        chk(g); if (sum + x.size > LIMIT) { full = true; return; }
-        if (sent >= 40 || bytes > 60 * 1048576) { again = true; return; } sent++; bytes += x.size; /* the list is written now and then, so a break in the middle costs little */
-        return P.get(x.id).then(function (b) { return b ? P.lockFile(K, b, uid + '/' + x.id) : null; }).then(function (b) { return b ? F.st.upload(path(x.id), b, null, 'sealed') : null; }).then(function (u) { if (u !== null) { cur[x.id] = { s: x.size, ty: x.type }; sum += x.size; } });
+        chk(g); if (bad > 2) return; if (sum + x.size > LIMIT) { full = true; return; }
+        if (sent >= 20 || bytes > 30 * 1048576) { again = true; return; } sent++; bytes += x.size; /* the list is written now and then, so a break in the middle costs little */
+        return P.get(x.id).then(function (b) { return b ? P.lockFile(K, b, uid + '/' + x.id) : null; }).then(function (b) { return b ? F.st.upload(path(x.id), b, null, 'sealed') : null; }).then(function (u) { if (u !== null) { cur[x.id] = { s: x.size, ty: x.type }; sum += x.size; } }).catch(function (e) { chk(g); bad++; refused[x.id] = (refused[x.id] || 0) + 1; if (window.console) console.warn('sync file', e && (e.code || e.message)); }); /* one file that did not go up does not hold the others, nor the list of those that did */
       }).then(function () {
-        return { cur: cur, ids: Object.keys(gone).filter(function (id) { return !have[id]; }) };
+        return { bad: bad, cur: cur, ids: Object.keys(gone).filter(function (id) { return !have[id]; }) };
       });
     });
   }
@@ -146,7 +147,7 @@
         if (n !== 'f') return drawer(n, head[n], cur[n] || {});
         if (!st) return;
         /* first what the others did with files, then ours */
-        return (head.f && head.f[0] !== base.f.rev ? drawer('f', head.f, onlyLive()) : Promise.resolve()).then(filesUp).then(function (r) { still(); return drawer('f', base.f.rev ? [base.f.rev, base.f.n] : undefined, r.cur).then(function () { still(); return filesGone(r.ids); }); });
+        return (head.f && head.f[0] !== base.f.rev ? drawer('f', head.f, onlyLive()) : Promise.resolve()).then(filesUp).then(function (r) { still(); return drawer('f', base.f.rev ? [base.f.rev, base.f.n] : undefined, r.cur).then(function () { still(); return filesGone(r.ids); }).then(function () { if (r.bad) { filesDown(); P.retry(); throw Error('files'); } }); });
       }); });
     }).then(function () { still(); if (touched && app.setStamp) { stamp = P.rnd(); app.setStamp(stamp); return Promise.all(Object.keys(base).filter(function (n) { return !own(n); }).map(save)); } }).then(function () { still(); last = Date.now(); if (st) { if (app.bytes) app.bytes(total(), full); P.retry(); filesDown(); } if (lost.changed) { lost.changed = false; if (app.redraw) app.redraw(); } });
   }
@@ -159,7 +160,7 @@
     if (running) { again = true; return running; }
     set('busy');
     var one = function () { return round(); }, lock = navigator.locks && navigator.locks.request ? function () { return navigator.locks.request('gesher-sync' + (TEST ? '-stg' : ''), one); } : one;
-    var g = gen, mine = lock().then(function () { chk(g); running = null; set('ok'); if (again) { again = false; return go(); } }, function (e) { if (g !== gen) throw e; running = null; again = false; set('fail'); if (window.console) console.warn('sync', e && (e.code || e.message)); if (/part|slow/.test(e && e.message)) touch(15000); throw e; });
+    var g = gen, mine = lock().then(function () { chk(g); running = null; fails = 0; set('ok'); if (again) { again = false; return go(); } }, function (e) { if (g !== gen) throw e; running = null; again = false; set('fail'); if (window.console) console.warn('sync', e && (e.code || e.message)); if (/part|slow/.test(e && e.message)) touch(15000); else if (navigator.onLine !== false && e && e.message !== 'left') touch(Math.min(1800000, 10000 * Math.pow(2, fails++))); throw e; });
     return running = mine;
   }
   function touch(ms) { if (!app || !uid) return; clearTimeout(timer); timer = setTimeout(function () { go().catch(function () {}); }, typeof ms === 'number' ? ms : WAIT); }
