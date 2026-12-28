@@ -1250,7 +1250,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="cook.js"></script><script src="cook-decks.js"></script><script src="fest.js"></script><script src="fest-decks.js"></script><script src="town.js"></script><script src="town-decks.js"></script><script src="body.js"></script><script src="body-decks.js"></script><script src="school.js"></script><script src="school-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="sounds.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="cook.js"></script><script src="cook-decks.js"></script><script src="fest.js"></script><script src="fest-decks.js"></script><script src="town.js"></script><script src="town-decks.js"></script><script src="body.js"></script><script src="body-decks.js"></script><script src="school.js"></script><script src="school-decks.js"></script><script src="mind.js"></script><script src="mind-decks.js"></script><script src="sense.js"></script><script src="sense-decks.js"></script><script src="home.js"></script><script src="home-decks.js"></script><script src="trip.js"></script><script src="trip-decks.js"></script><script src="net.js"></script><script src="net-decks.js"></script><script src="sci.js"></script><script src="sci-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -2670,15 +2670,26 @@ async function sayCloud(t, my){
   if (my !== saySeq) return;
   if (sayAud) sayAud.pause(); sayAud = new Audio(url); await sayAud.play();
 }
-function hushSay(){ parent.postMessage({ utter:'' }, '*'); saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
+function hushSay(){ if (window.SNDS) SNDS.stop(); parent.postMessage({ utter:'' }, '*'); saySeq++; try { sayAud && sayAud.pause(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} }
+/* the real sound of a picture on this slide whose words are now read (m/sounds.js): the dog barks, and then the sentence is said */
+let sndAC = null;
+function slideSnd(t){
+  if (!window.SNDS || sOff()) return '';
+  let s = null; try { s = present ? D.slides[pIdx] : slide(); } catch(e){}
+  if (!s) return '';
+  for (const x of [...(Array.isArray(s.items) ? s.items : []), ...(Array.isArray(s.opts) ? s.opts : []), { t:s.title, e:s.emoji || s.img }]) if (x && x.t && sayClean(x.t) === t) { const n = SNDS.of(x.e) || SNDS.of(x.img) || SNDS.of(x.emoji); if (n) return n; }
+  return '';
+}
 /* asked: a button made for listening was pressed. It speaks even when reading by itself is off */
 function say(t, asked){
   const clean = sayClean(t).slice(0, 400); if (clean) HKIT.caption(clean);
   if (present && pMuted() || vOff() && !asked) return;
   if (!clean || !/[\p{L}\p{N}]/u.test(clean)) return;
   hushSay(); sayAt = performance.now(); const my = saySeq, spoken = clean; /* the voice of the site adds the vowels itself (heFix) */
-  if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); });
-  else sayWeb(spoken);
+  const word = () => { if (my !== saySeq) return; if (SAY_CLOUD && navigator.onLine !== false) sayCloud(spoken, my).catch(() => { if (my === saySeq) sayWeb(spoken); }); else sayWeb(spoken); };
+  const sn = slideSnd(clean); if (!sn) return word();
+  try { sndAC = sndAC || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  SNDS.play(sndAC, sn, word, word);
 }
 /* a pupil's name is read by the voice of the device. Only where there is no Hebrew voice does its first word go to the cloud voice */
 function sayName(n){
@@ -4923,6 +4934,21 @@ function dayCopyAll(ws, i, days){
     made.forEach(x => (x.els || []).forEach(e => { if (to[e.go]) e.go = to[e.go]; })); });
   cur = Math.max(0, D.slides.indexOf(c)); dayNorm(); save(); draw();
 }
+/* everything a day has moves to another day, after what that day already has. Slides stay beside the same fixed slides */
+function dayMove(ws, a, b){
+  const c = D.slides[cur], A = daySeq(ws, a), runs = []; if (!A.length || a === b) return;
+  A.forEach(z => { const r = dayRun(z)[0]; if (!runs.includes(r)) runs.push(r); });
+  runs.forEach(r => { const e = dayRun(D.slides[r])[1], R = D.slides.slice(r, e + 1); D.slides.splice(r, R.length, ...R.filter(z => !A.includes(z)), ...A.filter(z => R.includes(z))); });
+  delete ws.dayGo[a];
+  A.forEach(z => { z._dayOf = ws.id; z._dayN = b; if (z.title) z.title = String(z.title).split('יום ' + DAYN[a]).join('יום ' + DAYN[b]); });
+  cur = Math.max(0, D.slides.indexOf(c)); dayNorm();
+}
+/* the slides of a day, as they stand together, to another place in the row */
+function dayPlace(ids, before){
+  const c = D.slides[cur], A = D.slides.filter(z => ids.includes(z.id)); D.slides = D.slides.filter(z => !A.includes(z));
+  const k = before ? slideById(before) : -1; D.slides.splice(k < 0 ? D.slides.length : k, 0, ...A);
+  cur = Math.max(0, D.slides.indexOf(c)); dayNorm();
+}
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
@@ -5924,7 +5950,7 @@ function dayNorm(){ const c = D.slides[cur];
   /* inside one box the slides are kept by the order of the week */
   for (let k = 0; k < D.slides.length; k++) { const q = seqOf(D.slides[k]); if (!q) continue; const [a, b] = dayRun(D.slides[k]);
     const R = D.slides.slice(a, b + 1).map(z => [seqOf(z).i, z]); D.slides.splice(a, b - a + 1, ...R.sort((x, y) => x[0] - y[0]).map(x => x[1])); k = b; }
-  D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) return;
+  D.slides.forEach(ws => { if (!ws.dayGo) return; DAYN.forEach((_, i) => { const L = daySeq(ws, i); if (!L.length) { delete ws.dayGo[i]; return; }
     ws.dayGo[i] = L[0].id; L[0]._dayOf = ws.id; delete L[0]._dayN;
     L.slice(1).forEach(z => { z._dayOf = ws.id; z._dayN = i; }); }); });
   if (c) cur = Math.max(0, D.slides.indexOf(c)); }
@@ -6051,7 +6077,7 @@ function moveThumb(f, t){
 }
 /* a copied slide has ids of its own, and belongs to a day only when it is put next to that day's slides */
 function dayCopied(c, near){ delete c._dayOf; delete c._dayN; if (c.dayGo) c.dayGo = {}; const q = seqOf(near); if (q && c.type !== 'weather') { c._dayOf = q.ws.id; c._dayN = q.i; } }
-function dupSlide(i){ const c = JSON.parse(JSON.stringify(D.slides[i])); c.id = uid(); (c.els || []).forEach(e => e.id = uid()); dayCopied(c, D.slides[i]);
+function dupSlide(i){ const c = freshIds(JSON.parse(JSON.stringify(D.slides[i]))); dayCopied(c, D.slides[i]);
   D.slides.splice(i + 1, 0, c); cur = i + 1; sel = null; dayNorm(); save(); draw(); toast('השקופית שוכפלה'); }
 /* copy and paste, like in any presentation program: slides and objects, also between presentations */
 const CLIPK = 'gesher-slides-clip';
@@ -7191,7 +7217,7 @@ renderSlide = function(s, mode, thKey, stArg){
   const wrap = _renderSlide(s, mode, thKey, stArg);
   /* a picture value (symbol or photo) arrives as text where an emoji would be: turn it into the picture */
   { const tw = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT), hits = []; let n;
-    while ((n = tw.nextNode())) { const t = n.nodeValue.trim(); if (t.length > 30 && isPic(t)) hits.push([n, t]); }
+    while ((n = tw.nextNode())) { const t = n.nodeValue.trim(); if ((t.length > 30 || t[0] === '/') && isPic(t)) hits.push([n, t]); }
     hits.forEach(([n, t]) => { const k = document.createElement('span'); k.innerHTML = picHTML(t); const im = k.firstChild; if (im.tagName === 'IMG') im.draggable = false; n.parentNode.replaceChild(im, n); }); }
   SCN.wide(wrap);
   const ST = stArg || (thKey ? {} : dstyle());
@@ -7530,7 +7556,7 @@ function moreFields(s, out){
       const t = document.createElement('input'); t.className = 'inp'; t.value = so.t || ''; t.placeholder = 'שם השיר'; t.setAttribute('aria-label', 'שם שיר ' + (i + 1)); t.oninput = () => { so.t = t.value; ch(); };
       const u = document.createElement('input'); u.className = 'inp lnk'; u.dir = 'ltr'; u.value = so.url || ''; u.placeholder = 'https://youtube.com/...'; u.setAttribute('aria-label', 'קישור לשיר ' + (i + 1));
       const okm = document.createElement('span'); okm.className = 'lnkok';
-      const mark = () => { okm.textContent = !so.url ? '' : ytId(so.url) ? 'יתנגן בתוך השקופית' : 'ייפתח בלשונית חדשה'; };
+      const mark = () => { okm.textContent = !so.url ? '' : ytId(so.url) ? '' : 'ייפתח בלשונית חדשה'; };
       u.oninput = () => { so.url = u.value.trim(); delete s.url; mark(); ch(); }; mark();
       const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרת השיר'); x.disabled = s.songs.length <= 1;
       x.onclick = () => { s.songs.splice(i, 1); save(); draw(); };
@@ -9379,7 +9405,7 @@ const OPS={
  type(id){const n=edSt.querySelector('.el[data-id="'+id+'"]');if(n){focus();editElText(slide().els.find(x=>x.id===id),n)}},
  zoom(z){edZoom(z)}};
 /* changes of the row of slides, for presentations with a schedule for every day */
-const EOPS={norm(){dayNorm()},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
+const EOPS={norm(){dayNorm()},dmv(w,a,b){dayMove(WSOF(w),a,b)},dpos(ids,b){dayPlace(ids,b)},open(w,i){cur=dayMake(WSOF(w),i)},all(w){const ws=WSOF(w),c=slide();DAYN.forEach((_,i)=>{if(!daySeq(ws,i).length)dayMake(ws,i)});cur=D.slides.indexOf(c)},only(id,w,n){dayOnly(WSOF(id),WSOF(w),n)},every(id){dayEvery(WSOF(id))},
  add(w,i,id,l){dayCopyAdd(WSOF(w),i,WSOF(id),l)},swap(w,a,b){daySwap(WSOF(w),a,b)},week(w,i,l){dayCopyAll(WSOF(w),i,l)},put(id,w,n){const c=slide(),x=WSOF(id);if(seqOf(x))dayLeave(x);dayPut(x,WSOF(w),n);cur=D.slides.indexOf(c)},join(id,w,n){dayJoin(WSOF(id),WSOF(w),n);cur=slideById(id)},
  move(f,t){moveThumb(f,t)},settle(id){daySettle([WSOF(id)]);cur=slideById(id)},off(w){const ws=WSOF(w);D.slides.forEach(z=>{if(z._dayOf===w){delete z._dayOf;delete z._dayN}});delete ws.dayGo}};
 const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).map(x=>[x.id,x])),same=x=>{const o=keep.get(x.id);return o&&JSON.stringify(o)===JSON.stringify(x)?o:x};
