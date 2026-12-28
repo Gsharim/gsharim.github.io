@@ -2181,7 +2181,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, studentBlobPut2 = function(id, file) {
     return Private.put(id, file);
   }, studentBlobGet2 = function(id) {
-    return Private.get(id).then((b) => b || studentBlobOld2(id));
+    return Private.get(id).then((b) => b || studentBlobOld2(id)).then((b) => b || (window.Sync ? Sync.file(id) : null));
   }, studentBlobOld2 = function(id) {
     return new Promise((resolve) => {
       if (!L.db) return resolve(null);
