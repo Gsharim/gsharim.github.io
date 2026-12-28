@@ -6,7 +6,7 @@ ${filmB('games')}
 ${rdyB()}
 <section class="types" id="types"><h2>מה רוצים ${pill('ללמד?')}</h2><div class="rwx">${RWB}<div class="seg" role="tablist" aria-label="נושאים"><i></i>${CAT.map((c,i)=>`<button role="tab" id="t${i}" aria-controls="panel" aria-selected="${!i}" tabindex="${i?-1:0}">${c[0]}</button>`).join('')}</div></div><ul class="g3" id="panel" role="tabpanel" aria-labelledby="t0">${cards(0)}</ul></section></main>
 ${tplPage()}${tmPage()}${cmPage()}${bdPage()}${slPage()}
-${wzPage()}${gePage()}${dwPage()}${mkPage()}${lnPage()}${npPage()}${pfPages()}${adPage()}${stPages()}<div class="mnu smn" id="gmn" role="menu" hidden></div><div class="undo" id="undo" role="status" inert></div>
+${cropPage()}${wzPage()}${gePage()}${dwPage()}${mkPage()}${lnPage()}${npPage()}${pfPages()}${adPage()}${stPages()}<div class="mnu smn" id="gmn" role="menu" hidden></div><div class="undo" id="undo" role="status" inert></div>
 ${shPages()}<nav class="low" aria-label="ראשי">${NAVB(1)}</nav>${shPops()}<div class="toast" role="status" popover="manual"></div>`;
 const $=q=>document.querySelector(q),panel=$('#panel'),tabs=[...document.querySelectorAll('#games .seg [role=tab]')],mark=$('#games .seg i');let at=0;
 /* playing: the one under the pointer plays as long as it is there. Otherwise the pictures on screen play one after another, once each, and then rest */
