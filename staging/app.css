@@ -216,7 +216,7 @@ body{zoom:var(--az)}.top{padding:0 14px 0 10px;grid-template-columns:1fr auto 1f
 .up h1{justify-content:flex-start}@media(max-width:1000px){.up .say{text-align:start}}@media(max-width:640px){.up h1{font-size:44px}}
 html{min-height:100%}#soon{min-height:calc(100*var(--vh) - 90px)}#bl .db{position:sticky;bottom:-12px;background:#fff;z-index:4}#bl .db:before{content:"";position:absolute;inset:auto 0 100%;height:46px;background:linear-gradient(#fff0,#fff);opacity:0;transition:opacity .2s;pointer-events:none}#bl.mb .db:before{opacity:1}
 /* very narrow: a phone with very large writing */
-@media(max-width:340px){.lg .chip{display:none}.top .hm{font-size:18px}.tw,.ta,.tl .side:not(.me1){width:38px}.seg.as button{font-size:15px;letter-spacing:-.02em}.ag{grid-template-columns:1fr}h1,.th h1,#boards h1,.up h1{font-size:34px!important;white-space:normal!important;gap:9px}.sg{width:42px;height:42px;border-radius:14px}.sg svg{width:26px}.say,#slides .say{font-size:24px}main .bt{flex-wrap:wrap}main .bt .go{flex:1 0 100%}.af .lk{font-size:14px}.hk button{font-size:14px;padding:5px 5px 9px}.phd h2{font-size:22px}#hb{width:46px;height:46px;font-size:24px;border-radius:50%}.mq button{flex:1 0 100%}.ql{gap:7px}.ql .sy{width:58px;height:58px}.ql button{font-size:15px}.hf small{display:none}.hf .go{flex:1}.so h1{font-size:34px}}
+@media(max-width:340px){.lg .chip{display:none}.top .hm{font-size:18px}.tw,.ta,.tl .side:not(.me1){width:38px}.seg.as button{font-size:15px;letter-spacing:-.02em}.ag{grid-template-columns:1fr}h1,.th h1,#boards h1,.up h1{font-size:34px!important;white-space:normal!important;gap:9px}.sg{width:42px;height:42px;border-radius:14px}.sg svg{width:26px}.say,#slides .say{font-size:24px}.af .lk{font-size:14px}.hk button{font-size:14px;padding:5px 5px 9px}.phd h2{font-size:22px}#hb{width:46px;height:46px;font-size:24px;border-radius:50%}.mq button{flex:1 0 100%}.ql{gap:7px}.ql .sy{width:58px;height:58px}.ql button{font-size:15px}.hf small{display:none}.hf .go{flex:1}.so h1{font-size:34px}}
 .ax-scan dialog:not(#fs){max-height:calc(100*var(--vh) - 116px);margin-top:12px}
 @media(max-width:1000px) and (min-width:641px){.last.u1{max-width:none}}
 
@@ -865,7 +865,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(max-height:560px) and (min-width:641px){.de-em{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}}
 @media(max-width:640px){.ed .ge-r:not(.wz-tf){position:relative;padding-left:44px}.ed .ge-r:not(.wz-tf)>.ge-d{position:absolute;left:0;top:50%;margin-top:-22px}}
 @media(min-width:1001px){.tbig .tck{width:min(100cqw - 280px,78cqh)}}
-@media(max-width:360px){#sd:not(.cu) .bt{flex-direction:column;align-items:stretch}#sd:not(.cu) .bt .go{justify-content:center;flex:none;height:50px;font-size:16px}}
+@media(max-width:340px){#sd:not(.cu) .bt{flex-direction:column;align-items:stretch}#sd:not(.cu) .bt .go{justify-content:center;flex:none;height:50px;font-size:16px}}
 @media(min-width:541px) and (max-width:640px) and (max-height:500px){.tbig .tmc{inset:0 14px 0 auto;width:46%;padding:0;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:12px}.tbig .tmq{flex:none;width:100%}.tbig :is(.tq,.tr) button{height:44px}.tbig .tmp{padding-right:50%;gap:6px}.tbig .ds{height:60px;left:0;right:0}.tbig .tck{margin-bottom:40px;width:min(100cqw - 128px,100cqh - 90px)}.tbig .tst{margin-bottom:104px}}
 /* a board on a phone lying down: the word that was said sits in the bar, and the pictures get the whole height */
 @media(min-width:541px) and (max-height:500px){.m-board .fc{height:60px;padding:0 14px;background:none!important;box-shadow:none;z-index:2;pointer-events:none}.m-board .fc button{pointer-events:auto;height:46px}.m-board .fn{display:none}.bh{inset:0}.bh .bd{padding:64px 14px 12px!important;gap:0;overflow:hidden auto}.bh .bub{position:absolute!important;inset:3px 0 auto!important;width:fit-content;height:auto!important;padding:0!important;margin:0 auto!important}.bh .bub span{height:42px;font-size:22px;padding:0 24px}.bh .ks{flex:1 0 auto;grid-template-rows:repeat(var(--r),minmax(74px,1fr));gap:8px!important}.bh .ks button{padding:4px!important;border-radius:20px!important;gap:0}.bh .ks .sy{width:min(60cqh,74cqw)!important;height:min(60cqh,74cqw)!important}.bh .ks span{font-size:clamp(13.5px,min(15cqh,17cqw),24px)!important;line-height:1.05}.bh.sen .bd{padding-top:92px!important}}
@@ -915,6 +915,14 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(min-width:1001px){#boards .first h1{font-size:57px}}@media(min-width:1001px) and (max-width:1180px){#boards .first h1{font-size:46px}}
 /* a list right under a field keeps its distance */
 #dw .wz-lb+.wz-ls{margin-top:16px}
+/* two buttons that begin an area stand side by side. What decides is the room beside the film, not the size of the screen, so they get smaller before one of them falls under the other */
+.first>div:has(>.bt){container-type:inline-size}
+@media(min-width:1001px){@container (max-width:430px){.first .bt{gap:10px}.first .bt .go{padding-inline:17px;gap:9px;font-size:19px}}
+  @container (max-width:365px){.first .bt{gap:8px}.first .bt .go{padding-inline:13px;gap:7px;font-size:17px}}}
+@container (max-width:310px){.first .bt .go{padding-inline:9px;gap:5px;font-size:15.500px}.first .bt .go .i{width:20px;height:20px}}
+@media(max-width:640px){#look .bt{width:100%;flex-flow:row wrap;gap:8px}#look .bt .go{flex:1 1 auto;padding:0 8px;gap:6px;font-size:15.500px}#look .bt .go .i{width:20px;height:20px}#look .bt .lk{flex:1 0 100%;justify-content:center}}
+@media(max-width:380px){#look .bt .go{padding:0 5px;font-size:15px}#look .bt .go .i,#look .bt .go svg{display:none}}
+@media(min-width:341px) and (max-width:374px){#sd:not(.cu):not(.kn) .bt{gap:8px}#sd:not(.cu):not(.kn) .bt .go{flex:1 1 auto;padding:0 5px}}
 /* what can be marked, the colour of the mark, and no zoom by mistake. The same rules go into the two engines (tests/touch.py) */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body,dialog,[popover]{-webkit-user-select:none;user-select:none}
@@ -967,6 +975,7 @@ html.app{touch-action:pan-x pan-y;overscroll-behavior-y:none}
 #hfm h2{display:none;position:absolute;top:18px;right:22px;font-size:23px;font-weight:800;line-height:32px}
 /* in a page: it stands where the card stood */
 main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film){grid-template-columns:1fr clamp(430px,(calc(100*var(--vh)) - 450px)*1.78,720px)}main .film.f-fs{border-radius:0}
+@media(min-width:1001px) and (max-width:1240px) and (max-aspect-ratio:1/1){main .first:has(>.film){grid-template-columns:1fr 480px}}
 /* in a making window: small, beside the closing button */
 .hw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:#eef4fb;color:var(--link);font-size:17px;font-weight:700;white-space:nowrap}.hw .i{width:24px;height:24px;flex:none}.hw:hover{background:#e0ebf7}
 .wz-hd:has(>.hw){padding-left:270px}.wz-hd>.hw{position:absolute;top:26px;left:88px;z-index:2}
