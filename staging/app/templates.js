@@ -2,8 +2,10 @@
 const LVN={e:'קל',m:'בינוני',h:'קשה'},STEP=12,FIRST=innerWidth>640&&innerWidth<=1000?9:8;
 const cross='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',down='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* the holidays come nearest first, counted from today on the Hebrew calendar */
-const HOL=[['tubishvat','ט״ו בשבט','Shevat',15],['purim','פורים','Adar',14],['pesach','פסח','Nisan',15],['memorial','יום הזיכרון','Iyar',4],['independence','יום העצמאות','Iyar',5],['shavuot','שבועות','Sivan',6],['rosh','ראש השנה','Tishri',1],['sukkot','סוכות','Tishri',15],['hanukkah','חנוכה','Kislev',25]];
+const HOL=[['tubishvat','ט״ו בשבט','Shevat',15],['purim','פורים','Adar',14],['pesach','פסח','Nisan',15],['memorial','יום הזיכרון','Iyar',4],['independence','יום העצמאות','Iyar',5],['lag','ל״ג בעומר','Iyar',18],['shavuot','שבועות','Sivan',6],['rosh','ראש השנה','Tishri',1],['sukkot','סוכות','Tishri',15],['hanukkah','חנוכה','Kislev',25]];
 const holNext=(()=>{const f=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'}),far={},d=new Date;d.setHours(12);for(let i=0;i<390;i++){const p=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));for(const h of HOL)if(!(h[0] in far)&&(p.month==h[2]||h[2]=='Adar'&&p.month=='Adar II')&&+p.day==h[3])far[h[0]]=i;d.setDate(d.getDate()+1)}return far})();
+/* right after the nearest holiday come the season of now and the games of all the holidays together */
+{const n=Math.min(...HOL.map(h=>holNext[h[0]]??999)),m=(new Date).getMonth();holNext[m<2||m>10?'winter':m<5?'spring':m<8?'summer':'autumn']=n+.2;holNext.all=n+.4}
 const hk=g=>g.id.split('-')[2],soon=g=>holNext[hk(g)]??500;
 const mix=(()=>{const q=TOPIC.map(t=>[...t.t]),out=[],kinds=[];for(let r=0;out.length<TPL.length;r++)for(const l of q){let i=l.findIndex(x=>!out.includes(x)&&!kinds.slice(-7).includes(TBY[x].k));if(i<0)i=l.findIndex(x=>!out.includes(x));if(i>=0){const[x]=l.splice(i,1);out.push(x);kinds.push(TBY[x].k)}}return out.map(x=>TBY[x])})();
 const st={t:'',k:'',l:'',q:'',n:FIRST};

@@ -74,7 +74,7 @@ const lnCard=(m,i)=>`<li class="myl"><button class="card" data-ln="${i}">${mworl
 const lnTile=(T,i,sel)=>`<li><button class="card${sel?' ln-pk':''}" data-z="tp" data-lt="${T.id}" data-v="${T.id}" ${sel?`aria-pressed="${sel.some(t=>t.id==T.id)}"`:''}>${lnW(T,i)}${sel?'<u aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></u>':''}<b>${T.n}${T.st?'<span class="vh">, צעד אחר צעד</span>':''}</b></button></li>`;
 const LNOWN=LCAT.length,lnMy=(q='')=>`<li><button class="card" data-z="cat" data-v="${LNOWN}" data-lt="my"><span class="sn ln-w ln-my">${addIc}</span><b>${q?'שיעור על '+escW(q):'נושא שלי'}</b></button></li>`;
 /* holidays: the nearest first */
-const lnFest=()=>LT.filter(t=>t.g==2).sort((a,b)=>(holNext[a.id=='indep'?'independence':a.id]??500)-(holNext[b.id=='indep'?'independence':b.id]??500));
+const lnFest=()=>LT.filter(t=>t.g==2).sort((a,b)=>(holNext[a.h||(a.id=='indep'?'independence':a.id)]??500)-(holNext[b.h||(b.id=='indep'?'independence':b.id)]??500));
 const lnTabs=()=>LCAT.map(([k,n,e])=>[n,k=='fest'?lnFest():LT.filter(t=>t.c==k),e]);
 const lnChips=(a,on)=>`<div class="rwx">${RWB}<div class="seg wz-sg rwc ln-cs" role="tablist" aria-label="נושאים"><i></i>${lnTabs().map((x,i)=>`<button role="tab" ${a(i)} aria-selected="${i==on}" tabindex="${i==on||on>=LNOWN&&!i?0:-1}"><span aria-hidden="true">${x[2]}</span>${x[0]}</button>`).join('')}</div></div>`;
 const lnMI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="11" height="11" rx="3"/><path d="M18 10h-.5a7.500 7.500 0 0 1-7.500 7.500v.5a2.500 2.500 0 0 0 2.500 2.500H18a2.500 2.500 0 0 0 2.500-2.500v-5.500A2.500 2.500 0 0 0 18 10Z"/></svg>';

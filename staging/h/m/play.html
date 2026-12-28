@@ -6097,11 +6097,11 @@ const HOLT=[
 ].map(([h,type,title,x],i)=>({id:`b-hol-${h}-${type}`,h,g:{type,title,...x}}));
 BUILT.push(...HOLT.map(({id,g})=>({...norm({id,...g}),kind:'template',builtin:true})));
 /* the last day of each holiday in the Hebrew calendar: the topic opens on the nearest holiday. Old browsers without that calendar keep the order above */
-const HOLDAY={tubishvat:['Shevat 15'],purim:['Adar 15','Adar II 15'],pesach:['Nisan 21'],memorial:['Iyar 4'],independence:['Iyar 5'],shavuot:['Sivan 6'],rosh:['Tishri 2'],sukkot:['Tishri 22'],hanukkah:['Tevet 2']};
+const HOLDAY={tubishvat:['Shevat 15'],purim:['Adar 15','Adar II 15'],pesach:['Nisan 21'],memorial:['Iyar 4'],independence:['Iyar 5'],lag:['Iyar 18'],shavuot:['Sivan 6'],rosh:['Tishri 2'],sukkot:['Tishri 22'],hanukkah:['Tevet 2']};
 let holIds=null,holFor='';
 function holidayIds(){const today=new Date(),key=today.toDateString();if(holIds&&holFor===key)return holIds;const far=999,at={};
  try{const F=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'});for(let i=0;i<390;i++){const p=F.formatToParts(new Date(today.getFullYear(),today.getMonth(),today.getDate()+i,12)),v=k=>(p.find(x=>x.type===k)||{}).value,d=v('month')+' '+v('day');for(const h in HOLDAY)if(at[h]===undefined&&HOLDAY[h].includes(d))at[h]=i}}catch(e){}
- const w=h=>at[h]===undefined?far:at[h];holFor=key;return holIds=HOLT.map((t,i)=>[t.id,w(t.h),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
+ const w=h=>at[h]===undefined?far:at[h];holFor=key;/* the games of m/fest.js carry their holiday in their name, and stand before the older ones */return holIds=[...(window.FEST?FEST.G.map(g=>({id:g.id,h:g.id.split('-')[2]})):[]),...HOLT].map((t,i)=>[t.id,w(t.h),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
 /* templates of the new games. spot places: name=x,y,r=question */
 const SPOTT=(k,l)=>({cols:[{id:'sc',title:'',img:'https://gesher-ronaramon.github.io/vendor/scene/'+k+'.svg'}],items:l.split('|').map(p=>{const [t,xy,q]=p.split('='),[x,y,r]=xy.split(',').map(Number);return {text:t,b:{text:q||''},col:'sc',x,y,r}})});
 const WIT=(img,text,...o)=>({...(typeof img==='number'?{img:symURL(img)}:{emoji:img}),text,opts:o.flatMap(([ok,p1,t1,p2,t2])=>[[p1,t1,ok],[p2,t2,0]].map(([p,t,k])=>({...(typeof p==='number'?{img:symURL(p)}:{emoji:p}),text:t,ok:k})))});
@@ -6151,7 +6151,7 @@ const TOPICS=[
  {id:'focus',n:'זיכרון וקשב',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
 ];
 /* the games of the newer topics (m/sets.js) stand first in the topic they belong to */
-if(window.WSETS)WSETS.forEach(w=>{const t=TOPICS.find(x=>x.id==w.tp);if(t&&w.G.length)t.t=[...w.G.map(x=>x.id),...t.t]});
+if(window.WSETS)WSETS.forEach(w=>{const t=TOPICS.find(x=>x.id==w.tp);if(t&&t.id!='holiday'&&w.G.length)t.t=[...w.G.map(x=>x.id),...t.t]});
 let curTopic='';
 
 /* ---------- storage ---------- */
