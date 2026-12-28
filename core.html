@@ -7773,6 +7773,7 @@ function launchGame(g,from){
  pl.hidden=false;document.body.style.overflow='hidden';playBehind(true);
  try{if(from!=='hash'&&from!=='kiosk')location.replace('#play-'+g.id)}catch(e){}
  const studs=META.students||[];
+ picStop();picNeed(picSrcs(g,40));
  if(g.startScreen===false&&!KIOSK)return begin(S.level&&g.levels?S.level:'full',S.student);
  startScreen();
 }
@@ -7804,6 +7805,29 @@ function startScreen(){
   if(e.target.closest('[data-go]')){if(mode==='team'&&team.length<2)return;st.onclick=null;begin(lv,mode==='team'?'':who,mode==='team'?shuffle(team.slice()):null)}
  };
 }
+/* pictures on their way. A line at the very top fills up while the pictures of the game arrive and leaves with the last one, and each picture that is not here yet keeps its place with three small blocks.
+   All the pictures of the game are fetched at once, so a later round does not wait again. A picture that failed or never answers counts as finished, so the line never stays. Nothing shows when all is here within a moment */
+const PICB={need:new Set(),end:new Set(),run:new Set(),had:new Set(),show:0,t:0,w:0,q:0,last:0};
+const picSrcs=(g,max)=>{const out=new Set(),walk=o=>{if(!o||out.size>=max)return;if(typeof o==='string'){if(o.length>5&&/[:/]/.test(o)){const s=safeSrc(o);if(s&&!s.startsWith('data:'))out.add(new URL(s,location.href).href)}return}if(typeof o==='object')for(const k in o)if(k!=='_joy')walk(o[k])};walk(g.type==='math'&&g.mathEmoji!=='@'?{bgImg:g.bgImg}:g);return out};
+function picStop(){clearTimeout(PICB.t);clearTimeout(PICB.w);PICB.t=0;PICB.need=new Set();PICB.run.clear();PICB.q++;PICB.show=0;PICB.had=new Set(PICB.end);const b=$('#picbar');if(b)b.remove()}
+function picNeed(list){PICB.need=list;picPump();picTell()}
+function picPump(){const q=PICB.q;for(const s of PICB.need){if(PICB.run.size>=5)return;if(PICB.end.has(s)||PICB.run.has(s))continue;PICB.run.add(s);const im=new Image();let t=0;im.fetchPriority='low';const go=()=>{clearTimeout(t);PICB.last=Date.now();if(q===PICB.q)picEnd(s)};im.onload=im.onerror=go;/* nothing came for a long while: stop waiting for the rest too */t=setTimeout(()=>{if(q!==PICB.q)return;if(Date.now()-PICB.last>15000)for(const x of PICB.need)PICB.end.add(x);picEnd(s);picTell()},20000);im.src=s}}
+function picEnd(s){PICB.run.delete(s);if(!PICB.end.has(s)){PICB.end.add(s);for(const k of $('#play').querySelectorAll('.picws'))if(k.dataset.of===s)k.remove();picTell()}picPump()}
+function picTell(){
+ const pl=$('#play'),n=[...PICB.need].filter(s=>!PICB.had.has(s)).length,left=[...PICB.need].filter(s=>!PICB.end.has(s)).length;let b=$('#picbar');
+ if(pl.hidden)return picStop();
+ if(left&&!b){if(!PICB.t&&!document.body.classList.contains('pv'))PICB.t=setTimeout(()=>{PICB.t=0;if(pl.hidden||![...PICB.need].some(s=>!PICB.end.has(s)))return;const d=document.createElement('div');d.id='picbar';d.setAttribute('role','progressbar');d.setAttribute('aria-label','טעינת התמונות');d.setAttribute('aria-valuemin','0');d.innerHTML='<i></i><b></b>';pl.append(d);PICB.show=Date.now();picTell()},350);return}
+ if(!b)return;const v=n-left;b.setAttribute('aria-valuemax',n);b.setAttribute('aria-valuenow',v);b.firstChild.style.transform=`scaleX(${n?Math.max(.04,v/n):1})`;b.lastChild.textContent=n>1?`טוענים תמונות: ${v} מתוך ${n}`:'טוענים תמונה';
+ clearTimeout(PICB.w);b.classList.toggle('bye',!left);if(!left)PICB.w=setTimeout(()=>{b.remove();PICB.show=0},Math.max(700,900-(Date.now()-PICB.show)));
+}
+/* a picture inside a drawing (the wheel, the shelves of the shop) has no background of its own, so the sign stands beside it for a while */
+const picHref=im=>{const s=im.getAttribute('href')||im.getAttribute('xlink:href')||'';return !s||s.startsWith('data:')?'':new URL(s,location.href).href};
+function picMarkSvg(im){const s=picHref(im);if(!s||im._pw||PICB.end.has(s))return;im._pw=1;setTimeout(()=>{im._pw=0;if(!im.isConnected||PICB.end.has(s)||!PICB.need.has(s))return;const k=document.createElementNS('http://www.w3.org/2000/svg','image');for(const a of ['x','y','width','height','transform'])if(im.hasAttribute(a))k.setAttribute(a,im.getAttribute(a));k.setAttribute('class','picws');k.dataset.of=s;k.setAttribute('href',PICSIGN(!RM()));im.after(k)},180)}
+const PICSIGN=an=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -14 96 64">'+['#58cc02','#ff9600','#1cb0f6'].map((c,i)=>`<rect x="${2+i*21}" y="14" width="18" height="18" rx="5" fill="${c}">${an?`<animate attributeName="y" values="14;4;14;14" keyTimes="0;.25;.5;1" dur="1.2s" begin="${(i*.18).toFixed(2)}s" repeatCount="indefinite"/>`:''}</rect>`).join('')+'</svg>');
+/* a picture on the screen: the sign comes only after a moment, and goes with the picture or with its failure */
+function picMark(im){if(im.complete||/^data:/.test(im.src)||!im.src||im._pw)return;im._pw=1;setTimeout(()=>{im._pw=0;if(im.complete||!im.isConnected)return;im.classList.add('picw');setTimeout(()=>im.classList.remove('picw'),20000)},180)}
+{const pl=$('#play'),off=e=>{const im=e.target;if(im.tagName==='image'&&!im.classList.contains('picws')){const s=picHref(im);if(PICB.need.has(s))picEnd(s);return}if(im.tagName!=='IMG')return;im.classList.remove('picw');if(PICB.need.has(im.src))picEnd(im.src)};pl.addEventListener('load',off,true);pl.addEventListener('error',off,true);
+ new MutationObserver(l=>{for(const m of l){if(m.type==='attributes'){if(m.target.tagName==='IMG')picMark(m.target);continue}for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==='IMG')picMark(n);else{n.querySelectorAll('img').forEach(picMark);n.querySelectorAll('image').forEach(picMarkSvg)}}}}).observe(pl,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})}
 /* answer wait: after each new question the answers stay locked until the timer at the top ends (set per game) */
 let waitObs=null,waitTimer=0;
 function clearWait(){if(waitObs){waitObs.disconnect();waitObs=null}clearInterval(waitTimer);waitTimer=0;const w=$('#waitbar');if(w)w.remove();const st=$('#stage');if(st)st.classList.remove('waiting')}
@@ -7846,7 +7870,7 @@ function begin(lv,who,team){
  $('#pst').textContent=[who,g.levels&&SCORED(g.type)?LV[lv]:''].filter(Boolean).join(' · ');
  const st=$('#stage');st.onclick=null;growBy(1);grownFor=null;S.world='';S.gr=null;st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  teamBar(true);
- runGame(g,st);
+ runGame(g,st);picNeed(picSrcs(g,400));
  setupWait(g,st);
  startMusic();
  prog();
@@ -14727,6 +14751,16 @@ html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,
 html body #stage .pzrow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);max-width:100%;margin-inline:auto}html body #stage .pzrow>.pzb{flex:none}
 html body #stage .pzside{flex:none;width:calc(var(--pz)*var(--pzc)*.42);aspect-ratio:var(--pzc)/var(--pzr);background:center/100% 100% no-repeat;border-radius:10px;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(30,60,80,.2);transition:opacity .5s}html body #stage .pzside.out{opacity:0}
 @media (max-width:699px) and (min-height:721px){html body #stage .pzrow{flex-direction:column;gap:12px}html body #stage .pzside{width:auto;height:min(96px,12vh)}}
+/* pictures on their way (picNeed, picMark): the line at the top, and the sign on a picture that is not here yet */
+#picbar{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:60;height:8px;background:#d3e9f6;pointer-events:none;direction:rtl;transition:opacity .3s .35s}
+#picbar i{display:block;height:100%;background:#1cb0f6;transform:scaleX(.04);transform-origin:100% 50%;transition:transform .3s ease-out}
+#picbar b{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:5px 16px 6px;border-radius:0 0 14px 14px;background:#1c5f80;color:#fff;font:700 15px/1.3 Rubik,ArialHe,Arial,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+#picbar.bye{opacity:0}
+@media(max-width:900px){#picbar{height:10px}#picbar b{display:none}}
+#play img.picw{min-width:56px!important;min-height:44px!important;color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='36' viewBox='0 0 64 36'%3E%3Crect x='2' y='14' width='18' height='18' rx='5' fill='%2358cc02'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.00s' repeatCount='indefinite'/%3E%3C/rect%3E%3Crect x='23' y='14' width='18' height='18' rx='5' fill='%23ff9600'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.18s' repeatCount='indefinite'/%3E%3C/rect%3E%3Crect x='44' y='14' width='18' height='18' rx='5' fill='%231cb0f6'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.36s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E") center/min(84px,90%) auto no-repeat!important}
+#play :is(.sjp,.jigwait .jigin):empty::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='36' viewBox='0 0 64 36'%3E%3Crect x='2' y='14' width='18' height='18' rx='5' fill='%2358cc02'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.00s' repeatCount='indefinite'/%3E%3C/rect%3E%3Crect x='23' y='14' width='18' height='18' rx='5' fill='%23ff9600'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.18s' repeatCount='indefinite'/%3E%3C/rect%3E%3Crect x='44' y='14' width='18' height='18' rx='5' fill='%231cb0f6'%3E%3Canimate attributeName='y' values='14;4;14;14' keyTimes='0;.25;.5;1' dur='1.2s' begin='0.36s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E") center/min(96px,50%) auto no-repeat;animation:picin .2s .25s backwards}#play .jigwait .jigin{position:relative}@keyframes picin{from{opacity:0}}
+html:is(.a11y-nomotion,.ax-still) #play :is(.sjp,.jigwait .jigin):empty::before,html:is(.a11y-nomotion,.ax-still) #play img.picw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='36' viewBox='0 0 64 36'%3E%3Crect x='2' y='14' width='18' height='18' rx='5' fill='%2358cc02'%3E%3C/rect%3E%3Crect x='23' y='14' width='18' height='18' rx='5' fill='%23ff9600'%3E%3C/rect%3E%3Crect x='44' y='14' width='18' height='18' rx='5' fill='%231cb0f6'%3E%3C/rect%3E%3C/svg%3E")!important}
+@media(prefers-reduced-motion:reduce){#play :is(.sjp,.jigwait .jigin):empty::before,#play img.picw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='36' viewBox='0 0 64 36'%3E%3Crect x='2' y='14' width='18' height='18' rx='5' fill='%2358cc02'%3E%3C/rect%3E%3Crect x='23' y='14' width='18' height='18' rx='5' fill='%23ff9600'%3E%3C/rect%3E%3Crect x='44' y='14' width='18' height='18' rx='5' fill='%231cb0f6'%3E%3C/rect%3E%3C/svg%3E")!important}#picbar,#picbar i{transition:none}}
 </style>
 <style id="book">
 html body .setsheet :is(.student-workspace-content,.setting-details>*){animation:none!important}

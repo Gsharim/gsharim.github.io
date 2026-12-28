@@ -13,6 +13,13 @@ const flow=(el,change)=>{const a=el.offsetHeight,sy=scrollY,top=el.getBoundingCl
  if(Math.abs(scrollY-sy)>1)scrollTo({top:sy,behavior:'instant'});
  f.onfinish=()=>{el.style.overflowY='';if(el._fl==f)el._fl=null}};
 
+/* a long list: the first 24 cards are whole, and each of the others gets its picture only when the scroll comes near it. card(x,w): w stands instead of the picture */
+const SN0='<span class="sn sn0"></span>',lzo=new IntersectionObserver(es=>{for(const{isIntersecting:on,target:l}of es)if(on&&l._w){lzo.unobserve(l);const s=l.querySelector('.sn0');if(s)s.outerHTML=l._w();l._w=null;watch(l)}},{rootMargin:'1500px 0px'});
+const fillG=(g,l,card,world,none)=>{const from=none==null?g.children.length:0,h=l.map((x,i)=>card(x,i<24?'':SN0)).join('');if(none==null)g.insertAdjacentHTML('beforeend',h);else g.innerHTML=h||none;const f=[...g.children].slice(from);if(l.length)f.slice(-l.length).forEach((e,i)=>{if(i<24)watch(e);else{e._w=()=>world(l[i]);lzo.observe(e)}});return f};
+/* new cards rise into place. The row that was already half seen only clears up */
+const rise=(f,g)=>{if(mstill())return;const seen=g?getComputedStyle(g).gridTemplateColumns.split(' ').length:0;f.slice(0,12).forEach((e,n)=>e.animate(n<seen?[{opacity:.5},{opacity:1}]:[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n<seen?0:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
+/* while there is more to show: the top of the next row, fading away under the button. It is only a look, and a press on it is a press on the button */
+const peek=(g,l,card,btn)=>{let p=g._pk;if(!l.length){p?.remove();g._pk=null;return}if(!p){p=g._pk=document.createElement('ul');p.className=(g.classList.contains('g4')?'g4':'tg')+' pkr';p.setAttribute('aria-hidden','true');p.onclick=()=>btn.click();g.after(p)}const h=l.slice(0,4).map(x=>card(x)).join('').replace(/<(\/?)button/g,'<$1span');if(p._h!=h)p.innerHTML=p._h=h};
 /* "show less": first glides back to the head of the list, and only then the extra rows fade away */
 const lessB=id=>`<button class="go wt ls0" id="${id}" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>להציג פחות</button>`;
 const fold=(g,n,head,done)=>{const still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('ax-still'),far=head.getBoundingClientRect().top<80;

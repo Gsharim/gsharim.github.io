@@ -1,5 +1,5 @@
 /* the ready templates page: pick a topic, or search, or narrow by kind and level. A picture opens a window with what is inside */
-const LVN={e:'קל',m:'בינוני',h:'קשה'},STEP=12,FIRST=innerWidth>640&&innerWidth<=1000?9:8;
+const LVN={e:'קל',m:'בינוני',h:'קשה'},FIRST=innerWidth>640&&innerWidth<=1000?9:8;
 const cross='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',down='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* the holidays come nearest first, counted from today on the Hebrew calendar */
 const HOL=[['tubishvat','ט״ו בשבט','Shevat',15],['purim','פורים','Adar',14],['pesach','פסח','Nisan',15],['memorial','יום הזיכרון','Iyar',4],['independence','יום העצמאות','Iyar',5],['lag','ל״ג בעומר','Iyar',18],['shavuot','שבועות','Sivan',6],['rosh','ראש השנה','Tishri',1],['sukkot','סוכות','Tishri',15],['hanukkah','חנוכה','Kislev',25]];
@@ -13,41 +13,44 @@ const clean=s=>s.replace(/[\u0591-\u05c7״"'׳?.,]/g,'').trim();
 /* a search looks in the name, the kind of game, the topic and in the words inside the template */
 const HAY=Object.fromEntries(TPL.map(g=>[g.id,clean([g.n,NAME[g.k],...TOPIC.filter(t=>t.t.includes(g.id)).map(t=>t.n),...g.i.map(x=>x[1])].join(' '))]));
 const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?T.t.map(i=>TBY[i]):mix;if(st.t=='holiday')l=[...l].sort((a,b)=>soon(a)-soon(b));const q=clean(st.q).split(/\s+/).filter(Boolean);if(q.length){l=l.filter(g=>q.every(w=>HAY[g.id].includes(w)));l=[...l].sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))}return l.filter(g=>(!st.k||g.k==st.k)&&(!st.l||g.lv.includes(st.l)))};
-const tcard=g=>`<li><button class="card" data-tpl="${g.id}">${tworld(g)}<b>${g.n}</b></button></li>`;
+const tcard=(g,w)=>`<li><button class="card" data-tpl="${g.id}">${w||tworld(g)}<b>${g.n}</b></button></li>`;
 const dd=(id,t)=>`<details class="dd" id="${id}"><summary><span>${t}</span>${down}</summary><div></div></details>`;
 /* the ready games on the games page itself: the common topics, eight games, and the way to all the rest in the same topic */
 const RDT=['','holiday','lang','read','math','feel','school','life','food','road','safety'],RDN=8;
 const rdyB=()=>`<section class="types rdy" id="rdy" aria-labelledby="rdh"><h2 id="rdh">תבניות ${pill('מוכנות')}</h2><div class="rwx">${RWB}<ul class="tps" role="group" aria-label="נושאים">${RDT.map(i=>i?TOPIC.find(t=>t.id==i):{id:'',e:'🎮',n:'מכל הנושאים'}).map(t=>`<li><button data-rt="${t.id}" aria-pressed="${!t.id}"><i aria-hidden="true">${t.e}</i>${t.n}</button></li>`).join('')}<li><button data-go="templates" data-all><i aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg></i>עוד נושאים</button></li></ul></div><ul class="tg" id="rdg" aria-live="off"></ul><button class="go wt" id="rda" data-go="templates"></button></section>`;
-const tplPage=()=>`<main id="templates" hidden><div class="tpl"><div class="th"><div><h1><span class="sg" style="background:#a65cf2;box-shadow:inset 0 -6px 0 #7f38cc"><svg viewBox="0 0 24 24" aria-hidden="true" style="margin-top:-5px"><path d="M4.500 4.500h6v6h-6ZM13.500 4.500h6v6h-6ZM4.500 13.500h6v6h-6ZM13.500 13.500h6v6h-6Z"/></svg></span>תבניות מוכנות</h1><p class="say">הכול מוכן, רק ${pill('לבחור')}</p></div>
+const bkI=ic('back').replace('<path','<path transform="rotate(180 12 12)"');
+const tplPage=()=>`<main id="templates" hidden><div class="tpl"><button class="go wt tbk" data-go="games">${bkI}חזרה למשחקים</button><div class="th"><div><h1><span class="sg" style="background:#a65cf2;box-shadow:inset 0 -6px 0 #7f38cc"><svg viewBox="0 0 24 24" aria-hidden="true" style="margin-top:-5px"><path d="M4.500 4.500h6v6h-6ZM13.500 4.500h6v6h-6ZM4.500 13.500h6v6h-6ZM13.500 13.500h6v6h-6Z"/></svg></span>תבניות מוכנות</h1><p class="say">הכול מוכן, רק ${pill('לבחור')}</p></div>
 <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4"/></svg><input type="search" id="tq" placeholder="מה מלמדים היום?" aria-label="חיפוש תבנית" autocomplete="off"><button type="button" id="tqx" aria-label="ניקוי החיפוש" hidden>${cross}</button></label></div>
 <div class="rwx">${RWB}<ul class="tps" role="tablist" aria-label="נושאים">${[{id:'',e:'🎮',n:'הכול'},...TOPIC].map(t=>`<li role="none"><button role="tab" data-t="${t.id}" aria-selected="${!t.id}" tabindex="${t.id?-1:0}" aria-controls="tg"><i aria-hidden="true">${t.e}</i>${t.n}</button></li>`).join('')}</ul></div>
-<div class="bar"><h2 id="th"></h2><p id="tn" role="status"></p>${dd('dk','כל המשחקים')}${dd('dl','כל הרמות')}</div><ul class="tg" id="tg"></ul><div class="mr0"><button class="go wt" id="more">עוד תבניות</button>${lessB("tless")}</div></div></main><dialog id="look" aria-labelledby="lt"></dialog>`;
+<div class="bar"><h2 id="th"></h2><p id="tn" role="status"></p>${dd('dk','כל המשחקים')}${dd('dl','כל הרמות')}</div><ul class="tg" id="tg"></ul><div class="tpf" id="tpf" inert><button class="go wt" data-go="games">${bkI}חזרה למשחקים</button><button class="go wt" id="tup" aria-label="לראש הדף" title="לראש הדף"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div></main><dialog id="look" aria-labelledby="lt"></dialog>`;
 function startTemplates(){
  const $=q=>document.querySelector(q),g=$('#tg');
- const draw=(add,dir)=>{const l=listOf(),from=add?g.children.length:0,T=TOPIC.find(t=>t.id==st.t);
-  if(!add)drop(g);const html=l.slice(from,st.n).map(tcard).join('');
-  if(add)g.insertAdjacentHTML('beforeend',html);else g.innerHTML=html||`<li class="none">לא מצאנו תבנית כזאת<br><button class="go" id="all">לכל התבניות</button></li>`;
-  const fresh=[...g.children].slice(from);fresh.forEach(watch);if(!calm.matches&&dir!==0)fresh.slice(0,12).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
-  $('#more').hidden=l.length<=st.n;$('#tless').hidden=!($('#tless').parentNode._l=l.length>0&&g.children.length>(st.b||99));$('#th').textContent=T?T.n:'כל התבניות';
+ const draw=(add,dir)=>{const l=listOf(),T=TOPIC.find(t=>t.id==st.t);
+  if(!add)drop(g);
+  const f=fillG(g,l.slice(add?g.children.length:0,st.n),tcard,tworld,add?null:`<li class="none">לא מצאנו תבנית כזאת<br><button class="go" id="all">לכל התבניות</button></li>`);if(!add&&dir!==0)rise(f);
+  $('#th').textContent=T?T.n:'כל התבניות';
   const near=st.t=='holiday'&&!st.q&&HOL.filter(h=>h[0] in holNext).sort((a,b)=>holNext[a[0]]-holNext[b[0]])[0];$('#tn').textContent=near?`החג הקרוב: ${near[1]}`:l.length==1?'תבנית אחת':`${l.length} תבניות`;
   $('#tqx').hidden=!st.q;
   const set=(id,cur,name,html)=>{const d=$(id);d.classList.toggle('on',!!cur);d.querySelector('summary span').textContent=name;d.querySelector('div').innerHTML=html};
   const b=(a,v,n,cur)=>`<button data-${a}="${v}" aria-pressed="${v==cur}">${n}</button>`;
   set('#dk',st.k,st.k?NAME[st.k]:'כל המשחקים',b('k','','כל המשחקים',st.k)+CAT.map(c=>`<small>${c[0]}</small>`+c[1].map(k=>b('k',k,NAME[k],st.k)).join('')).join(''));
   set('#dl',st.l,st.l?LVN[st.l]:'כל הרמות',b('l','','כל הרמות',st.l)+Object.entries(LVN).map(([v,n])=>b('l',v,n,st.l)).join(''))};
- const go=(o,d)=>{Object.assign(st,{n:FIRST},o);if(st.t||st.q||st.k)st.n=Math.max(st.n,12);st.b=st.n;document.querySelectorAll('#templates .tps button').forEach(b=>{const on=b.dataset.t==st.t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,d))};
+ const go=(o,d)=>{Object.assign(st,o,{n:24});if(!$('#templates').hidden)tplAll();document.querySelectorAll('#templates .tps button').forEach(b=>{const on=b.dataset.t==st.t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,d))};
  document.querySelector('#templates .tps').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!=st.t){go({t:b.dataset.t})}});
  document.querySelector('#templates .tps').addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const b=[...document.querySelectorAll('#templates .tps button')],n=b[(b.findIndex(x=>x.dataset.t==st.t)+d+b.length)%b.length];n.focus();n.click()});
  let wait;$('#tq').addEventListener('input',e=>{clearTimeout(wait);wait=setTimeout(()=>go({q:e.target.value,t:e.target.value?'':st.t}),160)});$('#tqx').onclick=()=>{$('#tq').value='';go({q:''});$('#tq').focus()};
  $('#templates .bar').addEventListener('click',e=>{const b=e.target.closest('div button');if(!b)return;const d=b.closest('details');d.open=false;d.querySelector('summary').focus();go('k' in b.dataset?{k:b.dataset.k}:{l:b.dataset.l})});
  document.addEventListener('click',e=>document.querySelectorAll('.dd[open]').forEach(d=>d.contains(e.target)||(d.open=false)));document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.dd[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
- $('#tless').onclick=()=>fold(g,st.b,$('#templates .bar'),()=>{st.n=st.b;$('#tless').hidden=true;$('#more').hidden=false;$('#more').focus({preventScroll:true})});
- $('#more').onclick=()=>{const n=g.children.length;st.n+=STEP;flow(g.parentNode,()=>draw(true));g.children[n]?.querySelector('button').focus({preventScroll:true})};
+ /* every template is on the page, with no "more" (the owner, Dec 28 2026). They are laid down only when the page opens, a part at a time, so that a weak device never stops. At once only on the way back to a place in the middle */
+ let laid;window.tplAll=now=>{clearTimeout(laid);if($('#templates').hidden||st.n>=TPL.length)return;if(now){st.n=TPL.length;return draw(true)}laid=setTimeout(()=>{if($('#templates').hidden)return;if(st.n<listOf().length){st.n+=120;draw(true);tplAll()}},st.n>24?40:460)};
+ /* the way back to the games stays at hand all along the list */
+ new IntersectionObserver(([e])=>{const f=$('#tpf'),on=!e.isIntersecting&&e.boundingClientRect.top<innerHeight/2&&!$('#templates').hidden;f.classList.toggle('on',on);f.inert=!on},{rootMargin:'-70px 0px 0px'}).observe($('#templates .tbk'));
+ $('#tup').onclick=()=>{scrollTo({top:0,behavior:mstill()||scrollY>9000?'instant':'smooth'});$('#templates .tbk').focus({preventScroll:true})};
  const look=$('#look');
  g.addEventListener('click',e=>{if(e.target.id=='all'){$('#tq').value='';return go({q:'',t:'',k:'',l:''})}const c=e.target.closest('[data-tpl]');if(c)openT(c.dataset.tpl)});
  window.showT=t=>{$('#tq').value='';go({t,q:'',k:'',l:''})};
  /* the same games on the games page */
- let rt='';const rg=$('#rdg'),rd=d=>{const l=rt?[...TOPIC.find(t=>t.id==rt).t]:mix.map(x=>x.id),L=l.map(i=>TBY[i]);if(rt=='holiday')L.sort((a,b)=>soon(a)-soon(b));drop(rg);rg.innerHTML=L.slice(0,RDN).map(tcard).join('');watch(rg);
+ let rt='';const rg=$('#rdg'),rd=d=>{const l=rt?[...TOPIC.find(t=>t.id==rt).t]:mix.map(x=>x.id),L=l.map(i=>TBY[i]);if(rt=='holiday')L.sort((a,b)=>soon(a)-soon(b));drop(rg);rg.innerHTML=L.slice(0,RDN).map(x=>tcard(x)).join('');watch(rg);peek(rg,L.slice(RDN),tcard,$('#rda'));
   $('#rda').innerHTML=(rt&&L.length>RDN?`לכל ${L.length} התבניות: ${TOPIC.find(t=>t.id==rt).n}`:`לכל ${TPL.length} התבניות`)+ic('back');$('#rda').dataset.rt=L.length>RDN?rt:'';
   if(d&&!calm.matches)[...rg.children].forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
  const rset=t=>{rt=t;$('#rdy').querySelectorAll('.tps [data-rt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rt==t))};
