@@ -112,6 +112,15 @@ const DRF=k=>{const rd=q=>{try{return JSON.parse(localStorage.getItem(q))}catch{
   win(name,go,redo){const h=()=>`<h2 id="mot">מה שעוד ${pill('לא סיימתם')}</h2><ul class="drl">${list().map(d=>`<li><button class="wz-o" data-m="go" data-v="${d.di}">${escT(name(d))}</button><button class="wz-rm" data-m="rm" data-v="${d.di}" aria-label="למחוק את ״${escT(name(d))}״" title="למחוק">${cross}</button></li>`).join('')}</ul>`,o=openM('sml',h(),(m,v)=>{if(m=='go'){o.close();go(v)}if(m=='rm')this.ask(v,()=>{redo();if(!list().length)return o.close();const x=document.createElement('div');x.innerHTML=h();o.querySelector('.drl').replaceWith(x.lastChild)})})},
   ask(id,f){sure('למחוק את הטיוטה?','מה שהתחלתם ולא שמרתם יימחק. אי אפשר להחזיר.','למחוק',()=>{this.drop(id);f()})}}},
  DRFOK={'gs-draft':d=>d.g&&WZF[d.g.type],'gs-ddraft':d=>d.d&&Array.isArray(d.d.sl)&&d.d.sl.length,'gs-ldraft':d=>d.T},
+ /* leaving something new that was not saved: asks if to keep a draft, and makes sure before it is thrown away. While it is being made it is kept by itself from time to time, because a page that closes, or a battery that ends, cannot ask.
+    S: the state of the editor (di: its draft, b0: how it was when it began, was: the draft it went on from). o.on: something new is open here, o.now: how it is now, o.d: what is kept */
+ LEAVE=(k,S,o)=>{const DR=DRF(k);let last=['',''];
+  const park=()=>{const x=DR.save(o.d(),S.di);if(x){S.di=x;last=[x,o.now()]}return x},off=()=>{if(S.di&&S.was!=S.di)DR.drop(S.di);S.di=''},
+   auto=()=>{if(!o.on())return;const s=o.now();if(s==S.b0&&(!S.di||last[0]!=S.di)||last[0]==S.di&&last[1]==s)return;s==S.b0&&S.was!=S.di?off():park()},
+   end=()=>{S.dirty=false;o.close()};
+  addEventListener('pagehide',auto);document.addEventListener('visibilitychange',()=>document.hidden&&auto());setInterval(auto,15000);
+  return{DR,park,off,auto,out(){if(o.now()==S.b0){auto();return end()}
+   const d=openM('sml mdq',`<h2 id="mot">לשמור ${pill('טיוטה?')}</h2><p class="mo-p">עוד לא סיימתם. עם טיוטה אפשר להמשיך אחר כך, דרך ״${o.from}״.</p><div class="su-b"><button class="go" data-m="y">לשמור טיוטה</button><button class="go wt" data-m="n">לא לשמור</button></div>`,m=>{if(m!='y'&&m!='n')return;d.close();if(m=='y')return park()?(end(),SITE.say('הטיוטה נשמרה. ממשיכים מ״'+o.from+'״')):noRoom(end);sure('בטוח שלא לשמור?','מה שהכנתם כאן יימחק. אי אפשר להחזיר.','למחוק',()=>{DR.drop(S.di);S.di='';end()},'חזרה לעריכה')});d.querySelector('[data-m=y]').focus({preventScroll:true})}}},
  noRoom=go=>sure('לצאת בלי לשמור?','אין במכשיר הזה מקום לטיוטה, ומה שהכנתם יימחק.','לצאת',go);
 
 /* ---------- when something was saved, here or on another device: the lists that are on the screen follow ---------- */
