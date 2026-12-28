@@ -177,7 +177,7 @@
 
   /* is this copy of a ready game still as it was? Then it may go on taking new things */
   A.same = function (g) { var t = g.bank && byId(g.bank); if (!t || t.type !== g.type || t.items.length !== (g.items || []).length) return false; var h = {}; t.items.forEach(function (i) { h[bare(i.text) + '|' + (i.b ? bare(i.b.text) : '')] = 1; }); return g.items.every(function (i) { return h[bare(i.text) + '|' + (i.b ? bare(i.b.text) : '')]; }); };
-  A.mixes = function (g) { return !!g.bank && !still(g) && (g.mix === true || g.mix !== false && A.same(g)); };
+  A.mixes = function (g) { var t = g.bank && byId(g.bank); return !!t && t.type === g.type && !still(g) && (g.mix === true || g.mix !== false && A.same(g)); };
   A.has = function (id) { var t = byId(id); return !!t && !still(t) && (['math', 'more', 'count', 'clock'].indexOf(t.type) >= 0 || A.more(t).length > 0); };
 
   /* the round itself. g is a clean copy of the game. lv is empty when nobody asks and nothing was fixed */
