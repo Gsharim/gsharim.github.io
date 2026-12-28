@@ -10,3 +10,5 @@
 @media(max-height:460px) and (orientation:landscape){#kfd{padding:14px 18px;width:min(700px,calc(100*var(--vw)) - 28px)}#kfd h2{font-size:22px}#kfd>p{margin:4px 0 10px;font-size:16px}.kf-o{grid-template-columns:1fr 1fr;margin-bottom:10px}.kf-o i{display:none}.kf-n{align-self:center}#kfb{bottom:62px}}
 @media(min-width:641px) and (max-height:460px){#kfb{bottom:8px;padding:6px 18px 6px 6px}#kfb .go{height:44px}.kf body>:is(.toast,.undo){bottom:74px}}
 @media(max-width:360px){#kfb span{display:none}#kfb{padding:8px}}
+/* in the step by step window on a phone the words get the whole width */
+@media(max-width:640px){#dw .kf-k{gap:12px;padding:10px 14px;font-size:17px;line-height:1.25}#dw .kf-k>.i{display:none}#dw .kf-k img{width:38px;height:38px}#dw .kf-k img:nth-child(n+4){display:none}#dw .kf-k b{min-width:0;text-wrap:balance}}

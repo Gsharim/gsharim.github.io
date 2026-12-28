@@ -26,6 +26,8 @@ const GM={
 const labLog=m=>{if(m.words)window.wordsBack?.(m.words);if(m.log)RC.log(m.log);if(m.played&&MYG[m.played])RC.setPlayed(m.played)};
 
 /* ---------- boards. A saved board (a "category" with items) becomes a board of the pages: n name, w words, from where each picture comes, link: the board that a card opens ---------- */
+/* a name that nobody typed is never the same as one that is already in the list: a number is added */
+const freeN=(n,l)=>{let t=n,i=2;while(l.includes(t))t=`${n} ${i++}`;return t};
 const dn=t=>String(t??'').replace(/"/g,'״').replace(/</g,'‹').replace(/&/g,'＆'),hashOf=t=>[...String(t)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 let BW0=null,SYMB=null;const BIDS=new Map,bidOf=(sc,id)=>{const k=sc+'|'+id;if(!BIDS.has(k))BIDS.set(k,'u'+BIDS.size);return BIDS.get(k)};
 /* address of a symbol → the ready board it stands on, and its place there */
