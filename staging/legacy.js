@@ -20295,8 +20295,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function cloudFree(src) {
     return __async(this, null, function* () {
+      var _a;
       if (typeof src !== "string") return;
-      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()]]);
+      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()], ((_a = window.DECKS_ALL) == null ? void 0 : _a.call(window)) || []]) + ["gs-draft", "gs-drafts", "gs-ddraft", "gs-ddrafts", "gs-ldraft", "gs-ldrafts", "gs-mkdraft", "gs-clip"].map((k) => {
+        try {
+          return localStorage.getItem(k) || "";
+        } catch (e) {
+          return "";
+        }
+      }).join();
       for (const id of Private.ids(src + (v && v.vid || ""))) if (!all.includes(id)) yield Private.del(id);
     });
   }
@@ -29176,6 +29183,10 @@ ${printCSS}</style>
           META.studentBoards = __spreadProps(__spreadValues({}, META.studentBoards), { [v]: META.studentBoards[o] });
           delete META.studentBoards[o];
         }
+        META.shortcuts = (META.shortcuts || []).map((x) => {
+          var _a;
+          return ((_a = x.target) == null ? void 0 : _a.scope) === o ? __spreadProps(__spreadValues(__spreadValues({}, x), x.text === o ? { text: v } : {}), { target: __spreadProps(__spreadValues({}, x.target), { scope: v }) }) : x;
+        });
         metaPut2();
         return true;
       },
@@ -29646,6 +29657,7 @@ ${printCSS}</style>
           });
         });
       };
+      window.DECKS_ALL = () => DK2.l;
     }
   }
   try {

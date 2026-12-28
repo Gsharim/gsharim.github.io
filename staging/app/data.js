@@ -59,14 +59,14 @@ const BD={
  /* ed: the board that was open. who: 'general' or a pupil. For another owner than before, a copy is made, and the first one stays as it was */
  save({ed,who,n,cards,look}){const l=BD.list(who),inp=ed&&ed.sc==who,at=inp?l.findIndex(c=>c.id==ed.cid):-1,c=at>=0?l[at]:{id:RC.uid(),parentId:'',emoji:'',img:'',...(who=='general'?{topic:'mine'}:ed?{from:ed.cid}:{})},items=cards.map(BD.item);if(at<0)items.forEach(x=>{x.id=RC.uid();delete x.targetCategory});
   if(at<0||dn(c.text)!=n)c.text=n;const ids=items.map(x=>x.id);if(Array.isArray(c.layout)&&c.layout.filter(Boolean).join()!=ids.join())delete c.layout;c.items=items;if(!c.columns)c.columns=4;if(look)c.look=look;if(at<0)l.unshift(c);BD.put(who,l);return BBY[BD.idOf(who,c)]},
- reset(o){const was=BD.list('general');BD.put('general',was.map(c=>c.id==o.cid?RC.readyBoard(o.ready):c))},
- drop(o){const was=BD.list(o.sc),gone=new Set([o.cid]);for(let more=1;more;){more=0;for(const c of was)if(gone.has(c.parentId)&&!gone.has(c.id)){gone.add(c.id);more=1}}const l=cp1(was).filter(c=>!gone.has(c.id));for(const c of l)for(const i of c.items)if(gone.has(i.targetCategory))delete i.targetCategory;BD.put(o.sc,l);return()=>BD.put(o.sc,was)},
+ reset(o){const was=BD.list('general').find(c=>c.id==o.cid);BD.put('general',BD.list('general').map(c=>c.id==o.cid?RC.readyBoard(o.ready):c));return()=>was&&BD.put('general',BD.list('general').map(c=>c.id==was.id?was:c))},
+ drop(o){const was=BD.list(o.sc),gone=new Set([o.cid]);for(let more=1;more;){more=0;for(const c of was)if(gone.has(c.parentId)&&!gone.has(c.id)){gone.add(c.id);more=1}}const l=cp1(was).filter(c=>!gone.has(c.id));for(const c of l)for(const i of c.items)if(gone.has(i.targetCategory))delete i.targetCategory;BD.put(o.sc,l);return()=>{/* only what was deleted comes back: what was made or changed since stays */const now=BD.list(o.sc);was.forEach((c,i)=>{if(gone.has(c.id)&&!now.some(x=>x.id==c.id))now.splice(Math.min(i,now.length),0,c)});for(const c of was)if(!gone.has(c.id))for(const i of c.items||[])if(gone.has(i.targetCategory)){const y=now.find(x=>x.id==c.id)?.items?.find(x=>x.id==i.id);if(y&&!y.targetCategory)y.targetCategory=i.targetCategory}BD.put(o.sc,now)}},
  has:(key,o)=>(RC.studentBoards()[key]||[]).some(c=>c.from==o.cid||o.ready&&c.ready==o.ready),
  /* a copy of a board, with the boards inside it, for one pupil */
- give(o,key){if(o.mom){const was=BD.list(key);BD.save({ed:o,who:key,n:o.n,cards:moCards(o),look:BW[o.id].slice(0,2).join('|')});return()=>BD.put(key,was)}
+ give(o,key){if(o.mom){const had=new Set(BD.list(key).map(c=>c.id));BD.save({ed:o,who:key,n:o.n,cards:moCards(o),look:BW[o.id].slice(0,2).join('|')});const nw=new Set(BD.list(key).filter(c=>!had.has(c.id)).map(c=>c.id));return()=>BD.put(key,BD.list(key).filter(c=>!nw.has(c.id)))}
   const l=BD.list(o.sc),ids=new Map([[o.cid,RC.uid()]]);for(let more=1;more;){more=0;for(const c of l)if(ids.has(c.parentId)&&!ids.has(c.id)){ids.set(c.id,RC.uid());more=1}}
   const cp=l.filter(c=>ids.has(c.id)).map(c=>{const x=cp1(c),nid=ids.get(c.id),m=new Map;x.id=nid;x.from=c.id;x.parentId=c.id==o.cid?'':ids.get(c.parentId);delete x.topic;x.items=x.items.map((i,n)=>{m.set(i.id,nid+'-'+n);const y={...i,id:nid+'-'+n};if(y.targetCategory)ids.has(y.targetCategory)?y.targetCategory=ids.get(y.targetCategory):delete y.targetCategory;return y});if(x.layout)x.layout=x.layout.map(i=>m.get(i)||null);return x});
-  const was=BD.list(key);BD.put(key,[...cp,...was]);return()=>BD.put(key,was)}};
+  const nw=new Set(cp.map(c=>c.id));BD.put(key,[...cp,...BD.list(key)]);return()=>BD.put(key,BD.list(key).filter(c=>!nw.has(c.id)))}};
 
 /* ---------- the storage: the teacher's own pictures ---------- */
 const ST0='כללי',STR={
@@ -97,8 +97,22 @@ const DM={s:new Map,
  out:m=>({...(m.raw||{}),id:m.id,name:m.n,theme:m.th||'sky',style:{...outSl(m.st||{}),...(m.ls?{ls:m.ls}:{})},kind:m.kind||null,slides:outSl(m.sl)}),
  js:m=>{const{updated,_own,...o}=DM.out(m);return JSON.stringify(o)},
  fill(){const old=new Map(MYD.map(m=>[m.id,m]));DM.s.clear();MYD.splice(0,MYD.length,...RC.decks().filter(d=>d&&d.id&&Array.isArray(d.slides)&&d.slides.length).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>{const{slides,...raw}=d,{ls,...st}=d.style||{},m=Object.assign(old.get(d.id)||{},{id:d.id,n:d.name||'מצגת',th:d.theme||'sky',st:inSl(st),ls:ls&&ls.T&&Array.isArray(ls.it)?ls:undefined,sl:inSl(slides),kind:d.kind||null,raw,updated:d.updated||0});m.pv=PV.of(m);DM.s.set(m.id,DM.js(m));if(m.st.tale)RC.hideName(m.st.tale.n);return m}))},
+ /* a presentation that is open here and was deleted on another device meanwhile: what is written now is not lost */
+ hold(m){const i=MYD.findIndex(x=>x==m||m.id&&x.id==m.id);i<0?MYD.unshift(m):MYD[i]=m},
  /* what changed in the list since the last time is saved, and what is not there any more is deleted */
  keep(){const now=new Set;for(const m of MYD){if(!m.id){m.id=RC.uid();delete m.raw}m.pv??=PV.of(m);now.add(m.id);const j=DM.js(m);if(DM.s.get(m.id)==j)continue;const d=RC.saveDeck(DM.out(m));m.updated=d.updated;DM.s.set(m.id,j);PV.put(m)}for(const id of[...DM.s.keys()])if(!now.has(id)){RC.dropDeck(id);DM.s.delete(id);PV.drop(id)}}};
+
+/* ---------- what was started and not saved: every area keeps all of them. The newest stands in the key that was always there, the older ones beside it ---------- */
+const DRF=k=>{const rd=q=>{try{return JSON.parse(localStorage.getItem(q))}catch{return null}},K2=k+'s',
+ put=l=>{const was=localStorage.getItem(K2);try{l.length>1?localStorage.setItem(K2,JSON.stringify(l.slice(1))):localStorage.removeItem(K2);l.length?localStorage.setItem(k,JSON.stringify(l[0])):localStorage.removeItem(k);return true}catch{try{was?localStorage.setItem(K2,was):localStorage.removeItem(K2)}catch{}return false}},
+ all=()=>{const a=rd(k),l=rd(K2),r=[a,...(Array.isArray(l)?l:[])].filter(d=>d&&typeof d=='object');if(a&&!a.di){a.di=RC.uid();put(r)}return r},
+ list=()=>all().filter(DRFOK[k]);
+ return{list,get:id=>list().find(d=>d.di==id)||null,save(d,id){id=id||RC.uid();return put([{...d,di:id},...all().filter(x=>x.di!=id)])?id:''},drop(id){id&&put(all().filter(x=>x.di!=id))},
+  row(name){const l=list(),d=l[0];return d?`<div class="wz-dr"><button data-z="draft" data-v="${d.di}">${ic('back')}להמשיך את ״${escT(name(d))}״</button>${l.length>1?`<button class="lk" data-z="drafts">עוד ${l.length-1}</button>`:''}<button class="wz-rm" data-z="nodraft" data-v="${d.di}" aria-label="למחוק את הטיוטה" title="למחוק את הטיוטה">${cross}</button></div>`:''},
+  win(name,go,redo){const h=()=>`<h2 id="mot">מה שעוד ${pill('לא סיימתם')}</h2><ul class="drl">${list().map(d=>`<li><button class="wz-o" data-m="go" data-v="${d.di}">${escT(name(d))}</button><button class="wz-rm" data-m="rm" data-v="${d.di}" aria-label="למחוק את ״${escT(name(d))}״" title="למחוק">${cross}</button></li>`).join('')}</ul>`,o=openM('sml',h(),(m,v)=>{if(m=='go'){o.close();go(v)}if(m=='rm')this.ask(v,()=>{redo();if(!list().length)return o.close();const x=document.createElement('div');x.innerHTML=h();o.querySelector('.drl').replaceWith(x.lastChild)})})},
+  ask(id,f){sure('למחוק את הטיוטה?','מה שהתחלתם ולא שמרתם יימחק. אי אפשר להחזיר.','למחוק',()=>{this.drop(id);f()})}}},
+ DRFOK={'gs-draft':d=>d.g&&WZF[d.g.type],'gs-ddraft':d=>d.d&&Array.isArray(d.d.sl)&&d.d.sl.length,'gs-ldraft':d=>d.T},
+ noRoom=go=>sure('לצאת בלי לשמור?','אין במכשיר הזה מקום לטיוטה, ומה שהכנתם יימחק.','לצאת',go);
 
 /* ---------- when something was saved, here or on another device: the lists that are on the screen follow ---------- */
 const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();QK.fresh()};
