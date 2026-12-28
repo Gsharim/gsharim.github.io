@@ -2181,7 +2181,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }, studentBlobPut2 = function(id, file) {
     return Private.put(id, file);
   }, studentBlobGet2 = function(id) {
-    return Private.get(id).then((b) => b || studentBlobOld2(id));
+    return Private.get(id).then((b) => b || studentBlobOld2(id)).then((b) => b || (window.Sync ? Sync.file(id) : null));
   }, studentBlobOld2 = function(id) {
     return new Promise((resolve) => {
       if (!L.db) return resolve(null);
@@ -20295,8 +20295,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function cloudFree(src) {
     return __async(this, null, function* () {
+      var _a;
       if (typeof src !== "string") return;
-      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()]]);
+      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()], ((_a = window.DECKS_ALL) == null ? void 0 : _a.call(window)) || []]) + ["gs-draft", "gs-drafts", "gs-ddraft", "gs-ddrafts", "gs-ldraft", "gs-ldrafts", "gs-mkdraft", "gs-clip"].map((k) => {
+        try {
+          return localStorage.getItem(k) || "";
+        } catch (e) {
+          return "";
+        }
+      }).join();
       for (const id of Private.ids(src + (v && v.vid || ""))) if (!all.includes(id)) yield Private.del(id);
     });
   }
@@ -28920,6 +28927,11 @@ ${printCSS}</style>
         const c = norm2(Private.out(clone(g)));
         delete c.shared;
         delete c.builtin;
+        {
+          const o = games.get(c.id);
+          c.pub = !!(o == null ? void 0 : o.pub);
+          c.pubPics = !!(o == null ? void 0 : o.pubPics);
+        }
         persist2(c);
         return wrapG(games.get(c.id));
       },
@@ -28962,6 +28974,40 @@ ${printCSS}</style>
       },
       save: (name, data) => saveFile(name, data),
       fname,
+      /* ----- a link for pupils: an open copy of the game (pubPut), without pupils' names. own = there are the teacher's own pictures in it, only = cards that are nothing but such a picture ----- */
+      link(id) {
+        const g = games.get(id);
+        return g ? { on: !!g.pub, pics: !!g.pubPics, own: !!myPics(g), only: onlyPics(g), url: new URL("./", location.href).href + "#play-" + id } : null;
+      },
+      openLink(id, pics) {
+        return __async(this, null, function* () {
+          const g = games.get(id);
+          if (!g || !AUTH || !canCreate2() || navigator.onLine === false) throw Error("net");
+          const was = !!g.pub, put = (pub, p) => persist2(__spreadProps(__spreadValues({}, games.get(id)), { pub, pubPics: p }));
+          put(true, !!pics);
+          yield pubQ[id];
+          if (!window.STAGING) {
+            const d = yield race(window.FBX.db.doc("pub/" + id).getFresh()).catch(() => null);
+            if (!d || !d.exists || !!d.data().pubPics !== !!pics) {
+              put(was, !!g.pubPics);
+              if (!was) unpublish2(id);
+              throw Error("net");
+            }
+          }
+          return this.link(id);
+        });
+      },
+      closeLink(id) {
+        return __async(this, null, function* () {
+          if (navigator.onLine === false) throw Error("net");
+          yield race(window.FBX.db.doc("pub/" + id).delete());
+          Private.unshare(window.FBX, "pub:" + id).catch(() => {
+          });
+          const g = games.get(id);
+          if (g) persist2(__spreadProps(__spreadValues({}, g), { pub: false, pubPics: false }));
+          return this.link(id);
+        });
+      },
       word(html, title) {
         return __async(this, null, function* () {
           return saveFile(fname(title) + ".docx", yield printWord(html));
@@ -29137,6 +29183,10 @@ ${printCSS}</style>
           META.studentBoards = __spreadProps(__spreadValues({}, META.studentBoards), { [v]: META.studentBoards[o] });
           delete META.studentBoards[o];
         }
+        META.shortcuts = (META.shortcuts || []).map((x) => {
+          var _a;
+          return ((_a = x.target) == null ? void 0 : _a.scope) === o ? __spreadProps(__spreadValues(__spreadValues({}, x), x.text === o ? { text: v } : {}), { target: __spreadProps(__spreadValues({}, x.target), { scope: v }) }) : x;
+        });
         metaPut2();
         return true;
       },
@@ -29607,6 +29657,7 @@ ${printCSS}</style>
           });
         });
       };
+      window.DECKS_ALL = () => DK2.l;
     }
   }
   try {

@@ -4552,21 +4552,20 @@ function dayMake(s, i){
 function dayOpen(s, i){ const k = dayMake(s, i); cur = k; sel = null; panel = 'type'; panelAnim = true; save(); draw();
   requestAnimationFrame(() => document.querySelectorAll('.panel').forEach(p => { p.scrollTop = 0; })); }
 /* on a day's own schedule slide: which day it is, and the way on to the next day */
-/* the schedule of one day, copied to all the other days or only to some of them */
-function dayCopyAsk(ws, i, s, add){
+/* a slide copied to all the other days or only to some of them. It joins what those days already have, and nothing is replaced */
+function dayCopyAsk(ws, i, s){
   const scrim = document.createElement('div'); scrim.className = 'scrim'; const m = document.createElement('div'); m.className = 'ask dcopy'; scrim.appendChild(m); document.body.appendChild(scrim);
-  const others = DAYN.map((_, n) => n).filter(n => n !== i), pick = new Set(add ? [] : others);
+  const others = DAYN.map((_, n) => n).filter(n => n !== i), pick = new Set();
   const paint = () => {
-    m.innerHTML = (add ? '<h3>להעתיק את השקופית לימים אחרים</h3><p>בכל יום שבוחרים תתווסף העתקה של השקופית, עם כל מה שכבר יש בה. אחר כך אפשר לשנות כל יום בנפרד.</p>'
-      : '<h3>להעתיק את סדר היום של יום ' + DAYN[i] + '</h3><p>הפעילויות, השעות והמראה יועתקו לימים שבוחרים. בימים שכבר יש בהם סדר יום, הוא יוחלף. אפשר לבטל עם הכפתור ↶ למעלה.</p>') +
+    m.innerHTML = '<h3>להעתיק את השקופית לימים אחרים</h3><p>בכל יום שבוחרים תתווסף העתקה של השקופית, עם כל מה שכבר יש בה. אחר כך אפשר לשנות כל יום בנפרד.</p>' +
       '<button type="button" class="b dcall' + (pick.size === others.length ? ' on' : '') + '" aria-pressed="' + (pick.size === others.length) + '">' + ic('check') + 'כל הימים</button>' +
-      '<div class="dcdays">' + others.map(n => { const has = daySeq(ws, n).some(z => z.type === 'day'); return '<button type="button" class="b dcd' + (pick.has(n) ? ' on' : '') + '" aria-pressed="' + pick.has(n) + '" data-n="' + n + '" style="--dc:' + DCOL[n % DCOL.length] + '"><b>' + DAYN[n] + '</b><small>' + (add ? (daySeq(ws, n).length ? daySeq(ws, n).length + ' שקופיות' : 'עוד ריק') : has ? 'יוחלף' : 'חדש') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="dcdays">' + others.map(n => { return '<button type="button" class="b dcd' + (pick.has(n) ? ' on' : '') + '" aria-pressed="' + pick.has(n) + '" data-n="' + n + '" style="--dc:' + DCOL[n % DCOL.length] + '"><b>' + DAYN[n] + '</b><small>' + (daySeq(ws, n).length ? daySeq(ws, n).length + ' שקופיות' : 'עוד ריק') + '</small></button>'; }).join('') + '</div>' +
       '<div class="row2"><button type="button" class="no" data-x>ביטול</button><button type="button" class="pri" data-ok' + (pick.size ? '' : ' disabled') + '>' + (pick.size ? 'להעתיק ל־' + pick.size + (pick.size > 1 ? ' ימים' : ' יום') : 'בוחרים ימים') + '</button></div>';
     m.querySelector('.dcall').onclick = () => { if (pick.size === others.length) pick.clear(); else others.forEach(n => pick.add(n)); paint(); m.querySelector('.dcall').focus(); };
     m.querySelectorAll('.dcd').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (pick.has(n)) pick.delete(n); else pick.add(n); paint(); const f = m.querySelector('.dcd[data-n="' + n + '"]'); if (f) f.focus(); });
-    m.querySelector('[data-ok]').onclick = () => { if (!pick.size) return; shut(scrim); (add ? dayCopyAdd : dayCopyTo)(ws, i, s, [...pick].sort()); };
+    m.querySelector('[data-ok]').onclick = () => { if (!pick.size) return; shut(scrim); dayCopyAdd(ws, i, s, [...pick].sort()); };
   };
-  paint(); wireDialog(scrim, m, 'להעתיק סדר יום');
+  paint(); wireDialog(scrim, m, 'להעתיק לימים אחרים');
   scrim.onclick = e => { if (e.target === scrim || e.target.closest('[data-x]')) shut(scrim); };
 }
 function dayCopyAdd(ws, i, s, days){
@@ -4575,17 +4574,6 @@ function dayCopyAdd(ws, i, s, days){
     if (i >= 0) { D.slides.splice(dayRun(s)[1] + 1, 0, c); dayJoin(c, ws, n); } else { D.slides.push(c); dayPut(c, ws, n); } });
   cur = D.slides.indexOf(s); dayNorm(); save(); draw(); toast('השקופית הועתקה ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל אחת בנפרד.');
 }
-function dayCopyTo(ws, i, s, days){
-  const SKIP = new Set(['id','title','els','_dayOf','_dayN','lay']);
-  days.forEach(n => {
-    let t = daySeq(ws, n).find(z => z.type === 'day');
-    if (!t) { const k = dayMake(ws, n); t = D.slides[k]; if (t.type !== 'day') return; }
-    Object.keys(t).forEach(k => { if (!SKIP.has(k)) delete t[k]; });
-    Object.keys(s).forEach(k => { if (!SKIP.has(k)) t[k] = JSON.parse(JSON.stringify(s[k])); });
-    t.title = (s.title || 'סדר היום').split('יום ' + DAYN[i]).join('יום ' + DAYN[n]);
-  });
-  dayNorm(); save(); draw(); toast('סדר היום הועתק ל' + (days.length === 1 ? 'יום ' + DAYN[days[0]] : days.length + ' ימים') + '. אפשר לשנות כל יום בנפרד.');
-}
 function dayNav(s){
   const w = slideById(s._dayOf), ws = w >= 0 ? D.slides[w] : null; if (!ws || !ws.dayGo) return null;
   const i = dayI(ws, s); if (i < 0) return null;
@@ -4593,7 +4581,7 @@ function dayNav(s){
   const box = document.createElement('div'); box.className = 'djnav'; box.style.setProperty('--dc', DCOL[i % DCOL.length]);
   box.appendChild(dayWhen(s, ws, i));
   const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'b djcopy'; cp.innerHTML = ic('copy') + '<span>להעתיק לימים אחרים</span>';
-  cp.onclick = () => dayCopyAsk(ws, i, s, s.type !== 'day'); box.appendChild(cp);
+  cp.onclick = () => dayCopyAsk(ws, i, s); box.appendChild(cp);
   return box;
 }
 
@@ -5756,7 +5744,7 @@ function slideMenu(btn, i){
     if (q) it('calendar', 'להציג בכל הימים', () => dayEvery(s));
     /* after a fixed slide the days can go on: a new slide that belongs to the day in view */
     else if (ws && i >= D.slides.indexOf(ws) && DAYN.some((_, n) => daySeq(ws, n).length)) { const n = dayShown(ws); it('plus', 'להוסיף אחריה שקופית ליום ' + DAYN[n], () => { cur = i; DAYADD = { of:ws.id, n }; openCatalogue(); }); }
-    if (ws && s.type !== 'week') it('copy', 'להעתיק לימים אחרים…', () => dayCopyAsk(q ? q.ws : ws, q ? q.i : -1, s, true));
+    if (ws && s.type !== 'week') it('copy', 'להעתיק לימים אחרים…', () => dayCopyAsk(q ? q.ws : ws, q ? q.i : -1, s));
     if (ws && s.type !== 'week') { m.appendChild(document.createElement('hr')); const l = document.createElement('div'); l.className = 'mlab'; l.textContent = q ? 'להעביר ליום אחר' : 'להציג רק ביום אחד'; m.appendChild(l);
       const dr = document.createElement('div'); dr.className = 'mdays'; m.appendChild(dr);
       DAYN.forEach((dn, n) => { const on = !!q && q.i === n && q.ws === ws, b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', 'יום ' + dn); b.title = 'יום ' + dn;
