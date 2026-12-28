@@ -8,7 +8,9 @@ function startPupils(){const $=q=>document.querySelector(q),W=$('#np'),G=W.query
  const mark=()=>{G.innerHTML=LOOK.map((o,i)=>`<button data-l="${i}" aria-pressed="${pick===i}" aria-label="ציור ${i+1}"><img src="${facePic(o)}" alt=""></button>`).join('')+`<button data-l="own" class="np-o" aria-pressed="${pick=='own'}" aria-label="תמונה מהאחסון או אימוג׳י" title="תמונה מהאחסון או אימוג׳י">${own?`<img src="${facePic({...LOOK[0],...own})}" alt="">`:addIc}</button>`};
  const open=o=>{on=o||null;own=o&&(o.photo||o.emoji)?{photo:o.photo,emoji:o.emoji}:null;pick=own?'own':o?Math.max(0,LOOK.findIndex(l=>l.k==o.k&&l.h==o.h&&l.c[0]==o.c[0])):KIDS.length%9;$('#npt').innerHTML=o?`לשנות את ${pill(o.n)}`:`תלמיד ${pill('חדש')}`;nm.value=o?o.n:'';nm.removeAttribute('aria-invalid');$('#npd').hidden=!o;mark();W.showModal();if(!o)nm.focus()};
  G.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l!='own'){pick=+b.dataset.l;mark();G.children[pick].focus();return}
-  WZU.pickOne('התמונה של התלמיד',own&&{img:own.photo,emoji:own.emoji},n=>{own=n.img?{photo:n.img}:{emoji:n.emoji};pick='own';mark();G.lastChild.focus()})};
+  const put=o=>{own=o;pick='own';mark();G.lastChild.focus()},fit=v=>CROP.open(v,{F:1,round:1,again,done:async c=>{try{put({photo:await RC.faceOf(await CROP.bake(c,{w:400})),src:c})}catch{put({photo:CROP.base(c)})}}}),
+   again=()=>WZU.pickOne('התמונה של התלמיד',own&&{img:CROP.base(own.src||own.photo),emoji:own.emoji},n=>CROP.is(picU(n))?fit(picU(n)):put(n.img?{photo:n.img}:{emoji:n.emoji}));
+  own&&CROP.is(own.photo)?fit(own.src||own.photo):again()};
  /* a picture that was chosen becomes a small face of its own */
  const small=async u=>{if(!u||u.startsWith('data:'))return u;try{const b=await(await fetch(u)).blob();return await RC.faceOf(b)}catch{return u}};
  const save=async()=>{const n=nm.value.trim(),o=on;if(!n){nm.setAttribute('aria-invalid','true');nm.focus();SITE.say?.('חסר רק שם');return}if(!o&&!mayMake())return;if(n!=o?.key&&KIDS.some(k=>k.key==n)){nm.setAttribute('aria-invalid','true');nm.focus();return SITE.say?.('כבר יש תלמיד בשם הזה')}
