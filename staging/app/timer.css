@@ -29,7 +29,8 @@
 .ax-contrast .tmp,.ax-contrast .ds{background:#fff}.ax-contrast .ds{border-color:#232a45}.ax-contrast .pr{display:none}.ax-contrast .arc{stroke:#003f5c}.ax-contrast .tst span{color:#111}
 
 /* ending: beside the main button, and a small x beside the clock in the top bar */
-.tmr .tr{grid-template-columns:1fr 1fr}#tnd[hidden],.tmx[hidden]{display:none}#tnd .i{width:20px;height:20px}
+.tmr .tr{grid-template-columns:1fr 1fr}#tnd[hidden],.tmx[hidden]{display:none}#tnd{background:#d63b3b;box-shadow:0 4px 0 #a32626}#tnd:hover{background:#c43232}#tnd:active{box-shadow:none}#tnd svg{flex:none;width:20px;height:20px}.ax-contrast #tnd{background:#a31515!important}
+@media(min-width:641px) and (max-height:520px){#tnd{height:50px;padding:0 16px;gap:8px;font-size:18px}}
 .lg .tmx{display:grid;place-items:center;width:36px;height:36px;margin-inline-start:-6px;border-radius:50%;background:#e4effa;color:#0e5f91}.lg .tmx:hover{background:#d3e6f8}.tmx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round}
 @media(max-width:1180px){main#timer:not([hidden])~.undo,body:has(main#timer:not([hidden])) .undo{top:96px;bottom:auto}}
 @media(max-width:640px){html:not(.tbig) .tmr:not([data-s=set]) .tmb{gap:4px}html:not(.tbig) .tmr:not([data-s=set]) #tgo{min-width:0;width:122px;padding:0;font-size:18px;margin-inline-end:4px}.tmr:not([data-s=set]) #tnd{padding-inline:12px;font-size:17px;gap:5px}html:not(.tbig) .tmr:not([data-s=set]) .ti{width:42px}}
