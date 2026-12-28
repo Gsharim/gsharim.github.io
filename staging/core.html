@@ -4754,6 +4754,8 @@ function plateTry(pl,n,fs){const R=pl.r,out=[],md=fs*.95;
  return out}
 const MEALRIM=[['#ffffff','#cfd8e2'],['#8fd0ff','#4a9fdc'],['#ffe08a','#e6b422'],['#ffc3d8','#f08fb2'],['#c9f0a8','#7fc24f']];
 /* ---------- home shortcuts ---------- */
+/* the owner asked to hide the shortcuts for now (28.12.2026). true brings them back everywhere, also on the new home page; what teachers saved is kept */
+const SHORTCUTS_ON=false;
 let shortcutEditing=false;
 function shortcutData(){return META.shortcuts||[]}
 function shortcutTarget(value){
@@ -4767,6 +4769,7 @@ function shortcutValue(target){if(target.scope&&target.scope!=='general')return 
 let shortcutPage=0;
 const shortcutColumns=()=>innerWidth<=700?3:innerWidth<=1000?4:6;
 function renderShortcuts(){
+ if(!SHORTCUTS_ON)return '';
  const list=shortcutData(),columns=shortcutColumns(),capacity=columns*2;
  const entries=[...list,...(shortcutEditing||!list.length?[null]:[])],pages=Math.max(1,Math.ceil(entries.length/capacity));
  shortcutPage=Math.max(0,Math.min(shortcutPage,pages-1));
@@ -5013,7 +5016,7 @@ function readyClick(e){
 /* while editing, the options menu holds the rare tools of the editor; reading aloud, language and print come back with "סיום" */
 function boardEditMenuHTML(category,general){
  const row=(attr,icon,label,cls='')=>`<button type="button" class="aac-menu-row ${cls}" ${attr}>${ic(icon)}<b>${label}</b></button>`,original=general&&category&&READY_BY.has(category.ready)&&category.id==='ready-'+category.ready&&!READY_CATS.includes(category);
- return (category?row('data-aac-pin','home','קיצור דרך בדף הבית'):'')+row('data-aac-community-share','people','שיתוף בקהילה','comm-only')+row('data-aac-import','upload','ייבוא לוח מתוכנה אחרת')+(original?row('data-aac-original','rst','החזרה ללוח המקורי'):'')+(general&&!category?row('data-aac-backup','rst','גיבוי ואיפוס'):'');
+ return (category&&SHORTCUTS_ON?row('data-aac-pin','home','קיצור דרך בדף הבית'):'')+row('data-aac-community-share','people','שיתוף בקהילה','comm-only')+row('data-aac-import','upload','ייבוא לוח מתוכנה אחרת')+(original?row('data-aac-original','rst','החזרה ללוח המקורי'):'')+(general&&!category?row('data-aac-backup','rst','גיבוי ואיפוס'):'');
 }
 function renderBoard(){
  if(aacStep==='ready')return renderReady();
@@ -6130,7 +6133,7 @@ function moreMenu(g){
  modal(`<h3>${cardScroll(g.title||'משחק ללא שם')}</h3><div class="mlist game-action-list">
  ${NOCONV(g.type)?'':`<button class="btn w game-convert-action" data-m="conv">${ic('rst')}<span><b>אותו תוכן, משחק אחר</b><small>אותן תמונות ומילים, בדרך חדשה</small></span><span aria-hidden="true">${ic('back')}</span></button>`}
  ${tpl?`<button class="btn w" data-m="edit">${ic('edit')}עריכת התבנית</button>`:''}
- <button class="btn w" data-m="kiosk">${ic('upload')}שליחה לתלמידים</button><button class="btn w comm-only" data-m="comm">${ic('people')}${COMM.has(g.id)&&COMM.get(g.id).uid===(AUTH&&AUTH.uid)?'עדכון בקהילה':'שיתוף בקהילה'}</button>${FREEPLAY(g.type)?'':`<button class="btn w" data-m="print">${PRINT_IC}הדפסה</button>`}<button class="btn w" data-m="dup">${ic('copy')}שכפול</button><button class="btn w" data-m="shortcut">${ic('home')}הוספה לדף הבית</button>${tpl||!games.has(g.id)?'':`<button class="btn w menu-fav" data-m="fav"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.6 4.4 1.2 6.2L12 17.2l-5.6 3 1.2-6.2L3 9.6l6.2-.8z"/></svg>${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}</button>`}
+ <button class="btn w" data-m="kiosk">${ic('upload')}שליחה לתלמידים</button><button class="btn w comm-only" data-m="comm">${ic('people')}${COMM.has(g.id)&&COMM.get(g.id).uid===(AUTH&&AUTH.uid)?'עדכון בקהילה':'שיתוף בקהילה'}</button>${FREEPLAY(g.type)?'':`<button class="btn w" data-m="print">${PRINT_IC}הדפסה</button>`}<button class="btn w" data-m="dup">${ic('copy')}שכפול</button>${SHORTCUTS_ON?`<button class="btn w" data-m="shortcut">${ic('home')}הוספה לדף הבית</button>`:''}${tpl||!games.has(g.id)?'':`<button class="btn w menu-fav" data-m="fav"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.6 4.4 1.2 6.2L12 17.2l-5.6 3 1.2-6.2L3 9.6l6.2-.8z"/></svg>${g.fav?'הסרה מהמועדפים':'הוספה למועדפים'}</button>`}
  <details class="setting-details game-action-extra"><summary>עוד אפשרויות</summary>${tpl?'':'<button class="btn w" data-m="tpl">שמירה כתבנית</button>'}${OWNER?`<button class="btn w" data-m="pub">${g.pub?'הסרה מהספרייה המשותפת':'שיתוף בספרייה המשותפת'}</button>`:''}<button class="btn w" data-m="exp">ייצוא לגיבוי</button></details><button class="btn w" data-m="del" style="color:var(--r)">${ic('del')}מחיקת המשחק</button></div>`,e=>{
   const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closeM();
   if(m==='shortcut')pinGame(g);
@@ -6632,7 +6635,7 @@ const TAB={
   <button class="btn g" data-a="play" ${pr?'disabled':''}>${ic('play')}הפעלה בכיתה</button>
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">📲</em><span><b>שליחה לתלמידים</b></span></h3><div class="sp-panel">${sec('delivery','קישור, קוד לסריקה או קובץ',`<h4>קישור לתלמידים</h4>${AUTH?`${tog('pub','קישור פתוח למשחק: התלמידים נכנסים ומשחקים, בלי התחברות')}${g.pub&&myPics(g)?tog('pubPics','לצרף את התמונות שלי'):''}${g.pub&&!pr?`<div class="linkbox"><div class="qr" id="qrbox"></div><div class="lk"><code id="plink">${esc(gameLink(g.id))}</code><div class="row" style="margin:0"><button class="btn g sm" data-a="copylink">העתקת הקישור</button></div><span class="hint" style="margin:0">אפשר לשלוח בווטסאפ, או להציג את הקוד על הלוח ולסרוק בטאבלט. שינויים במשחק מתעדכנים גם בקישור.</span></div></div>`:''}`:`<p class="hint">כדי ליצור קישור לתלמידים צריך להתחבר עם Google.</p><button class="btn w sm" data-login>התחברות עם Google</button>`}<div class="bigacts"><button class="bact" data-a="kiosk" ${pr?'disabled':''}><b>קובץ לתלמידים</b><span>קובץ משחק שאפשר לשלוח ולפתוח בדפדפן</span></button></div>`)}</div></section>
   ${FREEPLAY(g.type)?'':`<section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">🖨️</em><span><b>שמירה והדפסה</b></span></h3><div class="sp-panel"><div class="share-print"><button class="area-link" data-a="print" ${pr?'disabled':''}><span><b>דף עבודה, כרטיסים לגזירה או קובץ Word</b></span><span aria-hidden="true" class="area-chevron">${ic('back')}</span></button></div></div></section>`}
-  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">🌍</em><span><b>שיתוף לקהילה ועוד</b><small>${NOCONV(g.type)?'קהילה וקיצור דרך':'קהילה, קיצור דרך, משחק אחר מאותו תוכן'}</small></span></h3><div class="sp-panel"><div class="bigacts"><button class="bact" data-a="shortcut"><b>קיצור דרך לגשרים</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button>${NOCONV(g.type)?'':`<button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button>`}<button class="bact comm-only" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></div></section>
+  <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">🌍</em><span><b>שיתוף לקהילה ועוד</b><small>${NOCONV(g.type)?(SHORTCUTS_ON?'קהילה וקיצור דרך':'קהילה'):SHORTCUTS_ON?'קהילה, קיצור דרך, משחק אחר מאותו תוכן':'קהילה, משחק אחר מאותו תוכן'}</small></span></h3><div class="sp-panel"><div class="bigacts">${SHORTCUTS_ON?'<button class="bact" data-a="shortcut"><b>קיצור דרך לגשרים</b><span>כניסה למשחק ישירות ממסך הפתיחה</span></button>':''}${NOCONV(g.type)?'':`<button class="bact" data-a="conv" ${pr?'disabled':''}><b>🔄 משחק אחר מאותו תוכן</b><span>אותן תמונות ומילים, למשל זיכרון שהופך להתאמה</span></button>`}<button class="bact comm-only" data-a="comm" ${pr?'disabled':''}><b>🌍 שיתוף לקהילה</b><span>כל המורים באתר יוכלו לשחק ולקחת עותק</span></button></div></div></section>
   <section class="sp-block"><h3 class="sp-h"><em aria-hidden="true">📁</em><span><b>סידור בתיקייה</b><small>${g.folder?'בתיקייה: '+esc(g.folder):'לא בתיקייה'}</small></span></h3><div class="sp-panel"><div class="fld folder-field"><div class="h4r"><label for="game-folder">תיקייה ${g.kind==='template'?'לתבנית':'למשחק'} <small>(לא חובה)</small></label><button class="hb" data-help="folder" aria-label="למה לבחור תיקייה?" aria-controls="folder-explanation" aria-expanded="false">?</button></div>
   <div class="tipw" id="folder-explanation" hidden><div><div class="tip">${g.kind==='template'?'התיקייה מרכזת תבניות לפי נושא.':'בלשונית ״המשחקים שלי״ אפשר לבחור תיקייה ולראות יחד את כל המשחקים ששייכים אליה.'} אפשר לבחור שם קיים או להקליד שם חדש. גם אם משאירים את השדה ריק, ${g.kind==='template'?'התבנית נשמרת':'המשחק נשמר'}.</div></div></div>
   ${folders.length?`<div class="fold-chips">${folders.map(f=>`<button class="fold-chip ${g.folder===f?'on':''}" data-fold="${esc(f)}">📁 ${esc(f)}</button>`).join('')}${g.folder?'<button class="fold-chip none" data-fold="">בלי תיקייה</button>':''}</div>`:''}${inp('folder',g.folder,'או שם של תיקייה חדשה, למשל רגשות','id="game-folder" list="fl-list"')}<datalist id="fl-list">${folders.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div></div></section>
@@ -11747,7 +11750,7 @@ if(SHELL){
   safe:u=>safeSrc(u),isSym,videoOf,
   async pic(blob,mx){return procImg(blob instanceof File?blob:new File([blob],'pic',{type:blob.type}),mx)},
   media:()=>lib().map(m=>({id:m.id,name:m.name||'',img:m.img,folder:m.folder||'כללי',created:m.created||0,video:!!videoOf(m.img)})),
-  shortcuts:()=>clone(META.shortcuts||[]),setShortcuts:l=>{META.shortcuts=clone(l);metaPut()},
+  shortcutsOn:SHORTCUTS_ON,shortcuts:()=>clone(META.shortcuts||[]),setShortcuts:l=>{META.shortcuts=clone(l);metaPut()},
   /* the small board that is always there: {t, l:[{t word, e emoji, img picture}]}. In the account it travels closed, with the pupils (sync.js) */
   words:()=>META.qw?clone(META.qw):null,setWords(l){META.qw={t:Date.now(),l:clone(l)};metaPut();return META.qw.t},synced:()=>!!(AUTH&&window.Sync&&Sync.on()&&Sync.state()==='ok'),
   folders:mFolders,setFolders:l=>{META.mfolders=l;metaPut()},
