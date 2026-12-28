@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
-  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
+  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, okSnd: false, voice: true };
   var LEGAL = 'https://gsharim.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
@@ -41,8 +41,8 @@
     'html.a11y-contrast .hpill button:not(.open){color:#000!important}',
     'html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_),html.a11y-contrast .home:not(#_):not(#_),html.a11y-contrast .page-banner>.wrap:not(#_):not(#_){background:#fff!important}html.a11y-contrast .page-banner:not(#_):not(#_),html.a11y-contrast .portal-welcome:not(#_):not(#_),html.a11y-contrast .homeh:not(#_):not(#_){border-bottom:2px solid #111!important}html.a11y-contrast .page-banner:not(#_):not(#_)::before,html.a11y-contrast .page-banner:not(#_):not(#_)::after,html.a11y-contrast .portal-welcome:not(#_):not(#_)::before,html.a11y-contrast .portal-welcome:not(#_):not(#_)::after,html.a11y-contrast .homeh:not(#_):not(#_)::before,html.a11y-contrast .homeh:not(#_):not(#_)::after{display:none!important}',
 
-    'html.a11y-font body,html.a11y-font button,html.a11y-font input,html.a11y-font h1,html.a11y-font h2,html.a11y-font h3{font-family:Arial,"Segoe UI",sans-serif!important}',
-    'html.a11y-font body,html.a11y-font body :not(svg):not(svg *):not(.slide):not(.slide *){font-family:Arial,"Segoe UI","Helvetica Neue",sans-serif!important}html.a11y-font body{letter-spacing:.02em;word-spacing:.08em}html.a11y-font :is(p,small,li){line-height:1.65}',
+    'html.a11y-font body,html.a11y-font button,html.a11y-font input,html.a11y-font h1,html.a11y-font h2,html.a11y-font h3{font-family:ArialHe,Arial,"Segoe UI",sans-serif!important}',
+    'html.a11y-font body,html.a11y-font body :not(svg):not(svg *):not(.slide):not(.slide *){font-family:ArialHe,Arial,"Segoe UI","Helvetica Neue",sans-serif!important}html.a11y-font body{letter-spacing:.02em;word-spacing:.08em}html.a11y-font :is(p,small,li){line-height:1.65}',
 
     'html.a11y-nomotion *,html.a11y-nomotion *::before,html.a11y-nomotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}',
 
@@ -224,7 +224,7 @@
     return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. נתקלתם בבעיה? כתבו לנו ונתקן.</p><p><a href="' + LEGAL + '#access" target="_blank" rel="noopener">ההצהרה המלאה</a></p><p><a href="' + LEGAL + '#contact-access" target="_blank" rel="noopener">כתיבה על בעיית נגישות</a></p></div>';
   }
   function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : n === 'endRead' ? !!(S.endRead && S.voice) : !!S[n]; }
-  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
+  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'okSnd', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
   /* only what changed is redrawn: the window does not jump, and the keyboard stays on the switch */
   function draw() {
     if (!back || page) return;

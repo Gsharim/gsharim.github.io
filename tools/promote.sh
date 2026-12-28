@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 [ -n "$NOPULL" ] || git pull -q --rebase
 node tools/build-site.js
-for f in index.html app.js app.css core.html heebo-he.woff2 heebo-la.woff2 site-menu.js a11y.js legal.js private.js sync.js sw.js logo.svg logo-192.png logo-512.png apple-touch-icon.png favicon.ico; do cp "staging/$f" "$f"; done
+for f in index.html app.js app.css fonts.css core.html heebo-he.woff2 heebo-la.woff2 site-menu.js a11y.js legal.js private.js sync.js sw.js logo.svg logo-192.png logo-512.png apple-touch-icon.png favicon.ico; do cp "staging/$f" "$f"; done
 # the drawings and frames of the pages: copied whole, so that a file that was removed in staging goes away here too
 for d in h m; do rm -rf "./$d"; cp -r "staging/$d" "$d"; done
 # the films are not here: they have a repository of their own, Gsharim/films, and both sites play them from https://gsharim.github.io/films/

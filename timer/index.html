@@ -8,15 +8,13 @@ if(ok)location.replace('../#timer')})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>טיימר · גשרים</title>
 <link rel="icon" type="image/svg+xml" href="../logo.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="../logo-192.png?v=3"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="../fonts.css" rel="stylesheet">
 <!-- The classroom timer. One file, plain ES5 and simple CSS on purpose: old iPads load it as is.
      body[data-s] is the state: set (choosing a time), run, pause, done. -->
 <style>
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:Rubik,"Segoe UI",Arial,sans-serif;color:#22313b;background:#f2f7fb;display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;font-family:Rubik,ArialHe,Arial,sans-serif;color:#22313b;background:#f2f7fb;display:flex;flex-direction:column;overflow:hidden}
 main{background:#e7f4fc}
 body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}::selection{background:#ffe08a;color:#22313b}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -36,7 +34,7 @@ main{overflow:hidden;flex:1;min-height:0;position:relative;display:flex;flex-dir
 .stage{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;direction:ltr;z-index:1}
 .clock{position:relative;flex:0 1 560px;min-width:0;height:100%}
 .face{display:block;width:100%;height:100%;overflow:visible}
-.clock text{font-family:Rubik,"Segoe UI",Arial,sans-serif;font-weight:800;fill:#22313b}
+.clock text{font-family:Rubik,ArialHe,Arial,sans-serif;font-weight:800;fill:#22313b}
 #arc{transition:stroke-dashoffset .3s linear,stroke .6s}
 body.last #arc{stroke:#ff9600}body[data-s=done] #arc{stroke:#58cc02}
 .bell{transition:transform .2s}
