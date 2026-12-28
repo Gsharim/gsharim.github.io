@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var root = document.documentElement, P = !window.STAGING && /^\/staging(\/|$)/.test(location.pathname) ? 'stg:' : '', KEY = P + 'mk_a11y';
-  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, voice: true };
+  var DEF = { captions: false, bigTargets: false, scan: false, scanMs: 2500, scanSpeak: true, size: 100, contrast: false, font: false, motion: false, links: false, cursor: false, qw: true, qwSound: true, qwFab: true, endRead: true, sounds: true, okSnd: false, voice: true };
   var LEGAL = 'https://gsharim.github.io/' + (window.STAGING || P ? 'staging/' : '') + 'legal/';
   var S = {}, k, subs = [];
   /* a page inside a page (a game on a slide, the editor's preview) is scanned by the page around it */
@@ -224,7 +224,7 @@
     return head('הצהרת נגישות', 1) + '<div class="ax-st"><p>אנחנו רוצים שכל תלמיד ומורה יוכלו להשתמש באתר.</p><p>האתר נבנה לפי הנחיות הנגישות המקובלות (WCAG 2.1 ברמה AA) ככל האפשר. אפשר להגדיל את הכתב, להגביר ניגודיות, לבחור גופן קריא, לעצור תנועה, לכבות צלילים והקראה, להציג כתוביות למה שמוקרא, להגדיל כפתורים, לבחור בכפתור אחד ולהשתמש במקלדת.</p><p>ייתכן שעדיין יש חלקים שאינם נגישים במלואם. נתקלתם בבעיה? כתבו לנו ונתקן.</p><p><a href="' + LEGAL + '#access" target="_blank" rel="noopener">ההצהרה המלאה</a></p><p><a href="' + LEGAL + '#contact-access" target="_blank" rel="noopener">כתיבה על בעיית נגישות</a></p></div>';
   }
   function isOn(n) { return n === 'links' ? !!(S.links || S.cursor) : n === 'qwFab' ? !!(S.qw && S.qwFab !== false) : n === 'endRead' ? !!(S.endRead && S.voice) : !!S[n]; }
-  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
+  function changed() { return ['captions', 'bigTargets', 'scan', 'size', 'contrast', 'font', 'motion', 'links', 'cursor', 'endRead', 'sounds', 'okSnd', 'voice'].some(function (n) { return S[n] !== DEF[n]; }); }
   /* only what changed is redrawn: the window does not jump, and the keyboard stays on the switch */
   function draw() {
     if (!back || page) return;
