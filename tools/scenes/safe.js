@@ -77,6 +77,9 @@ const D = (key, who, o) => {
   if (o.ask) sc(key + '-ask', 3, 1, S => o.bg(S, 'ask') + o.ask(S));
   sc(key + '-ok', o.To || 3, o.to ?? 1, S => o.bg(S, 'ok') + o.ok(S));
 };
+/* a little cloud: what somebody thinks of */
+const cloud = (S, x, y, b, d = 1) => S.g(S.spin(1.6, 'transform:translateY(-5px)', 'transform:none', 'alternate'), `<g transform="translate(${x} ${y})">${el(d * 74, 106, 9, 9, '#fff')}${el(d * 56, 82, 14, 14, '#fff')}${el(0, 0, 122, 80, '#fff')}${b}</g>`);
+const headOf = (w, z, mood = 'calm') => at(0, 0, z, K.headF(w, mood)), GRAN = { ...WHO.mom, s: '#f3c49b', h: '#dfe2e8', t: '#26a69a', b: '#51466e', hair: 'bun' };
 /* the child stands and thinks what to do */
 const think = (S, k, x, look = .8, y = 712, z = 1.5, w) => F(S, k, { mood: 'calm', look, w, L: [-16, 78], R: [14, 26, 22, -12] }, x, z, y) + S.g(S.spin(1.1, 'opacity:.45', 'opacity:1', 'alternate'), at(x + (look > 0 ? -110 : 110), y - 440 * z / 1.5, 1, q()));
 /* sitting on the floor after a fall */
@@ -127,12 +130,13 @@ D('plug', 'noa', {
   stop: S => hop(S, 1.2, 540, 520, Z(S, 'noa', { near: [62, -6, 42, 26], mood: 'calm' }, 0, 0, 1.5, 0), Z(S, 'noa', { mood: 'wow' }, 0, 0, 1.5, 0)) + fly(S, [[0, 676, 462], [1.2, 676, 462], [1.52, 690, 690, 10], [1.62, 692, 684, -4], [1.72, 692, 690], [5, 692, 690]], fork) + adult(S, 'dad', -160, 250, 0),
   ok: S => F(S, 'noa', { mood: 'happy', look: .7 }, 280) + Z(S, 'dad', { near: [70, 54, 44, 50], mood: 'happy' }, 640, 0, BIG) + rc(724, 456, 42, 30, 9, INK) + p('M770 484Q800 700 956 694', 'none', `stroke="${INK}" stroke-width="7"`)
 });
+const hotFace = x => at(x, 712, 1.5, el(-26, -202, 14, 10, '#ff5a4f', 'opacity=".5"') + el(26, -202, 14, 10, '#ff5a4f', 'opacity=".5"'));
 D('pills', 'tal', {
   bg: () => home({ win: 860, wall: '#dff1ea', rug: '#ffe0a8' }) + at(720, 706, 1.2, table(330, 150, '#c98d5a')),
   bad: S => at(720, 510, 1.2, pills()) + at(820, 508, 1, PILLS) + F(S, 'tal', { mood: 'happy', L: [-10, 74], R: [-8, -12, 44, 30], look: .4 }, 400) + S.mv([[0, 0, 0], [1.5, -4, -8], [3, 0, 0]], pill(430, 452, '#ff5a4f')),
   hit: S => at(720, 510, 1.2, pills()) + at(820, 508, 1, PILLS) + seen(S, -1, 1.3, F(S, 'tal', { mood: 'happy', L: [-10, 74], R: [-8, -12, 44, 30] }, 400)) + seen(S, 1.32, 99, F(S, 'tal', { mood: 'sad', L: bellyL, R: bellyR }, 400) + drops2(S, 376, 408)) + pain(S, 400, 560, 1.5, 1.15) + S.mv([[0, 1360, 712, BIG], [2.4, 1360, 712, BIG], [3.6, 960, 712, BIG], [5, 960, 712, BIG]], `<g transform="scale(-1 1)">${side(S, 'doc', { mood: 'calm', walk: [[2.4, 3.6]], near: [62, 30, 40, 36], blink: blk(S) })}</g>`) + S.vis(3.6, 99, at(960, 200, 1, rc(-54, -54, 108, 108, 24, '#fff') + rc(-11, -34, 22, 68, 5, '#e8504a') + rc(-34, -11, 68, 22, 5, '#e8504a'))),
   stop: S => at(720, 510, 1.2, pills()) + at(820, 508, 1, PILLS) + hop(S, 1.2, 400, 390, F(S, 'tal', { mood: 'happy', L: [-10, 74], R: [10, 10, 44, 30] }, 0, 1.5, 0), F(S, 'tal', { mood: 'wow', look: .8 }, 0, 1.5, 0)) + S.mv([[0, 456, 488], [1.2, 456, 488], [1.42, 560, 440], [1.62, 646, 512], [5, 646, 512]], pill(0, 0, '#ff5a4f')) + adult(S, 'mom', 1380, 970, 1),
-  ok: S => at(720, 510, 1.2, pills()) + F(S, 'tal', { mood: 'open', look: .7 }, 400) + Z(S, 'mom', { near: [74, -10, 48, 16], mood: 'happy' }, 640, 1, BIG) + at(500, 400, 1, el(0, 0, 24, 13, '#c9d3dc', 'stroke="#9fb0be" stroke-width="4"') + el(0, -3, 16, 7, '#ff8fb0') + ln('M22 0H52', '#c9d3dc', 8))
+  ok: S => at(720, 510, 1.2, pills()) + F(S, 'tal', { mood: 'open', look: .7, L: bellyL }, 400) + hotFace(400) + Z(S, 'mom', { near: [74, -10, 48, 16], mood: 'calm' }, 640, 1, BIG) + cloud(S, 220, 170, at(0, 0, 1, `<g transform="rotate(38)">${rc(-10, -54, 20, 92, 10, '#eef3f6', 'stroke="#9fb0be" stroke-width="4"')}${rc(-4, -26, 8, 62, 4, '#e8504a')}${el(0, 44, 15, 15, '#e8504a')}</g>`)) + at(500, 400, 1, el(0, 0, 24, 13, '#c9d3dc', 'stroke="#9fb0be" stroke-width="4"') + el(0, -3, 16, 7, '#ff8fb0') + ln('M22 0H52', '#c9d3dc', 8))
 });
 const SINK = (o = {}) => room({ wall: '#dff3f4', floor: '#c9d8dc', win: 0 }) + rc(700, 180, 420, 22, 6, '#c98d5a') + (o.up ? at(790, 142, 1, bottle(.95)) + at(900, 142, 1, bottle(.95, '#35b77c')) : '') + cab(700, 420, 3, '#8fb6d8') + at(980, 498, 1, ln('M0 0V-74Q0-100-34-100T-66-74', '#9aa7b4', 15));
 D('clean', 'adam', {
@@ -186,34 +190,44 @@ D('window', 'adam', {
   ok: S => F(S, 'adam', { back: 1, R: [44, -46, 44, -4] }, 730) + S.g(S.spin(1.4, 'transform:translateX(14px)', 'transform:none', 'alternate'), at(660, 160, .7, ln('M-20 0Q-10-16 0 0 10-16 20 0', INK, 7)))
 });
 /* half a house: inside on the left, the street on the right */
-const DOOR = (S, o = {}) => rc(0, 0, 800, 750, 0, '#fff0d6') + Array.from({ length: 7 }, (_, i) => rc(i * 110 + 30, 0, 34, 480, 0, '#fff6e6')).join('') + rc(0, 486, 800, 264, 0, '#d9a878') + rc(0, 470, 800, 18, 0, '#fff') + win(70, 90) + rc(800, 0, 400, 520, 0, '#c8ecff') + rc(800, 520, 400, 230, 0, '#cfd6da') + tree(1130, 520, 1.3) + rc(786, 0, 34, 230, 0, '#e2705a') + rc(786, 700, 34, 50, 0, '#e2705a') + (o.open == 2 ? '' : o.open ? p('M790 230L660 262V728L790 704Z', '#b9683f') + el(682, 500, 11, 11, '#ffd84f') : rc(790, 230, 26, 474, 4, '#b9683f') + rc(776, 480, 16, 36, 6, '#ffd84f'));
+const DOOR = (S, o = {}) => rc(0, 0, 800, 750, 0, '#fff0d6') + Array.from({ length: 7 }, (_, i) => rc(i * 110 + 30, 0, 34, 480, 0, '#fff6e6')).join('') + rc(0, 486, 800, 264, 0, '#d9a878') + rc(0, 470, 800, 18, 0, '#fff') + rc(52, 116, 236, 384, 8, '#e2b98a') + rc(66, 130, 208, 356, 0, '#dff3f4') + rc(66, 440, 208, 46, 0, '#c9d8dc') + rc(176, 160, 88, 60, 6, '#a9d5c8') + rc(800, 0, 400, 520, 0, '#c8ecff') + rc(800, 520, 400, 230, 0, '#cfd6da') + tree(1130, 520, 1.3) + rc(786, 0, 34, 230, 0, '#e2705a') + rc(786, 700, 34, 50, 0, '#e2705a') + (o.open == 2 ? '' : o.open ? p('M790 230L660 262V728L790 704Z', '#b9683f') + el(682, 500, 11, 11, '#ffd84f') : rc(790, 230, 26, 474, 4, '#b9683f') + rc(776, 480, 16, 36, 6, '#ffd84f'));
+/* mom in the kitchen with her back to us, busy with a pot: she does not see. */
+const BUSY = S => at(214, 482, 1, rc(-46, -128, 96, 128, 6, '#f4f7f9', 'stroke="#c3d0d8" stroke-width="4"') + rc(-34, -96, 72, 56, 6, '#5d6b7a')) + at(218, 354, .42, pot) + at(150, 484, .92, br(S, {}, front(S, 'mom', { back: 1, R: [30, -30, 44, 6] })));
 const man = (S, x, o = {}, flip = 1) => Z(S, 'driver', { w: MAN, mood: 'calm', ...o }, x, flip, BIG);
 D('door', 'maya', {
   bg: (S, m) => m == 'ok' ? DOOR(S) : '',
-  ask: S => DOOR(S) + man(S, 970, { near: [62, -30, 50, 0] }) + S.g(S.spin(.35, 'opacity:.25', 'opacity:1', 'alternate'), ln('M850 330l-20-20M850 372h-28M850 414l-20 18', '#ff8a4c', 8)) + think(S, 'maya', 540),
-  bad: S => DOOR(S) + man(S, 970, { near: [62, -30, 50, 0] }) + S.g(S.spin(.35, 'opacity:.25', 'opacity:1', 'alternate'), ln('M850 330l-20-20M850 372h-28M850 414l-20 18', '#ff8a4c', 8)) + Z(S, 'maya', { near: [74, -16, 48, 20], mood: 'happy' }, 660) + at(660, 200, 1.05, q('#e08a00')),
-  hit: S => DOOR(S, { open: 2 }) + seen(S, -1, .3, rc(790, 230, 26, 474, 4, '#b9683f') + rc(776, 480, 16, 36, 6, '#ffd84f')) + at(790, 0, 1, S.g(S.a([[0, 'transform:scaleX(.02);opacity:0'], [.29, 'transform:scaleX(.06);opacity:0'], [.3, 'transform:scaleX(.06);opacity:1'], [.95, 'transform:none;opacity:1'], [5, 'transform:none;opacity:1']], 'ease-out'), p('M0 230L-130 262V728L0 704Z', '#b9683f') + el(-108, 500, 11, 11, '#ffd84f'))) + S.mv([[0, 990, 712, BIG], [.8, 990, 712, BIG], [2.4, 620, 712, BIG], [5, 620, 712, BIG]], `<g transform="scale(-1 1)">${side(S, 'driver', { w: MAN, mood: 'calm', walk: [[.8, 2.4]], blink: blk(S) })}</g>`) + S.mv([[0, 560, 712, 1.5], [1, 560, 712, 1.5], [2.2, 280, 712, 1.5], [5, 280, 712, 1.5]], side(S, 'maya', { mood: 'wow', near: [26, 30, 40, 34], walk: [[1, 2.2]], blink: blk(S) })) + S.vis(2.4, 99, at(450, 190, 1.2, q('#e08a00'))),
+  ask: S => DOOR(S) + BUSY(S) + man(S, 970, { near: [62, -30, 50, 0] }) + S.g(S.spin(.35, 'opacity:.25', 'opacity:1', 'alternate'), ln('M850 330l-20-20M850 372h-28M850 414l-20 18', '#ff8a4c', 8)) + think(S, 'maya', 540),
+  bad: S => DOOR(S) + BUSY(S) + man(S, 970, { near: [62, -30, 50, 0] }) + S.g(S.spin(.35, 'opacity:.25', 'opacity:1', 'alternate'), ln('M850 330l-20-20M850 372h-28M850 414l-20 18', '#ff8a4c', 8)) + Z(S, 'maya', { near: [74, -16, 48, 20], mood: 'happy' }, 660) + cloud(S, 520, 160, at(-42, 8, .82, headOf({ ...WHO.driver, ...MAN }, 1)) + at(62, 2, .78, q('#e08a00'))),
+  hit: S => DOOR(S, { open: 2 }) + BUSY(S) + seen(S, -1, .3, rc(790, 230, 26, 474, 4, '#b9683f') + rc(776, 480, 16, 36, 6, '#ffd84f')) + at(790, 0, 1, S.g(S.a([[0, 'transform:scaleX(.02);opacity:0'], [.29, 'transform:scaleX(.06);opacity:0'], [.3, 'transform:scaleX(.06);opacity:1'], [.95, 'transform:none;opacity:1'], [5, 'transform:none;opacity:1']], 'ease-out'), p('M0 230L-130 262V728L0 704Z', '#b9683f') + el(-108, 500, 11, 11, '#ffd84f'))) + S.mv([[0, 990, 712, BIG], [.8, 990, 712, BIG], [2.4, 660, 712, BIG], [5, 660, 712, BIG]], `<g transform="scale(-1 1)">${side(S, 'driver', { w: MAN, mood: 'calm', walk: [[.8, 2.4]], blink: blk(S) })}</g>`) + S.mv([[0, 560, 712, 1.5], [1, 560, 712, 1.5], [2.2, 390, 712, 1.5], [5, 390, 712, 1.5]], side(S, 'maya', { mood: 'wow', near: [26, 30, 40, 34], walk: [[1, 2.2]], blink: blk(S) })) + S.vis(2.4, 99, at(450, 190, 1.2, q('#e08a00'))),
   stop: S => DOOR(S) + man(S, 990) + Z(S, 'maya', { mood: 'wow' }, 620) + adult(S, 'mom', -160, 330, 0),
   ok: S => man(S, 970) + Z(S, 'mom', { near: [70, 14, 46, 30], mood: 'calm' }, 650, 0, BIG) + F(S, 'maya', { mood: 'happy', look: .6 }, 390) + say(520, 150, 180, 130, at(0, 4, .8, q()), 1)
 });
+/* the same act, and here it is all right: grandma is at the door, and mom says yes */
+const yes = z => at(0, 0, z, el(0, 0, 34, 34, '#58cc02') + ln('M-15 1L-4 13 16-11', '#fff', 9));
+sc('gran-ok', 3, 1, S => DOOR(S, { open: 2 }) + at(790, 0, 1, p('M0 230L-130 262V728L0 704Z', '#b9683f') + el(-108, 500, 11, 11, '#ffd84f')) + Z(S, 'mom', { w: GRAN, mood: 'happy', near: [66, -44, 54, -6] }, 990, 1, BIG) + F(S, 'mom', { mood: 'happy', look: .6, R: [44, -20, 50, 12] }, 220, BIG) + F(S, 'maya', { mood: 'happy', look: .7, R: [46, 0, 62, 10] }, 520) + say(330, 104, 170, 116, yes(1), -1));
 /* ---------- outside ---------- */
+sc('treat-ok', 3, 1, S => park() + F(S, 'mom', { mood: 'happy', look: .5, R: [40, -6, 48, 22] }, 250, BIG) + Z(S, 'noa', { near: [66, -14, 44, 22], mood: 'happy' }, 560) + Z(S, 'mom', { w: GRAN, mood: 'happy', near: [70, 20, 46, 34] }, 820, 1, BIG) + at(700, 428, .8, candy(1)) + say(380, 104, 170, 116, yes(1), -1));
+/* mom is on the phone and looks the other way */
+const MOMB = S => Z(S, 'mom', { mood: 'calm', near: [14, -30, 40, 10], hold: `<g transform="translate(6 -262) rotate(8) scale(.8)">${phone(1)}</g>` }, 170, 1, 1.12, 640);
 D('candy', 'noa', {
   T: 4.2, t: 3,
-  bg: () => park(),
+  bg: (S, m) => park() + (m == 'ok' || m == 'stop' || m == 'hit' ? '' : MOMB(S)),
   ask: S => man(S, 800, { near: [70, 20, 46, 34], mood: 'happy' }) + at(686, 420, 1, candy(.8)) + think(S, 'noa', 420),
-  bad: S => man(S, 760, { near: [70, 20, 46, 34], mood: 'happy' }) + at(646, 420, 1, candy(.8)) + goes(S, 4.2, -120, 470, 2.3, side(S, 'noa', { near: [58, -20, 40, 20], mood: 'happy', walk: [[0, 2.3]], blink: blk(S) })),
-  hit: S => S.mv([[0, 760, 712, BIG], [.4, 760, 712, BIG], [2.4, 1400, 712, BIG]], side(S, 'driver', { w: MAN, mood: 'calm', walk: [[.4, 2.4]] })) + S.mv([[0, 560, 712, 1.5], [.4, 560, 712, 1.5], [2.4, 1240, 712, 1.5], [2.9, 1420, 712, 1.5]], side(S, 'noa', { mood: 'calm', walk: [[.4, 2.9]] })) + S.mv([[0, -160, 712, BIG], [2.2, -160, 712, BIG], [3.4, 420, 712, BIG], [5, 420, 712, BIG]], side(S, 'mom', { mood: 'sad', walk: [[2.2, 3.4]], near: LOOK })) + S.vis(3.4, 99, at(300, 200, 1.1, q('#e08a00')) + at(540, 170, 1.1, q('#e08a00'))),
-  stop: S => man(S, 860) + Z(S, 'noa', { mood: 'wow' }, 560) + adult(S, 'mom', -160, 270, 0),
-  To: 4, ok: S => man(S, 980) + at(330, 712, 1.42, pair(S, 'mom', 'noa', { mood: 'happy', look: .5 }, { mood: 'happy', R: [46, -40, 46, 0] })) + S.g(S.spin(1.4, 'transform:translateY(-8px)', 'transform:none', 'alternate'), stopS(610, 260, .8))
+  bad: S => man(S, 760, { near: [70, 20, 46, 34], mood: 'happy' }) + at(646, 420, 1, candy(.8)) + S.g(S.spin(1.1, 'opacity:.45', 'opacity:1', 'alternate'), at(760, 190, 1, q('#e08a00'))) + goes(S, 4.2, 300, 470, 1.6, side(S, 'noa', { near: [58, -20, 40, 20], mood: 'happy', walk: [[0, 1.6]], blink: blk(S) })),
+  hit: S => S.mv([[0, 760, 712, BIG], [.4, 760, 712, BIG], [2.4, 1400, 712, BIG]], side(S, 'driver', { w: MAN, mood: 'calm', walk: [[.4, 2.4]] })) + S.mv([[0, 560, 712, 1.5], [.4, 560, 712, 1.5], [2.4, 1240, 712, 1.5], [2.9, 1420, 712, 1.5]], side(S, 'noa', { mood: 'calm', walk: [[.4, 2.9]] })) + seen(S, -1, 2.2, MOMB(S)) + seen(S, 2.21, 99, S.mv([[0, 170, 640, 1.12], [2.2, 170, 640, 1.12], [3.4, 420, 712, BIG], [5, 420, 712, BIG]], side(S, 'mom', { mood: 'sad', walk: [[2.2, 3.4]], near: LOOK }))) + S.vis(3.4, 99, at(300, 200, 1.1, q('#e08a00')) + at(540, 170, 1.1, q('#e08a00'))),
+  stop: S => man(S, 860) + Z(S, 'noa', { mood: 'wow' }, 560) + adult(S, 'mom', 120, 290, 0),
+  To: 4, ok: S => man(S, 940, { near: [70, 20, 46, 34] }) + at(826, 420, 1, candy(.8)) + at(330, 712, 1.42, pair(S, 'mom', 'noa', { mood: 'happy', look: .5 }, { mood: 'happy', R: [46, -40, 46, 0] })) + S.g(S.spin(1.4, 'transform:translateY(-8px)', 'transform:none', 'alternate'), stopS(610, 260, .8))
 });
+/* he does not see mom, and thinks of her */
+const NOMOM = at(-42, 8, .82, headOf(WHO.mom, 1)) + at(62, 2, .78, q('#e08a00'));
 D('lost', 'omer', {
-  T: 3.4, t: 1.7,
+  t: 1.7,
   bg: () => shop(),
-  ask: S => think(S, 'omer', 600),
-  bad: S => S.mv([[0, -160, 712, 1.5], [3.4, 1400, 712, 1.5]], side(S, 'omer', { run: 1, walk: [[0, 3.4]], mood: 'sad' }) + ln('M-130-128H-84M-150-88H-90M-130-48H-84', '#8fa3b3', 7) + at(96, -322, .72, q('#e08a00'))),
+  ask: S => F(S, 'omer', { mood: 'sad', look: -.8, L: [-16, 78], R: [14, 26, 22, -12] }, 600) + cloud(S, 470, 180, NOMOM),
+  T: 4.6, bad: S => goes(S, 4.6, 150, 1010, 4.2, side(S, 'omer', { run: 1, walk: [[0, 4.2]], mood: 'sad' }) + ln('M-130-128H-84M-150-88H-90M-130-48H-84', '#8fa3b3', 7) + `<g transform="translate(-96 -352) scale(.72)">${el(74, 106, 9, 9, '#fff')}${el(56, 82, 14, 14, '#fff')}${el(0, 0, 122, 80, '#fff')}${NOMOM}</g>`),
   hit: S => S.mv([[0, 300, 712, 1.5], [1.8, 900, 712, 1.5], [2.4, 940, 712, 1.5], [5, 940, 712, 1.5]], seen(S, -1, 1.9, side(S, 'omer', { run: 1, walk: [[0, 1.9]], mood: 'sad' })) + seen(S, 1.92, 99, front(S, 'omer', { mood: 'sad', L: [-10, 70], R: [10, 70] }))) + S.vis(2, 99, drops2(S, 916, 408)) + S.mv([[0, -160, 712, BIG], [2.2, -160, 712, BIG], [3.4, 260, 712, BIG], [5, 260, 712, BIG]], seen(S, -1, 3.4, side(S, 'mom', { mood: 'sad', walk: [[2.2, 3.4]] })) + seen(S, 3.42, 99, `<g transform="scale(-1 1)">${side(S, 'mom', { mood: 'sad', near: LOOK })}</g>`)) + S.vis(3.5, 99, at(400, 200, 1.1, q('#e08a00'))),
   stop: S => seen(S, -1, 1.2, Z(S, 'omer', { mood: 'sad', walk: [[0, 1.2]] }, 600)) + seen(S, 1.22, 99, Z(S, 'omer', { mood: 'calm' }, 600)) + adult(S, 'driver', 1390, 950, 1, SHOP),
-  ok: S => Z(S, 'driver', { w: SHOP, mood: 'happy', near: [-2, -28, 48, 12], hold: `<g transform="translate(-7 -264) rotate(10) scale(.9)">${phone(1)}</g>` + el(-3, -244, 13, 10, WHO.driver.s) }, 780, 1, BIG) + Z(S, 'omer', { mood: 'calm', near: [54, -10, 40, 24] }, 470) + say(420, 170, 230, 130, ln('M-70-20H70M-70 12H30', '#2473c8', 13), 1)
+  ok: S => Z(S, 'driver', { w: SHOP, mood: 'happy', near: [-2, -28, 48, 12], hold: `<g transform="translate(-7 -264) rotate(10) scale(.9)">${phone(1)}</g>` + el(-3, -244, 13, 10, WHO.driver.s) }, 800, 1, BIG) + Z(S, 'omer', { mood: 'sad', near: [54, -10, 40, 24] }, 440) + cloud(S, 270, 170, NOMOM) + say(920, 130, 210, 140, headOf(WHO.mom, .9).replace(/^/, '<g transform="translate(-44 22)">') + '</g>' + at(54, 2, 1.3, phone(1)), -1)
 });
 D('poolrun', 'tal', {
   T: 2.2, t: 1.55,
