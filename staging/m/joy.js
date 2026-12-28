@@ -57,10 +57,10 @@
   window.RUNS = [
     ['b-run', 'רצים בפארק', { runWho: 'g1', runAt: 'park' }],
     ['b-run-sea', 'ריצה על החוף', { runWho: 'b2', runAt: 'sea' }],
-    ['b-run-space', 'ריצה בחלל', { runWho: 'g2', runAt: 'space' }],
+    ['b-run-space', 'ריצה בחלל', { runWho: 'g2', runAt: 'space', runPace: 'up' }],
     ['b-run-snow', 'קופצים בשלג, בקצב שלי', { runWho: 'b1', runAt: 'snow', runMode: 'wait', runSpd: 'slow' }],
     ['b-run-night', 'ריצה ביער בלילה', { runWho: 'b1', runAt: 'night' }],
-    ['b-run-candy', 'אתגר הממתקים, שלושה לבבות', { runWho: 'g2', runAt: 'candy', runMode: 'hard' }]
+    ['b-run-candy', 'אתגר הממתקים, שלושה לבבות', { runWho: 'g2', runAt: 'candy', runMode: 'hard', runPace: 'up' }]
   ];
   window.WSET('run', { tp: 'move', G: window.RUNS.map(function (r) { var g = { id: r[0], type: 'run', title: r[1], items: [] }, k; for (k in r[2]) g[k] = r[2][k]; return g; }) });
 })();
