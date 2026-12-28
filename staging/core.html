@@ -7750,11 +7750,17 @@ function prog(){const i=$('#pbar'),n=S.all||S.total;i&&(i.style.width=(n?Math.mi
 function burst(el,n,cols,glyph){try{if(!el||RM())return;const g=S.g;if(g&&(g.theme==='calm'||g.confetti===false))return;const host=$('#play');if(!host||host.hidden)return;const r0=el.getBoundingClientRect();if(!r0.width)return;const bz=host.offsetWidth&&host.getBoundingClientRect().width/host.offsetWidth||1,r={left:r0.left/bz,top:r0.top/bz,width:r0.width/bz,height:r0.height/bz},cx=r.left+r.width/2,cy=r.top+r.height/2,C=cols||P;
  for(let i=0;i<(n||10);i++){const d=document.createElement('i');d.className='fxp'+(glyph&&i%4===0?' fxg':'');const a=Math.PI*2*i/(n||10)+Math.random()*.6,dist=(r.width*.55+30)+Math.random()*(r.width*.5+30);
   d.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist-20}px;--c:${C[i%C.length]};--s:${6+Math.random()*8}px;--rt:${Math.random()*360}deg`;if(glyph&&i%4===0)d.textContent=glyph;host.append(d);setTimeout(()=>d.remove(),900)}}catch(e){}}
-function good(el,quiet){okTone();if(!S.world){sfx('ok');burst(el||S.lastEl,9,null,'✦')}if(S.team){const c=S.team[S.turn];if(!quiet)S.pts[c]=(S.pts[c]||0)+1;if(S.g&&S.g.type!=='memory')nextTurn();else teamBar()}if(el){el.classList.remove('popin');void el.offsetWidth;el.classList.add('popin')}if(!quiet&&Math.random()<.55)bubble(praise(),true)}
+/* what a child hears after an answer (28.12.2026): what was pressed, and after a right one also what was right about it. The name is said and not only written, for a child who does not read.
+   pressOf(el): the words of the thing that was pressed. pairOf(el): "soup: hot", "bear: honey" */
+const hourOf=v=>`השעה ${v.replace(':00','').replace(':30',' וחצי').replace(':15',' ורבע').replace(':45',' ושלושה רבעים')}`;
+function pressOf(b){const g=S.g;if(!b||!g||g.type==='tf'||g.type==='more')return'';const d=b.dataset||{},it=b._it||d.k&&(g.items||[]).find(i=>i.id===d.k),t=/^\d+:\d\d$/.test(d.v||'')&&d.v,w=t?hourOf(t).slice(5):it?it.text:(b.querySelector('.tx')||{}).textContent||(b.querySelector('img[alt]')||{}).alt||(/^\d+$/.test(d.v||'')?d.v:'');return sndTxt(w)}
+function pairOf(el,cfg){const g=S.g;if(cfg.why)return cfg.why(el)||'';if(g.type!=='match')return'';const w=el.dataset.w,k=el.dataset.k,it=(g.items||[]).find(i=>i.b&&(w?(i.b.text||i.text||'').trim()===w:i.id===k)),a=it&&sndTxt(it.text),b=it&&sndTxt(it.b.text);return a&&b&&a!==b?`${a}: ${b}`:''}
+const sayNow=t=>{if(t&&S.g&&S.g.speak&&!S.team)say(t.replace(/: /,', '),false,false,'word')};
+function good(el,quiet){okTone();if(!S.world){sfx('ok');burst(el||S.lastEl,9,null,'✦')}if(S.team){const c=S.team[S.turn];if(!quiet)S.pts[c]=(S.pts[c]||0)+1;if(S.g&&S.g.type!=='memory')nextTurn();else teamBar()}if(el){el.classList.remove('popin');void el.offsetWidth;el.classList.add('popin')}const w=S.right;S.right='';if(!quiet&&(w||Math.random()<.55))bubble(w||praise(),true)}
 function miss(el,hintEl){
  S.mist++;if(!S.world)sfx('no');if(S.team)setTimeout(nextTurn,600);
  if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.dataset.m=(+el.dataset.m||0)+1}
- bubble(S.g.tryMsg||'כמעט! נסו שוב');
+ const nm=ownTry(S.g)||S.g.showText===false?'':pressOf(el);bubble(nm&&nm.length<26?`${nm}. נסו שוב`:S.g.tryMsg||'כמעט! נסו שוב');
  if(S.g.hints&&hintEl&&el&&+el.dataset.m>=2)flashHint(hintEl);
 }
 function teamBar(first){
@@ -8110,7 +8116,7 @@ function board(st,cfg){
  const upd=()=>{if(chk)chk.hidden=!!tray.querySelector('.dr')||S.won};
  if(tray){document.body.classList.add('wplay');if(!cfg.ownFit)fitTray(tray)}
  const home=el=>(cfg.home?cfg.home(el):tray).append(el),rect=el=>{const q=S.gr||el.getBoundingClientRect();S.gr=null;return q};
- const place=(el,t,quiet)=>{const r0=cfg.placed&&rect(el);cfg.body(t).append(el);el.classList.add('good','done');el.removeAttribute('tabindex');good(el,quiet);if(cfg.onOk)cfg.onOk(el);else{S.done++;prog();if(S.done>=S.total)setTimeout(()=>{if(S.g===g)win()},cfg.outro?cfg.outro():500)}if(cfg.placed)cfg.placed(el,t,r0,true)};
+ const place=(el,t,quiet)=>{const r0=cfg.placed&&rect(el);cfg.body(t).append(el);el.classList.add('good','done');el.removeAttribute('tabindex');const pr=pairOf(el,cfg);if(pr&&S.g.showText!==false)S.right=pr;good(el,quiet);S.right='';if(pr)sayNow(pr);if(cfg.onOk)cfg.onOk(el);else{S.done++;prog();if(S.done>=S.total)setTimeout(()=>{if(S.g===g)win()},cfg.outro?cfg.outro():500)}if(cfg.placed)cfg.placed(el,t,r0,true)};
  S.drop=(el,t)=>{
   if(!st.contains(el)){unsel();return}
   if(t===tray){if(!check)return;const r0=cfg.placed&&rect(el);home(el);el.classList.remove('bad');upd();if(cfg.back)cfg.back(el,r0);return}
@@ -8143,7 +8149,7 @@ const fitMem=(st,grid,n)=>{
 };
 /* shared flow for one-question-at-a-time games */
 function wrongPick(b,corr,s,right,off){
- s.m++;miss(b,null);
+ s.m++;miss(b,null);if(!QUIET())sayNow(pressOf(b));
  if(off&&S.g.hints)b.classList.add('off');
  if(S.g.hints&&s.m>=2)flashHint(corr);
  if(S.g.autoSolve&&s.m>=S.g.autoSolve&&corr){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g){corr.classList.remove('off');bubble('זאת התשובה הנכונה',true);S.shown=true;right(corr,true)}},850)}
@@ -9393,7 +9399,7 @@ function clockWorld(g,st){
   /* with no words, 1 to 6 o'clock is taken as the afternoon: the window should not show night for a plain "3:00" */
   sky((hour%24)+min/60+(!r.text&&!hasVis(r)&&hour<7?12:0));root.classList.add('open');ring();later(()=>wfx('note',ri),320);
   if(!still()){flash(b,'ringing',900);later(()=>flash(win_.querySelector('.rmcted'),'joy',900),260);flash(clk,'joy',700)}burst(b,10,[b.style.getPropertyValue('--c'),'#fff3c4','#ffd23f'],'★');
-  good(null,quiet);say(`השעה ${right.replace(':00','').replace(':30',' וחצי').replace(':15',' ורבע').replace(':45',' ושלושה רבעים')}`);S.done=ri+1;prog();
+  good(null,quiet);say(hourOf(right));S.done=ri+1;prog();
   /* a moment to look at the open window before the next question */
   setTimeout(()=>{if(S.g===g)nextQ(true,()=>{ri++;if(ri>=rs.length)outro();else show()})},700)};
  box.onclick=e=>{const b=e.target.closest('.rmcopt');if(!b||s.busy||b.classList.contains('off'))return;stopHand();if(b.dataset.v===right)return ok(b);
@@ -9556,7 +9562,7 @@ function findWorld(g,st){
  const hint=()=>{const t=els.find(e=>+e._it.ok&&!e.classList.contains('found'));if(!t)return;t.scrollIntoView&&Q.need>set.clientHeight&&t.scrollIntoView({block:'center'});lensTo(t);t.classList.remove('hint');void t.offsetWidth;t.classList.add('hint');setTimeout(()=>t.classList.remove('hint'),2000);lensHome(2300)};
  set.onclick=e=>{const b=e.target.closest('.trzi');if(!b||busy||b.classList.contains('found'))return;stop();const it=b._it;lensTo(b);
   if(+it.ok){b.classList.add('found');b.tabIndex=-1;m=0;S.done++;prog();good(b);if(it.text)say(it.text);react(lens,'yes',420);worldSnd(g,v=>wtone(880,1318,0,.16,.09*v));setTimeout(()=>{if(live())collect(b)},still()?0:300);return}
-  const t=Date.now();if(t-(b._t||0)<600)return;b._t=t;streak=0;m++;miss(b,null);b.classList.remove('shake');react(b,'nope',560);react(lens,'no',560);wfx('boing');
+  const t=Date.now();if(t-(b._t||0)<600)return;b._t=t;streak=0;m++;miss(b,null);if(!QUIET())sayNow(pressOf(b));b.classList.remove('shake');react(b,'nope',560);react(lens,'no',560);wfx('boing');
   if((g.hints&&m>=2)||(g.autoSolve&&m>=g.autoSolve))setTimeout(()=>{if(live()&&!busy)hint()},950);else lensHome(900)};
  /* with a mouse or the keyboard the glass follows */
  set.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||busy)return;const b=e.target.closest('.trzi');if(b&&!b.classList.contains('found')&&b!==at){stop();lensTo(b)}});
@@ -10569,7 +10575,7 @@ const ENG={
   st.innerHTML=`<div class="fnd">${(g.shuffle?shuffle(its.slice()):its).map(it=>{const c=colr(g,it,g.items.indexOf(it));return `<button class="ob fo pc ${c?'cc':''}" ${cAttr(c)} data-k="${it.id}" data-ok="${+it.ok?1:0}">${face(it)}</button>`}).join('')}</div>`;
   st.querySelector('.fnd').onclick=e=>{const b=e.target.closest('.fo');if(!b||b.classList.contains('found'))return;const it=by[b.dataset.k];
    if(+it.ok){b.classList.add('found','good');good(b);if(it.text)say(it.text);S.done++;prog();if(S.done>=S.total)setTimeout(()=>win(),500)}
-   else{s.m++;miss(b,null);if(g.hints&&s.m>=2)flashHint(st.querySelector('.fo[data-ok="1"]:not(.found)'));if(g.autoSolve&&s.m>=g.autoSolve){s.m=0;const h=st.querySelector('.fo[data-ok="1"]:not(.found)');flashHint(h)}}};
+   else{s.m++;miss(b,null);if(!QUIET())sayNow(pressOf(b));if(g.hints&&s.m>=2)flashHint(st.querySelector('.fo[data-ok="1"]:not(.found)'));if(g.autoSolve&&s.m>=g.autoSolve){s.m=0;const h=st.querySelector('.fo[data-ok="1"]:not(.found)');flashHint(h)}}};
  },
  spell(g,st){
   if(isWorld(g))return spellWorld(g,st);
@@ -10706,7 +10712,7 @@ const ENG={
    st.innerHTML=`<div class="qz">${r.text||hasVis(r)?`<div class="clab">${hasVis(r)?`<span class="cv">${face({img:r.img,emoji:r.emoji},false)}</span>`:''}${r.text?`<b>${esc(r.text)}</b>`:''}</div>`:''}<div class="clkw">${svg(h,m)}</div><div class="opts nums">${opts.map(v=>`<button class="opt pc" data-v="${v}" dir="ltr">${v}</button>`).join('')}</div></div>`;
    if(g.speak&&ri>0)say(r.text?`${r.text}. מה השעה?`:'מה השעה?');
    const corr=st.querySelector(`.opt[data-v="${right}"]`);
-   const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);say(`השעה ${right.replace(':00','').replace(':30',' וחצי').replace(':15',' ורבע').replace(':45',' ושלושה רבעים')}`,true);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=rs.length)win();else show()})};
+   const ok=(b,quiet)=>{s.busy=true;b.classList.add('good');good(b,quiet);say(hourOf(right),true);S.done=ri+1;prog();nextQ(true,()=>{ri++;if(ri>=rs.length)win();else show()})};
    st.querySelector('.nums').onclick=e=>{const b=e.target.closest('.opt');if(!b||s.busy)return;if(b.dataset.v===right)return ok(b);wrongPick(b,corr,s,ok,true)};
   };
   show();
@@ -11051,7 +11057,7 @@ ENG.spot=(g,st)=>{
    if(!key){let best=1e9;its.forEach(i=>{const el=B[i.id],q=el.getBoundingClientRect(),d=Math.hypot(px-i.x,py-i.y*ar),rr=q.width/2/R.width*100;if(d<=rr&&d<best){best=d;b=el}})}
    if(free){if(!b)return;const i=its.find(x=>x.id===b.dataset.k);w.querySelectorAll('.sp-b>b').forEach(x=>x.remove());const fresh=!b.classList.contains('open');b.classList.remove('open');tag(b,i,'open');if(fresh){sfx('ok');S.done++;prog()}say((i.b.text||'').trim()||i.text,true);if(its.every(x=>B[x.id].classList.contains('open'))&&!s.busy){s.busy=true;nextQ(true,()=>setTimeout(next,900))}return}
    if(s.busy)return;const corr=B[qs[qi].id];if(b===corr)return ok(b);
-   s.m++;const t=document.createElement('i');t.className='sp-tap';t.style.left=(key&&b?b.offsetLeft+b.offsetWidth/2:e.clientX-R.left)+'px';t.style.top=(key&&b?b.offsetTop+b.offsetHeight/2:e.clientY-R.top)+'px';w.append(t);setTimeout(()=>t.remove(),700);miss(null);
+   s.m++;const t=document.createElement('i');t.className='sp-tap';t.style.left=(key&&b?b.offsetLeft+b.offsetWidth/2:e.clientX-R.left)+'px';t.style.top=(key&&b?b.offsetTop+b.offsetHeight/2:e.clientY-R.top)+'px';w.append(t);setTimeout(()=>t.remove(),700);miss(b);if(!QUIET())sayNow(pressOf(b));
    if(g.hints&&s.m>=2)flashHint(corr);if(g.autoSolve&&s.m>=g.autoSolve){s.busy=true;setTimeout(()=>{if(corr.isConnected&&S.g===g){bubble('הנה, כאן',true);S.shown=true;ok(corr,true)}},900)}};
   if(free){g.instr=instr;$('#pin').textContent=instr}else ask(ri===0);
  };
