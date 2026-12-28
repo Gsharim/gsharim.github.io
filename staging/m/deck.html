@@ -7556,7 +7556,7 @@ function moreFields(s, out){
       const t = document.createElement('input'); t.className = 'inp'; t.value = so.t || ''; t.placeholder = 'שם השיר'; t.setAttribute('aria-label', 'שם שיר ' + (i + 1)); t.oninput = () => { so.t = t.value; ch(); };
       const u = document.createElement('input'); u.className = 'inp lnk'; u.dir = 'ltr'; u.value = so.url || ''; u.placeholder = 'https://youtube.com/...'; u.setAttribute('aria-label', 'קישור לשיר ' + (i + 1));
       const okm = document.createElement('span'); okm.className = 'lnkok';
-      const mark = () => { okm.textContent = !so.url ? '' : ytId(so.url) ? 'יתנגן בתוך השקופית' : 'ייפתח בלשונית חדשה'; };
+      const mark = () => { okm.textContent = !so.url ? '' : ytId(so.url) ? '' : 'ייפתח בלשונית חדשה'; };
       u.oninput = () => { so.url = u.value.trim(); delete s.url; mark(); ch(); }; mark();
       const x = document.createElement('button'); x.className = 'b ix'; x.innerHTML = ic('close'); x.setAttribute('aria-label', 'הסרת השיר'); x.disabled = s.songs.length <= 1;
       x.onclick = () => { s.songs.splice(i, 1); save(); draw(); };
