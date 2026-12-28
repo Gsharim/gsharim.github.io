@@ -6201,12 +6201,15 @@ function setP(o,p,v){const ks=p.split('.');const last=ks.pop();const t=ks.reduce
 
 /* live preview */
 let KITSRC='';if(window.A11yKit&&/^http/.test(location.protocol))setTimeout(()=>fetch('a11y.js').then(r=>r.ok?r.text():'').then(t=>{if(!/<\/script/i.test(t))KITSRC=t}).catch(()=>{}),1500);
+/* our own symbols (m/own.js) go into the file as well: the game asks for OWN before anything else. A drawing that is not inside the file comes from the site */
+let OWNSRC='';const OWNAT=/^http/.test(location.protocol)?new URL('m/own.js',location.href).href:'';if(OWNAT)setTimeout(()=>fetch(OWNAT).then(r=>r.ok?r.text():'').then(t=>{if(t.includes('w.OWN')&&!/<\/script/i.test(t))OWNSRC=t.replace('location.href',()=>JSON.stringify(OWNAT))}).catch(()=>{}),1500);
 function playerHTML(g){
  const doc=new DOMParser().parseFromString(SRC,'text/html'),kit=doc.createElement('script');
  doc.querySelectorAll('script:not(#app),#ax-css').forEach(s=>s.remove());
  /* the file must not carry the settings of whoever made it, and it brings the accessibility window along */
  doc.documentElement.className='';doc.documentElement.removeAttribute('data-az');doc.documentElement.removeAttribute('style');
  if(KITSRC)kit.textContent=KITSRC;else kit.src=new URL('a11y.js',location.href).href;doc.getElementById('app').before(kit);
+ {const own=doc.createElement('script');if(OWNSRC)own.textContent=OWNSRC;else if(OWNAT)own.src=OWNAT;doc.getElementById('app').before(own)}
  /* these styles sit after the app script, so SRC does not hold them; without them the preview and the downloaded file look different from the real game */
  ['worlds','polish','play-screens','book'].forEach(id=>{const ws=document.getElementById(id);if(ws)doc.getElementById('app').before(doc.importNode(ws,true))});
  const sc=doc.createElement('script');sc.id='emb';sc.type='application/json';sc.textContent=JSON.stringify(g).replace(/</g,'\\u003c');doc.head.append(sc);
