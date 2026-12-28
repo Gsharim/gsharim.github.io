@@ -2865,7 +2865,7 @@ html body #play #stage .shd .ms .dr.done .fc:has(.tx) :is(.em,img){display:none}
   function calm() { return !!S.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
 
   function apply() {
-    var z = +S.size || 100;
+    var z = +S.size || 100; try { if (window.parent !== window && window.parent.A11y) z = 100; } catch (e) {} /* inside the site the page around already made everything larger, once is enough */
     function c(n, on) { if (on) root.classList.add(n); else root.classList.remove(n); }
     root.style.setProperty('--az', String(z / 100)); root.setAttribute('data-az', z);
     c('a11y-big', S.bigTargets); c('a11y-contrast', S.contrast); c('a11y-font', S.font); c('a11y-nomotion', S.motion); c('a11y-links', S.links); c('a11y-cursor', S.cursor);
@@ -5622,6 +5622,17 @@ html body #play.bg-dk .ph,html body #play.bg-dk .ph :not(button,button *,.hpill,
 /* a choice with words only leaves room for its speaker */
 @media(min-height:431px){html body #play#play:not(.t-hc) #stage>.wi .wi-c .wi-v:has(img[src*="m/p/"]){width:min(calc(440px*var(--im,1)),100%);height:auto;aspect-ratio:3/2;max-height:min(38vh,340px);padding:8px}html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:min(calc(440px*var(--im,1)),100%);height:auto;aspect-ratio:3/2;max-height:min(38vh,340px);padding:8px}@media(max-height:700px) and (max-width:640px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]){width:84%}html body #play#play:not(.t-hc) #stage>.wi .wi-c.r .wi-v:has(img[src*="m/p/"]){width:68%}html body #play#play:not(.t-hc) #stage>.wi .wi-c.a .wi-v:has(img[src*="m/p/"]){width:44%}}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(clamp(112px,16vh,158px)*var(--im,1))!important;height:auto!important;aspect-ratio:3/2;border-radius:12px}}
 @media(min-width:641px) and (max-width:1000px) and (min-height:700px){html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"]){flex-direction:column;gap:6px}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img[src*="m/p/"]{width:calc(min(200px,100%)*var(--im,1))!important}html body #play#play:not(.t-hc) #stage>.wi .opt .fc:has(>img[src*="m/p/"])>.tx{text-align:center;flex:none}}
+/* "are you sure?" over a game */
+html body #modal .sheet.lv{width:min(440px,calc(100vw / var(--az,1) - 32px))!important;box-sizing:border-box;padding:30px 28px 28px!important;border-radius:36px!important;text-align:center}html body #modal .lv .mx{display:none}html body #modal .lv h3{margin:0;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#232a45;outline:0;text-wrap:balance}html body #modal .lv p{margin:10px 0 24px;font-size:18px;line-height:1.45;color:#4b5674;text-wrap:balance}.lv-i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#fdeceb;color:#c02a20}.lv-i svg{width:30px;height:30px;margin:0}html body #modal .lv .lv-b{display:flex;gap:12px;margin:0}html body #modal .lv .lv-b .btn{flex:1 1 0;min-width:0;min-height:58px;padding:0 10px;font-size:18px;border-radius:29px;white-space:nowrap;justify-content:center}@media(max-width:380px){html body #modal .lv .lv-b{flex-direction:column}html body #modal .lv .lv-b .btn{flex:none;width:100%}}@media(max-height:460px){html body #modal .sheet.lv{padding:16px 20px 18px!important}.lv-i{display:none}html body #modal .lv p{margin:6px 0 14px}}
+/* two answers with pictures: the picture first, as large as the page of the book allows, and the word under it. From three answers up the word stays beside a picture that is larger too */
+@media(min-width:641px) and (min-height:501px){html body #play#play:not(.t-hc) #stage>.wi{--wh:clamp(96px,calc((100vh / var(--az,1) - 340px) / 2 - 66px),270px);width:min(1180px + max(0px,100vh / var(--az,1) - 800px),100%)}
+html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(3)){--wh:clamp(74px,calc((100vh / var(--az,1) - 340px) / 3 - 42px),190px)}html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(4)){--wh:clamp(60px,calc((100vh / var(--az,1) - 340px) / 4 - 42px),150px)}
+html body #play#play:not(.t-hc) #stage>.wi .opt .fc>img:is(img,[src*="m/p/"]){width:min(calc(var(--wh)*1.5*var(--im,1)),100%)!important;height:auto!important;aspect-ratio:3/2}html body #play#play:not(.t-hc) #stage>.wi .opt .fc>.em{width:auto!important;height:auto;font-size:calc(min(var(--wh)*.78,18vw / var(--az,1))*var(--im,1));line-height:1.28}html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(3)) .opt .fc>.em{font-size:calc(min(var(--wh)*.78,10vw / var(--az,1))*var(--im,1))}
+html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(3)) .opt .fc>img:is(img,[src*="m/p/"]){width:min(calc(var(--wh)*1.5*var(--im,1)),56%)!important}
+html body #play#play:not(.t-hc) #stage>.wi .opts:not(:has(>:nth-child(3))) .opt .fc:has(>:is(img,.em)){flex-direction:column;justify-content:center;gap:8px}html body #play#play:not(.t-hc) #stage>.wi .opts:not(:has(>:nth-child(3))) .opt .fc:has(>:is(img,.em))>.tx{text-align:center;flex:none}
+html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(3)) .opt .fc:has(>:is(img,.em)){flex-direction:row;gap:18px}html body #play#play:not(.t-hc) #stage>.wi .opts:has(>:nth-child(3)) .opt .fc:has(>:is(img,.em))>.tx{text-align:start;flex:1}
+html body #play#play:not(.t-hc) #stage>.wi>.opts{padding-block:24px}}
+@media(min-width:1500px) and (min-height:900px){html body #play#play:not(.t-hc) #stage>.wi .wi-s .wi-v:has(img[src*="m/p/"]),html body #play#play:not(.t-hc) #stage>.wi .wi-c .wi-v:has(img[src*="m/p/"]){width:min(calc(600px*var(--im,1)),100%);max-height:min(46vh,440px)}html body #play#play:not(.t-hc) #stage>.wi .opt .fc .tx{font-size:calc(31px*var(--tz,1))}html body #play#play:not(.t-hc) .wi-s p,html body #play#play:not(.t-hc) .wi-c{font-size:calc(40px*var(--tz,1))}}
 html body #play#play #stage>.wi .opts .optw:has(.optsay)>.opt{padding-inline:58px 14px;min-height:64px}html body #play#play #stage>.wi .opt .fc{gap:18px}html body #play#play #stage>.wi .opt .fc>.em{width:auto;min-width:1.3em;max-width:none;flex:none;text-align:center}
 html body #play.on-art .ph{background:linear-gradient(rgba(255,255,255,.72) 60%,rgba(255,255,255,0))}
 /* the whole picture beside the puzzle. It is something to look at, so it has no button look */
@@ -10940,6 +10951,11 @@ function ownOpen(g){if(!g)return;modal(`<h3>${esc(g.title||'משחק')}</h3>${cp
 function chooseOpen(src,comm){modal(`<h3>${esc(src.title||'משחק')}</h3>${cpPic(src)}${!comm&&tplLevel&&HTAB==='tpl'?`<p class="hint">המשחק ייפתח ברמת קושי: <b>${DLV[tplLevel]}</b></p>`:''}<div class="copick"><button class="btn g" data-cp="play">${ic('play')}לשחק עכשיו</button><button class="btn w" data-cp="edit">${ic('edit')}להגדרות המשחק</button></div><div class="row"><button class="btn w" data-close>ביטול</button></div>`,e=>{const b=e.target.closest('[data-cp]');if(!b)return;closeM();if(b.dataset.cp==='edit'){const m=$('#modal');m.classList.add('inst');setTimeout(()=>m.classList.remove('inst'),500)}if(b.dataset.cp==='play'){setTimeout(()=>{SAVEASK=src;play(src,'home')},260);return}
  const c=copyOf(src,'game');if(comm)['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);persist(c);edit(games.get(c.id),true)})}
 function askSave(src){if(!src||!canCreate())return;askName('לשמור במשחקים שלי? בחרו שם',src.title||'',v=>{const c=copyOf(src,'game');['uid','author','ccat','cdesc','cdate','cupd'].forEach(k=>delete c[k]);c.title=v;persist(c);closeM();toast('נשמר במשחקים שלי');try{renderHome()}catch(e){}})}
+/* leaving in the middle, or starting over, takes one press and loses what was done: first a small window asks. Not before the game began and not after it ended. A game that asks something of its own (S.leave) does the asking */
+function sureLeave(go,again){const pl=$('#play');if(!S.g||S.won||pl.classList.contains('pre')||$('.win')||$('.tc-over')||!again&&S.leave)return go();
+ const [h,p,ok,i]=again?['להתחיל מההתחלה?','מה שכבר עשיתם במשחק הזה יימחק.','להתחיל מההתחלה','rst']:['בטוח שרוצים לצאת?','המשחק ייסגר, ומה שכבר עשיתם בו לא יישמר.','לצאת','x'];
+ modal(`<span class="lv-i" aria-hidden="true">${ic(i)}</span><h3>${h}</h3><p>${p}</p><div class="row lv-b"><button class="btn r" data-ok>${ok}</button><button class="btn w" data-close>להמשיך לשחק</button></div>`,e=>{if(e.target.closest('[data-ok]')){closeM();go()}});
+ const s=$('#modal .sheet');s.classList.add('lv');s.setAttribute('role','alertdialog');s.querySelector('.btn[data-close]').focus({preventScroll:true})}
 function exitPlay(){
  if(S.leave&&S.leave(exitPlay))return; /* a game may ask something first, such as saving a drawing */
  S.leave=null;
@@ -10962,7 +10978,7 @@ function playBehind(on){document.querySelectorAll('header.top,#home,#editor,#por
 function playFocus(el){if(!el||document.body.classList.contains('pv'))return;/* the editor's preview must never take the cursor out of the field being typed in */if(!el.matches('button,a[href],input,select,textarea,[tabindex]'))el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}
 window.addEventListener('keydown',e=>{
  const pl=$('#play');if(pl.hidden||!$('#modal').hidden||$('#qwsheet,#lmenu,.bv,.vplay'))return;
- if(e.key==='Escape'){if(KIOSK||!S.base||S.base.lockExit||document.fullscreenElement||e.target.matches&&e.target.matches('input,textarea,select'))return;e.preventDefault();exitPlay();return}
+ if(e.key==='Escape'){if(KIOSK||!S.base||S.base.lockExit||document.fullscreenElement||e.target.matches&&e.target.matches('input,textarea,select'))return;e.preventDefault();e.stopPropagation();sureLeave(()=>exitPlay());return}
  if(e.key!=='Tab')return;
  const w=pl.querySelector('.win'),root=w||pl,a=document.activeElement;
  const f=[...root.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[inert]'));
@@ -10978,8 +10994,8 @@ $('#play').addEventListener('pointerdown',e=>{const x=e.target.closest('#p-x');i
 $('#play').addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.opt,.dr,.mc,.fo,.mt,.card,.pf,.mlw,.bal,.cmpb');if(t)S.lastEl=t},true);
 $('#play').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!S.g)return;
- if(b.id==='p-x'){if(!S.g.lockExit)exitPlay();else if(!b.dataset.done)bubble('החזיקו לחוץ כדי לצאת');return}
- if(b.id==='p-r'){hush();$('.win')&&$('.win').remove();return begin(S.level,S.student,S.team)}
+ if(b.id==='p-x'){if(!S.g.lockExit)sureLeave(()=>exitPlay());else if(!b.dataset.done)bubble('החזיקו לחוץ כדי לצאת');return}
+ if(b.id==='p-r')return sureLeave(()=>{hush();$('.win')&&$('.win').remove();begin(S.level,S.student,S.team)},true);
  if(b.id==='p-f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('מסך מלא לא זמין כאן'))}catch(er){toast('מסך מלא לא זמין כאן')}return}
  if(b.id==='p-m')return setQuiet(!allQuiet());
  if(b.id==='p-s')return say(S.g.instr,true);
@@ -11345,7 +11361,7 @@ function orderWorld(g,st){
  const engine=document.createElement('div');engine.className='treng';engine.setAttribute('aria-hidden','true');engine.innerHTML=TRAIN_ENGINE+'<i class="trsm"></i><i class="trsm"></i><i class="trsm"></i>';
  /* the biggest size at which the whole train and the platform fit the screen; a long train runs on more tracks */
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
-  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),wf=words?1.55:long?1.2:1,hf=words?.66:/* a picture above its words: a taller card, so the words do not squeeze the picture */its.some(i=>i.text&&safeSrc(i.img))?(small?1.32:low?1:1.16):1,room=Math.min(W,1240);
+  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>String(i.text||'').split(/\s+/).some(w=>w.length>5)),sc=!small&&!low&&its.every(i=>sceneOwn(i.img)),/* our scenes are wide, so the cards and the wagons are wide too and the picture fills them */wf=words?1.55:sc?1.42:long?1.2:1,hf=words?.66:sc&&its.some(i=>i.text)?1.36:/* a picture above its words: a taller card, so the words do not squeeze the picture */its.some(i=>i.text&&safeSrc(i.img))?(small?1.32:low?1:1.16):1,room=Math.min(W,sc?1600:1240);
   const maxS=Math.min(small?118:words?140:176,H*(low?.3:.24))*scale,minS=low?40:small?52:62,chkH=check?60:0,side=small?70:124,vpad=low?7:20;
   const geo=(s,r,tm=2)=>{const iw=s*wf,ih=s*hf,p=Math.max(4,s*.07),cw=iw+p*2,gap=Math.max(7,s*.11),ew=s*1.15,per=Math.ceil((n+1)/r),carH=ih+p*2+s*(g.showNums?.5:.38),
     cols=Math.max(1,Math.floor((room-side+8)/(iw+10))),all=Math.ceil(n/cols),tr=Math.min(tm,all),pfH=tr*ih+(tr-1)*14+vpad*2+(all>tm?18:0);
@@ -11392,12 +11408,12 @@ function matchWorld(g,st){
   p.innerHTML=`<div class="ckcard"><div class="ckf">${face({img:it.img,emoji:it.emoji,text:it.b.text?it.text:''})}</div><div class="ckslot"></div></div><i class="ckpin"></i>`;set.append(p);return p});
  /* the biggest photos for which the whole board and the desk fit the screen */
  const fit=()=>{if(!root.isConnected)return;requestAnimationFrame(()=>root.isConnected&&words_());const W=st.clientWidth,H=st.clientHeight;if(W<50||H<50)return;
-  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>word(i).length>9),room=Math.min(W,1280);
-  const maxS=Math.min(small?180:250,H*(low?.42:.34))*scale,minS=low?(n>8?46:58):small?(n>8?68:88):(n>8?86:108),chkH=check?60:0,side=small?24:124,vpad=low?5:16;
+  const small=W<640,low=H<430,scale=(+S.g.imgScale||1)*([1,.86,1,1.18][+S.g.size||2]||1),long=its.some(i=>word(i).length>9),room=Math.min(W,W>=1600?1700:1280);
+  const maxS=Math.min(small?180:W>=1600?330:250,H*(low?.42:.36))*scale,minS=low?(n>8?46:58):small?(n>8?68:88):(n>8?86:108),chkH=check?60:0,side=small?24:124,vpad=low?5:16;
   const geo=(s,r)=>{const c=Math.ceil(n/r),p=Math.max(4,s*.055),nh=Math.max(low?30:42,s*(long?.36:.3)),fh=s*(low?.66:.82),pw=s+p*2,ph=p*2+fh+nh+6,gap=Math.max(10,s*.09),
     tc=Math.max(1,Math.floor((room-side+10)/(s+10))),all=Math.ceil(n/tc),tr=Math.min(2,all),pfH=tr*nh+(tr-1)*12+vpad*2+(all>2?16:0);
     return{c,p,nh,fh,pw,gap,all,pfH,rowW:c*pw+(c-1)*gap,need:r*(ph+gap)+pfH+chkH+(low?24:52)}};
-  let best=null;for(const lim of [2,3,99]){for(let r=1;r<=Math.min(5,n);r++)for(let s=Math.floor(maxS);s>=minS;s-=2){const q=geo(s,r);if(q.rowW<=W-36&&q.need<=H&&q.all<=lim){if(!best||s>best.s*1.2)best={s,r};break}}if(best)break}
+  let best=null;for(const lim of [2,3,99]){for(let r=1;r<=Math.min(5,n);r++)for(let s=Math.floor(maxS);s>=minS;s-=2){const q=geo(s,r);if(q.rowW<=W-(W>=1600?90:36)&&q.need<=H&&q.all<=lim){if(!best||s>best.s*1.2)best={s,r};break}}if(best)break}
   if(!best){const q=geo(minS,1),c=Math.max(1,Math.floor((W-36+q.gap)/(q.pw+q.gap)));best={s:minS,r:Math.ceil(n/c)}}
   const q=geo(best.s,best.r),vars={'--s':best.s+'px','--p':q.p.toFixed(1)+'px','--nh':q.nh.toFixed(1)+'px','--fh':q.fh.toFixed(1)+'px','--gap':q.gap.toFixed(1)+'px','--wt':((S.g.scale||[1,1,1.22,1.5][+S.g.size]||1.22)/1.22).toFixed(2)};
   for(const k in vars){root.style.setProperty(k,vars[k]);$('#play').style.setProperty(k,vars[k])}
@@ -12040,7 +12056,7 @@ function balloonWorld(g,st){
  sky.addEventListener('click',e=>{if(e.detail)return;const b=of(e);if(b)hit(b)});
  const kb=()=>{let f=false;try{f=!!sky.querySelector(':focus-visible')}catch(e){}slow=f||A11Y.scan?.35:1};sky.addEventListener('focusin',kb);sky.addEventListener('focusout',()=>setTimeout(kb,0));
  [sky,root].forEach(x=>x.addEventListener('scroll',()=>{x.scrollTop=0;x.scrollLeft=0}));
- const tick=t=>{if(S.g!==g||!root.isConnected)return;const dt=last?Math.min(60,t-last):16;last=t;clock+=dt;const v=speed*slow*(ended?(calm?2:4):1)*dt/1000;
+ const tick=t=>{if(S.g!==g||!root.isConnected)return;const dt=$('#modal').hidden?last?Math.min(60,t-last):16:0;/* a window is open over the game: the balloons wait */last=t;clock+=dt;const v=speed*slow*(ended?(calm?2:4):1)*dt/1000;
   live.slice().forEach(b=>{b.y-=v;if(b.y<-tot-10){if(b.el===document.activeElement)refocus(b);drop(b);b.el.remove()}else put(b)});
   if(!ended){wait-=dt*slow;if(wait<=0&&live.length<cap||!live.length){const it=choose(),l=it?freeLane():-1;if(l>=0){add(it,l,H+4);wait=(H+tot)/speed/cap*1000*(.8+Math.random()*.4)}else wait=160}}
   if(!ended||live.length)raf=requestAnimationFrame(tick)};
@@ -13203,12 +13219,15 @@ function quizWorld(g,st){
   tries.push(...(low?[...split,...stack]:tall?stack:[...stack,...split]));
   const vars={'--u':u.toFixed(3)+'px','--side':side+'px','--top':(low?20:Math.round(30+u*26))+'px','--foot':(low?12:Math.max(corner?58:0,Math.round(18+u*16)))+'px','--cs':(side/(W*.505)).toFixed(4)};for(const k in vars)root.style.setProperty(k,vars[k]);
   root.classList.toggle('qslow',low);root.classList.remove('brk');
+  /* pictures in the answers: as large as they can be while everything still has its full size */
+  let M=1;const pics=!low&&!wide&&panels().some(p=>p.querySelector('img'));
   const set=(t,k)=>{const gap=Math.max(8,(low?12:22)*u*Math.max(.6,k)),area=t.s?room*.52:room,bar=t.c===1&&n>1&&(t.s||area<700*u),pw=Math.min((area-gap*(t.c-1))/t.c,bar?620*u:n===2?430*u:360*u)*(wide?k:1);
    box.classList.toggle('qsspl',!!t.s);box.classList.toggle('qsrow',bar);
-   const v={'--gap':gap.toFixed(1)+'px','--pw':Math.floor(pw)+'px','--aw':Math.ceil(t.c*Math.floor(pw)+(t.c-1)*gap+1)+'px','--qf':Math.max(14,(pic?31:38)*ql*u*k*wt).toFixed(1)+'px','--qi':((low?150:200)*u*k*im).toFixed(1)+'px','--af':Math.max(13.5,(words?29:25)*u*k*wt).toFixed(1)+'px','--ai':(wide?pw*.47*Math.min(1,im):(bar?64:96)*u*k*im).toFixed(1)+'px','--pad':(17*u*k).toFixed(1)+'px','--lp':Math.max(15,25*u*Math.max(.6,k)).toFixed(1)+'px'};for(const x in v)box.style.setProperty(x,v[x])};
+   const v={'--gap':gap.toFixed(1)+'px','--pw':Math.floor(pw)+'px','--aw':Math.ceil(t.c*Math.floor(pw)+(t.c-1)*gap+1)+'px','--qf':Math.max(14,(pic?31:38)*ql*u*k*wt).toFixed(1)+'px','--qi':((low?150:200)*u*k*im).toFixed(1)+'px','--af':Math.max(13.5,(words?29:25)*u*k*wt).toFixed(1)+'px','--ai':(wide?pw*.47*Math.min(1,im):(bar?64:96)*u*k*im*M).toFixed(1)+'px','--pad':(17*u*k).toFixed(1)+'px','--lp':Math.max(15,25*u*Math.max(.6,k)).toFixed(1)+'px'};for(const x in v)box.style.setProperty(x,v[x])};
   const over=()=>{let o=root.offsetHeight-H;if(root.classList.contains('brk'))return o;const f=box.querySelector('.qsface'),in_=f.clientWidth-2*parseFloat(getComputedStyle(f).paddingLeft);box.querySelectorAll('.qsa .tx,.qsa .em').forEach(e=>{o=Math.max(o,askWide(e)-in_-1)});if(q)o=Math.max(o,askWide(q)-q.clientWidth-1);return o};
   /* only a very long word is allowed to break */
-  if(!askFit(tries,set,over,.93,.6)){root.classList.add('brk');askFit(tries,set,over)}
+  let big=false;if(pics)for(M of[1.9,1.65,1.45,1.25])if(big=askFit(tries.slice(0,1),set,over,.93,.93))break;if(!big)M=1;
+  if(!big&&!askFit(tries,set,over,.93,.6)){root.classList.add('brk');askFit(tries,set,over)}
   const a=askRect(box.querySelector('.qsas')),rr=askRect(root),bd=askRect(box.querySelector('.qsbd')),last=askRect(panels()[n-1]);
   floor.style.height=Math.round(rr.bottom-last.bottom+Math.min(last.height*.42,H*.17))+'px';
   $('#play').style.setProperty('--bubt',Math.round(box.classList.contains('qsspl')?rr.top+rr.height*.14:(bd.bottom+a.top)/2+6)+'px');
@@ -14736,7 +14755,7 @@ try{window.claude?.hot?.snapshot?.(()=>({v:view,id:E?E.id:null}))}catch(e){}
 const H=window.claude&&window.claude.hot;
 if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 {/* every symbol and scene of the ready games comes from m/p of this site */const PIC=(()=>{const o={},b=new URL('../../m/p/',document.baseURI).href;for(const[e,l]of Object.entries({"svg":"bathroom body classroom kitchen yard"}))for(const k of l.split(' '))o[k]=b+k+'.'+e;for(const n of OWN.all)o[n]=OWN.at(n);return o})(),ky=u=>PIC[u.split('/').pop().replace('_300.png','').replace(/\.\w+$/,'')]||u,fx=o=>{for(const k in o){const v=o[k];if(typeof v=='string'){if(v.startsWith('https://')&&/arasaac|vendor\//.test(v))o[k]=ky(v)}else if(v&&typeof v=='object')fx(v)}};BUILT.forEach(g=>fx([g.items,g.cols]))}
-window.__lab={buildPrint,mute:v=>{MUTE=v},pvMsg,T,newLook,atLevel,norm,full:(m)=>{const k=window.A11yKit,a=m.ax;if(k&&a)k.set({size:a.size,contrast:a.contrast,font:a.font,links:a.links,cursor:a.links,motion:a.motion,sounds:a.sounds,okSnd:a.okSnd,voice:a.voice,captions:a.captions,endRead:a.endRead,bigTargets:a.bigTargets,scan:a.scan,scanMs:a.scanMs,scanSpeak:a.scanSpeak,qw:a.words,qwFab:a.words});if(m.words){QW=m.words;QWH=true}const g=m.tpl?BUILT.find(x=>x.id===m.tpl):norm({type:m.game.type,instr:T[m.game.type].ins,...newLook(m.game.type),id:'mine',...m.game});if(!g)return false;KIOSK=null;MUTE=false;MBASE=null;document.body.classList.remove('pv','kiosk');play(g,'home');return true}};{const ex=exitPlay;exitPlay=function(...a){const r=ex.apply(this,a);if(document.getElementById('play').hidden)parent.postMessage({lab:{exit:1}},'*');return r}}{const tell=o=>parent!==window&&parent.postMessage({lab:o},'*');addLog=l=>tell({log:l});markPlayed=id=>tell({played:id})}window.__appReady=1;
+window.__lab={buildPrint,mute:v=>{MUTE=v},pvMsg,T,newLook,atLevel,norm,full:(m)=>{const k=window.A11yKit,a=m.ax;if(k&&a)k.set({size:a.size,contrast:a.contrast,font:a.font,links:a.links,cursor:a.links,motion:a.motion,sounds:a.sounds,okSnd:a.okSnd,voice:a.voice,captions:a.captions,endRead:a.endRead,bigTargets:a.bigTargets,scan:a.scan,scanMs:a.scanMs,scanSpeak:a.scanSpeak,qw:a.words,qwFab:a.words});if(m.words){QW=m.words;QWH=true}const g=m.tpl?BUILT.find(x=>x.id===m.tpl):norm({type:m.game.type,instr:T[m.game.type].ins,...newLook(m.game.type),id:'mine',...m.game});if(!g)return false;KIOSK=null;MUTE=false;MBASE=null;document.body.classList.remove('pv','kiosk');play(g,'home');return true}};/* the back button of the phone reaches the page around, and the game asks */addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.askExit)return;if(!$('#modal').hidden)return closeM();const x=$('#p-x');x?x.click():exitPlay()});{const ex=exitPlay;exitPlay=function(...a){const r=ex.apply(this,a);if(document.getElementById('play').hidden)parent.postMessage({lab:{exit:1}},'*');return r}}{const tell=o=>parent!==window&&parent.postMessage({lab:o},'*');addLog=l=>tell({log:l});markPlayed=id=>tell({played:id})}window.__appReady=1;
 }
 </script><script>/* the home page asks for a game by four choices; the site's own engine builds it here, and the change itself is one wave that opens from the pressed button */
 {const {pvMsg,T,newLook,atLevel,norm}=window.__lab;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -14828,6 +14847,7 @@ html body #play:not(.t-hc) .start .btn.go{border-radius:28px;min-width:320px;tra
 @media (min-height:561px){html body #play .start.hl{gap:12px}html body #play#play .start.hl>:is(.sf,.dw-startart,.st-art):first-child{height:clamp(84px,calc(100vh / var(--az,1) - 500px),calc(250px*var(--is,1)))}html body #play .start.hl .sf .fc .em{font-size:clamp(62px,calc(68vh / var(--az,1) - 342px),calc(150px*var(--is,1)))}html body #play .start.hl .sf img{max-height:100%}html body #play .start.hl .btn.go{margin-top:8px}}
 @media (min-height:561px) and (max-width:640px){html body #play#play .start.hl>:is(.sf,.dw-startart,.st-art):first-child{height:clamp(84px,calc(100vh / var(--az,1) - 470px),210px)}}
 @media (hover:hover){html body #play:not(.t-hc) .ph :is(#p-x,#p-r):hover{transform:scale(1.07)}html body #play:not(.t-hc) .start .btn.go:hover{transform:translateY(-2px);box-shadow:0 6px 0 #46a302}}
+/* the three levels stay in one row on a narrow screen */@media (max-width:389px){html body #play .start .lvs{flex-wrap:nowrap;gap:8px;width:100%}html body #play .start .lvs .pc{flex:1 1 auto;min-width:0;padding-inline:8px}}
 html body #play .start .btn.go:active{transform:translateY(4px);box-shadow:0 0 0 #46a302}
 @media (max-width:640px){html body #play:not(.t-hc) .start{border-radius:36px;padding:18px 18px 22px;min-width:0;width:calc(100% - 28px)}html body #play:not(.t-hc) .start>:is(.sf,.dw-startart,.st-art){height:210px}html body #play:not(.t-hc) .start .btn.go{min-width:0;width:100%}html body #play:not(.t-hc) .start .pin{font-size:19px}html body #play:not(.t-hc) .start h2{font-size:32px}html body #play:not(.t-hc) .pfocus{padding:8px 20px;font-size:17px}html body #play:not(.t-hc) #pinw{border-radius:24px}}
 @media (max-height:560px) and (min-width:641px){html body #play:not(.t-hc) .start{min-width:0;padding:14px 24px 14px 14px}html body #play:not(.t-hc) .start>:is(.sf,.dw-startart,.st-art){width:200px;height:170px}}
