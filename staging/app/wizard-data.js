@@ -135,3 +135,6 @@ if(window.LANG)for(const{lv,...g}of LANG.G)WG[g.id]=g;
 if(window.SAFE)for(const g of SAFE.G)WG[g.id]=g;
 /* and those of the newer topics (m/sets.js) */
 if(window.WSETS)for(const w of WSETS)for(const{lv,...g}of w.G)WG[g.id]=g;
+/* the touch games on the whole screen (m/joy.js), under the names of their groups */
+WD.AC.g=[['קלאסיים',WD.AC.map(a=>a[0])],...JOYS.map(([n,l])=>[n,l.map(j=>{WD.AC.push(j.slice(0,3));return j[0]})])];
+const isJoy=a=>!!a&&JOYS.some(g=>g[1].some(j=>j[0]==a)),joyPic=a=>'m/p/joy-'+a+'.webp';
