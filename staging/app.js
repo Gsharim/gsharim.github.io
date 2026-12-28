@@ -4800,6 +4800,8 @@ const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid
 /* ---------- the shortcuts on the home page. They are kept in the account, in the same list as in the earlier site (META.shortcuts): {id, text, emoji, img, target}.
    target: {kind: game, id} · {kind: board, scope} · {kind: category, id, scope} · {kind: url, url} · {kind: deck, id} · {kind: idea, id: its name} (ready things, see THINGS in h/home.js) ---------- */
 const QK={
+ /* the switch is SHORTCUTS_ON in core.html. Off: nothing is drawn on the home page, and the saved list stays */
+ get on(){return RC.shortcutsOn!==false},
  key:g=>g.kind=='url'?'url|'+g.url:[g.kind,g.id||'',g.kind=='game'||g.kind=='deck'?'':g.scope||'general'].join('|'),
  area:g=>({game:'games',board:'boards',category:'boards',deck:'slides',url:'url'})[g.kind],
  of(x){const g=x.target||{},t=g.kind=='game'&&MYG[g.id]?.type;return{id:x.id,t:String(x.text||''),e:x.emoji||(x.img?'':t&&QK.ic(t))||'💬',p:QK.pic(x.img),k:QK.area(g)||x.area||'games',g,x}},

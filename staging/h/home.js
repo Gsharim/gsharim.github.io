@@ -226,6 +226,7 @@ const DRAWN = 1920, berth = q => {
   const x = q.x + x0 + w / 2 < DRAWN / 2 ? q.x : W - w - x0 - Math.max(20, Math.min(gap, gap - (DRAWN - W) / 2)); return [Math.max(20 - x0, Math.min(x, W - w - 20 - x0)), Math.max(0, Math.min(q.y, innerHeight - quick.offsetTop - h - 20))];
 };
 const strip = () => {
+  if (QOFF) return;
   const q = S.quick, e = quick; if (phone.matches || innerWidth < 1001) { ['--x', '--y', '--s'].forEach(p => e.style.removeProperty(p)); return; } e.style.setProperty('--s', q.s); e.style.setProperty('--gl', q.gl); e.style.setProperty('--see', q.see); e.style.visibility = q.show ? '' : 'hidden';
   e.dataset.dir = q.dir; e.dataset.tile = q.tile; e.classList.toggle('mute', !q.names); e.classList.toggle('bare', !q.title); const [x, y] = berth(q); document.documentElement.classList.toggle('qr', q.show && q.dir !== 'h' && q.x + e.offsetLeft > DRAWN / 2); e.style.setProperty('--x', `${x}px`); e.style.setProperty('--y', `${y}px`); fade();
 };
@@ -274,7 +275,8 @@ const QS = (() => { try { return parent.QK || null; } catch { return null; } })(
 const IDEAS = THINGS.map(([e, t, k]) => ({ e, t, k, p: '', g: { kind: 'idea', id: t } })), first = () => IDEAS.slice(0, 7), load = () => QS && QS.list() || first();
 const txt = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), qpic = o => o.p ? `<img src="${txt(o.p)}" alt="">` : txt(o.e);
 let kept = load();
-const quick = $('.quick'), colour = k => (AREAS.find(a => a.k === k) || AREAS[4]).d, STAR = 'm12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900L3.500 9.700l5.900-.800Z';
+const quick = $('.quick'), QOFF = !!QS && QS.on === false; if (QOFF) document.documentElement.classList.add('noq');
+const colour = k => (AREAS.find(a => a.k === k) || AREAS[4]).d, STAR = 'm12 3.500 2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900L3.500 9.700l5.900-.800Z';
 quick.innerHTML = `<b class="st">קיצורים</b><div class="view"><ul></ul><button class="more u" tabindex="-1" aria-hidden="true">${icon('m6 14.500 6-6 6 6')}</button><button class="more d" tabindex="-1" aria-hidden="true">${icon('m6 9.500 6 6 6-6')}</button></div><button class="plus" aria-haspopup="dialog" aria-expanded="false" aria-label="הוספה או הסרה של קיצורים"><i>${icon('M12 5v14M5 12h14')}</i>הוספה</button><div class="tip" aria-hidden="true"></div>`;
 const row = quick.querySelector('ul'), view = quick.querySelector('.view'), tip = quick.querySelector('.tip'), plus = quick.querySelector('.plus');
 const ends = () => { const side = row.scrollWidth > row.clientWidth + 4, at = side ? Math.abs(row.scrollLeft) : row.scrollTop, all = side ? row.scrollWidth - row.clientWidth : row.scrollHeight - row.clientHeight; view.classList.toggle('up', !side && at > 6); view.classList.toggle('dn', at < all - 6); };
@@ -288,7 +290,7 @@ row.addEventListener('scroll', () => { hint(); ends(); }, { passive: true });
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), glide = o => row.scrollBy({ behavior: calm.matches ? 'auto' : 'smooth', ...o });
 quick.querySelector('.d').addEventListener('click', () => glide({ top: 144 })); quick.querySelector('.u').addEventListener('click', () => glide({ top: -144 }));
 if (QS) row.addEventListener('click', e => { const b = e.target.closest('.q'), o = b && kept[b.dataset.n]; if (o) { hint(); QS.go(o); } });
-window.qkFresh = () => { if (pick) return; const l = load(); if (JSON.stringify(l) !== JSON.stringify(kept)) { kept = l; put(); } };
+window.qkFresh = () => { if (pick || QOFF) return; const l = load(); if (JSON.stringify(l) !== JSON.stringify(kept)) { kept = l; put(); } };
 let pick, all = [];
 /* what can be chosen: first what is already here, then what the teacher made, then the ideas */
 const gather = () => { const seen = new Set(), l = [...kept, ...(QS ? QS.mine() : []), ...IDEAS]; return l.filter(o => { const k = keyOf(o); return !seen.has(k) && seen.add(k); }); };

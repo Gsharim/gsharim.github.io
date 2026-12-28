@@ -225,3 +225,5 @@ footer{width:calc(100% - 28px)}.car{padding:9px 9px 10px;border-radius:24px}.cel
 @media(max-width:700px){.pick{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.pick .in{max-height:calc(100svh - 420px)}.pick:has(.wbf:not([hidden])) .in{max-height:calc(100svh - 540px)}.pick .ft{padding-left:66px}}
 /* while the list of shortcuts is open, the page behind it rests */
 .veil.out{opacity:0;transition:opacity .15s}.pick .in{overscroll-behavior:contain}
+/* the shortcuts are hidden for now (SHORTCUTS_ON in core.html). On a tablet and a phone they also held the width of the film and the space above the worlds */
+.noq .quick{display:none!important}@media(max-width:1000px){.noq .first .hello{width:min(572px,100%);padding-bottom:44px}}@media(max-width:640px){.noq .first .hello{width:100%;padding-bottom:22px}}
