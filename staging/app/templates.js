@@ -7,7 +7,7 @@ const holNext=(()=>{const f=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numer
 /* right after the nearest holiday come the season of now and the games of all the holidays together */
 {const n=Math.min(...HOL.map(h=>holNext[h[0]]??999)),m=(new Date).getMonth();holNext[m<2||m>10?'winter':m<5?'spring':m<8?'summer':'autumn']=n+.2;holNext.all=n+.4}
 const hk=g=>g.id.split('-')[2],soon=g=>holNext[hk(g)]??500;
-const mix=(()=>{const q=TOPIC.map(t=>[...t.t]),out=[],kinds=[];for(let r=0;out.length<TPL.length;r++)for(const l of q){let i=l.findIndex(x=>!out.includes(x)&&!kinds.slice(-7).includes(TBY[x].k));if(i<0)i=l.findIndex(x=>!out.includes(x));if(i>=0){const[x]=l.splice(i,1);out.push(x);kinds.push(TBY[x].k)}}return out.map(x=>TBY[x])})();
+const mix=(()=>{const q=TOPIC.map(t=>t.id=='holiday'?[...t.t].sort((a,b)=>soon(TBY[a])-soon(TBY[b])):[...t.t]),out=[],kinds=[];for(let r=0;out.length<TPL.length;r++)for(const l of q){let i=l.findIndex(x=>!out.includes(x)&&!kinds.slice(-7).includes(TBY[x].k));if(i<0)i=l.findIndex(x=>!out.includes(x));if(i>=0){const[x]=l.splice(i,1);out.push(x);kinds.push(TBY[x].k)}}return out.map(x=>TBY[x])})();
 const st={t:'',k:'',l:'',q:'',n:FIRST};
 const clean=s=>s.replace(/[\u0591-\u05c7״"'׳?.,]/g,'').trim();
 /* a search looks in the name, the kind of game, the topic and in the words inside the template */
