@@ -3,6 +3,7 @@
 #hfm h2{display:none;position:absolute;top:18px;right:22px;font-size:23px;font-weight:800;line-height:32px}
 /* in a page: it stands where the card stood */
 main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film){grid-template-columns:1fr clamp(430px,(calc(100*var(--vh)) - 450px)*1.78,720px)}main .film.f-fs{border-radius:0}
+@media(min-width:1001px) and (max-width:1240px) and (max-aspect-ratio:1/1){main .first:has(>.film){grid-template-columns:1fr 480px}}
 /* in a making window: small, beside the closing button */
 .hw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:#eef4fb;color:var(--link);font-size:17px;font-weight:700;white-space:nowrap}.hw .i{width:24px;height:24px;flex:none}.hw:hover{background:#e0ebf7}
 .wz-hd:has(>.hw){padding-left:270px}.wz-hd>.hw{position:absolute;top:26px;left:88px;z-index:2}
