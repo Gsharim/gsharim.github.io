@@ -3895,7 +3895,7 @@ async function procVideo(file,onp){
 }
 /* a file that nothing uses any more is deleted from this computer */
 async function cloudFree(src){
- if(typeof src!=='string')return;const v=videoOf(src),all=JSON.stringify([META,[...games.values()],[...MEDIA.values()]]);
+ if(typeof src!=='string')return;const v=videoOf(src),all=JSON.stringify([META,[...games.values()],[...MEDIA.values()],window.DECKS_ALL?.()||[]])+['gs-draft','gs-drafts','gs-ddraft','gs-ddrafts','gs-ldraft','gs-ldrafts','gs-mkdraft','gs-clip'].map(k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}).join();
  for(const id of Private.ids(src+(v&&v.vid||'')))if(!all.includes(id))await Private.del(id);
 }
 function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
@@ -11755,7 +11755,7 @@ if(SHELL){
   setPeople(names){META.students=[...names];metaPut()},
   addPupil(n,o){if((META.students||[]).includes(n))return false;META.students=[...(META.students||[]),n];setStuInfo(n,o||{});return true},
   setPupil:(n,o)=>setStuInfo(n,o),
-  renamePupil(o,v){if(!v||v===o||(META.students||[]).includes(v))return false;for(const l of logs.values())if(l.student===o){l.student=v;addLog(l)}META.students=(META.students||[]).map(x=>x===o?v:x);const si={...(META.sinfo||{})};if(si[o]){si[v]=si[o];delete si[o]}META.sinfo=si;if(Object.hasOwn(META.studentBoards||{},o)){META.studentBoards={...META.studentBoards,[v]:META.studentBoards[o]};delete META.studentBoards[o]}metaPut();return true},
+  renamePupil(o,v){if(!v||v===o||(META.students||[]).includes(v))return false;for(const l of logs.values())if(l.student===o){l.student=v;addLog(l)}META.students=(META.students||[]).map(x=>x===o?v:x);const si={...(META.sinfo||{})};if(si[o]){si[v]=si[o];delete si[o]}META.sinfo=si;if(Object.hasOwn(META.studentBoards||{},o)){META.studentBoards={...META.studentBoards,[v]:META.studentBoards[o]};delete META.studentBoards[o]}META.shortcuts=(META.shortcuts||[]).map(x=>x.target?.scope===o?{...x,...(x.text===o?{text:v}:{}),target:{...x.target,scope:v}}:x);metaPut();return true},
   dropPupil(n,withLogs=true){const at=(META.students||[]).indexOf(n);if(at<0)return ()=>{};const old=stuInfo(n),b=META.studentBoards&&META.studentBoards[n],sc=META.shortcuts,mine=withLogs?[...logs.values()].filter(l=>l.student===n):[],si={...(META.sinfo||{})};
    META.students=META.students.filter(x=>x!==n);delete si[n];META.sinfo=si;if(META.studentBoards)delete META.studentBoards[n];META.shortcuts=(META.shortcuts||[]).filter(x=>x.target?.scope!==n);metaPut();logsDrop(mine);
    const t=setTimeout(()=>{later.delete(n);forgetWorkspaceResources(old);if(ownPhoto(old))cloudFree(old.img)},9000);later.set(n,t);
@@ -11831,7 +11831,7 @@ if(SHELL){
   ready:null,noStore:()=>L.dead};
  CORE.ready=new Promise(ok=>{CORE._ok=ok});route=()=>CORE._ok(true);
  try{TOPWIN.CORE_UP&&TOPWIN.CORE_UP(CORE)}catch(e){}
- {const op=L.open;L.open=async function(){await op.call(L);await DK.open().catch(()=>{DK.l=[]})}}
+ {const op=L.open;L.open=async function(){await op.call(L);await DK.open().catch(()=>{DK.l=[]})};window.DECKS_ALL=()=>DK.l}
 }
 try{window.claude?.hot?.snapshot?.(()=>({v:view,id:E?E.id:null}))}catch(e){}
 const H=window.claude&&window.claude.hot;
