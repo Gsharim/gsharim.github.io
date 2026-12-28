@@ -130,7 +130,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     }
     const w = (h) => at[h] === void 0 ? far : at[h];
     holFor = key;
-    return holIds = HOLT.map((t, i) => [t.id, w(t.h), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
+    return holIds = [...window.FEST ? FEST.G.map((g) => ({ id: g.id, h: g.id.split("-")[2] })) : [], ...HOLT].map((t, i) => [t.id, w(t.h), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
   }, deckBack2 = function(id) {
     FORDECK = false;
     setTimeout(() => {
@@ -18765,7 +18765,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     ["birthday", "memory", "\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF \u05D9\u05D5\u05DD \u05D4\u05D5\u05DC\u05D3\u05EA", { bgArt: "party", theme: "candy", items: holItems("\u05E2\u05D5\u05D2\u05D4=2579=\u{1F382}|\u05DE\u05EA\u05E0\u05D4=25381=\u{1F381}|\u05D1\u05DC\u05D5\u05DF=8313=\u{1F388}|\u05DB\u05EA\u05E8=25016=\u{1F451}|\u05E0\u05E8=6242=\u{1F56F}\uFE0F|\u05DC\u05E8\u05E7\u05D5\u05D3=35747=\u{1F483}") }]
   ].map(([h, type, title, x], i) => ({ id: `b-hol-${h}-${type}`, h, g: __spreadValues({ type, title }, x) }));
   BUILT.push(...HOLT.map(({ id, g }) => __spreadProps(__spreadValues({}, norm2(__spreadValues({ id }, g))), { kind: "template", builtin: true })));
-  const HOLDAY = { tubishvat: ["Shevat 15"], purim: ["Adar 15", "Adar II 15"], pesach: ["Nisan 21"], memorial: ["Iyar 4"], independence: ["Iyar 5"], shavuot: ["Sivan 6"], rosh: ["Tishri 2"], sukkot: ["Tishri 22"], hanukkah: ["Tevet 2"] };
+  const HOLDAY = { tubishvat: ["Shevat 15"], purim: ["Adar 15", "Adar II 15"], pesach: ["Nisan 21"], memorial: ["Iyar 4"], independence: ["Iyar 5"], lag: ["Iyar 18"], shavuot: ["Sivan 6"], rosh: ["Tishri 2"], sukkot: ["Tishri 22"], hanukkah: ["Tevet 2"] };
   let holIds = null, holFor = "";
   const SPOTT = (k, l) => ({ cols: [{ id: "sc", title: "", img: "https://gesher-ronaramon.github.io/vendor/scene/" + k + ".svg" }], items: l.split("|").map((p) => {
     const [t, xy, q] = p.split("="), [x, y, r] = xy.split(",").map(Number);
@@ -18836,7 +18836,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   ];
   if (window.WSETS) WSETS.forEach((w) => {
     const t = TOPICS.find((x) => x.id == w.tp);
-    if (t && w.G.length) t.t = [...w.G.map((x) => x.id), ...t.t];
+    if (t && t.id != "holiday" && w.G.length) t.t = [...w.G.map((x) => x.id), ...t.t];
   });
   let curTopic = "";
   const games = /* @__PURE__ */ new Map(), shared = /* @__PURE__ */ new Map(), logs = /* @__PURE__ */ new Map();
