@@ -24,11 +24,29 @@
     'd-wake': 'קמים', 'd-teeth': 'מצחצחים שיניים', 'd-eat': 'ארוחת בוקר', 'd-bus': 'נוסעים לבית הספר', 'd-class': 'לומדים', 'd-lunch': 'ארוחת צהריים', 'd-play': 'משחקים בחוץ', 'd-bath': 'מתרחצים', 'd-dinner': 'ארוחת ערב', 'd-story': 'סיפור לפני השינה', 'd-sleep': 'ישנים',
     't-morn': 'בוקר', 't-noon': 'צהריים', 't-eve': 'ערב', 't-night': 'לילה', 'z-win': 'חורף', 'z-spr': 'אביב', 'z-sum': 'קיץ', 'z-aut': 'סתיו',
     y1: 'אתמול', y2: 'היום', y3: 'מחר', 'q-drink': 'לשתות מים', 'q-clap': 'למחוא כפיים', 'q-night': 'לישון לילה שלם', 'q-tree': 'עץ שגדל' };
+  /* the whole sentence of the question "as it should be, or not": first what happened (who, where), then what the child does. The same act can be right in one situation and wrong in another, so it is never asked about alone. A situation that is not here is clear from its own few words */
+  var B = {
+    rain: 'יורד גשם. הילדה יוצאת בלי מעיל',
+    'rain-ok': 'יורד גשם. הילדה יוצאת עם מעיל ומטרייה',
+    heat: 'חם מאוד בחוץ. הילד לובש מעיל וצעיף',
+    'heat-ok': 'חם מאוד בחוץ. הילד לובש חולצה קצרה, ושותה מים',
+    cold: 'קר בחוץ, ויש רוח. הילד יוצא בבגדים קצרים',
+    'cold-ok': 'קר בחוץ, ויש רוח. הילד יוצא עם מעיל, כובע וצעיף',
+    bus: 'צריך לצאת לאוטובוס. הילדה ממשיכה לשחק',
+    late: 'השעה 11 בלילה. הילד עוד משחק בטאבלט',
+    'late-ok': 'השעה 8 בערב. הילד כבר ישן',
+    cake: 'העוגה עוד בתנור, ולא מוכנה. הילדה רוצה להוציא אותה עכשיו',
+    'cake-ok': 'העוגה עוד בתנור, ולא מוכנה. הילדה יושבת ומחכה',
+    seed: 'רק אתמול שמו את הזרע באדמה. הילדה כבר חופרת לחפש אותו',
+    'seed-ok': 'שמו זרע באדמה. הילדה משקה כל יום, ומחכה',
+    ice: 'הגלידה בשמש. הילד הולך לשחק, ומשאיר אותה',
+    'ice-ok': 'השמש חמה, והגלידה נמסה מהר. הילד אוכל אותה מיד'
+  };
   /* one situation as an item of the game "as it should be, or not": 'rain', or the right way 'rain-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[4] } }
-      : { text: s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2] }, no: { img: P(k + '-ok'), text: s[1] } };
+    return ok ? { text: B[k] || s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[4] } }
+      : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2] }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* one step after the other */
   var ST = {
