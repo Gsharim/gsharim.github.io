@@ -440,6 +440,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
         if (d === "m" && k === "f") return [.../* @__PURE__ */ new Set([...b, ...a])];
         if (d === "m" && k === "o") return [.../* @__PURE__ */ new Set([...b, ...a])];
       },
+      uses: () => usedSaved() + usedOpen(),
       names: () => {
         for (const [id, g] of [...games]) {
           const x = Private.show(g);
@@ -1527,6 +1528,37 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       speechSynthesis.cancel();
     } catch (e) {
     }
+  }, freeRun2 = function() {
+    return freeQ = freeQ.then(() => __async(null, null, function* () {
+      const k = freeKey(), who = AUTH == null ? void 0 : AUTH.uid, l = (yield Private.kv(k)) || [];
+      if (!l.length || L.dead || HOLD) return;
+      let there = "";
+      if (who) {
+        if (!DB || !PRIV || navigator.onLine === false) return;
+        if (window.Sync && Sync.on()) yield Sync.now();
+        const P2 = PRIV, S2 = yield Promise.all([P2, P2 + "/lists/decks", P2 + "/lists/boardparts", P2 + "/lists/meta"].map((c) => race(DB.collection(c).get())));
+        if (S2.some((s) => s.metadata && s.metadata.fromCache)) return;
+        there = JSON.stringify(Private.show(S2.flatMap((s) => (s.docs || []).map((d) => {
+          const x = clone(d.data());
+          for (const f of ["deck", "data"]) if (typeof x[f] === "string") try {
+            x[f] = JSON.parse(x[f]);
+          } catch (e) {
+          }
+          return x;
+        }))));
+      }
+      if (freeKey() !== k || L.dead) return;
+      const wait = [];
+      for (const id of l) {
+        if (usedOpen().includes(id)) {
+          wait.push(id);
+          continue;
+        }
+        if (!there.includes(id) && !usedSaved().includes(id)) yield Private.del(id);
+      }
+      yield Private.kvPut(k, wait);
+    })).catch(() => {
+    });
   }, askLink2 = function(cb, back) {
     modal2(`<h3>\u05E1\u05E8\u05D8\u05D5\u05DF \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1</h3><p class="hint">\u05DE\u05E2\u05EA\u05D9\u05E7\u05D9\u05DD \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05DE\u05D9\u05D5\u05D8\u05D9\u05D5\u05D1 (\u05D2\u05DD \u05E1\u05E8\u05D8\u05D5\u05DF "\u05DC\u05D0 \u05E8\u05E9\u05D5\u05DD" \u05E2\u05D5\u05D1\u05D3) \u05D5\u05DE\u05D3\u05D1\u05D9\u05E7\u05D9\u05DD \u05DB\u05D0\u05DF. \u05DC\u05D0 \u05EA\u05D5\u05E4\u05E1 \u05DE\u05E7\u05D5\u05DD \u05D1\u05DB\u05DC\u05DC.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>\u05D4\u05D5\u05E1\u05E4\u05D4</button><button class="btn w" data-bk>\u05D1\u05D9\u05D8\u05D5\u05DC</button></div>`, (e) => {
       if (e.target.closest("[data-ok]")) go();
@@ -18682,7 +18714,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }, 6e3);
     }
   };
-  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, syncRead = syncRead2, syncWrite = syncWrite2, syncStart = syncStart2, syncDraw = syncDraw2, nameSweep = nameSweep2, personalOpen = personalOpen2, leaving = leaving2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, admKeep = admKeep2, admRecall = admRecall2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, memberAgain = memberAgain2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, okTone = okTone2, quietBtn = quietBtn2, quietMedia = quietMedia2, setQuiet = setQuiet2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heNum = heNum2, heFix = heFix2, voiceParts = voiceParts2, setSlang = setSlang2, langMenu = langMenu2, itemSnd = itemSnd2, say = say2, sayOn = sayOn2, sayName = sayName2, hush = hush2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, morph = morph2, settingsPaint = settingsPaint2, settingsFill = settingsFill2, settingsInner = settingsInner2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, symGrid = symGrid2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, picStop = picStop2, picNeed = picNeed2, picPump = picPump2, picEnd = picEnd2, picTell = picTell2, picMarkSvg = picMarkSvg2, picMark = picMark2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, noBreak = noBreak2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfScene = tfScene2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, tcJoy = tcJoy2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, linkWin = linkWin2, pvMsg = pvMsg2, startAccount = startAccount2;
+  var placeRight = placeRight2, repeatList = repeatList2, norm = norm2, holidayIds = holidayIds2, deckBack = deckBack2, deckNewTry = deckNewTry2, deckBar = deckBar2, cloudFail = cloudFail2, dbPut = dbPut2, pubPut = pubPut2, persist = persist2, remove = remove2, unpublish = unpublish2, usageSync = usageSync2, metaFlush = metaFlush2, shardMeta = shardMeta2, shrinkMeta = shrinkMeta2, metaPut = metaPut2, addLog = addLog2, personalMerge = personalMerge2, syncRead = syncRead2, syncWrite = syncWrite2, syncStart = syncStart2, syncDraw = syncDraw2, nameSweep = nameSweep2, personalOpen = personalOpen2, leaving = leaving2, transferSave = transferSave2, transferOpen = transferOpen2, deckCover = deckCover2, cardScroll = cardScroll2, measureCardText = measureCardText2, miniatureFit = miniatureFit2, markOptionEdges = markOptionEdges2, polishOptionGroups = polishOptionGroups2, observeMiniatures = observeMiniatures2, refreshCardText = refreshCardText2, commCard = commCard2, commRender = commRender2, communityKind = communityKind2, communityResourceCard = communityResourceCard2, communityBoardSnapshot = communityBoardSnapshot2, communitySelectShare = communitySelectShare2, communityPreviewResource = communityPreviewResource2, commPublish = commPublish2, commRemove = commRemove2, admKeep = admKeep2, admRecall = admRecall2, isAdminU = isAdminU2, isAdmin = isAdmin2, canCreate = canCreate2, legalFirst = legalFirst2, memberAgain = memberAgain2, fbDoneModal = fbDoneModal2, mailAdmin = mailAdmin2, notifyAdmin = notifyAdmin2, refreshGate = refreshGate2, accountGateHTML = accountGateHTML2, needAccount = needAccount2, needAccess = needAccess2, admBadge = admBadge2, admErr = admErr2, admDate = admDate2, drawAdmin = drawAdmin2, backupModal = backupModal2, toast = toast2, modal = modal2, closeM = closeM2, editorTabKeys = editorTabKeys2, ask = ask2, okTone = okTone2, quietBtn = quietBtn2, quietMedia = quietMedia2, setQuiet = setQuiet2, sfx = sfx2, stopMusic = stopMusic2, startMusic = startMusic2, musicSample = musicSample2, loadVoices = loadVoices2, pickVoice = pickVoice2, speechFail = speechFail2, webSay = webSay2, speechBusy = speechBusy2, cloudAudio = cloudAudio2, heNum = heNum2, heFix = heFix2, voiceParts = voiceParts2, setSlang = setSlang2, langMenu = langMenu2, itemSnd = itemSnd2, say = say2, sayOn = sayOn2, sayName = sayName2, hush = hush2, freeRun = freeRun2, askLink = askLink2, mediaBig = mediaBig2, bigView = bigView2, openVid = openVid2, ago = ago2, setSync = setSync2, renderAcct = renderAcct2, gbtn = gbtn2, loginModal = loginModal2, maybeWelcome = maybeWelcome2, knownAccts = knownAccts2, rememberAcct = rememberAcct2, acctMenu = acctMenu2, stopSettingSample = stopSettingSample2, bindSettingsNavFade = bindSettingsNavFade2, morph = morph2, settingsPaint = settingsPaint2, settingsFill = settingsFill2, settingsInner = settingsInner2, settingsModal = settingsModal2, workspaceRecord = workspaceRecord2, workspacePatch = workspacePatch2, studentWorkspaceHTML = studentWorkspaceHTML2, workspaceNotesHTML = workspaceNotesHTML2, workspaceResourcesHTML = workspaceResourcesHTML2, bindWorkspaceNotes = bindWorkspaceNotes2, bindStudentWorkspace = bindStudentWorkspace2, studentWorkspaceAction = studentWorkspaceAction2, createStudentGroup = createStudentGroup2, studentGroupsModal = studentGroupsModal2, studentGroupWorkspace = studentGroupWorkspace2, studentBlobPut = studentBlobPut2, studentBlobGet = studentBlobGet2, studentBlobOld = studentBlobOld2, forgetWorkspaceResources = forgetWorkspaceResources2, studentResourceAdd = studentResourceAdd2, workspaceResourceAction = workspaceResourceAction2, workspaceAddResource = workspaceAddResource2, studentPicture = studentPicture2, pickStudentPhoto = pickStudentPhoto2, faceSmall = faceSmall2, cropStudentPhoto = cropStudentPhoto2, studentCreateForm = studentCreateForm2, studentDelete = studentDelete2, privacySettingsHTML = privacySettingsHTML2, accountDelete = accountDelete2, avatar = avatar2, setStuInfo = setStuInfo2, a11ySave = a11ySave2, captionShow = captionShow3, qwFab = qwFab2, qwPlace = qwPlace2, qwClose = qwClose2, qwRemove = qwRemove2, qwSheet = qwSheet2, captionShow2 = captionShow22, contentLanguage = contentLanguage2, knownTranslation = knownTranslation2, translateContent = translateContent2, boardLabel = boardLabel2, prepareBoardTranslations = prepareBoardTranslations2, langLoading = langLoading2, play = play2, refreshGameLabels = refreshGameLabels2, updDate = updDate2, updNewest = updNewest2, updSeen = updSeen2, updBadge = updBadge2, renderUpdates = renderUpdates2, openUpdates = openUpdates2, siteIcon = siteIcon2, siteFilledIcon = siteFilledIcon2, moveSelection = moveSelection2, refreshSelections = refreshSelections2, siteArea = siteArea2, siteAreaState = siteAreaState2, siteAreaGo = siteAreaGo2, renderSiteNav = renderSiteNav2, updateSiteNav = updateSiteNav2, navigateSite = navigateSite2, upgradeBoardDefaults = upgradeBoardDefaults2, aacBoard = aacBoard2, writeBoard = writeBoard2, starterPlain = starterPlain2, replacedStarters = replacedStarters2, mergeGeneral = mergeGeneral2, generalView = generalView2, packGeneral = packGeneral2, boardData = boardData2, boardFromStart = boardFromStart2, topicOf = topicOf2, saveBoard = saveBoard2, boardVisual = boardVisual2, plateSpots = plateSpots2, plateTry = plateTry2, shortcutData = shortcutData2, shortcutTarget = shortcutTarget2, shortcutValue = shortcutValue2, renderShortcuts = renderShortcuts2, saveShortcut = saveShortcut2, boardCategoryPath = boardCategoryPath2, shortcutForm = shortcutForm2, pinGame = pinGame2, pinCategory = pinCategory2, followShortcut = followShortcut2, placeSurfaceReturn = placeSurfaceReturn2, openPortal = openPortal2, renderPortal = renderPortal2, homeAdmin = homeAdmin2, aacTone = aacTone2, categoryBanner = categoryBanner2, aacDescendants = aacDescendants2, aacCategoryTile = aacCategoryTile2, cancelBoardTypingQueue = cancelBoardTypingQueue2, boardComposerHTML = boardComposerHTML2, typingWords = typingWords2, bindBoardComposer = bindBoardComposer2, sentHTML = sentHTML2, sentDraw = sentDraw2, sentTop = sentTop2, sentAdd = sentAdd2, sentClick = sentClick2, readTypedBoardText = readTypedBoardText2, openBoards = openBoards2, enterBoard = enterBoard2, boardsArt = boardsArt2, renderBoardPicker = renderBoardPicker2, openReady = openReady2, readyListHTML = readyListHTML2, renderReady = renderReady2, addReady = addReady2, readyClick = readyClick2, boardEditMenuHTML = boardEditMenuHTML2, renderBoard = renderBoard2, shownTopics = shownTopics2, wideTopic = wideTopic2, topicStripHTML = topicStripHTML2, topicHTML = topicHTML2, topicBoards = topicBoards2, findHTML = findHTML2, setTopic = setTopic2, centerTopic = centerTopic2, bindFind = bindFind2, bindTopics = bindTopics2, topicClick = topicClick2, giveToStudent = giveToStudent2, setGeneral = setGeneral2, generalBackupModal = generalBackupModal2, generalRestoreModal = generalRestoreModal2, generalResetModal = generalResetModal2, aacForm = aacForm2, normWord = normWord2, emojiFor = emojiFor2, boardDisplayItems = boardDisplayItems2, boardImportDialog = boardImportDialog2, updateBoardDragTarget = updateBoardDragTarget2, scrollBoardDrag = scrollBoardDrag2, reorderBoardItem = reorderBoardItem2, fitBoard = fitBoard2, offKeepOpen = offKeepOpen2, offNote = offNote2, boardPrintModal = boardPrintModal2, boardPrintHTML = boardPrintHTML2, exitBoardFullscreen = exitBoardFullscreen2, show = show2, uniqArt = uniqArt2, renderCreate = renderCreate2, renderGameTip = renderGameTip2, newGameModalOld = newGameModalOld2, dmK = dmK2, dmPop = dmPop2, wzDemoShow = wzDemoShow2, demoTypeOf = demoTypeOf2, wzDemoHide = wzDemoHide2, newGameModal = newGameModal2, wizSteps = wizSteps2, wzMix = wzMix2, wzApplyColor = wzApplyColor2, wizClose = wizClose2, wizSync = wizSync2, morphHTML = morphHTML2, wzFit = wzFit2, wzLive = wzLive2, wizRender = wizRender2, wizClick = wizClick2, sectionArt = sectionArt2, moveNavIndicator = moveNavIndicator2, setTab = setTab2, faces = faces2, mv = mv2, miniViz = miniViz2, card = card2, hrow = hrow2, fitRow = fitRow2, fitRows = fitRows2, atLevel = atLevel2, renderHome = renderHome2, renderProg = renderProg2, progressCleanup = progressCleanup2, enhanceFilter = enhanceFilter2, numPick = numPick2, renderFiles = renderFiles2, zipStorage = zipStorage2, fileMenu = fileMenu2, renderDash = renderDash2, newGame = newGame2, copyOf = copyOf2, moreMenu = moreMenu2, backup = backup2, importModal = importModal2, rememberStep = rememberStep2, edit = edit2, saveSoon = saveSoon2, checkpoint = checkpoint2, updUR = updUR2, undo = undo2, redo = redo2, change = change2, flip = flip2, setP = setP2, playerHTML = playerHTML2, pvBars = pvBars2, buildPreview = buildPreview2, fitPv = fitPv2, pvSend = pvSend2, setPv = setPv2, colorMenu = colorMenu2, problem = problem2, pairSummary = pairSummary2, contentBody = contentBody2, stepNav = stepNav2, editorNav = editorNav2, editorHeading = editorHeading2, drawQR = drawQR2, renderEd = renderEd2, addItems = addItems2, quickAdd = quickAdd2, libHTML = libHTML2, emoFavPaint = emoFavPaint2, emoFavToggle = emoFavToggle2, favHold = favHold2, libGrid = libGrid2, bindLib = bindLib2, mediaSwap = mediaSwap2, jumpsFade = jumpsFade2, clkRandom = clkRandom2, bulkLib = bulkLib2, symLocal = symLocal2, symHTML = symHTML2, symFavPaint = symFavPaint2, symFavToggle = symFavToggle2, symGrid = symGrid2, bindSym = bindSym2, pickMedia = pickMedia2, puzzleCrop = puzzleCrop2, mediaModal = mediaModal2, lib = lib2, mediaPut = mediaPut2, mediaDel = mediaDel2, addToLib = addToLib2, mediaFavHTML = mediaFavHTML2, mediaFavPaint = mediaFavPaint2, mediaFavToggle = mediaFavToggle2, mineHTML = mineHTML2, bindMine = bindMine2, libraryLink = libraryLink2, chooseLibraryUpload = chooseLibraryUpload2, askName = askName2, mineCommon = mineCommon2, mediaPreview = mediaPreview2, storageSettingsHTML = storageSettingsHTML2, storageSettingsAction = storageSettingsAction2, mediaManager = mediaManager2, closeStorageMenu = closeStorageMenu2, openStorageMenu = openStorageMenu2, syncTransferUI = syncTransferUI2, beginTransfer = beginTransfer2, buildGame = buildGame2, topicItems = topicItems2, quickCreate = quickCreate2, baseOf = baseOf2, convertModal = convertModal2, markPlayed = markPlayed2, printModal = printModal2, printClock = printClock2, styleModal = styleModal2, refreshContentCheck = refreshContentCheck2, endingExample = endingExample2, newLook = newLook2, lookExample = lookExample2, refreshLookExample = refreshLookExample2, positionRowMenu = positionRowMenu2, alignRowMenu = alignRowMenu2, applyLook = applyLook2, bgGlide = bgGlide2, bubble = bubble2, prog = prog2, burst = burst2, good = good2, miss = miss2, teamBar = teamBar2, nextTurn = nextTurn2, announceTurn = announceTurn2, optSpeakers = optSpeakers2, flashHint = flashHint2, applyLevel = applyLevel2, launchGame = launchGame2, creditsCard = creditsCard2, startScreen = startScreen2, picStop = picStop2, picNeed = picNeed2, picPump = picPump2, picEnd = picEnd2, picTell = picTell2, picMarkSvg = picMarkSvg2, picMark = picMark2, clearWait = clearWait2, setupWait = setupWait2, pickPool = pickPool2, goalPin = goalPin2, begin = begin2, dragTo = dragTo2, askTop = askTop2, runGame = runGame2, ownOpen = ownOpen2, chooseOpen = chooseOpen2, askSave = askSave2, exitPlay = exitPlay2, playBehind = playBehind2, playFocus = playFocus2, win = win2, unsel = unsel2, selEl = selEl2, growBy = growBy2, evenRows = evenRows2, landing = landing2, growStage = growStage2, fitTray = fitTray2, board = board2, wordSize = wordSize2, wrongPick = wrongPick2, wtone = wtone2, wrustle = wrustle2, wfx = wfx2, warc = warc2, memoryWorld = memoryWorld2, moneyWorld = moneyWorld2, wfit = wfit2, worldSettle = worldSettle2, worldTidy = worldTidy2, worldGoHome = worldGoHome2, worldHand = worldHand2, orderWorld = orderWorld2, matchWorld = matchWorld2, worldSweep = worldSweep2, wplaySound = wplaySound2, worldTapHand = worldTapHand2, worldLines = worldLines2, worldFont = worldFont2, worldSnd = worldSnd2, worldZoom = worldZoom2, tapHand = tapHand2, numFx = numFx2, numDrag = numDrag2, countWorld = countWorld2, mathWorld = mathWorld2, wheelWorld = wheelWorld2, snakesWorld = snakesWorld2, slSnd = slSnd2, flashWorld = flashWorld2, skyfx = skyfx2, balloonWorld = balloonWorld2, vanishWorld = vanishWorld2, moreWorld = moreWorld2, patternWorld = patternWorld2, noBreak = noBreak2, clockWorld = clockWorld2, tslCut = tslCut2, shadowWorld = shadowWorld2, findWorld = findWorld2, lsnFx = lsnFx2, listenWorld = listenWorld2, odfFx = odfFx2, oddWorld = oddWorld2, spellWorld = spellWorld2, jigEdge = jigEdge2, jigShapes = jigShapes2, puzzleWorld = puzzleWorld2, pmPack = pmPack2, pmText = pmText2, pmBag = pmBag2, pmClean = pmClean2, pmTiny = pmTiny2, plateWorld = plateWorld2, mealWorld = mealWorld2, askFx = askFx2, askFit = askFit2, askRect = askRect2, askWatch = askWatch2, askHand = askHand2, quizWorld = quizWorld2, tfScene = tfScene2, tfWorld = tfWorld2, sortWorld = sortWorld2, spotPicks = spotPicks2, spotPlaces = spotPlaces2, spotTabs = spotTabs2, spotContent = spotContent2, spotSetPic = spotSetPic2, n4Click = n4Click2, whatifContent = whatifContent2, shopWorld = shopWorld2, tcFire = tcFire2, tcJoy = tcJoy2, n4Mini = n4Mini2, n4Wiz = n4Wiz2, n4Content = n4Content2, drawPickPic = drawPickPic2, drawWizPage = drawWizPage2, drawContent = drawContent2, drawGrain = drawGrain2, drawInk = drawInk2, drawStep = drawStep2, drawEnd = drawEnd2, drawGlow = drawGlow2, drawStroke = drawStroke2, drawPaper = drawPaper2, drawLoad = drawLoad2, route = route2, linkWin = linkWin2, pvMsg = pvMsg2, startAccount = startAccount2;
   let _f;
   const FONTCSS = () => {
     var _a;
@@ -19128,16 +19160,55 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       });
     },
     put(s, o) {
-      try {
-        this.db && this.db.transaction(s, "readwrite").objectStore(s).put(clone(o));
-      } catch (e) {
-      }
+      const c = clone(o);
+      this.go(s, (q) => q.put(c));
     },
     del(s, id) {
+      this.go(s, (q) => q.delete(id));
+    },
+    /* an iPhone that comes back from the background may cut the connection while the page stays open. Then a new one, once */
+    go(s, f) {
+      if (!this.db) return;
+      const job = () => {
+        const t = this.db.transaction(s, "readwrite");
+        t.onabort = () => {
+          var _a, _b, _c2;
+          if (/quota/i.test(((_a = t.error) == null ? void 0 : _a.name) || "")) (_c2 = (_b = window.CORE) == null ? void 0 : _b.noRoom) == null ? void 0 : _c2.call(_b);
+        };
+        f(t.objectStore(s));
+      };
       try {
-        this.db && this.db.transaction(s, "readwrite").objectStore(s).delete(id);
+        job();
       } catch (e) {
+        this.back().then(() => {
+          try {
+            this.db && job();
+          } catch (x) {
+          }
+        });
       }
+    },
+    back() {
+      return this.bk = this.bk || new Promise((ok) => {
+        const end = (d) => {
+          this.bk = null;
+          if (d && !this.dead) {
+            this.db = d;
+            d.onversionchange = () => {
+              d.close();
+              this.db = null;
+            };
+          }
+          ok();
+        };
+        try {
+          const r = indexedDB.open(window.STAGING ? "mishakiya-stg" : "mishakiya", 4);
+          r.onsuccess = () => end(r.result);
+          r.onerror = () => end();
+        } catch (e) {
+          end();
+        }
+      });
     }
   };
   let DB = null, ASSETS = null, TTS = null, DL = null, U = null, ME = null, PRIV = null, OWNER = false, warned = false, KIOSK = null, ACST = "checking", AUTH = null, bigWarn = false;
@@ -19323,6 +19394,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       yield moveHome(db, left);
       nameSweep2();
       setSync2(navigator.onLine === false ? "off" : left.failed ? "err" : "ok");
+      if (!left.failed) setTimeout(freeRun2, 5e3);
       if (!left.failed) syncN = 0;
       else if (navigator.onLine !== false) syncW = setTimeout(() => {
         syncW = 0;
@@ -19605,7 +19677,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   function moveRun(db, uid0, P2, decks, stale, urls) {
     return __async(this, null, function* () {
       var _a;
-      const F = window.FBX, map = {}, list = Object.keys(urls);
+      const F = window.FBX, map = {}, list = Object.keys(urls), keep = /* @__PURE__ */ new Set();
       let gone = 0;
       const pull = (path) => __async(null, null, function* () {
         const id = Private.fromUrl(path);
@@ -19618,8 +19690,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }
           if (!r || r.type === "opaque") r = yield fetch(urls[path]);
           if (!r.ok) {
-            if (r.status === 404 || r.status === 403 && !window.STAGING || r.status === 410) {
+            if (r.status === 404 || r.status === 410) {
               gone++;
+              return;
+            }
+            if (r.status === 403 && !window.STAGING) {
+              gone++;
+              keep.add(path);
               return;
             }
             throw Error("net");
@@ -19636,7 +19713,6 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const keepFor = (o, by) => {
         for (const [path, url] of Object.entries(Private.oldUrls(o, uid0))) if (map[path]) Private.shareAdopt(map[path], url, by);
       };
-      const keep = /* @__PURE__ */ new Set();
       for (const c of ((yield race(db.collection("community").get())).docs || []).map((d) => d.data())) if (c.uid === uid0) {
         keepFor(c, "comm:" + c.id);
         Object.keys(Private.oldUrls(c, uid0)).forEach((x) => keep.add(x));
@@ -20478,6 +20554,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         onp && onp(1);
         return u;
       } catch (e) {
+        if (Private.noRoom(e)) throw Error("room");
       }
       return procImgLocal(file, mx);
     });
@@ -20532,18 +20609,35 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   function cloudFree(src) {
     return __async(this, null, function* () {
-      var _a;
       if (typeof src !== "string") return;
-      const v = videoOf(src), all = JSON.stringify([META, [...games.values()], [...MEDIA.values()], ((_a = window.DECKS_ALL) == null ? void 0 : _a.call(window)) || []]) + ["gs-draft", "gs-drafts", "gs-ddraft", "gs-ddrafts", "gs-ldraft", "gs-ldrafts", "gs-mkdraft", "gs-clip"].map((k) => {
-        try {
-          return localStorage.getItem(k) || "";
-        } catch (e) {
-          return "";
-        }
-      }).join();
-      for (const id of Private.ids(src + (v && v.vid || ""))) if (!all.includes(id)) yield Private.del(id);
+      const v = videoOf(src), l = Private.ids(src + (v && v.vid || "")), k = freeKey();
+      if (!l.length) return;
+      yield freeQ = freeQ.then(() => __async(null, null, function* () {
+        return Private.kvPut(k, [.../* @__PURE__ */ new Set([...(yield Private.kv(k)) || [], ...l])]);
+      })).catch(() => {
+      });
+      clearTimeout(freeT);
+      freeT = setTimeout(freeRun2, 1500);
     });
   }
+  let freeT = 0, freeQ = Promise.resolve();
+  const freeKey = () => "free:" + ((AUTH == null ? void 0 : AUTH.uid) || "");
+  const usedSaved = () => {
+    var _a;
+    return JSON.stringify([META, [...games.values()], [...MEDIA.values()], ((_a = window.DECKS_ALL) == null ? void 0 : _a.call(window)) || []]) + ["gs-draft", "gs-drafts", "gs-ddraft", "gs-ddrafts", "gs-ldraft", "gs-ldrafts", "gs-mkdraft", "gs-clip"].map((k) => {
+      try {
+        return localStorage.getItem(k) || "";
+      } catch (e) {
+        return "";
+      }
+    }).join();
+  }, usedOpen = () => {
+    try {
+      return TOPWIN.WORKING ? TOPWIN.WORKING() : "";
+    } catch (e) {
+      return "";
+    }
+  };
   let twiceId = "", twiceAt = 0;
   const pressedTwice = (id) => {
     const now = Date.now(), yes = twiceId === id && now - twiceAt < 450;
@@ -20600,7 +20694,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           } catch (e) {
           }
         }
-        return cv.toDataURL(fmt, 0.8);
+        const u = cv.toDataURL(fmt, 0.8);
+        if (u.length < 200) throw Error("empty");
+        return u;
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -28991,7 +29087,15 @@ ${printCSS}</style>
       new MutationObserver(up).observe($("#modal"), { attributes: true, attributeFilter: ["hidden"] });
       new MutationObserver(up).observe(document.body, { childList: true });
     }
-    if (window.Private) Private.onarrive = (id) => tell("pic", id);
+    if (window.Private) {
+      Private.onarrive = (id) => tell("pic", id);
+      let at = 0;
+      Private.onfull = () => {
+        if (Date.now() - at < 4e3) return;
+        at = Date.now();
+        tell("full");
+      };
+    }
     if (window.SiteLegal) SiteLegal.ask = (name, yes, no) => tell("terms", { yes, no });
     const wrapG = (g) => clone(cleanDoc(g)), played = () => PLAYED;
     const inScope = (scope, f) => {
@@ -29065,13 +29169,36 @@ ${printCSS}</style>
           } catch (x) {
           }
         }
-        const db = this.db;
-        if (db) try {
-          const t = db.transaction("kv", "readwrite");
+        const db = this.db, put = (db2) => {
+          const t = db2.transaction("kv", "readwrite");
           t.objectStore("kv").put(js, DECKK);
           t.onerror = t.onabort = () => tell("full");
+        };
+        if (db) try {
+          put(db);
         } catch (e) {
+          this.db = null;
+          deckRows().then((r) => {
+            if (r && r.db) {
+              this.db = r.db;
+              this.keep();
+            }
+          });
         }
+      },
+      /* pictures that were written inside a presentation move out of it, each one after its file is certain */
+      tidy(d) {
+        return __async(this, null, function* () {
+          yield Private.wait();
+          const i = this.l.indexOf(d);
+          if (i < 0) return;
+          const o = Private.outSure(d);
+          if (JSON.stringify(o) !== JSON.stringify(d)) {
+            this.l[i] = o;
+            this.keep();
+          }
+          this.push(o);
+        });
       },
       /* the pupils came to this device after the decks: their names go back into the decks */
       names() {
@@ -29732,14 +29859,14 @@ ${printCSS}</style>
       /* ----- decks ----- */
       decks: () => (DK2.l || []).filter((d) => !d._own || !AUTH || d._own === AUTH.uid).map((d) => window.FBX && !AUTH && d._own ? Private.deck(d, true) : clone(d)),
       saveDeck(d) {
-        d = Private.out(clone(d));
+        d = Private.outSure(clone(d));
         if (AUTH) d._own = AUTH.uid;
         d.updated = Date.now();
         const i = DK2.l.findIndex((x) => x.id === d.id);
         if (i < 0) DK2.l.unshift(d);
         else DK2.l[i] = d;
         DK2.keep();
-        DK2.push(d);
+        JSON.stringify(d).includes('"data:') ? DK2.tidy(d) : DK2.push(d);
         return clone(d);
       },
       dropDeck(id) {
@@ -29968,6 +30095,12 @@ ${printCSS}</style>
           return FBX.db.doc(this.at(n)).delete().catch(() => {
           });
         }
+      },
+      /* files that wait on this device and did not reach the account */
+      held: () => !!(AUTH && window.Sync && Sync.on() && (syncFull || Sync.state() === "fail")),
+      noRoom: () => {
+        var _a, _b;
+        return (_b = (_a = window.Private) == null ? void 0 : _a.onfull) == null ? void 0 : _b.call(_a);
       },
       ready: null,
       noStore: () => L.dead
