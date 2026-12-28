@@ -27,6 +27,249 @@
       for (var i in o) if (o[i] && typeof o[i] === 'object') fit(o[i], d + 1); return o },
     pic: function (u) { if (typeof u !== 'string') return u; var m = RE.exec(u), a = m && at(m[1] || m[2]); return a ? a + (m[3] || '') : u } };
 })(window);
+/* again */
+/* The same game, different every time (Dec 28 2026).
+   Every round of a ready game takes its things from a larger list: first what was not shown yet, then what was shown longest ago. The lists are in m/again-pool.js.
+   How hard: easy / mid / full ("קשה"). mid is the ready game as it was written, easy has less of it, full has more.
+   A game of a teacher keeps only what the teacher put in it. A copy of a ready game goes on taking new things as long as its content was not changed, or when the teacher asked for it (mix).
+   What was shown is remembered only while the page is open. Nothing of it is saved.
+   Loaded by the engine and the player. Plain old JavaScript, because legacy.js needs it too */
+(function () {
+  var A = window.AGAIN = { P: {}, C: {} }, SEEN = {}, TURN = {}, MADE = {}, IDX = null, LOOSE = false, BUILT = [], norm, clone, hasFace, symURL;
+  /* what the engine lends: its ready games and its small helpers */
+  A.init = function (e) { BUILT = e.BUILT; norm = e.norm; clone = e.clone; hasFace = e.hasFace; symURL = e.symURL; };
+  A.add = function (o) { for (var k in o) A.P[k] = o[k]; };
+  A.cat = function (o) { for (var k in o) A.C[k] = o[k]; };
+
+  /* games whose whole point is one fixed list or order: they stay as they are */
+  var FIX = { 'b-when-sleep': 1, 'b-when-patt': 1, 'b-body-pat': 1, 'b-sense-pat': 1, 'b-num-hear': 1, 'b-sf-callm': 1 };
+  /* least and most things in one round */
+  var MIN = { memory: 3, sort: 4, match: 3, find: 4, balloon: 4, quiz: 3, snakes: 5, tf: 4, listen: 4, spell: 3, count: 3, clock: 3, money: 3, shadow: 3 };
+  var MAX = { memory: 8, sort: 12, match: 6, find: 12, balloon: 12, quiz: 10, snakes: 12, tf: 12, listen: 10, spell: 8, count: 8, clock: 8, money: 8, shadow: 6 };
+  var LEV = 'memory sort match find balloon quiz snakes tf listen spell count clock money shadow math puzzle pattern odd vanish more shop plate meal'.split(' ');
+  var FREE = ['flash', 'wheel'], MATHE = '🍎 🍓 🍪 ⭐ 🎈 🐟 🌸 ⚽ 🐥 🍊'.split(' ');
+
+  function byId(id) { for (var i = 0; i < BUILT.length; i++) if (BUILT[i].id === id) return BUILT[i]; return null; }
+  function mini(id) { return /mem3$/.test(id); }
+  function still(g) { return FIX[g.id] || FIX[g.bank] || g.shuffle === false; }
+  /* does a ready game ask how hard? */
+  A.asks = function (g) { return LEV.indexOf(g.type) >= 0 && !still(g) && !mini(g.id); };
+  A.free = function (t) { return FREE.indexOf(t) >= 0; };
+
+  /* ---------- from words to things ---------- */
+  function world(k) { var L = { road: window.ROAD, lang: window.LANG, safe: window.SAFE }; if (L[k]) return L[k]; for (var i = 0; i < (window.WSETS || []).length; i++) if (WSETS[i].k === k) return WSETS[i]; return null; }
+  function names(k) { var w = world(k); return w && w.N || {}; }
+  function sits(k) { var w = world(k), o = []; if (w) for (var x in w.S) if (w.S[x] && typeof w.S[x][0] === 'string' && w.S[x].length > 4) o.push(x); return o; }
+  /* one thing: 🍎תפוח, @care-hands, $2939שקדייה, or only words. _ is a space */
+  function face1(s, lab) {
+    var o = { text: '', img: '', emoji: '' }, m;
+    if ((m = /^@([a-z]+)-([a-z0-9-]*[a-z0-9])(.*)$/.exec(s))) { o.img = '@' + m[1] + '-' + m[2]; s = m[3]; if (!s && lab) s = names(m[1])[m[2]] || ''; }
+    else if ((m = /^\$([a-z0-9-]+)(.*)$/.exec(s))) { o.img = symURL(/^\d+$/.test(m[1]) ? +m[1] : m[1]); s = m[2]; }
+    else if ((m = /^([^א-ת0-9a-zA-Z"'׳״(⁦]+)(.*)$/.exec(s)) && !/^[_\s.,!?-]+$/.test(m[1])) { o.emoji = m[1]; s = m[2]; }
+    o.text = s.replace(/_/g, ' ').trim(); return o;
+  }
+  /* a list of things in one line. In it: -x is not right, x>2 belongs to the second group, x=y are a pair, x^3 a number or a price, x^07:30 an hour,
+     %name a list from A.C, ~id the things of another ready game (~id+ only the right ones, ~id! only the wrong ones), *care all the situations of a world, #home-p- all its drawings that begin so, !home-p-me without this one */
+  function list(str, g, deep) {
+    var out = [], out2, drop = {}, T = str.split(/\s+/);
+    T.forEach(function (t) {
+      if (!t) return; var no = false, col = 0, num = '', m;
+      if (t.charAt(0) === '!') { drop['@' + t.slice(1)] = 1; return; }
+      if (t.charAt(0) === '-' && t.length > 1) { no = true; t = t.slice(1); }
+      if ((m = /^(.*)\^(\d[\d:]*)$/.exec(t))) { t = m[1]; num = m[2]; }
+      if ((m = /^(.*)>(\d)$/.exec(t))) { t = m[1]; col = +m[2]; }
+      var add = function (i) { if (no) i.ok = 0; else if (i.ok == null) i.ok = 1; if (col) i._c = col; if (num) { if (/:/.test(num)) i.time = num; else { i.n = +num; i.price = +num; } } out.push(i); };
+      if (t.charAt(0) === '%') { if (!A.C[t.slice(1)]) throw new Error('again: ' + t); if (deep < 4) list(A.C[t.slice(1)], g, deep + 1).forEach(add); return; }
+      if (t.charAt(0) === '~') {
+        m = /^~([\w-]+)([+!]?)(?:<(\d))?$/.exec(t); var q = m && byId('b-' + m[1]); if (!q) throw new Error('again: ' + t);
+        q.items.forEach(function (i) { if (m[2] === '+' && !+i.ok || m[2] === '!' && +i.ok) return; if (m[3] && i.col !== q.cols[+m[3] - 1].id) return; var c = { text: i.text, img: i.img, emoji: i.emoji }; if (g.type === 'match' || g.type === 'flash' || g.type === 'memory') c.b = { text: i.b.text, img: i.b.img, emoji: i.b.emoji }; if (i.price !== 5) c.price = i.price; if (g.type === q.type && !m[2]) { c.ok = +i.ok; } add(c); }); return;
+      }
+      if (t.charAt(0) === '*') {
+        m = /^\*([a-z]+)([+!]?)$/.exec(t); var N = names(m[1]), W = world(m[1]);
+        sits(m[1]).forEach(function (k) {
+          var full = W.S[k][4], a = '@' + m[1] + '-' + k;
+          if (g.type === 'flash') return add({ text: '', img: a + '-ok', emoji: '', b: { text: full } });
+          if (g.type === 'listen') return add({ text: full, img: a + '-ok', emoji: '' });
+          if (m[2] !== '!' && N[k + '-ok']) add({ text: N[k + '-ok'], img: a + '-ok', emoji: '', ok: 1, _c: 1 });
+          if (m[2] !== '+' && N[k]) add({ text: N[k], img: a, emoji: '', ok: 0, _c: 2 });
+        }); return;
+      }
+      if (t.charAt(0) === '#') { m = /^#([a-z]+)-(.*)$/.exec(t); var L = names(m[1]); for (var k in L) if (k.indexOf(m[2]) === 0 && L[k]) add({ text: L[k], img: '@' + m[1] + '-' + k, emoji: '' }); return; }
+      var p = t.indexOf('='), i = face1(p < 0 ? t : t.slice(0, p), g.type !== 'flash' && p < 0); if (p >= 0) i.b = face1(t.slice(p + 1), false); add(i);
+    });
+    out2 = out.filter(function (i) { return !drop[i.img]; }); return out2;
+  }
+  /* questions: one in a line, the right answer first. 🍎 What is it?|apple|pear
+     *safe Who is careful?: this question for every situation of the world, the picture of the right way against the other one.  ~quiz ~sent: the questions of other games */
+  function asks(str) {
+    var o = [];
+    str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (!s) throw new Error('again: ' + x); o = o.concat(clone(s.items)); }); return; }
+      var p = l.split('|'), m = /^\*([a-z]+)\s+(.*)$/.exec(l), i;
+      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: [{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }], ans: 0 }); }); return; }
+      m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
+      i.opts = p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); }); i.ans = 0; o.push(i);
+    });
+    return o;
+  }
+  /* what every ready "yes or no" game says about a picture, by the picture */
+  function said() {
+    if (IDX) return IDX; IDX = {};
+    BUILT.forEach(function (g) { if (g.type === 'tf') g.items.forEach(function (i) { if (!/^@/.test(i.img) || !i.yes) return; var o = IDX[i.img]; if (!o || !+o.ans && +i.ans) IDX[i.img] = i; }); });
+    return IDX;
+  }
+  /* sentences: + is right, - is not. What happens after the answer comes from a ready game with the same picture, or after |
+     @road-belt alone: the whole item of that picture from another ready game.  ~sci-float: all the items of another game.
+     & @body-m-jump קופץ: this is what the picture shows. All such lines together make right sentences, and wrong ones that belong to another picture */
+  function says(str) {
+    var o = [], pairs = [], S = said();
+    str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (s) o = o.concat(clone(s.items)); }); return; }
+      if (/^@\S+(\s+@\S+)*$/.test(l)) { l.split(/\s+/).forEach(function (x) { if (S[x]) o.push(clone(S[x])); }); return; }
+      var w = l.split('|'), m = /^([+&-])\s*((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(\s]*)\s+(.*)$/.exec(w[0].trim()), i = face1(m[2], false), f = w[1] ? { text: w[1].trim() } : S[i.img] && S[i.img].yes; i.text = m[3];
+      if (m[1] === '&') return pairs.push(i);
+      i.ans = m[1] === '+' ? 1 : 0; if (f) { i.yes = clone(f); i.no = clone(f); if (/-(ask)$/.test(i.img) && !i.yes.img && S[i.img]) i.yes.img = i.no.img = (S[i.img].yes || {}).img || ''; } o.push(i);
+    });
+    pairs.forEach(function (i, k) {
+      var r = clone(i); r.ans = 1; r.yes = { text: 'זה בדיוק מה שרואים.' }; r.no = { text: 'דווקא כן. כאן רואים: ' + i.text + '.' }; o.push(r);
+      for (var n = 1; n < 4 && n < pairs.length; n++) { var x = pairs[(k + n * 2 + 1) % pairs.length]; if (x.text === i.text) continue; r = clone(i); r.text = x.text; r.ans = 0; r.yes = { img: x.img, text: 'ככה נראה: ' + x.text + '.' }; r.no = { text: 'נכון, זה לא מתאים. כאן רואים: ' + i.text + '.' }; o.push(r); }
+    });
+    return o;
+  }
+  /* a situation that is played has its other side too: as one should, or not */
+  function sides(l) {
+    var S = said(), o = []; l.forEach(function (i) { if (!/^@/.test(i.img) || !i.yes) return; var q = S[/-ok$/.test(i.img) ? i.img.slice(0, -3) : i.img + '-ok']; if (q) o.push(clone(q)); }); return o;
+  }
+  /* everything that a ready game can show besides its own things */
+  A.more = function (t) {
+    if (MADE[t.id]) return MADE[t.id];
+    var s = A.P[t.id.slice(2)], o = [];
+    if (s) o = t.type === 'quiz' || t.type === 'snakes' ? asks(s) : t.type === 'tf' ? says(s) : list(s, t, 0);
+    if (t.type === 'tf') o = o.concat(sides(t.items.concat(o)));
+    if (t.type === 'clock' && t.items.every(function (i) { return !i.text && !i.img && !i.emoji; })) { var mm = {}; t.items.forEach(function (i) { mm[i.time.split(':')[1]] = 1; }); for (var h = 1; h < 13; h++) for (var k in mm) o.push({ text: '', time: (h < 10 ? '0' : '') + h + ':' + k }); }
+    if (t.type === 'sort' || t.type === 'meal') { o = o.filter(function (i) { return i._c && t.cols[i._c - 1]; }); o.forEach(function (i) { i.col = t.cols[i._c - 1].id; }); }
+    return MADE[t.id] = o;
+  };
+
+  /* ---------- which things now ---------- */
+  function bare(s) { return String(s || '').replace(/\ufe0f/g, ''); }
+  function pic(i) { return i.img ? bare(i.img).replace(/^(@.*)-ok$/, '$1') : bare(i.emoji); }
+  function opt(i) { var o = i.opts[i.ans] || {}; return bare(o.text) + bare(o.img || o.emoji); }
+  function key(i) { return [i.opts && i.opts.length ? opt(i) : '', bare(i.text), bare(i.img || i.emoji), i.b ? bare(i.b.text) || bare(i.b.img || i.b.emoji) : '', i.time && i.time !== '08:00' ? i.time : ''].join('|'); }
+  /* two things that cannot stand in one round: the same word, the same picture, or the same answer */
+  function clash(t, i) {
+    if (t === 'tf' && LOOSE) return ['s' + bare(i.text) + pic(i)];
+    if (t === 'quiz' || t === 'snakes') return ['q' + bare(i.text) + pic(i) + opt(i)];
+    if (t === 'clock' && !i.text) return ['h' + i.time];
+    var o = [], p = pic(i); if (i.text) o.push('t' + i.text); if (p) o.push('p' + p); if (i.b && t !== 'flash') { if (i.b.text) o.push('b' + i.b.text); var q = pic(i.b); if (q) o.push('b' + q); if (t === 'memory' && i.b.text) o.push('t' + i.b.text); }
+    return o;
+  }
+  function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  /* first: what comes before the rest in the first round, the game's own things */
+  function draw(id, type, from, n, used, first) {
+    var seen = SEEN[id] || (SEEN[id] = {}), l = mix(from.slice()).map(function (i, k) { return [i, seen[key(i)] || 0, k, first && first.indexOf(i) < 0 ? 1 : seen['#' + key(i)] || 0]; }), out = [];
+    l.sort(function (a, b) { return a[1] - b[1] || a[3] - b[3] || a[2] - b[2]; });
+    for (var k = 0; k < l.length && out.length < n; k++) { var c = clash(type, l[k][0]); if (c.some(function (x) { return used[x]; })) continue; c.forEach(function (x) { used[x] = 1; }); out.push(l[k][0]); }
+    out.forEach(function (i) { var k = key(i); seen[k] = TURN[id]; seen['#' + k] = (seen['#' + k] || 0) + 1; }); return out;
+  }
+  function size(g, m, have, lv, own) {
+    var lo = Math.min(have, MIN[g.type] || 3), hi = Math.max(MAX[g.type] || m, own ? m : 0), mid = Math.min(m, hi), n;
+    if (own) n = lv === 'easy' ? Math.ceil(m * .45) : lv === 'mid' ? Math.ceil(m * .7) : m;
+    else if (have > mid) n = lv === 'easy' ? Math.ceil(mid * .6) : lv === 'full' ? Math.max(mid + 1, Math.round(mid * 1.4)) : mid;
+    else n = lv === 'easy' ? Math.ceil(have * .55) : lv === 'full' ? have : Math.ceil(have * .8);
+    return Math.min(have, hi, Math.max(lo, n));
+  }
+  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  /* ---------- how hard. mid = as it was written ---------- */
+  function tune(g, lv, own) {
+    if (lv !== 'easy' && lv !== 'full' || own && lv === 'full') return; var e = lv === 'easy', c = +g.countOpts || 3;
+    g.hints = e ? true : false; g.autoSolve = e ? Math.min(+g.autoSolve || 3, 3) : 0;
+    switch (g.type) {
+      case 'memory': g.preview = e ? Math.max(+g.preview || 0, 4) : 0; break;
+      case 'quiz': case 'snakes': if (e) g.items.forEach(function (q) { var r = q.opts[q.ans], w = mix(q.opts.filter(function (o, i) { return i !== q.ans && hasFace(o); })).slice(0, 1); q.opts = [r].concat(w); q.ans = 0; }); if (g.type === 'snakes') g.board = e ? 20 : 40; break;
+      case 'count': g.countOpts = e ? 2 : Math.min(5, c + 1); break;
+      case 'listen': case 'clock': g.countOpts = e ? 2 : Math.min(4, c + 1); break;
+      case 'math': g.countOpts = e ? Math.max(2, c - 1) : Math.min(5, c + 1); if (e) { g.max = g.max > 5 ? Math.ceil(g.max / 2) : g.max; g.mathVis = true; } else if (g.max <= 20) g.mathVis = false; break;
+      case 'spell': g.ghost = e; g.extraLetters = e ? 0 : Math.max(+g.extraLetters || 0, 3); break;
+      case 'money': g.showSum = e; break;
+      case 'puzzle': g.pieces = e ? 4 : 12; if (e) g.ghost = true; break;
+      case 'pattern': if (e) { if ((g.pkinds || []).length > 1) g.pkinds = g.pkinds.slice(0, 1); g.pmiss = 'last'; } else g.pmiss = 'any'; break;
+      case 'odd': g.oddN = e ? 3 : 6; break;
+      case 'vanish': g.vshow = e ? 3 : 6; g.vsec = e ? 7 : 4; break;
+      case 'more': g.max = e ? Math.min(g.max, 5) : g.max < 10 ? g.max : 15; break;
+      case 'balloon': g.bspeed = e ? 'slow' : g.bspeed === 'slow' ? 'mid' : 'fast'; break;
+      case 'shop': g.listN = e ? Math.max(1, (+g.listN || 3) - 1) : Math.min(5, (+g.listN || 3) + 2); if (e && g.listN < 2) g.shopPay = 0; break;
+      case 'plate': g.plateN = e ? 4 : 8; g.plateBad = e ? 2 : 4; break;
+      case 'meal': g.mealPer = e ? 1 : 3; break;
+    }
+  }
+  function word(i) { return String(i.text || '').replace(/[^א-ת]/g, '').length; }
+
+  /* is this copy of a ready game still as it was? Then it may go on taking new things */
+  A.same = function (g) { var t = g.bank && byId(g.bank); if (!t || t.type !== g.type || t.items.length !== (g.items || []).length) return false; var h = {}; t.items.forEach(function (i) { h[bare(i.text) + '|' + (i.b ? bare(i.b.text) : '')] = 1; }); return g.items.every(function (i) { return h[bare(i.text) + '|' + (i.b ? bare(i.b.text) : '')]; }); };
+  A.mixes = function (g) { var t = g.bank && byId(g.bank); return !!t && t.type === g.type && !still(g) && (g.mix === true || g.mix !== false && A.same(g)); };
+  A.has = function (id) { var t = byId(id); return !!t && !still(t) && (['math', 'more', 'count', 'clock'].indexOf(t.type) >= 0 || A.more(t).length > 0); };
+
+  /* the round itself. g is a clean copy of the game. lv is empty when nobody asks and nothing was fixed */
+  A.round = function (g, lv) {
+    var type = g.type, ready = g.builtin || g.kind === 'template', lev = LEV.indexOf(type) >= 0, free = FREE.indexOf(type) >= 0;
+    if (!lev && !free) return null;
+    if (still(g)) return ready ? g : null;
+    var t = ready ? byId(g.id) || g : A.mixes(g) ? byId(g.bank) : null, own = !t, id = g.id, face = type === 'clock' ? function (i) { return i.time; } : hasFace;
+    lv = lv || (own ? 'full' : 'mid'); TURN[id] = (TURN[id] || 0) + 1;
+    var its = g.items.filter(face), m = +g.pick || its.length, pool = its.slice();
+    if (t) {
+      var have = {}, tk = {}; its.forEach(function (i) { have[key(i)] = 1; }); if (!ready) t.items.forEach(function (i) { tk[key(i)] = 1; });
+      A.more(t).forEach(function (i) {
+        var c = clone(i), k = key(c); if (have[k] || tk[k]) return; have[k] = 1; delete c.id;
+        if (c._c && c.col && !ready) { var q = t.cols[c._c - 1], f = g.cols.filter(function (x) { return x.title === q.title; })[0]; if (!f) return; c.col = f.id; }
+        pool.push(c);
+      });
+    }
+    var used = {}, n, out = null, d = function (from, k) { return draw(id, type, from, k, used, type === 'tf' && TURN[id] === 1 ? its : null); };
+    var yes = pool.filter(function (i) { return +i.ok; }), no = pool.filter(function (i) { return !+i.ok; });
+    if (own && lv === 'full' && (free || !+g.pick)) out = its;
+    else if (free) out = d(pool, its.length);
+    else if (mini(ready ? id : g.bank || '')) out = d(pool, 3);
+    else if (type === 'sort' && g.cols.length) {
+      n = size(g, m, pool.length, lv, own); var by = g.cols.map(function (c) { return pool.filter(function (i) { return i.col === c.id; }); }).filter(function (a) { return a.length; });
+      n = Math.max(n, Math.min(pool.length, lv === 'easy' ? by.length : by.length * 2 > 4 ? by.length * 2 : 4)); out = []; mix(by);
+      by.forEach(function (a, k) { out = out.concat(d(a, Math.max(1, Math.round((n - out.length) / (by.length - k))))); }); if (out.length < n) out = out.concat(d(pool.filter(function (i) { return out.indexOf(i) < 0 && i.col; }), n - out.length));
+    } else if (type === 'find' || type === 'balloon') {
+      n = size(g, m, pool.length, lv, own); var ko = its.filter(function (i) { return +i.ok; }).length / Math.max(1, its.length); ko = Math.min(yes.length, Math.max(1, Math.round(n * ko))); out = d(yes, ko); out = out.concat(d(no, n - out.length));
+    } else if (type === 'tf') {
+      /* few pictures (counting up to five): the same picture may come twice, with another question */
+      var pcs = {}, pn = 0; pool.forEach(function (i) { var q = pic(i); if (!pcs[q]) { pcs[q] = 1; pn++; } }); LOOSE = pn < m;
+      yes = pool.filter(function (i) { return +i.ans; }); no = pool.filter(function (i) { return !+i.ans; }); n = size(g, m, pool.length, lv, own); var ky = Math.min(yes.length, Math.max(1, Math.round(n * (.4 + Math.random() * .2))));
+      if (own) out = d(pool, n); else { out = d(yes, ky); out = out.concat(d(no, n - out.length)); if (out.length < n) out = out.concat(d(yes.filter(function (i) { return out.indexOf(i) < 0; }), n - out.length)); }
+    } else if (type === 'odd') {
+      if (!own || +g.pick) { var R = lv === 'easy' ? 4 : lv === 'full' && !own ? 8 : +g.rounds || 5; if (!own) g.rounds = R; out = d(yes, 12).concat(d(no, Math.max(R, 4))); } else out = its;
+      if (own && lv === 'easy') g.rounds = Math.max(3, Math.ceil((+g.rounds || 5) * .6));
+    } else if (type === 'vanish') out = own ? its : d(pool, (lv === 'full' ? 6 : +g.vshow || 4) + 4);
+    else if (type === 'pattern' || type === 'puzzle') out = own && lv === 'full' ? its : d(pool, own ? Math.max(type === 'puzzle' ? 1 : 2, size(g, its.length, its.length, lv, true)) : its.length);
+    else if (type === 'shop') out = own ? its : d(pool, 12);
+    else if (type === 'plate' || type === 'meal') out = own ? its : d(pool, 999);
+    else if (type === 'math' || type === 'more') { out = g.items; if (!own && g.mathEmoji === '🍎') g.mathEmoji = MATHE[rand(0, MATHE.length - 1)]; }
+    else {
+      var from = pool; n = size(g, m, pool.length, lv, own);
+      /* short words when it is easy, longer ones when it is hard */
+      if (type === 'spell' && !own && lv !== 'mid') { var w = pool.filter(function (i) { return lv === 'easy' ? word(i) < 4 : word(i) > 3; }); if (w.length >= n * 2) from = w; }
+      out = d(from, n);
+      if (type === 'count' && !own) { var hi = 0, lo = 99, was = {}; t.items.forEach(function (i) { hi = Math.max(hi, i.n); lo = Math.min(lo, i.n); }); lo = lo > 9 ? lo : 2; if (lv === 'easy') hi = Math.max(lo + 2, lo > 9 ? hi - 2 : Math.ceil(hi * .6)); out = out.map(function (i) { var c = clone(i), k = 0; do c.n = rand(lo, hi); while (was[c.n] && k++ < 30); was[c.n] = 1; return c; }); }
+    }
+    /* the order the teacher chose stays, also when only a part is shown */
+    if (g.shuffle === false) out = out.slice().sort(function (a, b) { return pool.indexOf(a) - pool.indexOf(b); }); else if (out !== its && out !== g.items) mix(out);
+    g.items = clone(out); g._ag = 1; tune(g, lv, own); g.pick = 0; return norm(g);
+  };
+  /* a story or a game with one right order cannot change. Another one like it can come instead */
+  A.like = function (g) {
+    if (!(g.builtin || g.kind === 'template') || LEV.indexOf(g.type) >= 0 && !still(g) || FREE.indexOf(g.type) >= 0 || g.type === 'touch') return null;
+    var p = function (id) { return id.split('-').slice(0, 2).join('-'); }, l = BUILT.filter(function (x) { return x.type === g.type; }), n = l.filter(function (x) { return p(x.id) === p(g.id); }); if (n.length > 1) l = n; if (l.length < 2) return null;
+    var i = 0; l.forEach(function (x, k) { if (x.id === g.id) i = k; }); return l[(i + 1) % l.length];
+  };
+})();
+AGAIN.ids=" b-sort b-mem b-find b-listen b-veg b-odd b-plate b-plate2 b-plate3 b-meal b-meal2 b-ndrink b-nmatch b-nodd b-nballoon b-nmem b-nlisten b-nfind b-ncount b-nquiz b-ntf b-match b-spell b-flash b-colors b-habitat b-opp b-school b-trans b-weather b-feelmem b-body b-family b-shadow b-shadow2 b-listen2 b-odd2 b-balloon b-balloon2 b-seasons b-bag b-animem b-shapes b-count b-count2 b-wheel b-move b-animoves b-money b-money2 b-money3 b-clock b-puzzle b-transpz b-pattern b-pattern2 b-vanish b-shop-super b-shop-veg b-shop-bakery b-shop-toys b-hol-tubishvat-memory b-hol-tubishvat-sort b-hol-purim-memory b-hol-purim-listen b-hol-purim-find b-hol-pesach-sort b-hol-pesach-memory b-hol-pesach-listen b-hol-independence-find b-hol-independence-memory b-hol-shavuot-find b-hol-shavuot-memory b-hol-rosh-listen b-hol-rosh-memory b-hol-rosh-find b-hol-sukkot-find b-hol-sukkot-memory b-hol-hanukkah-memory b-hol-hanukkah-listen b-hol-shabbat-find b-hol-shabbat-memory b-hol-birthday-memory b-rd-sort b-rd-match b-rd-find b-rd-mem b-lg-hear b-lg-mem3 b-lg-first b-lg-wear b-lg-lverb b-lg-lplace b-lg-memv b-lg-pairs b-lg-fam b-lg-fam3 b-lg-opp2 b-lg-opp3 b-lg-rhyme b-lg-mem b-lg-bsh b-lg-sp3 b-lg-spf b-lg-read b-sf-hear b-sf-mem3 b-sf-sort b-sf-find b-sf-mem b-sf-listen b-sf-alone b-sf-eatno b-sf-match b-sf-danger b-sf-summer b-sf-fam b-feel-hear b-feel-mem3 b-feel-sortgood b-feel-find b-feel-memf b-feel-listenf b-feel-mem b-feel-sortword b-feel-sortcalm b-feel-match b-feel-instead b-feel-findnice b-feel-listen b-feel-odd b-buy-hear b-buy-mem3 b-buy-sort b-buy-find b-buy-mem b-buy-listen b-buy-coinm b-buy-cn b-buy-need b-buy-where b-buy-fridge b-buy-heavy b-buy-match b-buy-shopm b-buy-with b-buy-party b-buy-odd b-buy-first b-buy-ones b-buy-count b-buy-clothes b-buy-pharm b-buy-cake b-buy-words b-buy-kiosk b-buy-gift b-care-hear b-care-hearme b-care-mem3 b-care-sort b-care-find b-care-mem b-care-listen b-care-clean2 b-care-where b-care-tidy b-care-daynight b-care-match b-care-body b-care-bagf b-care-cold b-care-odd b-care-shadow b-care-spell b-num-hear b-num-mem3 b-num-pair b-num-dice b-num-listen b-num-letter b-num-sums b-num-heavy b-num-where b-when-hear b-when-mem3 b-when-sun1 b-when-dn b-when-me b-when-four b-when-long b-when-ytt b-when-week b-when-mweath b-when-mhour b-when-mclock b-when-winter b-when-night b-when-oktime b-when-oddt b-when-odds b-when-memhr b-when-memday b-when-listen b-when-lseas b-when-spell b-zoo-hear b-zoo-mem3 b-zoo-homem b-zoo-baby b-zoo-fly b-zoo-farm b-zoo-size b-zoo-good b-zoo-find b-zoo-insea b-zoo-seen b-zoo-odd b-zoo-mem b-zoo-spell b-hue-hear b-hue-mem3 b-hue-scol b-hue-sshape b-hue-roll b-hue-corner b-hue-bins b-hue-do b-hue-match b-hue-fix b-hue-mem b-hue-memc b-hue-listen b-hue-both b-hue-say b-hue-find b-hue-round b-hue-pop b-hue-oddc b-hue-odds b-hue-shadow b-cook-hear b-cook-mem3 b-cook-pop b-cook-ba b-cook-sort b-cook-find b-cook-listen b-cook-mem b-cook-mine b-cook-temp b-cook-store b-cook-fruit b-cook-rainbow b-cook-tastes b-cook-from b-cook-match b-cook-fsalad b-cook-fset b-cook-odd b-cook-shadow b-cook-spell b-fest-hanukkah-mem b-fest-shavuot-bask b-fest-summer-bag b-fest-all-four b-fest-all-two b-fest-all-slis b-fest-all-hear b-fest-all-mem3 b-fest-all-eat b-fest-all-thing b-fest-all-mem b-fest-all-listen b-fest-all-sort b-fest-all-sort2 b-fest-all-ball b-fest-all-odd b-fest-all-spell b-town-hear b-town-hearb b-town-mem3 b-town-listen b-town-listen2 b-town-tool b-town-place b-town-mem b-town-memb b-town-quiet b-town-dctool b-town-call b-town-sort b-town-find b-town-match b-town-eat b-town-odd b-body-hmove b-body-hsit b-body-hpart b-body-hplay b-body-mem3 b-body-mem b-body-lmove b-body-lpart b-body-pop b-body-ssit b-body-sfast b-body-sgood b-body-fgood b-body-sface b-body-ssense b-body-mopp b-body-mdo b-body-msense b-body-mgear b-body-fsit b-body-fbag b-body-odd b-body-shadow b-body-spell b-school-hear b-school-hearb b-school-places b-school-mem3 b-school-sort b-school-find b-school-mem b-school-listen b-school-pop b-school-voice b-school-where b-school-when b-school-match b-school-mplace b-school-mwho b-school-tools b-school-odd b-school-shadow b-school-mempl b-school-spell b-sense-hanim b-sense-hinst b-sense-mem3 b-sense-mem b-sense-pop b-sense-lanim b-sense-linst b-sense-lhome b-sense-lout b-sense-lppl b-sense-lhard b-sense-sloud b-sense-splay b-sense-swhere b-sense-staste b-sense-ssoft b-sense-mfeel b-sense-maid b-sense-fblow b-sense-fhelp b-sense-fgood b-sense-fsmell b-sense-odd b-sense-shadow b-sense-spell b-home-hear b-home-hearf b-home-hearr b-home-mem3 b-home-mem b-home-listen b-home-listen2 b-home-famm b-home-bmatch b-home-bsafe b-home-bhelp b-home-roomm b-home-rsort b-home-odd b-home-memr b-home-memj b-home-jobl b-home-jobt b-home-hil b-home-sort b-home-find b-home-match b-home-pop b-home-shadow b-home-spell b-trip-hear b-trip-hearb b-trip-mem3 b-trip-mem b-trip-listen b-trip-memb b-trip-listen2 b-trip-part b-trip-where b-trip-ground b-trip-fast b-trip-packs b-trip-seahill b-trip-sort b-trip-find b-trip-match b-trip-fly b-trip-beach b-trip-odd b-trip-oddp b-trip-shadow b-trip-spell b-trip-pop b-net-hear b-net-hearok b-net-mem3 b-net-memi b-net-mem b-net-sort b-net-listen b-net-pop b-net-known b-net-keep b-net-instead b-net-nice b-net-match b-net-muse b-net-micon b-net-find b-net-strange b-net-odd b-net-shadow b-net-listend b-net-spell b-sci-hear b-sci-mem3 b-sci-mem b-sci-pop b-sci-sfloat b-sci-smag b-sci-slight b-sci-sday b-sci-sspace b-sci-sort b-sci-find b-sci-listen b-sci-mplanet b-sci-mtool b-sci-match b-sci-ffloat b-sci-fpack b-sci-odd b-sci-shadow b-sci-spell b-body-tmove b-body-tpart b-body-tsense b-sense-ttaste b-sense-tplay b-sense-tfeel b-lg-does b-lg-where b-lg-whom b-home-true b-num-cnt5 b-num-cnt10 b-num-add b-num-take b-num-more b-num-size b-num-half b-num-jump b-num-right b-hue-mixtf b-hue-build b-feel-pleasant b-cook-become b-cook-become2 b-cook-tool b-rd-bus b-rd-car b-rd-bike b-rd-cross b-rd-near b-lg-und b-safe b-tf b-feeltf b-sci-float b-sci-float2 b-sci-floatx b-sci-magnet b-sci-magnet2 b-sci-light b-sci-shade b-sci-heat b-sci-lab b-sci-lab2 b-sci-sound b-sci-air b-sci-fall b-sci-space b-sci-space2 b-sci-mixall b-town-funny b-home-funny b-trip-funny b-zoo-real b-fest-all-funny b-hue-real b-mind-hear b-mind-mem3 b-mind-mem b-mind-memt b-mind-cause b-mind-toolm b-mind-listen b-mind-listen2 b-mind-find b-mind-sort b-mind-match b-mind-pairs b-mind-float b-mind-weigh b-mind-vanish b-mind-vanish2 b-mind-pat b-mind-pat2 b-mind-odd b-mind-shadow b-mind-pack b-mind-pop b-mind-puzzle b-mind-spell b-mind-count b-mind-wheel b-mind-will b-mind-cups b-mind-house b-mind-curt b-care-vanish b-care-wheel b-num-count15 b-num-moves b-num-pop b-when-pz b-when-noa b-when-patt4 b-when-van b-when-wheel b-zoo-count b-zoo-move b-zoo-puz b-hue-mixm b-hue-pat2 b-hue-pats b-hue-count b-hue-puz b-hue-hunt b-hue-huntsh b-cook-hearx b-cook-vanish b-cook-wheel b-fest-rosh-pz b-fest-sukkot-patt b-fest-hanukkah-count b-fest-independence-pz b-fest-shavuot-pz b-fest-all-van b-fest-all-wheel b-town-count b-body-vanish b-body-patm b-body-puz b-body-snake b-body-wheel b-body-wheels b-body-wheelt b-school-vanish b-school-puzzle b-school-listenw b-school-duty b-school-play b-sense-hhome b-sense-hout b-sense-hppl b-sense-hopp b-sense-mopp b-sense-vanish b-sense-patm b-sense-puz b-sense-wheel b-sense-wheela b-sense-wheels b-home-wheel b-home-hiw b-home-fun b-home-vanish b-home-count b-home-puz b-trip-listen3 b-trip-count b-trip-wheel b-trip-van b-net-hearfr b-net-vanish b-net-puzzle b-net-break b-net-good b-sci-hearx b-sci-vanish b-sci-wheel b-quiz b-sent b-snakes b-help b-sounds b-emerg b-letters b-rd-quiz b-lg-two b-lg-who2 b-lg-uses b-lg-riddle b-lg-wh b-lg-many b-lg-heshe b-lg-clap b-lg-rhymeq b-lg-open2 b-lg-last b-lg-reads b-lg-fill b-lg-fill2 b-sf-hot2 b-sf-who b-sf-quiz b-sf-call b-sf-say b-sf-why b-sf-riddle b-feel-two b-feel-nice b-feel-cause b-feel-quiz b-feel-say b-feel-helps b-feel-body b-feel-riddle b-buy-one b-buy-who b-buy-coins b-buy-sum b-buy-sum2 b-buy-more b-buy-same b-buy-enough b-buy-back b-buy-cheap b-buy-quiz b-buy-say b-buy-why b-buy-riddle b-care-wash2 b-care-who b-care-quiz b-care-when b-care-ask b-care-why b-care-riddle b-num-see b-num-one b-num-many b-num-fing b-num-teens b-num-next b-num-miss b-num-ten b-num-snakes b-num-big b-num-story b-num-riddle b-when-dn2 b-when-hand b-when-next b-when-bef b-when-days b-when-mons b-when-which b-when-more b-when-ridd b-when-board b-zoo-where2 b-zoo-nice b-zoo-home b-zoo-food b-zoo-sound b-zoo-gives b-zoo-what b-zoo-riddle b-hue-col2 b-hue-sh2 b-hue-who b-hue-mixq b-hue-buildq b-hue-sides b-hue-why b-hue-riddle b-cook-eat2 b-cook-who b-cook-quiz b-cook-with b-cook-say b-cook-why b-cook-riddle b-fest-rosh-quiz b-fest-hanukkah-night b-fest-tubishvat-quiz b-fest-pesach-quiz b-fest-lag-quiz b-fest-shavuot-quiz b-fest-all-which b-fest-all-ridd b-fest-all-board b-town-one b-town-who b-town-help b-town-go b-town-riddle b-town-places b-town-num b-town-say b-town-quiz b-town-why b-body-who b-body-whoget b-body-says b-body-qsense b-body-feel b-body-rl b-body-sport b-body-why b-body-riddle b-school-first b-school-who b-school-quiz b-school-say b-school-why b-school-whereq b-school-next b-school-whoq b-school-riddle b-mind-one b-mind-next b-mind-who b-mind-before b-mind-tool b-mind-riddle b-mind-quiz b-mind-why b-mind-snakes b-sense-who b-sense-qtouch b-sense-qtaste b-sense-qaid b-sense-qsilly b-sense-qmood b-sense-riddle b-sense-snake b-home-one b-home-who b-home-room1 b-home-riddle b-home-num b-home-bneed b-home-roomr b-home-jobq b-home-say b-home-why b-home-snake b-trip-one b-trip-who b-trip-go b-trip-riddle b-trip-places b-trip-flag b-trip-say b-trip-quiz b-trip-why b-trip-feel b-net-first b-net-who b-net-quiz b-net-say b-net-tell b-net-why b-net-whowr b-net-icons b-net-next b-net-feel b-net-riddle b-sci-sky2 b-sci-who b-sci-planets b-sci-quiz b-sci-need b-sci-why b-sci-riddle b-mind-gone b-mind-parade b-mind-stage b-mind-sense b-sci-moonq b-when-who b-sf-kitchen b-sf-home b-sf-fire b-sf-people b-sf-water b-sf-park b-feel-play b-feel-care b-feel-anger b-feel-words b-feel-home b-buy-super b-buy-till b-buy-shops b-buy-mine b-care-eat b-care-sick b-care-bathr b-care-morn b-care-house b-when-wear b-when-ontime b-when-wait b-zoo-pets b-zoo-wild b-zoo-nature b-hue-art b-cook-jsafe b-cook-jcook b-cook-jtable b-cook-jshare b-cook-jbody b-cook-jbite b-fest-rosh-ok b-fest-sukkot-ok b-fest-hanukkah-ok b-fest-tubishvat-ok b-fest-purim-ok b-fest-pesach-ok b-fest-independence-ok b-fest-lag-ok b-fest-winter-ok b-fest-all-seas b-fest-all-safe b-fest-all-share b-town-clinic b-town-bus b-town-books b-town-out b-town-build b-body-jsafe b-body-jtog b-body-jyard b-body-jcare b-school-class b-school-halls b-school-break b-school-ride b-school-help b-school-tidy b-school-turns b-mind-focus b-mind-keep b-mind-plan b-mind-solve b-sense-jears b-sense-jshow b-sense-jkind b-sense-jeyes b-sense-jthing b-home-jbaby b-home-jsib b-home-jguest b-home-jhelp b-home-jliv b-trip-jcar b-trip-jtrain b-trip-jair b-trip-jsea b-trip-jhike b-trip-jsleep b-trip-jplan b-net-jtime b-net-jcare b-net-jwho b-net-jfriend b-net-jcall b-net-jpop b-sci-jlab b-sci-jcare b-sci-jfriend b-sci-jspace b-num-enough b-num-share ";
 /* a11y */
 /* accessibility: one set of settings for every page, also inside the frames of the site. The window itself is drawn in shell.js.
    Runs before everything else, so nothing is drawn first in the wrong size or moves before it is asked to rest */
@@ -1384,7 +1627,7 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
   var bin = function (id, title, emoji, color) { return { id: id, title: title, emoji: emoji, color: color }; }, GREEN = '#58cc02', ORANGE = '#ff7a59', BLUE = '#1cb0f6';
   var RT = function (l, more) { return l.map(function (x, i) { return mk({ text: String(x) }, typeof more == 'function' ? more(x, i) : more); }); };
-  var near = function (n, i) { var a = i % 2 ? n + 1 : Math.max(1, n - 1) == n ? n + 2 : n - 1, b = i % 3 ? n + 2 : n > 2 ? n - 2 : n + 3; return [n, a, b]; };
+  var near = function (n, i) { var a = i % 2 ? n + 1 : Math.max(1, n - 1) == n ? n + 2 : n - 1, b = i % 3 ? n + 2 : n > 2 ? n - 2 : n + 3; if (b === a) b = a + 1; return [n, a, b]; };
   var spots = function (pic, l) { return l.map(function (x) { return { text: x[4], col: pic, x: x[1], y: x[2], r: x[3], b: { text: x[0] } }; }); };
   var G = [
     /* very easy: one press, one picture */
@@ -8144,6 +8387,8 @@ if(window.LANG)for(const{lv,...g}of LANG.G)WG[g.id]=g;
 if(window.SAFE)for(const g of SAFE.G)WG[g.id]=g;
 /* and those of the newer topics (m/sets.js) */
 if(window.WSETS)for(const w of WSETS)for(const{lv,...g}of w.G)WG[g.id]=g;
+/* rounds that differ (m/again.js). The pages only need to know which ready games have more to show (AGAIN.ids, added by tools/build-site.js) and what a copy was made from */
+AGAIN.init({BUILT:Object.values(WG)});AGAIN.has=id=>!!id&&(AGAIN.ids.includes(` ${id} `)||["count","clock"].includes(WG[id]?.type));
 /* the touch games on the whole screen (m/joy.js), under the names of their groups */
 WD.AC.g=[['קלאסיים',WD.AC.map(a=>a[0])],...JOYS.map(([n,l])=>[n,l.map(j=>{WD.AC.push(j.slice(0,3));return j[0]})])];
 const isJoy=a=>!!a&&JOYS.some(g=>g[1].some(j=>j[0]==a)),joyPic=a=>'m/p/joy-'+a+'.webp';
@@ -8366,7 +8611,7 @@ Object.assign(I,{ge_e:'M4.500 5h6v6h-6zM13.500 5h6v6h-6zM4.500 14h6v5.500h-6zM13
 const GEN={e:['התוכן','התוכן','#ff9600'],r:['איך משחקים','משחק','#1cb0f6'],b:['המראה','מראה','#a65cf2'],v:['קול ומילים','קול','#14a89a'],h:['אחרי תשובה','עזרה','#ff6f61'],o:['פתיחה וסיום','מסכים','#46b502']};
 const GEH={e:['מה יש','במשחק?'],r:['איך','משחקים?'],b:['איך זה','נראה?'],v:['מה','שומעים?'],h:['מה קורה','אחרי תשובה?'],o:['איך מתחילים','ומסיימים?']};
 const GEE={memory:['אילו זוגות','מחפשים?'],match:['מה מתאים','למה?'],sort:['מה','ממיינים?'],meal:['מה','בצלחת?'],order:['מה הסדר','הנכון?'],quiz:['מה','שואלים?'],snakes:['מה יש','על הלוח?'],tf:['אילו משפטים','נכונים?'],find:['מה צריך','למצוא?'],balloon:['מה','מפוצצים?'],odd:['מי','לא שייך?'],plate:['מה','בריא?'],spell:['אילו מילים','בונים?'],count:['מה','סופרים?'],flash:['מה יש','בכל צד?'],wheel:['מה יש','בגלגל?'],money:['מה קונים,','ובכמה?'],shop:['מה יש','על המדף?'],clock:['אילו שעות','לומדים?'],puzzle:['איזו תמונה','מרכיבים?'],shadow:['של מה','הצללים?'],listen:['אילו מילים','שומעים?'],pattern:['מה חוזר','בתור?'],vanish:['מה יכול','להיעלם?'],math:['אילו','תרגילים?'],more:['איזו','שאלה?'],whatif:['מה קורה','בסיפור?'],spot:['איפה','המקומות?'],touch:['מה קורה','כשנוגעים?'],draw:['על מה','מציירים?']};
-const GED0={tfView:'',soft:0,spotMode:'ask',spotDots:1,listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',pick:0,stages:1,pzPeek:0,pzSide:0,focus:'',endMsg:'כל הכבוד!',theme:'fun',colorMode:'item',color:'#1cb0f6',font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,okSnd:false,music:false,confetti:true,hints:true,autoSolve:0,levels:false,startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pattern:'',shape:'',depth:'',imgScale:1,showTitle:true,showBar:true,showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
+const GED0={tfView:'',soft:0,spotMode:'ask',spotDots:1,listN:3,shopPay:1,shopList:'pics',act:'fire',tcDay:0,tcCol:'',tcShape:'',pick:0,stages:1,pzPeek:0,pzSide:0,focus:'',endMsg:'כל הכבוד!',theme:'fun',colorMode:'item',color:'#1cb0f6',font:'rubik',feedback:'instant',shuffle:true,speak:true,rate:1,sound:true,okSnd:false,music:false,confetti:true,hints:true,autoSolve:0,levels:false,lvFix:'',startScreen:true,showText:true,starsByMist:false,lockExit:false,sticker:'',praise:'יופי!, מצוין!, כל הכבוד!, נהדר!',tryMsg:'כמעט! נסו שוב',preview:0,memPair:'same',countOpts:3,showNums:true,extraLetters:0,ghost:false,removeAfter:false,pattern:'',shape:'',depth:'',imgScale:1,showTitle:true,showBar:true,showSum:true,op:'+',max:10,rounds:6,mathEmoji:'🍎',mathVis:true,pieces:4,board:30,players:2,pnames:'',ladders:'both',dice:6,pmiss:'last',vshow:4,vsec:5,bspeed:'slow',cmode:'more',wait:0,rep:1,oddN:4,paper:'',dtools:'all',dsay:false,plateBad:3,plateN:6,mealPer:2,optSay:true};
 const GTH=[['fun','צבעוני','#dff3ff','#fff','#58cc02','#33404a'],['sun','שמש','#fff2c2','#fff','#ff7a00','#4a3b00'],['forest','יער','#e4f2dc','#fff','#3e9b4f','#24402a'],['candy','ממתקים','#ffe1f0','#fff','#f27cb7','#5a2346'],['sea','ים','#0b5f87','#eaf8ff','#2ed47a','#0b3550'],['night','לילה','#1d2340','#2c3560','#5ee08a','#f3f5ff'],['calm','רגוע','#f2eee5','#fffdf8','#6fa676','#4b4a46'],['min','נקי','#fff','#fff','#1d9a4a','#111'],['hc','ניגודיות','#000','#000','#ffe600','#fff']];
 const GEP0=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2dd4bf','#5b6b78'],GEPN=['תכלת','כתום','ירוק','אדום','סגול','צהוב','ורוד','טורקיז','אפור'];
 /* games with right answers may be told to make a sound only then. The same rule as okOnly() of the engine */
@@ -8374,7 +8619,7 @@ const okG=g=>GESCORE(g.type)&&!(g.type=='spot'&&g.spotMode=='free')&&!(g.type=='
 const GEFREE=['touch','draw'],GESCORE=t=>!['wheel','flash',...GEFREE].includes(t),GEMISS=t=>GESCORE(t)&&t!='whatif';
 const gePage=()=>`<div class="mnu smn ge-m" id="gem" role="menu" hidden></div>`;
 function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,push,say,errOf,pickOne,pickMany,setPic,go,at,save}=H,$=q=>document.querySelector(q),M=$('#gem'),cl=o=>Array.isArray(o)?o.map(cl):o&&typeof o=='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,cl(v)])):o;
- const X={},val=k=>S.g[k]??GED0[k],T=()=>WD.T[S.g.type],isW=()=>T().d.length>1&&S.g.type!='shop'&&S.g.design!='classic'&&!(S.g.type=='sort'&&S.g.design===undefined)&&!['hc','min'].includes(S.g.theme),N=()=>(S.g.items||[]).filter(i=>i.img||i.emoji||(i.text||'').trim()).length;
+ const X={},val=k=>k=='lv'?S.g.levels?'ask':S.g.lvFix||(AGAIN.mixes(S.g)?'mid':'full'):k=='mix'?AGAIN.mixes(S.g):S.g[k]??GED0[k],T=()=>WD.T[S.g.type],isW=()=>T().d.length>1&&S.g.type!='shop'&&S.g.design!='classic'&&!(S.g.type=='sort'&&S.g.design===undefined)&&!['hc','min'].includes(S.g.theme),N=()=>(S.g.items||[]).filter(i=>i.img||i.emoji||(i.text||'').trim()).length;
  /* ---------- small parts ---------- */
  const o=(k,v,n)=>`<button class="wz-o" data-y="set" data-k="${k}" data-v="${v}" aria-pressed="${String(val(k))==String(v)}">${n}</button>`;
  /* a row of choices. With lim there is also any other number */
@@ -8421,7 +8666,9 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
  C.meal=C.sort;C.balloon=C.odd=C.plate=C.find;C.vanish=C.shadow;C.shop=C.money;
  const pz=()=>{const g=S.g;return+val('pzPeek')>0?'peek':+val('pzSide')?'side':val('ghost')?'always':'none'};
  /* ---------- how the game goes ---------- */
+ const LVS=()=>S.g.type=='order'||AGAIN.asks({type:S.g.type,id:S.g.bank});
  const R=()=>{const g=S.g,t=g.type,is=(...a)=>a.includes(t),A=[
+  LVS()&&row('lv','רמת הקושי',[['ask','שואלים לפני המשחק'],['easy','קל'],['mid','בינוני'],['full','קשה']],0,AGAIN.mixes(g)?'':'״קשה״ הוא המשחק כמו שהכנתם אותו'),
   is('memory')&&row('preview','כמה שניות רואים את הקלפים בהתחלה',[[0,'בלי'],[3],[5],[10]]),
   is('sort','match','find','balloon','quiz','tf','count','listen')&&N()>4&&row('pick','כמה בכל משחק',[[0,'כולם'],[4],[6],[8],[10],[15]],[1,'N'],'נבחרים בכל פעם אחרים'),
   is('quiz','tf','count','listen','clock')&&row('rep','כמה פעמים עוברים על הכול',[[1,'פעם אחת'],[2,'פעמיים'],[3,'3 פעמים']]),
@@ -8438,7 +8685,7 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
   is('spot')&&row('spotMode','איך משחקים',[['ask','שואלים, והילד מוצא'],['free','נוגעים ושומעים']]),is('spot')&&val('spotMode')=='ask'&&row('spotDots','סימון המקומות',[[1,'עם עיגולים'],[0,'לחפש לבד']]),
   is('quiz','tf','count','math','clock','listen','odd','more','pattern')&&row('wait','כמה שניות מחכים לפני שעונים',[[0,'בלי'],[3],[5],[8],[12]],[0,30],'עוזר למי שממהר ללחוץ')];
   const B=[is('spell')&&sw('ghost','אותיות רמז במשבצות'),is('money')&&sw('showSum','להראות כמה כבר שילמו'),is('wheel')&&sw('removeAfter','מה שנבחר יוצא מהגלגל'),is('order')&&sw('showNums','מספרים על המקומות'),
-  is('memory','sort','order','match','quiz','tf','spell','count','money','clock','shadow','listen')&&sw('levels','בוחרים רמה לפני המשחק','קל, בינוני או מלא'),
+  g.bank&&AGAIN.has(g.bank)&&WG[g.bank]?.type==t&&sw('mix','דברים חדשים בכל סיבוב',AGAIN.same(g)?'בכל פעם מגיעים אחרים, מאותו נושא':'גם דברים שלא אתם שמתם, מאותו נושא'),
   !is('math','snakes','clock','more','pattern','vanish','odd','balloon','plate','meal','whatif',...GEFREE)&&sw('shuffle','סדר אחר בכל משחק')];
   return[rows(...A),sws(...B),t=='tf'?`<div class="ge-2 ge-tf">${fld('tfYes',g.tfYes||'','הכפתור הראשון','נכון',16)}${fld('tfNo',g.tfNo||'','הכפתור השני','לא נכון',16)}</div>`:''].join('')};
  /* ---------- the look ---------- */
@@ -8496,7 +8743,7 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
   if(y=='undo')return step(hist,fut);if(y=='redo')return step(fut,hist);if(y=='tab'){ED1().fold(0);S.sp=0;return go(tabs().indexOf(v))}
   if(y=='pm'){pv.mode=v;bar2();H.map();return push(1)}if(y=='pd'){setDev(v);bar2();return push(1)}if(y=='ps'){pv.snd=!pv.snd;bar2();return push(1)}if(y=='pr')return push(1,1);
   if(y=='lt'){if(v==X.b)return;const sg=b.parentNode,d=b.compareDocumentPosition(sg.querySelector('[aria-selected=true]'))&4?-1:1;X.b=v;draw(0);bd.scrollTop=0;under(bd.querySelector('.ge-sg'),d);return bd.querySelector('.ge-sg [aria-selected=true]').focus({preventScroll:true})}
-  if(y=='set'){g[k]=nv(v);if(k=='design'&&v=='world'&&['hc','min'].includes(g.theme))g.theme='fun';if(k=='cmode')delete g.instr;done=1}
+  if(y=='set'){if(k=='lv'){g.levels=v=='ask';g.lvFix=v=='ask'?'':v;if(g.levels)g.startScreen=true;see(g.levels?'start':'game')}else g[k]=nv(v);if(k=='design'&&v=='world'&&['hc','min'].includes(g.theme))g.theme='fun';if(k=='cmode')delete g.instr;done=1}
   if(y=='oth'){const hi=+b.dataset.hi;return PICKW.num(['איזה','מספר?'],b.dataset.l,typeof val(k)=='number'?Math.max(+b.dataset.lo,Math.min(hi,val(k))):+b.dataset.lo,n=>{g[k]=n;redo();bd.querySelector(`[data-y=oth][data-k=${k}]`)?.focus({preventScroll:true})},{lo:+b.dataset.lo,hi})}
   if(y=='snd'){Object.assign(g,sndTo(v));see(SEE.sound);done=1}
   if(y=='sw'){g[k]=!val(k);see(k=='startScreen'?g[k]?'start':'game':SEE[k]);done=1}
@@ -8577,7 +8824,9 @@ const gworld=g=>{const k=g.type,it=g.items||[],ok=it.filter(x=>x.ok),no=it.filte
 let wid=0;const nid=()=>'w'+Date.now().toString(36)+(wid++).toString(36);
 /* a game as the engine wants it */
 const gout=g=>{const f=o=>({text:o?.text||'',img:picU(o),emoji:o?.emoji||''}),{nm,tpl,src,...q}=g;return{...q,items:(g.items||[]).map(i=>({...i,...f(i),...(i.b?{b:f(i.b)}:{}),...(i.opts?{opts:i.opts.map(o=>({...o,...f(o)}))}:{})})),...(g.cols?{cols:g.cols.map(c=>({...c,...f(c)}))}:{})}};
-const gnew=(type,from)=>{const s=from?WG[from]:null,{id,title,items,cols,...set}=s||{},g={type,...WD.T[type].l,...JSON.parse(JSON.stringify(set)),title:title||NAME[type],items:JSON.parse(JSON.stringify(items||[])).map(i=>({id:nid(),...i})),src:from||''};if(cols)g.cols=JSON.parse(JSON.stringify(cols));g.items.forEach(q=>{if(q.opts&&type!='whatif')q.ans??=0;if(type=='count')q.n??=3;if(type=='money'||type=='shop')q.price??=5;if(type=='clock')q.time??='08:00'});return g};
+/* only to look at while making it: everything that was put in, nothing else and no question about the level */
+const gsee=g=>({...gout(g),bank:'',levels:false});
+const gnew=(type,from)=>{const s=from?WG[from]:null,{id,title,items,cols,...set}=s||{},g={type,...WD.T[type].l,...JSON.parse(JSON.stringify(set)),title:title||NAME[type],items:JSON.parse(JSON.stringify(items||[])).map(i=>({id:nid(),...i})),src:from||'',bank:AGAIN.has(from)?from:''};if(s&&AGAIN.asks(s))g.levels=true;if(cols)g.cols=JSON.parse(JSON.stringify(cols));g.items.forEach(q=>{if(q.opts&&type!='whatif')q.ans??=0;if(type=='count')q.n??=3;if(type=='money'||type=='shop')q.price??=5;if(type=='clock')q.time??='08:00'});return g};
 const wzLab=t=>t.replace(/^(זיכרון|מה שמעת\?|צללים של|צללים|פאזל|כרטיסיות|דוגמאות של|דוגמאות|מה לא שייך\?|בלונים של)\s+/,'').replace(/^ב?צבעים$/,'צבעים').replace(/^(ט״ו)/,'$1');
 /* ready contents: the site's own games of this kind first, and for the simple kinds also ready groups of pictures */
 /* everyday ones first, then the ready groups, and the holidays by the nearest one */
@@ -8604,7 +8853,7 @@ function startWizard(){const $=q=>document.querySelector(q),wz=$('#wz'),bd=wz.qu
   return''};
  /* ---------- the live game on the other side ---------- */
  let fE=null,fUp=false,ft,sent='';
- const push=(now,again)=>{clearTimeout(ft);if(!S.g||!fUp)return;ft=setTimeout(()=>{const k=cur();if(!S.g||k=='k0')return;if(S.ed?ED.err():steps().slice(0,-1).some(x=>errOf(x)))return;const g={...gout(S.g),...(S.ed&&ED.pv.snd?{}:{music:false})},x=S.ed?{mode:ED.pv.mode,snd:ED.pv.snd}:{},j=JSON.stringify([g,x,S.ed&&ED.pv.dev]);if(again)sent='';if(j==sent)return;sent=j;fE.contentWindow.postMessage({wz:{game:g,...x}},'*')},now?0:420)};
+ const push=(now,again)=>{clearTimeout(ft);if(!S.g||!fUp)return;ft=setTimeout(()=>{const k=cur();if(!S.g||k=='k0')return;if(S.ed?ED.err():steps().slice(0,-1).some(x=>errOf(x)))return;const g={...gsee(S.g),levels:!!(S.ed&&ED.pv.mode=='start'&&S.g.levels),...(S.ed&&ED.pv.snd?{}:{music:false})},x=S.ed?{mode:ED.pv.mode,snd:ED.pv.snd}:{},j=JSON.stringify([g,x,S.ed&&ED.pv.dev]);if(again)sent='';if(j==sent)return;sent=j;fE.contentWindow.postMessage({wz:{game:g,...x}},'*')},now?0:420)};
  const engineOn=()=>{if(fE)return;fE=document.createElement('iframe');fE.title='תצוגה חיה של המשחק';fE.allow='autoplay';fE.src='h/m/play.html';fr.prepend(fE);if(S.ed)ED.dev();fit()};
  addEventListener('message',e=>{const m=fE&&e.source==fE.contentWindow&&e.data&&e.data.lab;if(!m)return;if(m.ready){fUp=true;sent='';push(1)}if(m.wz)fr.classList.add('wz-on')});
  const fit=()=>{if(fE&&fr.clientWidth)fE.style.transform=`scale(${fr.clientWidth/(fr.wzW||1280)})`};new ResizeObserver(fit).observe(fr);
@@ -8675,14 +8924,14 @@ function startWizard(){const $=q=>document.querySelector(q),wz=$('#wz'),bd=wz.qu
  const go=n=>{const l=steps();n=Math.max(0,Math.min(l.length-1,n));if(n==S.at)return;const d=n>S.at?1:-1;S.at=n;S.open=0;draw(d);$('#wzt').focus({preventScroll:true})};
  const touch=()=>{S.dirty=true;bar();push();if(S.ed)ED.changed(S.typing)};
  const reload=(g,top)=>{const o=S.g;S.g=g;S.top=top;if(o&&o.nm){g.title=o.title;g.nm=1}};
- const setTop=v=>{const old=S.g,ot=S.top,t=S.g.type;let g;if(v[0]=='p'&&!WG[v]){const p=WPK[+v.slice(1)],w=t=='spell'?p.items.filter(i=>!i.text.includes(' ')):t=='pattern'?p.items.slice(0,3):p.items;g={...old,items:w.map((i,n)=>({id:nid(),emoji:i.emoji,...(t=='match'?{text:'',b:{text:i.text}}:t=='count'?{text:'',n:2+(n*2)%5}:{text:i.text})})),src:''};delete g.instr;g.title=old.nm?old.title:`${NAME[t].replace(/\?$/,'')}: ${p.n}`}else{g=gdef(gnew(t,v));for(const k of['size','speak','sound','okSnd','showText','confetti','bgArt','cBg','cCard','cInk','design','theme'])if(S.keep?.[k]!==undefined)g[k]=S.keep[k];if(old.nm){g.title=old.title;g.nm=1}}
+ const setTop=v=>{const old=S.g,ot=S.top,t=S.g.type;let g;if(v[0]=='p'&&!WG[v]){const p=WPK[+v.slice(1)],w=t=='spell'?p.items.filter(i=>!i.text.includes(' ')):t=='pattern'?p.items.slice(0,3):p.items;g={...old,items:w.map((i,n)=>({id:nid(),emoji:i.emoji,...(t=='match'?{text:'',b:{text:i.text}}:t=='count'?{text:'',n:2+(n*2)%5}:{text:i.text})})),src:'',bank:'',levels:false};delete g.instr;g.title=old.nm?old.title:`${NAME[t].replace(/\?$/,'')}: ${p.n}`}else{g=gdef(gnew(t,v));for(const k of['size','speak','sound','okSnd','showText','confetti','bgArt','cBg','cCard','cInk','design','theme'])if(S.keep?.[k]!==undefined)g[k]=S.keep[k];if(old.nm){g.title=old.title;g.nm=1}}
   S.g=g;S.top=v;S.open=0;touch();S.mod=0;draw(0);const tl=bd.querySelector('.wz-gr,.wz-ls');if(tl&&!still())[...tl.children].slice(0,12).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:300,delay:n*25,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
   bd.querySelector(`[data-z=top][data-v="${v}"]`)?.focus({preventScroll:true})};
  /* the way in: nothing, a kind of game, a ready game, or a game of mine */
  const open=async(o={})=>{await loadP();Object.assign(S,{g:null,at:0,id:null,dirty:false,mod:0,open:0,top:null,keep:{},ed:0,di:'',b0:''});ED.stop();document.querySelectorAll('dialog[open]').forEach(d=>d!=wz&&d.close());
   if(o.my){S.id=o.my;S.g=JSON.parse(JSON.stringify(MYG[o.my].full||gameOf(o.my)));S.g.nm=1;S.ed=1;const g=S.g;g.items??=[];g.items.forEach(i=>{i.id??=nid();if(g.type=='match'&&!i.b)i.b={text:''}});ED.start()}else if(o.tpl){S.g=gnew(WG[o.tpl].type,o.tpl);if(sndOf(GDEF)!='all')Object.assign(S.g,sndTo(sndOf(GDEF)));S.top=o.tpl;S.at=1}else if(o.type){const f=wfirst(o.type);S.g=gdef(gnew(o.type,f&&f.id));S.top=f&&f.id;S.at=1}
   S.cat=S.g?CAT.findIndex(c=>c[1].includes(S.g.type)):0;wz.classList.toggle('ed',!!S.ed);ST8.fit();fr.classList.remove('wz-on');ph.dataset.k='';S.b0=S.id?'':sig();wz.showModal();if(S.ed)ST8.on();engineOn();sent='';draw(0);$('#wzt').focus({preventScroll:true})};
- const save=q=>{const g=q?{...S.g}:S.g;g.title=(g.title||'').trim()||NAME[g.type];delete g.nm;let k=S.id;if(!k){if(!mayMake()){park();return''}k=RC.uid();S.id=k;GO.unshift(k)}GM.save(k,g);if(q)return k;DR.drop(S.di);S.di='';S.dirty=false;drawG();return k};
+ const save=q=>{const g=q?{...S.g}:S.g;g.title=(g.title||'').trim()||NAME[g.type];delete g.nm;/* own things: all of them are played, and nobody asks how hard unless the teacher wants it (the editor) */if(!S.ed&&g.bank&&!AGAIN.same(g))g.levels=false;let k=S.id;if(!k){if(!mayMake()){park();return''}k=RC.uid();S.id=k;GO.unshift(k)}GM.save(k,g);if(q)return k;DR.drop(S.di);S.di='';S.dirty=false;drawG();return k};
  const ST8=STUDIO(wz,()=>shut());ED.fold=y=>ST8.fold(y);
  const shut=()=>{if(S.g&&S.dirty){if(S.id&&MYG[S.id]){save();say(S.ed&&ED.err()?'נשמר. עוד חסר משהו לפני שמשחקים':'השינויים נשמרו')}else if(sig()!=S.b0){if(!park())return noRoom(()=>wz.close());say('שמרנו טיוטה. ממשיכים מ״משחק חדש״')}}wz.close()};
  wz.addEventListener('close',()=>{ED.stop();drop(bd);bd.innerHTML='';engineOff();S.g=null;S.ed=0;wz.classList.remove('ed','mapon','wdt')});wz.addEventListener('cancel',e=>{e.preventDefault();shut()});
@@ -10233,7 +10482,7 @@ function startLessons(){const $=q=>document.querySelector(q),ln=$('#ln'),bd=ln.q
   if(m.snap){const w=wait[m.snap.id];delete wait[m.snap.id];if(w){SN.set(w.k,m.snap.u||`m/t-${w.t}.webp`);paint()}}});
  const snap=(more=[])=>{if(!up||!S.T)return;const q=[],has=new Set(Object.values(wait).map(w=>w.k));for(const s of[...slides(),...more]){const k=key(s);if(SN.has(k)||has.has(k))continue;has.add(k);const id=++ask;wait[id]={k,t:s.type};q.push({id,s})}if(q.length)send({snap:q,theme:S.T.th,st:{}})};
  const paint=()=>{ln.querySelectorAll('[data-sn]').forEach(b=>{const s=b.dataset.sn[0]=='+'?S.alt?.[+b.dataset.sn.slice(1)]?.sl:S.items[+b.dataset.sn]&&slide(S.items[+b.dataset.sn]);if(!s)return;const u=SN.get(key(s));if(u&&b._u!=u){b._u=u;b.style.backgroundImage=`url("${u}")`}})};
- const game=()=>{const x=S.T&&it();if(!x?.g||!gup)return;const j=JSON.stringify([x.id,x.g]);if(j==gs)return;gs=j;G.contentWindow.postMessage({wz:{game:{...gout(x.g),music:false}}},'*')};
+ const game=()=>{const x=S.T&&it();if(!x?.g||!gup)return;const j=JSON.stringify([x.id,x.g]);if(j==gs)return;gs=j;G.contentWindow.postMessage({wz:{game:{...gsee(x.g),music:false}}},'*')};
  let lt;const live=q=>{clearTimeout(lt);lt=setTimeout(()=>{if(!S.T||cur()=='k0'||!S.items.length)return;const x=it(),g=!!x?.g&&cur()=='f'&&!S.pick;fr.classList.toggle('gm',g);if(g){send({stop:1});if(!G){G=frame('h/m/play.html','המשחק, חי',gf);fit()}else game()}else{if(G&&!g)gs='';if(up)send({slides:slides(),theme:S.T.th,st:{},show:S.i,free:1,quiet:!!q})}},q?90:0)};
  /* ---- the way of the lesson: four parts, each with its slides and games ---- */
  const path=()=>{const mn=lnMin(S.items),k=cur();morph(ol,LNP.map(([n,c,d],p)=>{const l=S.items.map((x,i)=>[x,i]).filter(([x])=>x.p==p);return l.length?`<li data-id="p${p}" style="--c:${c};--d:${d}"><b class="ln-pn"><i></i>${n}<small>${mn[p]==1?'דקה':mn[p]+' דק׳'}</small></b><ul>${l.map(([x,i])=>`<li data-id="${x.id}"><button data-z="sl" data-id="${x.id}" data-v="${x.id}" data-n="${i}" data-sn="${i}" class="${x.g?'g':''}" ${i==S.i?'aria-current="true"':''} aria-label="${lnName(x)}: ${escW(lnTx(x))}">${x.g?ic('game'):''}</button></li>`).join('')}</ul></li>`:''}).join(''));paint();
@@ -10395,7 +10644,7 @@ function startPrefs(){const $=q=>document.querySelector(q),C=$('#pfc'),D=$('#ifc
   sound:()=>`<div class="pf-ss">${sw('speak','הקראה בקול','הוראות ומילים נשמעות בזמן המשחק',GDEF.speak)}${GDEF.speak?`${sw('optSay','רמקול ליד כל תשובה','הילד שומע את התשובה בלי לבחור בה',GDEF.optSay)}<div class="pf-sw nb"><b>קצב הדיבור</b><span class="pf-ch">${[[.75,'איטי וברור'],[1,'רגיל']].map(([v,n])=>chip('rate',v,GDEF.rate==v,n)).join('')}</span></div>`:''}<div class="pf-sw nb st"><span><b>צלילים</b><small>${SNH[sndOf(GDEF)]}</small></span><span class="pf-ch" role="group" aria-label="צלילים">${SNO.map(([v,n])=>chip('snd',v,sndOf(GDEF)==v,n)).join('')}</span></div>${sndOf(GDEF)=='all'?sw('music','מוזיקת רקע שקטה','',GDEF.music):''}</div>`,
   help:()=>`<div class="pf-ss">${sw('hints','רמזים','אחרי שתי טעויות, התשובה הנכונה מהבהבת בעדינות',GDEF.hints)}${sw('lockExit','נעילת יציאה','יוצאים מהמשחק רק בלחיצה ארוכה. טוב למי שלוחץ בטעות',GDEF.lockExit)}</div>`};
  const games=()=>{const diff=Object.keys(DEF0).some(k=>GDEF[k]!==DEF0[k]);return`<h2>משחקים ${pill('חדשים')}</h2><p class="pf-l">כך יתחיל כל משחק שתיצרו. מה שכבר יצרתם לא משתנה.</p><div class="pf-gm"><div class="pf-gv"><div class="pf-fr"><div class="pf-ph">${world('memory')}</div></div><p>זה משחק אמיתי, אפשר לנסות</p></div><div class="pf-go">${seg('gt',[['look','רקע'],['text','כתב'],['sound','קול'],['help','עזרה']],gt,'מה משנים')}<div class="pf-gb">${GT[gt]()}</div>${diff?`<button class="lk pf-re" data-p="reset">${ic('pfr')}להחזיר הכול לרגיל</button>`:''}</div></div>`};
- const send=now=>{clearTimeout(ft);if(!fUp)return;ft=setTimeout(()=>{const g=gdef(gnew('memory','b-mem'),1);fE.contentWindow.postMessage({wz:{ax:{...A11y.S},game:{...gout(g),music:false,items:g.items.slice(0,4)}}},'*')},now?0:260)};
+ const send=now=>{clearTimeout(ft);if(!fUp)return;ft=setTimeout(()=>{const g=gdef(gnew('memory','b-mem'),1);fE.contentWindow.postMessage({wz:{ax:{...A11y.S},game:{...gsee(g),music:false,items:g.items.slice(0,4)}}},'*')},now?0:260)};
  const engine=()=>{const f=C.querySelector('.pf-fr');if(!f)return;if(fE){f.append(fE);fUp=false;f.classList.remove('rd')}else{fE=document.createElement('iframe');fE.title='תצוגה חיה של משחק חדש';fE.allow='autoplay';fE.src='h/m/play.html';f.append(fE)}};
  addEventListener('message',e=>{if(fE&&e.source==fE.contentWindow&&e.data?.lab){if(e.data.lab.ready){fUp=true;send(1)}setTimeout(()=>C.querySelector('.pf-fr')?.classList.add('rd'),500)}});
  let US=0;const usage=()=>RC.usage().then(u=>{const n=Math.max(u.mine,u.account);if(Math.ceil(n/1048576)!=Math.ceil(US/1048576)){US=n;if(shown=='prefs'&&tab=='store')draw()}}).catch(()=>{});

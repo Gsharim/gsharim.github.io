@@ -5601,7 +5601,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     persist2(g);
     edit2(games.get(g.id), true);
   }, copyOf2 = function(g, kind, title) {
-    const c = norm2(__spreadProps(__spreadValues({}, clone(g)), { id: uid(), kind, builtin: false, pub: false, title: title != null ? title : g.title }));
+    const c = norm2(__spreadProps(__spreadValues({}, clone(g)), { id: uid(), kind, builtin: false, pub: false, title: title != null ? title : g.title, bank: g.builtin && window.AGAIN && AGAIN.has(g.id) ? g.id : g.bank || "" }));
     delete c.shared;
     delete c.pubPics;
     delete c._sp;
@@ -7718,7 +7718,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     void h.offsetWidth;
     h.classList.add("hint-on");
   }, applyLevel2 = function(g, lv) {
-    if (!g.levels || !lv || lv === "full") return g;
+    if (!g.levels && !g.lvFix || !lv || lv === "full") return g;
     const f = lv === "easy" ? 0.45 : 0.7;
     const pick2 = (arr, k2) => {
       if (arr.length <= k2) return arr;
@@ -7782,7 +7782,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const studs = META.students || [];
     picStop2();
     picNeed2(picSrcs(g, 40));
-    if (g.startScreen === false && !KIOSK) return begin2(S.level && g.levels ? S.level : "full", S.student);
+    if (g.startScreen === false && !KIOSK) return begin2(g.levels ? LVLAST : g.lvFix || "full", S.student);
     startScreen2();
   }, creditsCard2 = function() {
     modal2(`<h3>\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD \u05D5\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</h3><p>\u05D4\u05DE\u05E9\u05D7\u05E7 \u05E0\u05D1\u05E0\u05D4 \u05D1\u05D0\u05EA\u05E8 <a href="https://gsharim.github.io/" target="_blank" rel="noopener">\u05D2\u05E9\u05E8\u05D9\u05DD</a>.</p><p>\u05DC\u05D0 \u05E6\u05E8\u05D9\u05DA \u05D7\u05E9\u05D1\u05D5\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E9\u05D7\u05E7, \u05D5\u05DC\u05D0 \u05DE\u05D1\u05E7\u05E9\u05D9\u05DD \u05E4\u05E8\u05D8\u05D9\u05DD \u05E2\u05DC \u05DE\u05D9 \u05E9\u05DE\u05E9\u05D7\u05E7.</p><p><a href="${LEGAL_URL}#credits" target="_blank" rel="noopener">\u05DB\u05DC \u05D4\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD</a> &nbsp; <a href="${LEGAL_URL}#privacy" target="_blank" rel="noopener">\u05DE\u05D3\u05D9\u05E0\u05D9\u05D5\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</a></p>`);
@@ -7795,15 +7795,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     S.drop = null;
     $("#play").classList.add("pre");
     const first = g.items.find(hasVis) || g.items.find(hasFace);
-    let lv = S.level && g.levels ? S.level : g.levels ? "easy" : "full", who = S.student || "", mode = S.team && S.team.length > 1 ? "team" : "one", team = (S.team || []).filter((n) => studs.includes(n));
+    let lv = g.levels ? LVLAST : g.lvFix || "full", who = S.student || "", mode = S.team && S.team.length > 1 ? "team" : "one", team = (S.team || []).filter((n) => studs.includes(n));
     const canTeam = studs.length > 1 && SCORED(g.type) && !["wheel", "flash"].includes(g.type);
     if (!canTeam) mode = "one";
     const draw = () => {
-      st.innerHTML = `<div class="start">${["spot", "shop", "touch"].includes(g.type) ? n4Mini2(g) : g.type === "draw" && !drawPic(g) ? `<div class="dw-startart">${DRAW_SCENE}</div>` : first && hasVis(first) ? `<div class="sf pc">${face({ img: first.img, emoji: first.emoji }, false)}</div>` : ART[g.type] ? `<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>` : ""}<h2>${esc(g.title || T[g.type].n)}</h2>
+      st.innerHTML = `<div class="start${g.levels && SCORED(g.type) ? " hl" : ""}">${["spot", "shop", "touch"].includes(g.type) ? n4Mini2(g) : g.type === "draw" && !drawPic(g) ? `<div class="dw-startart">${DRAW_SCENE}</div>` : first && hasVis(first) ? `<div class="sf pc">${face({ img: first.img, emoji: first.emoji }, false)}</div>` : ART[g.type] ? `<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>` : ""}<h2>${esc(g.title || T[g.type].n)}</h2>
   <div class="pin" style="padding:0"><button class="pb" data-si aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05D4\u05D5\u05E8\u05D0\u05D4">${ic("snd")}</button><span>${esc(g.instr)}</span></div>
   ${studs.length ? `${canTeam ? `<div class="mmode"><button class="${mode === "one" ? "on" : ""}" data-mode="one">\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D7\u05D3</button><button class="${mode === "team" ? "on" : ""}" data-mode="team">\u05EA\u05D7\u05E8\u05D5\u05EA \u05D1\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button></div>` : ""}
    <h3>${mode === "team" ? "\u05DE\u05D9 \u05DE\u05E9\u05EA\u05EA\u05E3 \u05D1\u05EA\u05D7\u05E8\u05D5\u05EA? <small>(\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD 2 \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8)</small>" : "\u05DE\u05D9 \u05DE\u05E9\u05D7\u05E7?"}</h3><div class="who whoav">${(mode === "team" ? studs : ["", ...studs]).map((s) => `<button class="pc ${mode === "team" ? team.includes(s) ? "on" : "" : who === s ? "on" : ""}" data-who="${esc(s)}">${s ? avatar2(s, "sav lg") : '<span class="sav lg guest">\u{1F642}</span>'}<b>${esc(s || "\u05D0\u05D5\u05E8\u05D7")}</b>${mode === "team" && team.includes(s) ? '<i class="tick">\u2713</i>' : ""}</button>`).join("")}</div>` : ""}
-  ${g.levels && SCORED(g.type) ? `<h3>\u05D0\u05D9\u05D6\u05D5 \u05E8\u05DE\u05D4?</h3><div class="who">${[["easy", "\u05E7\u05DC"], ["mid", "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9"], ["full", "\u05DE\u05DC\u05D0"]].map(([v, l]) => `<button class="pc ${lv === v ? "on" : ""}" data-lv="${v}">${l}</button>`).join("")}</div>` : ""}
+  ${g.levels && SCORED(g.type) ? `<h3>\u05D0\u05D9\u05D6\u05D5 \u05E8\u05DE\u05D4?</h3><div class="who lvs">${Object.entries(LV).map(([v, l]) => `<button class="pc ${lv === v ? "on" : ""}" data-lv="${v}">${l}</button>`).join("")}</div>` : ""}
   <button class="btn g go" data-go ${mode === "team" && team.length < 2 ? "disabled" : ""}>${ic("play")}${mode === "team" ? team.length < 2 ? "\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD \u05DC\u05E4\u05D7\u05D5\u05EA 2 \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD" : "\u05DE\u05EA\u05D7\u05D9\u05DC\u05D9\u05DD \u05D0\u05EA \u05D4\u05EA\u05D7\u05E8\u05D5\u05EA" : "\u05DE\u05EA\u05D7\u05D9\u05DC\u05D9\u05DD"}</button>${KIOSK && !EMBED && !document.body.classList.contains("pv") ? '<button class="st-cred" data-cred>\u05E7\u05E8\u05D3\u05D9\u05D8\u05D9\u05DD \u05D5\u05E4\u05E8\u05D8\u05D9\u05D5\u05EA</button>' : ""}</div>`;
     };
     draw();
@@ -7835,7 +7835,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       const l = e.target.closest("[data-lv]");
       if (l) {
-        lv = l.dataset.lv;
+        lv = LVLAST = l.dataset.lv;
         sfx2("tap");
         return keep(`[data-lv="${lv}"]`);
       }
@@ -8058,7 +8058,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     S.team = team && team.length > 1 ? team : null;
     S.pts = {};
     S.turn = 0;
-    const g = pickPool2(applyLevel2(norm2(clone(S.base)), lv));
+    const base = norm2(clone(S.base));
+    if (!base.levels) lv = base.lvFix || "full";
+    const g = window.AGAIN && AGAIN.round(base, base.levels || base.lvFix ? lv : "") || pickPool2(applyLevel2(norm2(clone(S.base)), lv));
     Object.assign(S, { g, level: lv, student: who || "", pos: [], shown: false, aided: false, okd: 0, mist: 0, done: 0, total: 0, drop: null, sel: null, won: false, t0: Date.now() });
     $(".win") && $(".win").remove();
     $("#play").classList.remove("pre");
@@ -8066,7 +8068,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     $("#pinw").classList.toggle("in-game", g.type === "listen");
     $("#pin").textContent = g.instr;
     goalPin2(g);
-    $("#pst").textContent = [who, g.levels && SCORED(g.type) ? LV[lv] : ""].filter(Boolean).join(" \xB7 ");
+    $("#pst").textContent = [who, S.base.levels && SCORED(g.type) ? LV[lv] : ""].filter(Boolean).join(" \xB7 ");
     const st = $("#stage");
     st.onclick = null;
     growBy2(1);
@@ -8302,16 +8304,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const tx = g.items.filter((i) => i.text && !i.img && !i.emoji && !i.e).map((i) => i.text).join(" ");
       if (tx && g.items.every((i) => i.text)) setTimeout(() => say2(tx, true), 500);
     }
-    const n = g.starsByMist ? S.mist <= 1 ? 3 : S.mist <= 4 ? 2 : 1 : 3;
+    const n = g.starsByMist ? S.mist <= 1 ? 3 : S.mist <= 4 ? 2 : 1 : 3, like = window.AGAIN && AGAIN.like(S.base);
     const secs = Math.round((Date.now() - S.t0) / 1e3);
-    if (SCORED(g.type) || g.type === "flash") addLog2({ id: uid(), gid: S.base.id, title: g.title || T[g.type].n, type: g.type, student: S.student || "", level: g.levels ? S.level : "", mist: S.mist, secs, stars: SCORED(g.type) ? n : 0, date: Date.now() });
+    if (SCORED(g.type) || g.type === "flash") addLog2({ id: uid(), gid: S.base.id, title: g.title || T[g.type].n, type: g.type, student: S.student || "", level: S.base.levels ? S.level : "", mist: S.mist, secs, stars: SCORED(g.type) ? n : 0, date: Date.now() });
     setTimeout(() => {
       if (!S.g) return;
       const w = document.createElement("div");
       w.className = "win";
       const top = g.sticker ? `<div class="stk">${esc(g.sticker)}</div>` : `<div class="stars">${[0, 1, 2].map((i) => STAR.replace("<svg", `<svg class="${i < n ? "" : "dim"}"`)).join("")}</div>`;
       const rank = S.team ? S.team.map((n2) => [n2, S.pts[n2] || 0]).sort((a, b) => b[1] - a[1]) : null, best = rank && rank[0][1], wins = rank ? rank.filter((r) => r[1] === best).map((r) => r[0]) : [];
-      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button><button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button>${(META.students || []).length || g.levels ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}</div></div>`;
+      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button><button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button>${(META.students || []).length ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : S.base.levels && SCORED(g.type) ? '<button class="btn w" data-other>\u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05EA</button>' : like && !EMBED ? '<button class="btn w" data-like>\u05DE\u05E9\u05D7\u05E7 \u05D0\u05D7\u05E8 \u05DB\u05D6\u05D4</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}</div></div>`;
       $("#play").append(w);
       embedTell("done");
       playFocus2(w.querySelector(".wc"));
@@ -15625,10 +15627,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       m.complete ? go() : m.addEventListener("load", go, { once: true });
     });
   }, plateWorld2 = function(g, st) {
-    const all = (S.base && g.levels && S.base.items || g.items).filter(hasFace), okI = all.filter((i) => +i.ok), badI = all.filter((i) => !+i.ok), calm = g.theme === "calm", still = () => calm || RM() || !st.animate, later = (f, ms) => setTimeout(() => {
+    const all = (S.base && g.levels && !g._ag && S.base.items || g.items).filter(hasFace), okI = all.filter((i) => +i.ok), badI = all.filter((i) => !+i.ok), calm = g.theme === "calm", still = () => calm || RM() || !st.animate, later = (f, ms) => setTimeout(() => {
       if (S.g === g && root.isConnected) f();
     }, ms);
-    const ask3 = g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0", lv = g.levels ? { easy: 0.6, mid: 0.8 }[S.level] || 1 : 1;
+    const ask3 = g.plateQ || g.instr || "\u05D4\u05D5\u05E6\u05D9\u05D0\u05D5 \u05DE\u05D4\u05E6\u05DC\u05D7\u05EA \u05D0\u05EA \u05DE\u05D4 \u05E9\u05DC\u05D0 \u05D1\u05E8\u05D9\u05D0", lv = g.levels && !g._ag ? { easy: 0.6, mid: 0.8 }[S.level] || 1 : 1;
     S.total = Math.max(1, Math.min(30, +g.rounds || 5));
     S.world = "plate";
     st.classList.add("wfull");
@@ -15919,7 +15921,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return [b.left + b.width / 2, b.top];
     });
   }, mealWorld2 = function(g, st) {
-    const all = (S.base && g.levels && S.base.items || g.items).filter(hasFace), cols = g.cols.slice(0, 4), by = (c) => all.filter((i) => i.col === c.id), use = cols.filter((c) => by(c).length), n = use.length, byId = Object.fromEntries(all.map((i) => [i.id, i]));
+    const all = (S.base && g.levels && !g._ag && S.base.items || g.items).filter(hasFace), cols = g.cols.slice(0, 4), by = (c) => all.filter((i) => i.col === c.id), use = cols.filter((c) => by(c).length), n = use.length, byId = Object.fromEntries(all.map((i) => [i.id, i]));
     const calm = g.theme === "calm", check = g.feedback === "check", still = () => calm || RM() || !st.animate, later = (f, ms) => setTimeout(() => {
       if (S.g === g && root.isConnected) f();
     }, ms), bags = use.map((c) => pmBag2(by(c)));
@@ -16075,7 +16077,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
     };
     const show3 = () => {
-      const per = Math.max(1, Math.min(3, g.levels && S.level === "easy" ? 1 : +g.mealPer || 2));
+      const per = Math.max(1, Math.min(3, g.levels && !g._ag && S.level === "easy" ? 1 : +g.mealPer || 2));
       foods = shuffle(bags.flatMap((b) => b(per)));
       cnt = 0;
       busy = false;
@@ -17262,11 +17264,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           t.style.maxWidth = d < Infinity && d > 30 ? Math.min(d - 3, t.closest(".wsl").offsetWidth * 1.18).toFixed(0) + "px" : "";
         });
       });
+      root.querySelectorAll(".wl2").forEach((t) => t.style.webkitLineClamp = "");
       wfit2(root, ".wl2");
       root.querySelectorAll(".wl2").forEach((t) => {
         if (parseFloat(t.style.fontSize) < 12) t.style.setProperty("font-size", "12px", "important");
         t.style.overflowWrap = "normal";
         for (let z = parseFloat(getComputedStyle(t).fontSize); z > 10 && t.offsetWidth && t.scrollWidth > t.clientWidth; z -= 0.5) t.style.setProperty("font-size", z - 0.5 + "px", "important");
+        if (t.scrollHeight > t.clientHeight + 4) t.style.webkitLineClamp = 3;
         if (t.scrollWidth <= t.clientWidth) return;
         t.style.overflowWrap = "";
       });
@@ -18805,7 +18809,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     meal: '<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="34"/><path d="M60 8v64M26 40h68" stroke="#fff" stroke-width="4" opacity=".8"/><circle cx="44" cy="26" r="6" fill="var(--c)"/><circle cx="76" cy="54" r="6" fill="var(--c)" opacity=".7"/><circle cx="76" cy="26" r="6" fill="var(--c)" opacity=".45"/></svg>',
     snakes: '<svg viewBox="0 0 120 80"><rect x="12" y="6" width="96" height="68" rx="9" opacity=".3"/><path d="M34 66L56 16M47 70L69 20M39 55l13 5M44 44l13 5M49 33l13 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 16c-12 8 12 14 0 23s12 14 0 23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="88" cy="14" r="6"/></svg>'
   };
-  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, tcCol: "", tcShape: "", design: "", pick: 0, stages: 1, pzPeek: 0, pzSide: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, okSnd: false, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
+  const DEF = { spotMode: "ask", spotDots: 1, place: "super", listN: 3, shopPay: 1, shopList: "pics", act: "fire", tcDay: 0, tcCol: "", tcShape: "", design: "", pick: 0, stages: 1, pzPeek: 0, pzSide: 0, type: "memory", kind: "game", title: "", folder: "", instr: "", focus: "", endMsg: "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!", theme: "fun", bgArt: "", colorMode: "item", color: "#1cb0f6", size: 2, font: "rubik", feedback: "instant", shuffle: true, speak: true, rate: 1, sound: true, okSnd: false, music: false, confetti: true, hints: true, autoSolve: 0, levels: false, lvFix: "", bank: "", startScreen: true, showText: true, starsByMist: false, lockExit: false, sticker: "", praise: "\u05D9\u05D5\u05E4\u05D9!, \u05DE\u05E6\u05D5\u05D9\u05DF!, \u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!, \u05E0\u05D4\u05D3\u05E8!", tryMsg: "\u05DB\u05DE\u05E2\u05D8! \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1", preview: 0, memPair: "same", countOpts: 3, showNums: true, extraLetters: 0, ghost: false, removeAfter: false, pub: false, cBg: "", cCard: "", cInk: "", cGood: "", pattern: "", bgImg: "", shape: "", depth: "", scale: 0, imgScale: 1, showTitle: true, showBar: true, coins: [1, 2, 5, 10], showSum: true, op: "+", max: 10, rounds: 6, mathEmoji: "\u{1F34E}", mathVis: true, pieces: 4, board: 30, players: 2, pnames: "", ladders: "both", dice: 6, pkinds: ["AB", "AAB", "ABC"], pmiss: "last", vshow: 4, vsec: 5, bspeed: "slow", cmode: "more", fav: false, wait: 0, rep: 1, oddN: 4, paper: "", dtools: "all", dsay: false, plateBad: 3, plateN: 6, mealPer: 2, optSay: true };
   const pzGrid = (g) => {
     const n = Math.max(2, Math.min(48, +g.pieces || 4)), rows = Math.max(1, Math.round(Math.sqrt(n * 3 / 4)));
     return { rows, cols: Math.ceil(n / rows) };
@@ -18945,6 +18949,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
     return __spreadProps(__spreadValues({}, norm2(g)), { kind: "template", builtin: true });
   });
+  const askLv = (g) => {
+    if (window.AGAIN && g.builtin && AGAIN.asks(g)) g.levels = true;
+    return g;
+  };
   const holItems = (list, x) => list.split("|").map((c) => {
     const [t, s, e] = c.split("=");
     return mkI(e || "", t, __spreadValues({ img: symURL(/^\d+$/.test(s) ? +s : s) }, x));
@@ -19026,6 +19034,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   if (window.SAFE) NEWT.push(...SAFE.G);
   if (window.WSETS) WSETS.forEach((w) => NEWT.push(...w.G));
   BUILT.push(...NEWT.map((t) => __spreadProps(__spreadValues({}, norm2(__spreadValues(__spreadValues({}, TLOOK[t.id] ? { bgArt: TLOOK[t.id][0], theme: TLOOK[t.id][1] } : {}), t))), { kind: "template", builtin: true })));
+  window.AGAIN && AGAIN.init({ BUILT, norm: norm2, clone, hasFace, symURL });
+  BUILT.forEach(askLv);
   const TOPICS = [
     { id: "sense", n: "\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4 \u05D5\u05D7\u05D5\u05E9\u05D9\u05DD", e: "\u{1F3B5}", c: "#5c4bd6", rec: ["touch", "draw", "balloon"], t: ["b-touch-fire", "b-touch-balloon", "b-touch-tower", "b-touch-fish", "b-spot-kitchen", "b-draw"] },
     { id: "holiday", n: "\u05D7\u05D2\u05D9\u05DD", e: "\u{1F54E}", c: "#a560e8", rec: ["memory", "find", "listen", "order", "sort"], get t() {
@@ -22842,7 +22852,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) + " " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
   };
   const fmtS = (s) => s >= 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : s + " \u05E9\u05E0\u05F3";
-  const LV = { easy: "\u05E7\u05DC", mid: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", full: "\u05DE\u05DC\u05D0" };
+  const LV = { easy: "\u05E7\u05DC", mid: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", full: "\u05E7\u05E9\u05D4" };
+  let LVLAST = "mid";
   const DLV = { easy: "\u05E7\u05DC", mid: "\u05D1\u05D9\u05E0\u05D5\u05E0\u05D9", hard: "\u05E7\u05E9\u05D4" };
   const DFIT = {
     flash: "e",
@@ -25371,6 +25382,11 @@ ${printCSS}</style>
     if (b.dataset.other != null) {
       $(".win") && $(".win").remove();
       return startScreen2();
+    }
+    if (b.dataset.like != null) {
+      const n = AGAIN.like(S.base);
+      $(".win") && $(".win").remove();
+      return n && launchGame2(n, S.from);
     }
     if (b.dataset.exit != null) return exitPlay2();
     if (b.dataset.gset != null) {
