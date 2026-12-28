@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class=""><head><script src="../../m/own.js"></script><script src="../../m/road.js"></script><script src="../../m/lang.js"></script><script src="../../m/safe.js"></script><script src="../../m/sets.js"></script><script src="../../m/feel.js"></script><script src="../../m/buy.js"></script><script src="../../m/care.js"></script><script src="../../m/num.js"></script><script src="../../m/when.js"></script><script src="../../m/zoo.js"></script><script src="../../m/hue.js"></script><script src="../../m/cook.js"></script><script src="../../m/fest.js"></script><script src="../../m/town.js"></script><script src="../../m/body.js"></script><script src="../../m/school.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
+<html lang="he" dir="rtl" class=""><head><script src="../../m/own.js"></script><script src="../../m/road.js"></script><script src="../../m/lang.js"></script><script src="../../m/safe.js"></script><script src="../../m/sets.js"></script><script src="../../m/sounds.js"></script><script src="../../m/feel.js"></script><script src="../../m/buy.js"></script><script src="../../m/care.js"></script><script src="../../m/num.js"></script><script src="../../m/when.js"></script><script src="../../m/zoo.js"></script><script src="../../m/hue.js"></script><script src="../../m/cook.js"></script><script src="../../m/fest.js"></script><script src="../../m/town.js"></script><script src="../../m/body.js"></script><script src="../../m/school.js"></script><script src="../../m/mind.js"></script><script src="../../m/sense.js"></script><script src="../../m/home.js"></script><script src="../../m/trip.js"></script><script src="../../m/net.js"></script><script src="../../m/sci.js"></script><script src="../../m/joy.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
@@ -2479,6 +2479,7 @@ body:has(#play:not([hidden])) #stg-ribbon{display:none}
 .tc-fish .f{fill:var(--fc,#ffa726);transition:fill .4s}.tc-fish .t{fill:var(--fd,#fb8c00);transition:fill .4s}
 .tc-bub{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);pointer-events:none;box-sizing:border-box}
 #play.play-touch.tc-fishbg{background:linear-gradient(#0f7fae,#06445f)!important}#play.play-touch.tc-day.tc-fishbg{background:linear-gradient(#c9f0ff,#7fd0f0)!important}
+.tc-joy canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.tc.tc-jt{touch-action:none}.tc-all{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}.tc-all:focus-visible{outline:5px solid #ffc800;outline-offset:-7px;border-radius:14px}.tc-no{margin:auto;text-align:center;padding:24px;font-size:20px;color:var(--ink,#eaf2fb)}
 .tc-weed{position:absolute;left:0;right:0;bottom:0;width:100%;height:24%;pointer-events:none}
 /* ---- the places of the touch games ---- */
 .tc-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tc-bg *{pointer-events:none}
@@ -5866,7 +5867,7 @@ function placeRight(arr,isRight){if(arr.length<3){const h=(S.pos=S.pos||[]);cons
 function repeatList(g,list){const n=Math.max(1,Math.min(5,+g.rep||1));if(n<2||list.length<2)return list;let out=list.slice();for(let k=1;k<n;k++){let next=g.shuffle===false?list.slice():shuffle(list.slice());if(next[0]===out[out.length-1])next.push(next.shift());out=out.concat(next)}return out}
 const P=['#1cb0f6','#ff9600','#58cc02','#ff4b4b','#ce82ff','#ffc800','#ff86d0','#2bb3a3','#4b4b4b'];
 /* our own moving pictures (m/p/road-*.svg), wherever the game is played: '@road-x', the public address, or the address here. In lists and small cards they stand still (#still) */
-const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
+const SCENE_HOME=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/(?:(?:h\/)?m\/|h\/)?[^/]*$/,'')+'m/p/':'https://gsharim.github.io/staging/m/p/',sceneOwn=s=>typeof s==='string'&&/(?:^@|\/m\/p\/)((?:road|lang|safe|feel|buy|care|num|when|zoo|hue|cook|fest|town|body|school|mind|sense|home|trip|net|sci)-[\w-]+)(?:\.svg(?:#still)?)?$/.exec(s);
 const safeSrc=s=>{s=OWN.key(s);const own=sceneOwn(s);return own?SCENE_HOME+own[1]+'.svg#still':(typeof s==='string'&&(s.startsWith(location.origin+'/')&&/\/m\/p\/[\w-]+\.(webp|png|svg)$/.test(s)||/^(data:image\/|\/_blob\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/|https:\/\/i\.ytimg\.com\/vi\/|https:\/\/static\.arasaac\.org\/pictograms\/|https:\/\/gesher-ronaramon\.github\.io\/vendor\/(sym|scene)\/)/.test(s)))?OWN.pic(s):''};
 const videoOf=s=>{if(typeof s!=='string')return null;const y=s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);if(y)return{yt:y[1]};const k=s.indexOf('#v=');if(k>0){let u='';try{u=decodeURIComponent(s.slice(k+3))}catch(e){}if(/^(https:\/\/|\/_blob\/|data:video\/)/.test(u))return{vid:u}}return null};
 const ytId=v=>{const t=String(v||'').trim();const m=t.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||t.match(/^([\w-]{11})$/);return m?m[1]:''};
@@ -6143,7 +6144,7 @@ const NEWT=[
 if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));if(window.SAFE)NEWT.push(...SAFE.G);if(window.WSETS)WSETS.forEach(w=>NEWT.push(...w.G));
 BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));
 const TOPICS=[
- {id:'sense',n:'נוגעים ורואים',e:'👆',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
+ {id:'sense',n:'מוזיקה וחושים',e:'🎵',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
  {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
  {id:'math',n:'חשבון ומספרים',e:'🔢',c:'#e0a800',rec:['count','math','more','pattern','order','money'],t:['b-count','b-count2','b-math','b-math2','b-more','b-less','b-nums','b-pattern']},
  ...(window.LANG?LANG.TP.map((t,i)=>({...t,c:['#3d6cf0','#7a5cf0'][i],rec:[['quiz','listen','tf','memory','order','flash'],['spell','quiz','match','order','memory','find']][i]})):[]),
@@ -6157,6 +6158,7 @@ const TOPICS=[
  {id:'safety',n:'בטיחות בבית ובחוץ',e:'🛟',c:'#f4511e',rec:['tf','whatif','spot','order','quiz','sort'],t:[...(window.SAFE?SAFE.G.map(x=>x.id):[]),'b-wi-safe','b-spot-kitchen','b-tf','b-safe','b-emerg','b-trans','b-transpz']},
  {id:'school',n:'בית ספר וכיתה',e:'🏫',c:'#2e9e6b',rec:['tf','order','whatif','spot','sort','quiz'],t:['b-wi-class','b-spot-class','b-spot-yard','b-school','b-bag']},
  {id:'town',n:'אנשים ומקומות',e:'🏥',c:'#00897b',rec:['tf','order','whatif','spot','quiz','match'],t:[]},
+ ...(window.WTOP?WTOP():[]),
  {id:'colors',n:'צבעים וצורות',e:'🎨',c:'#ab47bc',rec:['draw','memory','pattern','find','sort','balloon'],t:['b-draw','b-drawgrid','b-colors','b-shapes','b-balloon2','b-pattern']},
  {id:'move',n:'תנועה והפסקות',e:'🤸',c:'#ff6f3c',rec:['wheel','snakes'],t:['b-draw','b-move','b-animoves','b-wheel','b-race','b-snakes']},
  {id:'focus',n:'זיכרון וקשב',e:'🧠',c:'#546e7a',rec:['memory','vanish','odd','shadow','pattern'],t:['b-vanish','b-odd2','b-pattern2','b-shadow2','b-animem']}
@@ -6819,7 +6821,7 @@ const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 /* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
 const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
-let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return Date.now()<(window.__till||0)||CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
+let CAUD=null,CSEQ=0,CPEND=0;function speechBusy(){try{return !!(window.SNDS&&SNDS.busy())||Date.now()<(window.__till||0)||CPEND>0||!!(CAUD&&!CAUD.paused&&!CAUD.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}catch(e){return false}}const CMEM=new Map();
 let TRC={};try{TRC=JSON.parse(localStorage.getItem('mk_tr')||'{}')}catch(e){}
 async function trText(t,to){if(window.Private&&Private.named(t))return t;const k=to+'|'+t;if(TRC[k])return TRC[k];
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
@@ -6870,11 +6872,18 @@ function langMenu(btn){let m=$('#lmenu');if(m){m.remove();return}m=document.crea
  setTimeout(()=>{const off=e=>{if(!e.target.closest('#lmenu,.plang')){m.remove();document.removeEventListener('click',off)}};document.addEventListener('click',off)},0)}
 /* pictures are not read. An old iPad does not know this kind of search, and there nothing is taken out */
 let NOSAY=/\uFE0F/g;try{NOSAY=new RegExp('[\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}\\u{1F3FB}-\\u{1F3FF}\\uFE0F\\u200D\\u20E3]','gu')}catch(e){}
-function say(t,force,raw){
+/* some pictures have a real sound (m/sounds.js): a dog barks, and then the word is said. "only": the sound without the word, so there is something to guess. "word": the word without the sound */
+const sndTxt=t=>String(t||'').replace(NOSAY,' ').replace(/\s+/g,' ').trim();
+function itemSnd(t){const g=S.g;if(!window.SNDS||!g||g.sound===false||A11Y.sounds===false)return'';for(const i of g.items||[]){const q=i.opts&&i.opts.length;for(const x of q?i.opts:[i,i.b])if(x&&sndTxt(x.text)===t){const n=SNDS.of(x.img)||(q?'':SNDS.of(i.img));if(n)return n}}return''}
+function say(t,force,raw,how){
  t=String(t||'').replace(/_{2,}/g,' ... ').replace(NOSAY,' ').replace(/([?!])\s*\.(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();if(!t||!/[0-9A-Za-z\u00c0-\u06ff]/.test(t))return;if(MUTE){if(ASKED&&MBASE!==null)toast('הקול כבוי. לחיצה על הרמקול למעלה תחזיר אותו');return}
  if(!force&&S.g&&!S.g.speak)return;
  t=t.slice(0,600);try{captionShow(t)}catch(e){}
- if(A11Y.voice===false&&!ASKED)return;
+ const may=A11Y.voice!==false||ASKED,sn=raw||how==='word'?'':itemSnd(t);
+ if(sn){hush();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}const g=S.g,word=()=>{if(may&&S.g===g)sayOn(t,raw)};SNDS.play(AC,sn,how==='only'?null:word,word);return}
+ if(window.SNDS)SNDS.stop();if(may)sayOn(t,raw);
+}
+function sayOn(t,raw){
  if(CLOUD)return cloudSay(t,raw);
  if(!raw&&nowLang()!=='he'){
   const sequence=++CSEQ,language=nowLang();translateContent(t,language).then(text=>{if(sequence===CSEQ)webSay(text,language)}).catch(()=>toast('התרגום להקראה לא נטען'));return;
@@ -6887,7 +6896,7 @@ function sayName(n,rest=''){n=String(n||'').trim();if(!n||MUTE)return;if(!VOICES
  if(CLOUD&&(!window.speechSynthesis||!pickVoice('he'))){try{captionShow(n+rest)}catch(e){}if(rest)say(rest.replace(/^, /,'').trim());return}
  hush();try{captionShow(n+rest)}catch(e){}if(A11Y.voice===false&&!ASKED)return;
  return webSay(n+rest,'he',{rest:rest.replace(/^, /,'').trim()});const web=t=>webSay(t);if(rest&&nowLang()!=='he'){const q=CSEQ;translateContent(rest.replace(/^, /,''),nowLang()).then(t=>{if(q===CSEQ)web(n+', '+t)}).catch(()=>web(n+rest));return}web(n+rest)}
-function hush(){CSEQ++;if(window.__till){window.__till=0;parent.postMessage({utter:''},'*')}try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function hush(){CSEQ++;if(window.SNDS)SNDS.stop();if(window.__till){window.__till=0;parent.postMessage({utter:''},'*')}try{CAUD&&CAUD.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- images ---------- */
 /* 5GB is shared by the whole project, not per user */
@@ -12549,7 +12558,7 @@ function listenWorld(g,st){
  /* the radio moves exactly as long as it speaks */
  const live=()=>{clearInterval(liveT);const t0=Date.now();root.classList.add('on');liveT=setInterval(()=>{if(!ok_())return clearInterval(liveT);if(party||Date.now()-t0<1100||(speechBusy()&&Date.now()-t0<9000))return;clearInterval(liveT);root.classList.remove('on')},150)};
  const muted=()=>{if(MUTE&&!document.body.classList.contains('pv'))bubble('הקול כבוי. צריך להדליק אותו כדי לשחק')};
- const speak=slow=>{s.heard=true;const o=g.rate;if(slow)g.rate=(+o||1)*.74;try{say(r.text,true)}finally{g.rate=o}live()};
+ const speak=slow=>{s.heard=true;const o=g.rate;if(slow)g.rate=(+o||1)*.74;try{say(r.text,true,false,'only')}finally{g.rate=o}live()};
  /* waits for the instruction (or for the name of the next player) to end */
  const tell=(slow,ms)=>{const my=++tk;let n=0;const w=()=>{if(my!==tk||!ok_()||S.won||s.busy)return;if(speechBusy()&&n++<90)return setTimeout(w,130);speak(slow)};setTimeout(w,ms)};
  const lit=()=>{const it=r;let p=[...pads.children].find(x=>!x.firstChild);if(!p){pads.firstElementChild.remove();p=document.createElement('i');pads.append(p)}p.innerHTML=face({img:it.img,emoji:it.emoji},false);imgBack(p,{emoji:it.emoji});p.className='lit'};
@@ -12559,7 +12568,7 @@ function listenWorld(g,st){
  const name=c=>{const l=document.createElement('span');l.className='lsnname';l.dir='auto';l.textContent=c.it.text;c.el.querySelector('.lsnin').append(l);noBreak(l);c.el.setAttribute('aria-label',c.it.text)};
  const right=(b,quiet)=>{if(s.busy==='done')return;s.busy='done';tk++;hush();const c=cur.find(x=>x.el===b);b.classList.remove('off','hint-on');b.classList.add('good','air');set.classList.add('told');name(c);
   good(b,quiet);if(quiet)streak=0;lsnFx('air',streak++);if(!still())burst(b,14,[b.style.getPropertyValue('--c'),'#ffd23f','#fff3c4'],'♪');
-  const kb=document.activeElement===b;if(!S.team)setTimeout(()=>{if(ok_()&&s.busy==='done'&&cur.includes(c)){say(c.it.text,true);live()}},320);
+  const kb=document.activeElement===b;if(!S.team)setTimeout(()=>{if(ok_()&&s.busy==='done'&&cur.includes(c)){say(c.it.text,true,false,'word');live()}},320);
   S.done=ri+1;prog();setTimeout(()=>{if(!ok_())return;const from=b.querySelector('.lsnf').getBoundingClientRect(),free=[...pads.children].find(x=>!x.firstChild)||pads.lastElementChild;warc(b.querySelector('.lsnf'),from,free.getBoundingClientRect(),{up:46,ms:480},()=>{if(ok_()){lit();wfx('deal')}})},still()?0:560);
   nextQ(true,()=>{ri++;if(ri>=order.length)return finale();if(still()){show();kb&&cur[0].el.focus();return}
    set.classList.add('out');setTimeout(()=>{if(!ok_())return;show();kb&&cur[0].el.focus()},260)})};
@@ -14160,6 +14169,9 @@ ENG.shop=(g,st)=>{
 
 /* ---- touch: cause and effect. No goal, no mistakes, no end ---- */
 const TOUCH={fire:['זיקוקים','כל לחיצה מדליקה זיקוק'],balloon:['בלון','מחזיקים, והבלון גדל'],tower:['מגדל','כל לחיצה מוסיפה קומה'],fish:['דג','הדג שוחה, ונוגעים בו']};
+/* the other touch games are scenes of a whole screen (m/joy-play.js). The file comes only when one of them is played: joyLoad */
+const isJoy=a=>!!window.JOY_AT&&/^[a-z]+$/.test(a||'')&&!TOUCH[a],joyPic=a=>window.JOY_PIC||JOY_AT+'p/joy-'+a+'.webp';
+let joyP=null;const joyLoad=()=>window.JOY?Promise.resolve():joyP||(joyP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=JOY_AT+'joy-play.js';s.onload=ok;s.onerror=()=>{joyP=null;s.remove();no()};document.head.append(s)}));
 const TC_COL=['#ffb74d','#64b5f6','#f06292','#aed581','#ba68c8','#ffd54f','#4dd0e1'];
 /* one colour for the whole game, in three shades of it, or the changing colours */
 const tcMix=(c,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
@@ -14213,15 +14225,27 @@ function tcFire(g,st,live){
  return {fire,at:e=>{const r=pl.getBoundingClientRect();fire((e.clientX-r.left)*W/r.width,Math.min(H*.74,(e.clientY-r.top)*H/r.height))},any:()=>fire(W*(.16+Math.random()*.68),H*(.2+Math.random()*.27)),count:()=>parts.length};
 }
 /* the same places, small: for the cards and the start screen */
-const touchArt=k=>{const bg=(a,b)=>`<rect width="160" height="104" fill="${a}"/><rect y="52" width="160" height="52" fill="${b}" opacity=".45"/>`,ring=(x,y,r,m,c,w)=>Array.from({length:m},(_,i)=>{const a=i*2*Math.PI/m,q=(t)=>`${(x+Math.cos(a)*r*t).toFixed(1)} ${(y+Math.sin(a)*r*t).toFixed(1)}`;return `<path d="M${q(.45)}L${q(.92)}" stroke="${c}" stroke-width="1.100" opacity=".7"/><circle cx="${q(1).split(' ')[0]}" cy="${q(1).split(' ')[1]}" r="${w}" fill="${c}"/><circle cx="${q(1).split(' ')[0]}" cy="${q(1).split(' ')[1]}" r="${w*.45}" fill="#fff"/>`}).join('');return `<svg viewBox="0 0 160 104" aria-hidden="true">${({
+const touchArt=k=>{if(isJoy(k))return `<img src="${joyPic(k)}" alt="" onerror="this.remove()">`;const bg=(a,b)=>`<rect width="160" height="104" fill="${a}"/><rect y="52" width="160" height="52" fill="${b}" opacity=".45"/>`,ring=(x,y,r,m,c,w)=>Array.from({length:m},(_,i)=>{const a=i*2*Math.PI/m,q=(t)=>`${(x+Math.cos(a)*r*t).toFixed(1)} ${(y+Math.sin(a)*r*t).toFixed(1)}`;return `<path d="M${q(.45)}L${q(.92)}" stroke="${c}" stroke-width="1.100" opacity=".7"/><circle cx="${q(1).split(' ')[0]}" cy="${q(1).split(' ')[1]}" r="${w}" fill="${c}"/><circle cx="${q(1).split(' ')[0]}" cy="${q(1).split(' ')[1]}" r="${w*.45}" fill="#fff"/>`}).join('');return `<svg viewBox="0 0 160 104" aria-hidden="true">${({
  fire:`${bg('#0d1538','#6b3f86')}<path d="M0 84q40-16 80-8t80-8v36H0Z" fill="#141f47"/><path d="M12 88V72h10v16M26 88V78h12v10M112 88V70h11v18M128 88V76h14v12" fill="#0b1330"/><path d="M15 76h3v3h-3zM116 75h3v3h-3zM133 80h3v3h-3zM30 82h3v3h-3z" fill="#ffd873"/><rect y="88" width="160" height="16" fill="#3a3373"/>${ring(82,40,31,20,'#ffb52e',2.300)+ring(82,40,17,13,'#ff5470',2)+ring(30,34,17,14,'#c07bff',1.900)+ring(133,38,16,14,'#4db8ff',1.900)}`,
  balloon:`${bg('#16205a','#5a3f86')}<path d="M0 90q40-18 80-8t80-8v30H0Z" fill="#24573f"/><circle cx="134" cy="20" r="9" fill="#fff3cd"/><path d="M80 77q-5 8 0 13t0 11" fill="none" stroke="#fff" stroke-width="1.800"/><path d="M80 8c19 0 32 14 32 33 0 20-18 33-32 37-14-4-32-17-32-37C48 22 61 8 80 8Z" fill="#ff5e7e"/><path d="M96 12c10 6 16 16 16 29 0 20-18 33-32 37 22-14 28-38 16-66Z" fill="#000" opacity=".14"/><path d="M58 38q0-15 12-21" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" opacity=".75"/><path d="M74 82l6-6 6 6z" fill="#d94463"/>`,
  tower:`${bg('#443d80','#5a5099')}<rect y="86" width="160" height="18" fill="#7a5136"/><ellipse cx="80" cy="98" rx="66" ry="9" fill="#7cc5ff" opacity=".7"/><rect x="12" y="18" width="28" height="30" rx="3" fill="#fff"/><path d="M15 21h10v11H15zM27 21h10v11H27zM15 34h10v11H15zM27 34h10v11H27z" fill="#16224c"/>${[['#ffb74d',80,36],['#64b5f6',64,32],['#f06292',48,28],['#aed581',32,24],['#ffd54f',16,20]].map(([c,y,w],i)=>`<g transform="translate(${i%2?1.500:-1.500} 0)"><rect x="${80-w}" y="${y}" width="${2*w}" height="16" rx="3.500" fill="${c}"/><path d="M${80-w} ${y+3.500}a3.500 3.500 0 0 1 3.500-3.500h${2*w-7}a3.500 3.500 0 0 1 3.500 3.500z" fill="#fff" opacity=".4"/><path d="M${80-w} ${y+12.500}h${2*w}a3.500 3.500 0 0 1-3.500 3.500h-${2*w-7}a3.500 3.500 0 0 1-3.500-3.500z" fill="#000" opacity=".16"/><circle cx="${80-w/2}" cy="${y+8}" r="3.300" fill="#fff" opacity=".9"/><rect x="${77}" y="${y+5}" width="6" height="6" rx="1" fill="#fff" opacity=".9"/><path d="M${80+w/2} ${y+4.500}l3.800 6.800h-7.600z" fill="#fff" opacity=".9"/></g>`).join('')}`,
  fish:`${bg('#1590c4','#063f66')}<path d="M36 0h16L24 80H4ZM92 0h20L84 84H62Z" fill="#fff" opacity=".1"/><path d="M0 92q40-10 80-3t80-3v18H0Z" fill="#dfbd80"/><path d="M14 94q-7-9 0-18t-1-18M146 92q7-9 0-18t1-16" fill="none" stroke="#45b878" stroke-width="5" stroke-linecap="round"/><g transform="translate(36 16) scale(.62)" style="--fc:#ffa726;--fd:#fb8c00">${FISH.replace(/<\/?svg[^>]*>/g,'').replace(/class="f"/g,'fill="#ffa726"').replace(/class="t( tl)?"/g,'fill="#fb8c00"')}</g><g fill="none" stroke="#fff" stroke-width="1.800"><circle cx="28" cy="34" r="5"/><circle cx="22" cy="20" r="3.500"/><circle cx="31" cy="12" r="2.500"/></g>`})[k]||''}</svg>`};
+/* a whole screen scene. The canvases lie behind everything, and one big transparent button takes the fingers (several at once), Enter and a switch */
+function tcJoy(g,st,live){
+ const pl=$('#play');st.innerHTML='<div class="tc-bg tc-joy"></div><div class="tc tc-jt"><button class="tc-all" aria-label="לגעת במסך"></button></div>';
+ const box=st.querySelector('.tc-joy'),b=st.querySelector('.tc-all'),mute=()=>QUIET()||g.sound===false;let api=null,want=0;
+ const ctx=()=>{if(mute())return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+ const top=()=>{const h=pl.querySelector('.ph');if(!h||!h.offsetHeight)return 0;const a=h.getBoundingClientRect(),p=box.getBoundingClientRect();return Math.max(0,(a.bottom-p.top)*(box.offsetHeight/(p.height||1)))};
+ b.addEventListener('pointerdown',e=>{if(e.button>0)return;ctx();try{b.setPointerCapture(e.pointerId)}catch(er){}if(api)api.down(e)});
+ b.addEventListener('pointermove',e=>{if(api)(e.getCoalescedEvents&&e.pointerType!=='mouse'&&e.getCoalescedEvents().length?e.getCoalescedEvents().slice(-4):[e]).forEach(q=>api.move({pointerId:e.pointerId,clientX:q.clientX,clientY:q.clientY}))});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,e=>api&&api.up(e)));b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',e=>{if(e.detail===0){ctx();if(api)api.auto();else want=1}});
+ joyLoad().then(()=>{if(!live())return;if(!JOY.has(g.act)){g.act='fire';return ENG.touch(g,st)}api=JOY.run(g.act,box,{live,ctx,top,rm:RM(),soft:g.theme==='calm'});pl.classList.toggle('tc-day',api.bright());if(want)api.auto()}).catch(()=>{if(live())st.innerHTML='<div class="tc-no"><p>המשחק הזה לא נטען. בודקים שיש אינטרנט, ומנסים שוב.</p><button class="btn g">לנסות שוב</button></div>',st.querySelector('.btn').onclick=()=>tcJoy(g,st,live)});
+}
 ENG.touch=(g,st)=>{
  const pl=$('#play');st.classList.add('n4s');pl.classList.add('play-touch');pl.classList.toggle('tc-day',!!+g.tcDay);pl.classList.toggle('tc-fishbg',g.act==='fish');document.body.classList.add('wplay');S.total=0;
  const live=()=>S.g===g&&!pl.hidden&&st.isConnected,anim=(el,k,o,done)=>{if(!el.animate||RM())return done&&setTimeout(done,o.rm||900);const a=el.animate(k,{fill:'forwards',easing:'ease-out',...o});a.onfinish=()=>done&&done()};
- const main=(t)=>`<button class="tc-main" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_HAND}"/></svg></button>`;let n=0;const PAL=tcPal(g),col=()=>PAL[n%PAL.length],bg=tcScene(g.act,!!+g.tcDay);
+ const main=(t)=>`<button class="tc-main" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_HAND}"/></svg></button>`;if(isJoy(g.act))return tcJoy(g,st,live);let n=0;const PAL=tcPal(g),col=()=>PAL[n%PAL.length],bg=tcScene(g.act,!!+g.tcDay);
  if(g.act==='balloon'){
   st.innerHTML=`${bg}<div class="tc"><div class="tc-bal"></div>${main('לחיצה ארוכה מגדילה את הבלון')}</div>`;const h=st.querySelector('.tc-bal'),b=st.querySelector('.tc-main');let k=.35,raf=0,held=0,fly=false;
   const max=()=>Math.max(1.1,Math.min(3.4,(st.clientHeight-b.offsetHeight)*.92/190)),fresh=()=>{k=.35;fly=false;h.innerHTML=balSVG(col());set()},set=()=>{h.firstElementChild.style.transform=`scale(${k})`};
