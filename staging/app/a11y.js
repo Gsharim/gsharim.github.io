@@ -1,7 +1,7 @@
 /* accessibility: one set of settings for every page, also inside the frames of the site. The window itself is drawn in shell.js.
    Runs before everything else, so nothing is drawn first in the wrong size or moves before it is asked to rest */
 (()=>{const root=document.documentElement,KEY='mk_a11y';
-const DEF={size:100,contrast:false,font:false,links:false,motion:false,sounds:true,okSnd:false,voice:true,captions:false,endRead:true,bigTargets:false,scan:false,scanMs:2500,scanSpeak:true,words:true};
+const DEF={size:100,contrast:false,font:false,links:false,motion:false,sounds:true,okSnd:false,voice:true,captions:false,follow:true,endRead:true,bigTargets:false,scan:false,scanMs:2500,scanSpeak:true,words:true};
 /* the small board ("לוח זמין") is on for everyone. A device where it was off from before gets it back once (qwv), and whoever switches it off after that keeps it off. The same in a11y.js of the engine */
 const S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};if(!o.qwv){o.qwv=1;o.qw=o.qwFab=o.words=true;localStorage.setItem(KEY,JSON.stringify(o))}for(const k in DEF)if(typeof o[k]==typeof DEF[k])S[k]=o[k];if(typeof o.qw=='boolean')S.words=o.qw}catch{}
 let up=null;try{if(parent!==window&&parent.document&&parent.A11y)up=parent.A11y}catch{}

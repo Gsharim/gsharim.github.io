@@ -8,17 +8,17 @@ const SND={on:true,v:Math.min(1,Math.max(.1,+(()=>{try{return JSON.parse(localSt
 const UTT={src:null,my:0,id:0};
 const devVoice=l=>{let V=[];try{V=speechSynthesis.getVoices()||[]}catch{}const sc=v=>(/natural|online|neural/i.test(v.name)?4:0)+(/google|microsoft/i.test(v.name)?2:0);return V.filter(v=>{const x=(v.lang||'').toLowerCase().replace('_','-');return x.startsWith(l)||l=='he'&&x.startsWith('iw')}).sort((a,b)=>sc(b)-sc(a))[0]};
 /* true when the device read it to the end, false when it has no voice for this language */
-const devSay=(t,l,rt)=>new Promise(r=>{const v=devVoice(l);if(!v)return r(false);const u=devSay.u=new SpeechSynthesisUtterance(t);let k;const end=()=>{clearTimeout(k);r(true)};u.voice=v;u.lang=v.lang;u.rate=.95*rt;u.volume=SND.lv();u.onend=u.onerror=end;k=setTimeout(end,4000+t.length*220);try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch{end()}});
+const devSay=(t,l,rt,tell)=>new Promise(r=>{const v=devVoice(l);if(!v)return r(false);const u=devSay.u=new SpeechSynthesisUtterance(t);let k;const end=()=>{clearTimeout(k);r(true)};u.voice=v;u.lang=v.lang;u.rate=.95*rt;u.volume=SND.lv();u.onend=u.onerror=end;/* reading along (m/readalong.js): the voice of the device tells where it is, and until then it is worked out */if(tell){u.onstart=()=>tell({on:{t,ms:t.length*75/rt}});u.onboundary=e=>e.name!='sentence'&&tell({at:{t,c:e.charIndex}})}k=setTimeout(end,4000+t.length*220);try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch{end()}});
 const played=()=>new Promise(r=>{const f=()=>{vox.removeEventListener('ended',f);vox.removeEventListener('pause',f);vox.removeEventListener('error',f);r()};vox.addEventListener('ended',f);vox.addEventListener('pause',f);vox.addEventListener('error',f)});
 const uttHush=src=>{if(UTT.src!=src||UTT.my!=vNo)return;vNo++;vox.pause();try{speechSynthesis.cancel()}catch{}};
-async function utter(m,src){const my=++vNo,tell=o=>src.postMessage({uttered:{id:m.id,...o}},'*'),rt=Math.max(.7,Math.min(1.4,.95*(+m.rate||1)));UTT.src=src;UTT.my=my;vox.pause();try{speechSynthesis.cancel()}catch{}
- if(!SND.lv())return tell({end:1});tell({wait:9000});
+async function utter(m,src){const my=++vNo,tell=o=>src.postMessage({uttered:{id:m.id,n:my,...o,...(A11y.S.follow===false?{on:0,at:0}:{})}},'*'),rt=Math.max(.7,Math.min(1.4,.95*(+m.rate||1)));UTT.src=src;UTT.my=my;vox.pause();try{speechSynthesis.cancel()}catch{}
+ if(!SND.lv())return tell({end:1});tell({wait:9000,say:m.utter.trim()});
  let l=RC.parts(m.utter.trim(),m.lang||'he');
  if(m.name)l=devVoice('he')?[[m.utter.trim(),'he',1]]:m.name.rest?RC.parts(m.name.rest,'he'):[];
  for(const[t,g,own]of l){let u=own||RC.named(t)?'':await RC.voice(t,g,+rt.toFixed(2));if(my!=vNo)break;
-  if(u){const over=played();vox.src=u;vox.volume=SND.lv();try{await vox.play();if(vox.duration<60)tell({wait:vox.duration*1000+3000});await over}catch(e){if(my==vNo&&e.name!='NotAllowedError')u=''}}
+  if(u){const over=played();vox.src=u;vox.volume=SND.lv();try{await vox.play();if(vox.duration<60)tell({wait:vox.duration*1000+3000,on:{t,ms:vox.duration*1000}});await over}catch(e){if(my==vNo&&e.name!='NotAllowedError')u=''}}
   if(my!=vNo)break;
-  if(!u&&!await devSay(t,g,rt)){tell({fail:navigator.onLine===false?'אין עכשיו חיבור לאינטרנט, ולכן אי אפשר להקריא':g=='he'?'ההקראה לא זמינה כרגע. אפשר לנסות שוב בעוד רגע':'אין כרגע קול בשפה הזאת',t});break}
+  if(!u&&!await devSay(t,g,rt,tell)){tell({fail:navigator.onLine===false?'אין עכשיו חיבור לאינטרנט, ולכן אי אפשר להקריא':g=='he'?'ההקראה לא זמינה כרגע. אפשר לנסות שוב בעוד רגע':'אין כרגע קול בשפה הזאת',t});break}
   if(my!=vNo)break}
  tell({end:1});if(my==vNo)vox.volume=1}
 vox.addEventListener('pause',()=>{if(UTT.my!=vNo)vox.volume=1});
