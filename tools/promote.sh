@@ -18,4 +18,5 @@ if grep -q 'data-todo>' legal/index.html; then echo "NOTE: legal/index.html stil
 cp staging/timer/index.html timer/index.html
 cp staging/presentations/index.html presentations/index.html
 node tools/build-legacy.js
+echo "Before the push: node tools/pics-test/run.js live   (the teacher's pictures in presentations are still kept, about five minutes)"
 echo "The live files now match staging/. Review git diff --stat, then commit and push."

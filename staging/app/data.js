@@ -72,7 +72,12 @@ const BD={
 const ST0='כללי',STR={
  fill(){const old=new Map(STO.map(x=>[x.mid,x])),l=RC.media().sort((a,b)=>b.created-a.created).map(m=>{const x=old.get(m.id)||{};return Object.assign(x,{mid:m.id,w:m.name=='תמונה'?'':m.name,photo:m.video?'':RC.safe(m.img),src:m.img,vid:m.video,f:m.folder==ST0?'':m.folder,c:undefined})}).filter(x=>x.photo||x.vid);STO.splice(0,STO.length,...l.map(reg));FOLD.splice(0,FOLD.length,...new Set([...RC.folders(),...STO.map(x=>x.f)].filter(f=>f&&f!=ST0)))},
  folders(){RC.setFolders([...FOLD])},
- async add(file,f){const u=await RC.pic(file);if(!u)throw 0;const id=RC.addMedia(u,'',f||ST0);STR.fill();return STO.find(x=>x.mid==id)}};
+ async add(file,f){const u=await RC.pic(file);if(!u)throw 0;const id=RC.addMedia(u,'',f||ST0);STR.fill();return STO.find(x=>x.mid==id)},
+ /* files that the teacher chose or dropped, one after another. bad: could not be opened, heic: a photo of an iPhone that this browser cannot open, room: the device is full (the teacher was already told) */
+ async many(l,f,each){const r={N:[],bad:0,heic:0,room:0};for(const y of l){const h=/hei[cf]/i.test(y.type)||/\.hei[cf]$/i.test(y.name||'');if(!h&&!/^image\//.test(y.type)&&!/\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(y.name||'')){r.bad++;continue}
+  try{const x=await STR.add(y,f);if(!x)throw 0;if(!r.N.includes(x))r.N.push(x);each?.(x,y)}catch(e){if(e?.message=='room'){r.room++;break}h?r.heic++:r.bad++}}if(r.heic)STM.win('heic',{n:r.heic});return r}};
+/* what is being made now and may not be saved yet, for whoever wants to delete a picture (cloudFree in core.html). Every window that makes something adds a line: [window, () => what is in it] */
+const WORKS=[];window.WORKING=()=>WORKS.map(([q,f])=>{try{return document.querySelector(q)?.open?JSON.stringify(f())||'':''}catch{return''}}).join();
 
 /* ---------- presentations. m: n name, th background, st style, sl slides, ls the lesson it was made in, pv small pictures of the slides (only on this device) ---------- */
 const eachStr=(o,f)=>Array.isArray(o)?o.map(x=>eachStr(x,f)):o&&typeof o=='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,eachStr(v,f)])):typeof o=='string'?f(o):o;

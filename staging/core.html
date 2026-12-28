@@ -3126,8 +3126,11 @@ const L={db:null,dead:false,
  late(ms,res,v){return setTimeout(()=>{this.dead=true;this.db=null;res(v)},ms)},
  open(){return new Promise(res=>{const t=this.late(10000,res),ok=res;res=()=>{clearTimeout(t);ok()};try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onupgradeneeded=()=>{const d=r.result;['g','log','meta','media','studentFiles'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{if(this.dead){r.result.close();return}this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null;toast('קיים עדכון לאחסון. רעננו את העמוד כדי להמשיך לשמור.')};res()};r.onerror=()=>res();r.onblocked=()=>toast('עדכון האחסון ממתין. סגרו לשוניות ישנות של גשרים ופתחו את האתר שוב.')}catch(e){res()}})},
  all(s){return new Promise(res=>{if(!this.db)return res([]);const t=this.late(15000,res,[]),ok=res;res=v=>{clearTimeout(t);ok(v)};try{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
- put(s,o){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).put(clone(o))}catch(e){}},
- del(s,id){try{this.db&&this.db.transaction(s,'readwrite').objectStore(s).delete(id)}catch(e){}}
+ put(s,o){const c=clone(o);this.go(s,q=>q.put(c))},
+ del(s,id){this.go(s,q=>q.delete(id))},
+ /* an iPhone that comes back from the background may cut the connection while the page stays open. Then a new one, once */
+ go(s,f){if(!this.db)return;const job=()=>{const t=this.db.transaction(s,'readwrite');t.onabort=()=>{if(/quota/i.test(t.error?.name||''))window.CORE?.noRoom?.()};f(t.objectStore(s))};try{job()}catch(e){this.back().then(()=>{try{this.db&&job()}catch(x){}})}},
+ back(){return this.bk=this.bk||new Promise(ok=>{const end=d=>{this.bk=null;if(d&&!this.dead){this.db=d;d.onversionchange=()=>{d.close();this.db=null}}ok()};try{const r=indexedDB.open(window.STAGING?'mishakiya-stg':'mishakiya',4);r.onsuccess=()=>end(r.result);r.onerror=()=>end()}catch(e){end()}})}
 };
 let DB=null,ASSETS=null,TTS=null,DL=null,U=null,ME=null,PRIV=null,OWNER=false,warned=false,KIOSK=null,ACST='checking',AUTH=null,bigWarn=false;
 /* the new site (index.html) keeps this page hidden inside it and shows everything itself: see window.CORE at the end */
@@ -3222,6 +3225,7 @@ async function syncAll(db){
  try{const s=await race(db.collection(PRIV+'/lists/logs').get());(s.docs||[]).forEach(d=>{const r=clone(d.data());if(r&&r.id){left.logs=(left.logs||0)+1;if(!logs.has(r.id)){logs.set(r.id,r);L.put('log',r)}}})}catch(e){left.failed=1}
  await moveHome(db,left);nameSweep();
  setSync(navigator.onLine===false?'off':left.failed?'err':'ok');
+ if(!left.failed)setTimeout(freeRun,5000);
  if(!left.failed)syncN=0;else if(navigator.onLine!==false)syncW=setTimeout(()=>{syncW=0;if(DB&&PRIV)syncAll(DB)},waitFor(syncN++));
  if(view==='home')renderHome();if(view==='aac')renderBoard();
 }
@@ -3290,6 +3294,7 @@ function syncStart(){if(!window.Sync||!AUTH||KIOSK||EMBED||META.owner!==AUTH.uid
    for(const [id,b] of Object.entries(await transferBlobs()))await Private.arrive(id,b)},
   /* the first time that two devices meet: notes that were written on both are kept, one after the other */
   both:(d,k,a,b)=>{if(d==='m'&&k[0]==='['&&JSON.parse(k)[2]==='notes'&&a&&b&&a!==b)return b.includes(a)?b:a.includes(b)?a:b+'\n'+a;if(d==='m'&&k==='f')return [...new Set([...b,...a])];if(d==='m'&&k==='o')return [...new Set([...b,...a])]},
+  uses:()=>usedSaved()+usedOpen(),
   names:()=>{for(const [id,g] of [...games]){const x=Private.show(g);if(JSON.stringify(x)!==JSON.stringify(g)){games.set(id,x);L.put('g',x)}}},
   bytes:(n,full)=>{if(META.bytes!==n){META.bytes=n;L.put('meta',META);usageSync()}syncFull=full},
   state:()=>{const e=$('#sync-line');if(e)e.textContent=syncLine()},redraw:syncDraw}).catch(()=>{})}
@@ -3338,12 +3343,12 @@ async function moveHome(db,left){const uid0=AUTH?.uid,P=PRIV,F=window.FBX;if(!ui
  if(!need||done||left.failed||navigator.onLine===false){if(!need||done){HOLD=false;if(metaPend)metaFlush()}return}
  /* quietly: closed packets take the place of the old copy. If it does not work out, nothing is deleted and the next visit tries again */
  try{const r=await moveRun(db,uid0,P,decks,stale,old());HOLD=false;metaFlush();try{if(window.STAGING)localStorage.setItem(flag,'1')}catch(e){}if(r.bad.length)console.warn('move',r.bad);if(view==='home')renderHome()}catch(e){console.warn('move',e&&e.message)}}
-async function moveRun(db,uid0,P,decks,stale,urls){const F=window.FBX,map={},list=Object.keys(urls);let gone=0;
- const pull=async path=>{const id=Private.fromUrl(path);if(!Private.has(id)){let r=null;try{const c=await caches.open('gesher-pics');r=await c.match(urls[path])}catch(e){}if(!r||r.type==='opaque')r=await fetch(urls[path]);if(!r.ok){if(r.status===404||r.status===403&&!window.STAGING||r.status===410){gone++;return}throw Error('net')}try{await Private.put(id,await r.blob())}catch(e){throw Error(/quota/i.test(e.name+e.message)?'quota':'net')}}map[path]=id};
+async function moveRun(db,uid0,P,decks,stale,urls){const F=window.FBX,map={},list=Object.keys(urls),keep=new Set();let gone=0;
+ const pull=async path=>{const id=Private.fromUrl(path);if(!Private.has(id)){let r=null;try{const c=await caches.open('gesher-pics');r=await c.match(urls[path])}catch(e){}if(!r||r.type==='opaque')r=await fetch(urls[path]);if(!r.ok){if(r.status===404||r.status===410){gone++;return}/* not allowed now is not the same as gone: that file is not swept away below */if(r.status===403&&!window.STAGING){gone++;keep.add(path);return}throw Error('net')}try{await Private.put(id,await r.blob())}catch(e){throw Error(/quota/i.test(e.name+e.message)?'quota':'net')}}map[path]=id};
  for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(pull));
  /* what is shared stays where people already see it */
  const keepFor=(o,by)=>{for(const [path,url] of Object.entries(Private.oldUrls(o,uid0)))if(map[path])Private.shareAdopt(map[path],url,by)};
- const keep=new Set();for(const c of ((await race(db.collection('community').get())).docs||[]).map(d=>d.data()))if(c.uid===uid0){keepFor(c,'comm:'+c.id);Object.keys(Private.oldUrls(c,uid0)).forEach(x=>keep.add(x))}
+ for(const c of ((await race(db.collection('community').get())).docs||[]).map(d=>d.data()))if(c.uid===uid0){keepFor(c,'comm:'+c.id);Object.keys(Private.oldUrls(c,uid0)).forEach(x=>keep.add(x))}
  for(const g of games.values())if(g.pub){let o=g;try{const x=await race(db.doc('pub/'+g.id).get());if(x.exists)o=x.data()}catch(e){throw Error('net')}const u=Object.keys(Private.oldUrls(o,uid0));keepFor(o,'pub:'+g.id);if(u.length)g.pubPics=true;u.forEach(x=>keep.add(x))}
  const mv=o=>Private.moveUrls(o,uid0,map);
  for(const [id,g] of [...games]){const x=mv(cleanDoc(g)),named=x.type==='wheel'&&(x.items||[]).some(i=>(META.students||[]).includes(i.text));if(named||g.pubPics||JSON.stringify(x)!==JSON.stringify(cleanDoc(g)))persist(x)}
@@ -3906,7 +3911,7 @@ async function shrink(file,max,q){
 async function procImg(file,mx,onp){
  if(file&&/^video\//.test(file.type))return procVideo(file,onp);
  let compressed;try{compressed=await shrink(file,Math.max(mx||0,900),.82)}catch(e){}
- if(compressed&&window.Private)try{const u=await Private.add(compressed);onp&&onp(1);return u}catch(e){}
+ if(compressed&&window.Private)try{const u=await Private.add(compressed);onp&&onp(1);return u}catch(e){/* no room: the teacher is told (onfull), and nothing pretends to be kept */if(Private.noRoom(e))throw Error('room')}
  return procImgLocal(file,mx);
 }
 async function procVideo(file,onp){
@@ -3923,9 +3928,18 @@ async function procVideo(file,onp){
 }
 /* a file that nothing uses any more is deleted from this computer */
 async function cloudFree(src){
- if(typeof src!=='string')return;const v=videoOf(src),all=JSON.stringify([META,[...games.values()],[...MEDIA.values()],window.DECKS_ALL?.()||[]])+['gs-draft','gs-drafts','gs-ddraft','gs-ddrafts','gs-ldraft','gs-ldrafts','gs-mkdraft','gs-clip'].map(k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}).join();
- for(const id of Private.ids(src+(v&&v.vid||'')))if(!all.includes(id))await Private.del(id);
+ if(typeof src!=='string')return;const v=videoOf(src),l=Private.ids(src+(v&&v.vid||'')),k=freeKey();if(!l.length)return;
+ await(freeQ=freeQ.then(async()=>Private.kvPut(k,[...new Set([...(await Private.kv(k)||[]),...l])])).catch(()=>{}));clearTimeout(freeT);freeT=setTimeout(freeRun,1500);
 }
+/* A picture is deleted only when it is certain that nothing needs it: not on this device, not in what is open and not saved yet, and not in the account, where another device may have put it in a presentation a minute ago.
+   Without internet, or when the account does not answer, the picture waits in a list, and the next visit goes on */
+let freeT=0,freeQ=Promise.resolve();const freeKey=()=>'free:'+(AUTH?.uid||'');
+const usedSaved=()=>JSON.stringify([META,[...games.values()],[...MEDIA.values()],window.DECKS_ALL?.()||[]])+['gs-draft','gs-drafts','gs-ddraft','gs-ddrafts','gs-ldraft','gs-ldrafts','gs-mkdraft','gs-clip'].map(k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}).join(),usedOpen=()=>{try{return TOPWIN.WORKING?TOPWIN.WORKING():''}catch(e){return ''}};
+function freeRun(){return freeQ=freeQ.then(async()=>{const k=freeKey(),who=AUTH?.uid,l=await Private.kv(k)||[];if(!l.length||L.dead||HOLD)return;let there='';
+  if(who){if(!DB||!PRIV||navigator.onLine===false)return;if(window.Sync&&Sync.on())await Sync.now();
+   const P=PRIV,S=await Promise.all([P,P+'/lists/decks',P+'/lists/boardparts',P+'/lists/meta'].map(c=>race(DB.collection(c).get())));if(S.some(s=>s.metadata&&s.metadata.fromCache))return;
+   there=JSON.stringify(Private.show(S.flatMap(s=>(s.docs||[]).map(d=>{const x=clone(d.data());for(const f of ['deck','data'])if(typeof x[f]==='string')try{x[f]=JSON.parse(x[f])}catch(e){}return x}))))}
+  if(freeKey()!==k||L.dead)return;const wait=[];for(const id of l){if(usedOpen().includes(id)){wait.push(id);continue}if(!there.includes(id)&&!usedSaved().includes(id))await Private.del(id)}await Private.kvPut(k,wait)}).catch(()=>{})}
 function askLink(cb,back){modal(`<h3>סרטון מיוטיוב</h3><p class="hint">מעתיקים את הקישור מיוטיוב (גם סרטון "לא רשום" עובד) ומדביקים כאן. לא תופס מקום בכלל.</p><input class="inp" id="lnk" dir="ltr" placeholder="https://youtu.be/..."><div class="row"><button class="btn g" data-ok>הוספה</button><button class="btn w" data-bk>ביטול</button></div>`,e=>{if(e.target.closest('[data-ok]'))go();if(e.target.closest('[data-bk]'))back?back():closeM()});const go=()=>{const v=$('#lnk').value.trim();if(v)cb(v)};$('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#lnk')&&$('#lnk').focus(),40)}
 function mediaBig(src){const v=videoOf(src);if(v&&v.yt)return`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${v.yt}?rel=0&modestbranding=1&enablejsapi=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;if(v&&v.vid)return`<video src="${esc(v.vid)}" poster="${esc(src.split('#')[0])}" controls playsinline></video>`;return`<img src="${esc(safeSrc(src))}" alt="">`}
 /* pressing twice on a stored file shows it large, over the window; closing goes back to the same place */
@@ -3955,7 +3969,7 @@ async function procImgLocal(file,mx){
   let alpha=false;try{const d=cx2.getImageData(0,0,cv.width,cv.height).data;for(let q=3;q<d.length;q+=16)if(d[q]<250){alpha=true;break}}catch(e){alpha=true}
   const fmt=alpha?'image/png':'image/jpeg';
   if(ASSETS){try{const blob=await new Promise(r=>cv.toBlob(r,fmt,.86));if(blob){const a=await ASSETS.upload(blob);if(a&&a.id)return'/_blob/'+a.id}}catch(e){}}
-  return cv.toDataURL(fmt,.8);
+  const u=cv.toDataURL(fmt,.8);if(u.length<200)throw Error('empty');return u;
  }finally{URL.revokeObjectURL(url)}
 }
 const nameOf=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^(img|image|dsc|photo|screenshot|whatsapp.*)\s*\d*$/i,'').trim().slice(0,40);
@@ -11725,7 +11739,7 @@ if(SHELL){
  loginModal=why=>tell('login',typeof why==='string'?why:'');needAccess=()=>tell('gate',CORE.me().state);
  /* a window of this page that the new site has no copy of: the hidden page comes up, with the window alone on it */
  {const up=()=>{const m=!!(!$('#modal').hidden||document.querySelector('.gl-back,#vplayer,#bigview'));if(m!==up.v){up.v=m;tell('win',m)}};new MutationObserver(up).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(up).observe(document.body,{childList:true})}
- if(window.Private)Private.onarrive=id=>tell('pic',id);
+ if(window.Private){Private.onarrive=id=>tell('pic',id);let at=0;Private.onfull=()=>{if(Date.now()-at<4000)return;at=Date.now();tell('full')}}
  if(window.SiteLegal)SiteLegal.ask=(name,yes,no)=>tell('terms',{yes,no});
 
  /* games */
@@ -11742,7 +11756,9 @@ if(SHELL){
    if(!m.size)try{const d=JSON.parse(localStorage.getItem(DECKK.replace(/:lib$/,''))||'null');if(d&&Array.isArray(d.slides)){d.id=d.id||uid();m.set(d.id,d)}}catch(e){}
    this.l=[...m.values()]},
   keep(){const js=JSON.stringify(this.l);try{localStorage.setItem(DECKK,js)}catch(e){try{localStorage.setItem(DECKK,JSON.stringify(noPics(this.l)))}catch(x){}}
-   const db=this.db;if(db)try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(js,DECKK);t.onerror=t.onabort=()=>tell('full')}catch(e){}},
+   const db=this.db,put=db=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(js,DECKK);t.onerror=t.onabort=()=>tell('full')};if(db)try{put(db)}catch(e){/* the connection was cut (see L.go): a new one, and what is written is the list as it is then */this.db=null;deckRows().then(r=>{if(r&&r.db){this.db=r.db;this.keep()}})}},
+  /* pictures that were written inside a presentation move out of it, each one after its file is certain */
+  async tidy(d){await Private.wait();const i=this.l.indexOf(d);if(i<0)return;const o=Private.outSure(d);if(JSON.stringify(o)!==JSON.stringify(d)){this.l[i]=o;this.keep()}this.push(o)},
   /* the pupils came to this device after the decks: their names go back into the decks */
   names(){let ch=false;(this.l||[]).forEach((d,i)=>{if(AUTH&&d._own&&d._own!==AUTH.uid)return;const s=Private.show(d);if(JSON.stringify(s)!==JSON.stringify(d)){this.l[i]=s;ch=true}});if(ch)this.keep()},
   path:()=>PRIV+'/lists/decks/',
@@ -11867,7 +11883,7 @@ if(SHELL){
   async unpack(f,pw){const own=AUTH?.uid,d=await Private.unpack(f,pw||'');if(own!==AUTH?.uid)return;personalMerge(d);for(const [id,g] of [...games])games.set(id,Private.show(g));metaPut();quiet()},
   /* ----- decks ----- */
   decks:()=>(DK.l||[]).filter(d=>!d._own||!AUTH||d._own===AUTH.uid).map(d=>window.FBX&&!AUTH&&d._own?Private.deck(d,true):clone(d)),
-  saveDeck(d){d=Private.out(clone(d));if(AUTH)d._own=AUTH.uid;d.updated=Date.now();const i=DK.l.findIndex(x=>x.id===d.id);if(i<0)DK.l.unshift(d);else DK.l[i]=d;DK.keep();DK.push(d);return clone(d)},
+  saveDeck(d){d=Private.outSure(clone(d));if(AUTH)d._own=AUTH.uid;d.updated=Date.now();const i=DK.l.findIndex(x=>x.id===d.id);if(i<0)DK.l.unshift(d);else DK.l[i]=d;DK.keep();JSON.stringify(d).includes('"data:')?DK.tidy(d):DK.push(d);return clone(d)},
   dropDeck(id){const i=DK.l.findIndex(x=>x.id===id);if(i<0)return ()=>{};const d=DK.l.splice(i,1)[0];DK.keep();if(AUTH&&DB&&PRIV&&!window.STAGING)DB.doc(DK.path()+id).set({id,updated:Date.now(),deleted:true}).catch(cloudFail);return ()=>{d.updated=Date.now();DK.l.splice(i,0,d);DK.keep();DK.push(d)}},
   /* ----- community ----- */
   async comm(force){if(!window.FBX)await new Promise((r,no)=>{addEventListener('fbready',r,{once:true});setTimeout(()=>window.FBX?r():no(Error('net')),9000)});if(force||!COMM.size||Date.now()-commT>120000){const s=await race(window.FBX.db.collection('community').get());COMM.clear();for(const d of s.docs||[]){const g=d.data();if(g&&g.id&&communityKind(g)){g.shared=true;COMM.set(g.id,g)}}commT=Date.now()}return this.commNow()},
@@ -11906,6 +11922,8 @@ if(SHELL){
    async put(n,o){const p=this.at(n),K=await Sync.key();await FBX.db.doc(p).set(await Private.wire(K,JSON.stringify(o),p))},
    listen(n,cb){const p=this.at(n);let off=null,dead=0,job=Promise.resolve();Sync.key().then(K=>{if(!dead)off=FBX.listen(p,d=>{if(d&&d.d)job=job.then(()=>Private.unlock(K,d.d,p)).then(t=>{if(!dead)cb(JSON.parse(t))}).catch(()=>{})})}).catch(()=>{});return()=>{dead=1;off&&off()}},
    drop(n){return FBX.db.doc(this.at(n)).delete().catch(()=>{})}},
+  /* files that wait on this device and did not reach the account */
+  held:()=>!!(AUTH&&window.Sync&&Sync.on()&&(syncFull||Sync.state()==='fail')),noRoom:()=>window.Private?.onfull?.(),
   ready:null,noStore:()=>L.dead};
  CORE.ready=new Promise(ok=>{CORE._ok=ok});route=()=>CORE._ok(true);
  try{TOPWIN.CORE_UP&&TOPWIN.CORE_UP(CORE)}catch(e){}
