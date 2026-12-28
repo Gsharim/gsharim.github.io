@@ -17,7 +17,7 @@ const TOPIC=[{"id":"sense","e":"🎵","n":"מוזיקה וחושים","t":["b-to
 ...WTOP().map(({id,e,n,t})=>({id,e,n,t})),
 {"id":"colors","e":"🎨","n":"צבעים וצורות","t":["b-draw","b-drawgrid","b-colors","b-shapes","b-balloon2","b-pattern"]},
 {"id":"move","e":"🤸","n":"תנועה והפסקות","t":["b-draw","b-move","b-animoves","b-wheel","b-race","b-snakes"]},
-{"id":"focus","e":"🧠","n":"זיכרון וקשב","t":["b-vanish","b-odd2","b-pattern2","b-shadow2","b-animem"]}];
+{"id":"focus","e":"🧠","n":"זיכרון וחשיבה","t":["b-vanish","b-odd2","b-pattern2","b-shadow2","b-animem"]}];
 const TPL=[
 {"id":"b-touch-fire","k":"touch","n":"נוגעים ורואים זיקוקים","lv":"e","i":[],"o":{"v":"fire","p":0}},
 {"id":"b-touch-balloon","k":"touch","n":"מחזיקים והבלון גדל","lv":"e","i":[],"o":{"v":"balloon","p":1}},
