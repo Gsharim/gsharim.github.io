@@ -106,7 +106,7 @@ function startShell(){const $=q=>document.querySelector(q),A=A11y,say=t=>{const 
  const HM=['משהו לא עובד? ספרו לנו','יש לכם רעיון לשיפור?','חסר משהו? נשמח לשמוע'];let hn=0;const hint=()=>{if(document.hidden||document.querySelector('dialog[open],.pop:popover-open')||(innerWidth<641&&[...document.querySelectorAll('.ls0')].some(x=>x.offsetWidth))||A.S.scan)return;T.textContent=HM[hn++%3];T.classList.add('on');setTimeout(()=>T.classList.remove('on'),5000)};setTimeout(()=>{hint();setInterval(hint,45000)},9000);
 
  /* ---------- the menu ---------- */
- const DRAW={qw:wDraw,axw:axDraw,ac:acc,hp:()=>help(),mn:()=>{const c=cur();document.querySelectorAll('.mnl [data-go]').forEach(b=>b.dataset.go==(c=='templates'?'games':c)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}};
+ const DRAW={qw:wDraw,axw:axDraw,ac:acc,hp:()=>help(),mn:()=>{const c=cur();document.querySelectorAll('.mnl [data-go]').forEach(b=>b.dataset.go==(c=='templates'?'games':c=='decks'?'slides':c)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}};
  const fresh=k=>{shut();document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTo(k);if(k=='lessons')setTimeout(()=>openLn(),90);if(k=='games')setTimeout(()=>openWz(),90);if(k=='boards')setTimeout(()=>openEditor(),90);if(k=='slides')setTimeout(()=>$('#mk').click(),90)};
  document.addEventListener('click',e=>{const n=e.target.closest('[data-new]');if(n)return fresh(n.dataset.new);const i=e.target.closest('[data-info]');if(i){shut();if(i.dataset.info=='יצירת קשר'){hk='other';from=$('#hb');return $('#hp').showPopover()}SITE.info=i.dataset.info;goTo('info')}if(e.target.closest('.pop [data-go]'))shut()});
 
