@@ -50,3 +50,4 @@
 html{overflow-x:clip}
 /* a phone with the largest writing: a row that has no room goes down a line, nothing is squeezed */
 @media(max-width:340px){main :has(>.ctl .go){flex-wrap:wrap;justify-content:center}main :has(>.ctl .go)>.ctl{flex:1 0 100%;justify-content:center}.ctl .go{flex:none;white-space:nowrap}.hd{flex-wrap:wrap;gap:4px 12px}.hd h2{font-size:27px}.top .hm{font-size:15px!important;gap:4px!important}.top .hm img{width:28px;flex:none}#ht{max-width:150px;white-space:normal}.tmb{flex-wrap:wrap}.tmb .ti{flex:none}}
+.mr-n{margin:14px 0 -4px}.mr-n[hidden]{display:none}
