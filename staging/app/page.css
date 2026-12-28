@@ -109,3 +109,10 @@ h1{font-size:54px;gap:12px}.sg{width:54px;height:54px;border-radius:17px}.sg svg
 @media(max-width:640px){.mr0:has(.ls0:not([hidden])){bottom:94px;justify-content:flex-start;gap:8px}.mr0:has(.ls0:not([hidden])) .go{height:50px;padding:0 14px;font-size:16px}.mr1.mr0{justify-content:center!important}}
 .mr1{position:static!important;margin:0}.mr1 .go{margin-top:22px;box-shadow:none!important}
 @media(max-width:380px){#bl .all .bub span{font-size:20px;padding-inline:14px;max-width:100%;line-height:1.1;text-wrap:balance;text-align:center}}
+/* the look at the next row above "more" */
+.pkr{min-height:0!important;height:128px;margin:24px -24px 0!important;padding:0 24px!important;overflow:hidden;align-content:start;cursor:pointer;-webkit-mask:linear-gradient(#000c,#0009 35%,#0003 72%,#0000);mask:linear-gradient(#000c,#0009 35%,#0003 72%,#0000)}.tg:has(+.pkr){min-height:0}.pkr>*{pointer-events:none}.pkr .sn{box-shadow:none}.pkr+.mr0{margin-top:-26px;position:relative;z-index:2}.rdy .pkr+.go{position:relative;z-index:2;margin-top:-26px}
+@media(max-width:1000px){.pkr{margin-top:22px!important}}@media(max-width:640px){.pkr{height:92px;margin:20px -14px 0!important;padding:0 14px!important}}
+.sn0{background:#e4effa;box-shadow:none}
+/* the templates page: the way back, on top and all along the list */
+.go.tbk{height:48px;padding:0 20px;font-size:18px;margin-bottom:22px}.tbk .i,.tpf .i{width:22px;height:22px}.tpf{position:sticky;bottom:18px;z-index:6;display:flex;justify-content:center;gap:10px;margin-top:34px;padding-bottom:4px;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s;pointer-events:none}.tpf.on{opacity:1;transform:none}.tpf.on .go{pointer-events:auto}.tpf .go{box-shadow:0 0 0 1px #e8eaf2,0 12px 30px #1b2d5a38}#tup{width:58px;padding:0}
+@media(max-width:1000px){.tpl>.tbk{display:flex;margin-inline:auto}}@media(max-width:640px){.tpl{padding-top:20px}.go.tbk{height:46px;font-size:17px;margin-bottom:16px}.tpf{bottom:94px;justify-content:flex-start}.tpf .go{height:50px;padding:0 16px}#tup{width:50px;padding:0}}
