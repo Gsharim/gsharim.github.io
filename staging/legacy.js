@@ -18374,7 +18374,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, RUNO2 = function(g) {
     const k = g.runWho === "kid" ? (g.items || []).find((i) => i.stu) : null, girl = !!+g.runGirl;
-    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|snow|candy|night|space)$/.test(g.runAt) ? g.runAt : "park" };
+    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|water|farm|candy|snow|dino|desert|castle|fair|night|space)$/.test(g.runAt) ? g.runAt : "park" };
   }, runStart2 = function(g, st) {
     if (RM()) return;
     const m = st.querySelector(".n4-run");
@@ -28193,7 +28193,7 @@ ${printCSS}</style>
     };
     const go = () => {
       pl.classList.toggle("tc-day", !/night|space/.test(o.at));
-      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), over, hold });
+      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), fly: (v) => st.dataset.fly = v ? 1 : "", over, hold });
       const l = document.createElement("p");
       l.className = "tc-say tc-sr";
       l.setAttribute("aria-live", "polite");
@@ -28207,7 +28207,7 @@ ${printCSS}</style>
       const b = st.querySelector(".tc-all"), a = document.activeElement;
       if (!b || ![" ", "Enter", "ArrowUp"].includes(e.key) || a && a !== document.body && a !== st && a !== b || hold() || st.querySelector(".tc-over")) return;
       e.preventDefault();
-      if (!e.repeat) b._go();
+      if (!e.repeat || st.dataset.fly) b._go();
     };
     document.addEventListener("keydown", key);
   };

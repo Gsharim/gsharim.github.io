@@ -1132,7 +1132,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     const b = document.getElementById("p-m");
     if (!b) return;
     const q = allQuiet(), l = q ? "\u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05EA \u05D4\u05E7\u05D5\u05DC" : "\u05DC\u05D4\u05E9\u05EA\u05D9\u05E7";
-    b.innerHTML = ic(q ? "mute" : "snd");
+    b.innerHTML = ic(q ? "nonote" : "note");
     b.title = l;
     b.setAttribute("aria-label", l);
     b.setAttribute("aria-pressed", q);
@@ -1446,7 +1446,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     t = String(t || "").replace(/_{2,}/g, " ... ").replace(NOSAY, " ").replace(/([?!])\s*\.(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim();
     if (!t || !/[0-9A-Za-z\u00c0-\u06ff]/.test(t)) return;
     if (MUTE) {
-      if (ASKED && MBASE !== null) toast2("\u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05D4\u05E8\u05DE\u05E7\u05D5\u05DC \u05DC\u05DE\u05E2\u05DC\u05D4 \u05EA\u05D7\u05D6\u05D9\u05E8 \u05D0\u05D5\u05EA\u05D5");
+      if (ASKED && MBASE !== null) toast2("\u05D4\u05E7\u05D5\u05DC \u05DB\u05D1\u05D5\u05D9. \u05DC\u05D7\u05D9\u05E6\u05D4 \u05E2\u05DC \u05D4\u05EA\u05D5 \u05DC\u05DE\u05E2\u05DC\u05D4 \u05EA\u05D7\u05D6\u05D9\u05E8 \u05D0\u05D5\u05EA\u05D5");
       return;
     }
     if (!force && S.g && !S.g.speak) return;
@@ -18374,7 +18374,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, RUNO2 = function(g) {
     const k = g.runWho === "kid" ? (g.items || []).find((i) => i.stu) : null, girl = !!+g.runGirl;
-    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|snow|candy|night|space)$/.test(g.runAt) ? g.runAt : "park" };
+    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|water|farm|candy|snow|dino|desert|castle|fair|night|space)$/.test(g.runAt) ? g.runAt : "park" };
   }, runStart2 = function(g, st) {
     if (RM()) return;
     const m = st.querySelector(".n4-run");
@@ -18878,7 +18878,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const hasVis = (o) => !!(o && (safeSrc(o.img) || o.emoji));
   const pairable = (it) => hasFace(it) && !!(it.b && it.b.text || hasVis(it) && it.text);
   const race = (p) => Promise.race([Promise.resolve(p), new Promise((_, r) => setTimeout(() => r("timeout"), 1e4))]);
-  const IC = { shield: "M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM9 12l2 2 4-4", mute: "M4 10v4h4l5 4V6L8 10zM17 9.5l5 5M22 9.5l-5 5", dl: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", turn: "M4 9h13l-4-4M20 15H7l4 4", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
+  const IC = { shield: "M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM9 12l2 2 4-4", note: "M9 18V6l11-2.5v12M9 18a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0M20 15.5a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0", nonote: "M9 18V6l11-2.5v12M9 18a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0M20 15.5a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0M3 3l18 18", mute: "M4 10v4h4l5 4V6L8 10zM17 9.5l5 5M22 9.5l-5 5", dl: "M12 3v12M7 10.5l5 5 5-5M4 18v3h16v-3", folder: "M3 5h6l2.5 3H21v12H3z", smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01", home: "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7", chat: "M4 3h16v13H9l-5 5V3M8 7h8M8 11h5", people: "M15 21v-3a5 5 0 0 0-10 0v3M18 9a4 4 0 0 1 2 7M18 21v-3M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0", gamepad: "M7 7h10a5 5 0 0 1 5 5v4a3 3 0 0 1-5 2l-2-2H9l-2 2a3 3 0 0 1-5-2v-4a5 5 0 0 1 5-5M7 10v5M4.5 12.5h5M16 11h.01M19 14h.01", search: "M21 21l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0", upload: "M12 16V3M7 8l5-5 5 5M4 16v5h16v-5", link: "M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 0 0 7 7l2-2", back: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18", play: "M8 5v14l11-7z", edit: "M4 20h4L19 9l-4-4L4 16v4z", more: "M5 12h.01M12 12h.01M19 12h.01", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3", snd: "M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6a8 8 0 010 12", rst: "M3 12a9 9 0 103-6.7L3 8M3 3v5h5", turn: "M4 9h13l-4-4M20 15H7l4 4", shrink: "M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", del: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", up: "M6 15l6-6 6 6", dn: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", chk: "M5 12l5 5 9-10", copy: "M8 8h12v12H8zM4 16V4h12", palette: "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5S13 18 13 17s.7-1.5 1.5-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01", image: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5h.01", shape: "M4 4h7v7H4zM17.5 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM4 20l3.5-6 3.5 6zM14 14h6v6h-6z", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", flag: "M5 21V4h11l-1.5 4L16 12H5", bmark: "M6 3h12v18l-6-4-6 4z", help: "M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", level: "M4 20v-6M10 20V9M16 20V4", hand: "M7 11V5a1.5 1.5 0 013 0v5M10 10V3.5a1.5 1.5 0 013 0V10M13 10V5a1.5 1.5 0 013 0v7c0 4-2.5 8-6.5 8S5 17 4 14l-1-3a1.5 1.5 0 012.6-1.4L7 12", lines: "M4 6h16M4 12h10M4 18h7", dots: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01", desk: "M3 4h18v12H3zM8 20h8M12 16v4", tab: "M5 3h14v18H5zM11 18h2", phone: "M8 3h8v18H8zM11.5 18h1" };
   const ic = (k, ex = "") => `<svg class="i" viewBox="0 0 24 24" ${k === "play" ? 'style="fill:currentColor"' : ""} ${k === "more" ? 'style="stroke-width:4.5"' : ""}><path d="${IC[k]}"/></svg>${ex}`;
   IC.mute = "M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6";
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
@@ -28193,7 +28193,7 @@ ${printCSS}</style>
     };
     const go = () => {
       pl.classList.toggle("tc-day", !/night|space/.test(o.at));
-      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), over, hold });
+      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), fly: (v) => st.dataset.fly = v ? 1 : "", over, hold });
       const l = document.createElement("p");
       l.className = "tc-say tc-sr";
       l.setAttribute("aria-live", "polite");
@@ -28207,7 +28207,7 @@ ${printCSS}</style>
       const b = st.querySelector(".tc-all"), a = document.activeElement;
       if (!b || ![" ", "Enter", "ArrowUp"].includes(e.key) || a && a !== document.body && a !== st && a !== b || hold() || st.querySelector(".tc-over")) return;
       e.preventDefault();
-      if (!e.repeat) b._go();
+      if (!e.repeat || st.dataset.fly) b._go();
     };
     document.addEventListener("keydown", key);
   };

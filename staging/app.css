@@ -1063,8 +1063,6 @@ main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film)
 @media(max-width:1180px){.wz-hd:has(>.hw){padding-left:246px}.wz-hd>.hw{top:22px;left:80px}}
 @media(max-width:1000px){main .first:has(>.film){grid-template-columns:1fr}main .first>.film{max-width:660px;margin:auto}}
 @media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}main .first>.film{border-radius:28px}.wz-hd:has(>.hw){padding-left:220px}.wz-hd>.hw{top:11px;left:66px;min-height:44px;font-size:16px;padding:0 12px 0 11px}.ed .wz-hd>.hw{top:9px;left:62px;width:44px;min-height:44px}.ed .wz-hd:has(>.hw){padding-left:110px}}
-/* the film was seen: a line under the buttons stands in its place (filmRow) */
-.first.nofilm>div:first-child{grid-column:1/-1}.first .ln-go+.ln-go{margin-top:2px}
 /* editing is a whole page (studio.js): #wz a game, #dw a presentation, #tm a story that is drawn (maker.js), which stands like a presentation. First the frame on every screen, then .wdt: the columns, where there is room for them */
 /* 1dvh and no fixed height: on a phone the bars of the browser come and go, and the page always reaches the bottom */
 #wz.ed,#dw.ed,#tm.ed{--vh:calc(1dvh/var(--az));position:fixed;inset:0;margin:0;width:calc(100*var(--vw));max-width:none;height:auto!important;border-radius:0;box-shadow:none}#wz.ed::backdrop,#dw.ed::backdrop,#tm.ed::backdrop{background:#fff!important;animation:none}#wz.ed[open],#dw.ed[open],#tm.ed[open]{animation:fsin .26s cubic-bezier(.2,.8,.3,1)}
