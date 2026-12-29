@@ -5749,7 +5749,7 @@ const flow=(el,change)=>{const a=el.offsetHeight,sy=scrollY,top=el.getBoundingCl
 
 /* a long list: the first 24 cards are whole, and each of the others gets its picture only when the scroll comes near it. card(x,w): w stands instead of the picture */
 const SN0='<span class="sn sn0"></span>',lzo=new IntersectionObserver(es=>{for(const{isIntersecting:on,target:l}of es)if(on&&l._w){lzo.unobserve(l);const s=l.querySelector('.sn0');if(s)s.outerHTML=l._w();l._w=null;watch(l)}},{rootMargin:'1500px 0px'});
-const fillG=(g,l,card,world,none)=>{const from=none==null?g.children.length:0,h=l.map((x,i)=>card(x,i<24?'':SN0)).join('');if(none==null)g.insertAdjacentHTML('beforeend',h);else g.innerHTML=h||none;const f=[...g.children].slice(from);if(l.length)f.slice(-l.length).forEach((e,i)=>{if(i<24)watch(e);else{e._w=()=>world(l[i]);lzo.observe(e)}});return f};
+const fillG=(g,l,card,world,none)=>{const W=none==null&&l.length>60?0:24,/* a big part that joins below is far from the eyes: none of it is whole */from=none==null?g.children.length:0,h=l.map((x,i)=>card(x,i<W?'':SN0)).join('');if(none==null)g.insertAdjacentHTML('beforeend',h);else g.innerHTML=h||none;const f=[...g.children].slice(from);if(l.length)f.slice(-l.length).forEach((e,i)=>{if(i<W)watch(e);else{e._w=()=>world(l[i]);lzo.observe(e)}});return f};
 /* new cards rise into place. The row that was already half seen only clears up */
 const rise=(f,g)=>{if(mstill())return;const seen=g?getComputedStyle(g).gridTemplateColumns.split(' ').length:0;f.slice(0,12).forEach((e,n)=>e.animate(n<seen?[{opacity:.5},{opacity:1}]:[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n<seen?0:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
 /* while there is more to show: the top of the next row, fading away under the button. It is only a look, and a press on it is a press on the button */
@@ -7276,6 +7276,8 @@ count:['#a9e6ff #e6f9ff','#ffc9b0 #fff0e6','#d6c8ff #f5f0ff'],spell:['#ffe08a #f
 };
 const paint=(s,k,p)=>{const b=PAL[k]?.[0].split(' '),n=PAL[k]?.[(p||0)%PAL[k].length].split(' ');if(!b||n==b)return s;const m=Object.fromEntries(b.map((c,i)=>[c,n[i]]));return s.replace(/#[0-9a-f]{6}/g,c=>m[c]||c)};
 /* a picture is an emoji or one of the page's own files */
+/* a thing to sort that is a word: the word on a card, small enough for three in a row */
+const wnote=(w,x,y)=>R(x-41,y-18,82,36,10,'#fff')+L(w,x,y+1,20);
 const emo=E,pic=(e,x,y,s,o='')=>/^(m\/|data:|https?:|\/_blob\/)/.test(e)?`<image href="${e.replace(/"/g,'%22')}" x="${x-s*.58}" y="${y-s*.58}" width="${s*1.16}" height="${s*1.16}" ${o}/>`:emo(e,x,y,s,o);
 const fit=(w,x,y,s,max,c)=>L(w,x,y,Math.min(s,max/(w.length*.56)),c);
 const V={
@@ -7297,7 +7299,7 @@ math:o=>o.minus?R(0,0,320,200,0,'#b9743a')+R(12,12,296,150,14,'#2c7a5a')+P('M12 
 more:o=>o.e?W.more().replace(/🐤/g,o.e):W.more(),
 pattern:o=>{const q=[0,1,2,3,4,5].map(i=>o.a[i%o.a.length]),b=(e,x,y)=>C(x,y+4,23,'#3b2a80','opacity=".18"')+(e[0]=='#'?C(x,y,23,e)+EL(x-7,y-9,7,5,'#fff','opacity=".55"'):C(x,y,23,'#fff')+pic(e,x,y+1,32));return bg('w15','#c7b2ff','#ece4ff')+C(40,170,70,'#fff','opacity=".3"')+C(290,20,60,'#fff','opacity=".3"')+LN('M-6 84Q160 134 326 84','#8a63d8',5)+[[40,96],[88,106],[136,111],[184,111],[232,106]].map(([x,y],i)=>Z('b b'+i,b(q[i],x,y))).join('')+C(280,96,22,'#fff','stroke="#8a63d8" stroke-width="3" stroke-dasharray="6 6"')+L('?',280,98,26,'#8a63d8')+Z('new',b(q[5],280,96),'opacity="0"')},
 order:o=>bg('w16','#d9f4b8','#f6fde6')+C(270,30,46,'#fff','opacity=".45"')+C(30,60,34,'#fff','opacity=".35"')+R(0,146,320,54,0,'#b98048')+R(0,146,320,10,0,'#cf9860')+[258,160,62].map((x,i)=>Z('p p'+i,crd(x-40,58,80,88,15)+(o.words?fit(o.a[i],x,104,26,70):pic(o.a[i],x,103,52)),'style="transform-origin:50% 100%"')+Z('k k'+i,C(x,178,14,'#fff')+L(i+1,x,180,19))).join(''),
-sort:o=>bg('w17','#ffb36b','#ffe0b8')+R(0,60,320,9,0,'#fff','opacity=".55"')+R(0,158,320,42,0,'#e07f35')+[[88,'#58cc02','#3f9c00'],[232,'#ff5a4f','#d93a31']].map(([x,a,b],i)=>P(`M${x-58} 112H${x+58}L${x+46} 176H${x-46}Z`,a)+R(x-64,102,128,18,9,b)+C(x,147,22,'#fff')+pic(o.b[i],x,148,27)).join('')+o.a.map((e,i)=>Z('i'+i,pic(e,[70,160,250][i],[40,36,40][i],38))).join(''),
+sort:o=>bg('w17','#ffb36b','#ffe0b8')+R(0,60,320,9,0,'#fff','opacity=".55"')+R(0,158,320,42,0,'#e07f35')+[[88,'#58cc02','#3f9c00'],[232,'#ff5a4f','#d93a31']].map(([x,a,b],i)=>P(`M${x-58} 112H${x+58}L${x+46} 176H${x-46}Z`,a)+R(x-64,102,128,18,9,b)+C(x,147,22,'#fff')+pic(o.b[i],x,148,27)).join('')+o.a.map((e,i)=>Z('i'+i,(/^[א-ת][א-ת ]+$/.test(e)?wnote:pic)(e,[70,160,250][i],[40,36,40][i],38))).join(''),
 shop:o=>W.shop().replace('🍞',o.a[0]).replace('🍎',o.a[1]).replace('🥕',o.a[2]),
 money:o=>`<g transform="translate(-44 0)">${''}</g>`+W.money()+Z('tag',C(272,128,31,'#fff')+pic(o.e,272,128,38)),
 clock:o=>W.clock().replace(/<path d="M160 96L135 81"/,`<path d="M160 96L${(160+29*Math.sin(o.h*Math.PI/6)).toFixed(1)} ${(96-29*Math.cos(o.h*Math.PI/6)).toFixed(1)}"`)+(o.e?C(272,136,29,'#fff')+pic(o.e,272,137,36):''),
@@ -7404,7 +7406,7 @@ function startTemplates(){
  REST.templates=()=>{if(!st.t&&!st.k&&!st.l&&!$('#tq').value)return;$('#tq').value='';go({t:'',k:'',l:'',q:''},0)};
  window.showK=k=>{$('#tq').value='';go({t:'',q:'',l:'',k})};
  window.openT=id=>{const t=TBY[id];
-  look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in">${t.i.slice(0,7).map(([p,w])=>`<li><span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>${w}</li>`).join('')}</ul>`:tplIn(t)}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}עריכה</button></div></div>`;
+  look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in${t.i.some(([p])=>p)?'':' wd'}">${t.i.slice(0,7).map(([p,w])=>`<li>${p?`<span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>`:''}${w}</li>`).join('')}</ul>`:tplIn(t)}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}עריכה</button></div></div>`;
   look.showModal();SITE.wake();const s=look.querySelector('.sn');s._on=true;play(s)};
  look.addEventListener('click',e=>{if(e.target==look||e.target.closest('.dx'))look.close()});look.addEventListener('close',()=>{const s=look.querySelector('.sn');if(s){s._on=false;(s._p||[]).forEach(a=>a.cancel())}gone(look,()=>{drop(look);look.innerHTML=''})});
  go({},0)}
@@ -7801,7 +7803,7 @@ ${filmB('boards')}
 function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...document.querySelectorAll('#bv0 .tps button')];
  const draw=(add,anim=1)=>{const l=blist();if(!add)drop(g);const f=fillG(g,l.slice(add?g.children.length:0,bst.n),bcard,x=>bworld(...x),add?null:'<li class="none">לא מצאנו לוח כזה<br><button class="go" id="ball">לכל הלוחות</button></li>');if(anim)rise(f,add&&g);peek(g,l.slice(bst.n),bcard,$('#bm'));
   $('#bm').hidden=l.length<=bst.n;$('#bless').hidden=!($('#bless').parentNode._l=l.length>0&&g.children.length>(bst.b||99));$('#bh').textContent=bst.g<0?'כל הלוחות':bst.g==12?'הלוחות שלי':BTOPIC[bst.g].n;$('#bn').textContent=l.length==1?'לוח אחד':`${l.length} לוחות`;$('#bqx').hidden=!bst.q;
-  l.slice(bst.n,bst.n+24).forEach(([b])=>{if(BORG[b.id])new Image().src=`m/b-${b.id}.webp`})};
+  if(!$('#boards').hidden)warm()};
  const go=(o,a)=>{Object.assign(bst,{n:BFIRST},o);if(bst.g>=0||bst.q)bst.n=FIRST==9?15:16;bst.b=bst.n;tabs.forEach(b=>{const on=b.dataset.g==bst.g;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,a))};
  tabs.forEach((b,i)=>{b.onclick=()=>{if(b.dataset.g==bst.g&&!bst.q)return;$('#bq').value='';go({g:+b.dataset.g,q:''});};b.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const vt=tabs.filter(x=>!x.parentNode.hidden),n=vt[(vt.indexOf(b)+d+vt.length)%vt.length];n.focus();n.click()}});
  let w;$('#bq').oninput=e=>{clearTimeout(w);const v=e.target.value;w=setTimeout(()=>MOV.at==2?MOV.find(v):go({q:v,g:v?-1:bst.g}),160)};$('#bqx').onclick=()=>{$('#bq').value='';MOV.at==2?MOV.find(''):go({q:''});$('#bq').focus()};
@@ -7816,8 +7818,8 @@ function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...
  reboard();startMoments();
  /* a board that was just made: a pupil's one is up in the row of the pupils, any other one is first among the boards below */
  const openNew=startNew((o,who,msg)=>{ready(o);rekid();const kd=KIDS.find(k=>k.key==who);tabs[13].parentNode.hidden=!MINE_B.length;MOV.to(0);go({g:-1,q:''},0);kd?scrollTo({top:0,behavior:calm.matches?'instant':'smooth'}):$('#rb').scrollIntoView({behavior:calm.matches?'instant':'smooth'});const t=$('.toast');t.textContent=msg||(kd?'הלוח נשמר אצל '+kd.n:'הלוח נשמר');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)});
- /* every picture is fetched quietly ahead of time, a few at once, so none arrives late */
- let q=null;window.warm=()=>{if(q)return;q=[...bmix];const nx=()=>{const b=q.shift();if(!b)return;const i=new Image;i.onload=i.onerror=nx;i.src=`m/b-${b.id}.webp`};for(let k=0;k<4;k++)nx()}}
+ /* the boards behind "more boards" are fetched quietly while this page is open, so none arrives late */
+ window.warm=()=>blist().slice(bst.n,bst.n+24).forEach(([b])=>{if(BORG[b.id])new Image().src=`m/b-${b.id}.webp`})}
 /* voice */
 /* reading aloud for the games and the slides. They live in frames and cannot speak by themselves: they send the words, and the voice of the site reads them from here, each part by a voice of its language. A pupil's name is read only by the device */
 const SND={on:true,v:Math.min(1,Math.max(.1,+(()=>{try{return JSON.parse(localStorage.getItem('gs-vol'))}catch{}})()||1)),deck:false,
@@ -8160,7 +8162,8 @@ function startSlides(){const $=q=>document.querySelector(q),g=$('#sgr'),HID={'ר
  const tup=()=>{if(!td)return;const o=td;td=null;if(!o.on)return;o.li.classList.remove('dr');o.li.style.transform='';tw=1;setTimeout(()=>tw=0,40)};addEventListener('pointerup',tup);addEventListener('pointercancel',tup);
  $('#shw').onclick=()=>open(null,deck);
  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();tyE=engine($('.tyw'),'דוגמה של שקופית',{ready:()=>next(300)});tyE.f.setAttribute('aria-hidden','true');tyE.f.className='tyf'},{rootMargin:'700px'}).observe($('.tyw'));
- let warmed;window.warmP=window.warmP=then=>{if(warmP.d)return then&&then();warmP.d=1;const q=['m/d-0.webp',...mixd.map(d=>`m/d-${d.id}.webp`),...TK.map(k=>`m/t-${k}.webp`),...[0,1,2,3,4,5].map(i=>`m/w-${i}.webp`),'m/wz.webp','m/tha.webp'],nx=()=>{const u=q.shift();if(!u){if(then){const t=then;then=null;t()}return}const i=new Image;i.onload=i.onerror=nx;i.src=u};for(let k=0;k<4;k++)nx()},warmS=()=>{if(warmed)return;warmed=1;warmP();setTimeout(mkD,2500)};
+ /* only the small pictures of the kinds of slides wait ready (about half a megabyte), and only here. The picture of a ready presentation comes when its card is drawn, or when a list is about to reach it (names.js, lzo). Never fetch all of them: they are about 30 MB */
+ let warmed;const warmS=()=>{if(warmed)return;warmed=1;const q=[...TK.map(k=>`m/t-${k}.webp`),'m/tha.webp'],nx=()=>{const u=q.shift();if(!u)return;const i=new Image;i.onload=i.onerror=nx;i.src=u};setTimeout(()=>{for(let k=0;k<4;k++)nx()},900);setTimeout(mkD,2500)};window.warmS=warmS;
  few.draw(false,0);count();mine()}
 /* areas */
 /* the five little worlds of the areas, the same as on the cards of the home page */
@@ -11456,6 +11459,10 @@ const howI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12
 const howB=(k,c='hw')=>HOWF[k]?`<button class="${c}" data-how="${k}" aria-label="איך זה עובד? סרטון" title="איך זה עובד?">${howI}<span>איך זה עובד?</span></button>`:'';
 const howIn=k=>{const {n,f,v,len}=HOWF[k];return `<div class="film" role="group" data-film="${k}" aria-label="סרטון: ${n}"><img class="f-pic" src="h/film/${f}.webp?v=${v}" alt="" width="1280" height="720"><button class="f-big" aria-label="להפעיל את הסרטון: ${n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l11-6.500a1 1 0 0 0 0-1.720l-11-6.500A1 1 0 0 0 8 5.500Z" fill="currentColor"/></svg></button><span class="f-lab" dir="ltr">${len}</span></div>`};
 const filmB=k=>HOWF[k]?howIn(k):'';
+/* whoever already saw at least half of an area's film on this device gets a small line under the buttons in its place, so that their own things stand higher. It changes only when the page opens, never in front of the eyes. The film of the home page always stays */
+const FSEEN=(()=>{try{return JSON.parse(localStorage.getItem('gs-film-seen'))||{}}catch{return{}}})();
+document.addEventListener('timeupdate',e=>{const v=e.target,k=v.closest?.('[data-film]')?.dataset.film;if(!k||FSEEN[k]||!v.duration)return;let t=0;for(let i=0;i<v.played.length;i++)t+=v.played.end(i)-v.played.start(i);if(t<v.duration/2)return;FSEEN[k]=1;try{localStorage.setItem('gs-film-seen',JSON.stringify(FSEEN))}catch{}},true);
+const filmRow=k=>{const f=FSEEN[k]&&document.querySelector(`main .first>[data-film="${k}"]`);if(!f)return;const s=f.parentNode;f._p?.stop();f.remove();s.classList.add('nofilm');s.firstElementChild.insertAdjacentHTML('beforeend',`<button class="lk ln-go" data-how="${k}">${howI}איך זה עובד?</button>`)};
 {let d,busy;const got={};const add=(t,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(t),o);e.onload=y;e.onerror=()=>{e.remove();n()};document.head.append(e)});
  const one=(k,f)=>got[k]=got[k]||f().catch(e=>{delete got[k];throw e}),PV='5';
  const need=k=>Promise.all([one('js',()=>add('script',{src:'h/film.js?v='+PV})),one(k,()=>add('script',{src:`h/film/${HOWF[k].f}.js?v=${HOWF[k].v}`}))]);
@@ -11509,7 +11516,7 @@ const cur=()=>{const h=location.hash.slice(1);return PAGES[h]?h:/^[\w-]{2,40}$/.
 const sbw=()=>{const f=$('#home iframe');let n=0;try{n=f.contentWindow.innerWidth-f.contentDocument.documentElement.clientWidth}catch{}document.documentElement.style.setProperty('--sb',(shown=='home'?n:0)+'px')};
 const POS={};addEventListener('scroll',()=>{if(shown&&shown!='home')POS[shown]=scrollY},{passive:true});
 function show(back){const to=cur(),chip=$('.chip'),same=to==shown,was=shown;if(was!=to)document.querySelectorAll('dialog[open]').forEach(d=>d.close());shown=to;if(to=='lost')STM.lost();chip.hidden=to=='home'||to=='lost';chip.textContent=PAGES[to][0];chip.style.background=PAGES[to][1];chip.dataset.go=to=='templates'?'games':to=='decks'?'slides':to;
- if(to=='slides'||to=='decks')warmS();if(to=='boards')warm();if(to=='updates')SITE.seen();
+ filmRow(to);if(to=='slides'||to=='decks')warmS();if(to=='boards')warm();if(to=='updates')SITE.seen();
  if(SOON[to]){const[n,t,x]=SOON[to];$('#soon .so').innerHTML=`${awPic(AR[n])}<h1>${t||SITE.info||'מידע'}</h1><p>${x}</p><button class="go" data-go="home">${ic('home')}לדף הבית</button>`}
  if(window.PFS)PFS.show(to);if(to=='community')commLoad();if(to=='admin')ADM.show();TM&&TM.page();const id=SOON[to]?'soon':to;const oldM=was&&was!=to?document.getElementById(was):null;if(oldM)oldM._y=was=='home'?0:POS[was]||0;for(const m of document.querySelectorAll('main')){m._out?.cancel();m.hidden=m.id!=id}document.documentElement.classList.toggle('at-home',to=='home');document.querySelectorAll('.top nav [data-go],.low [data-go]').forEach(b=>b.dataset.go==to?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(to=='templates')tplAll(back===true&&POS[to]>900);if(to=='decks')dkAll(back===true&&POS[to]>900);scrollTo({top:back===true?POS[to]||0:0,behavior:'instant'});sbw();set();slSeg();const m=document.getElementById(id);navM(!was);if(!same){if(was&&REST[was])setTimeout(()=>shown!=was&&REST[was](),260);m.querySelectorAll('.rwx>:last-child').forEach(u=>{const a=u.querySelector('[aria-selected=true],[aria-pressed=true]');if(a&&u.scrollWidth>u.clientWidth+4){const A=a.box(),B=u.box();u.scrollBy({left:A.left+A.width/2-B.left-B.width/2,behavior:'instant'})}})}if(!same){if(was)glide(oldM,m,was,to);else if(!mstill())m.animate([{opacity:0},{opacity:1}],{duration:260})}}
@@ -11525,5 +11532,5 @@ const ORD=['home','games','templates','boards','slides','decks','lessons','timer
  const c=$('.chip');if(!c.hidden)c.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})};
 let going=false;const goTo=k=>{if(cur()==k){if(k=='home')try{$('#home iframe').contentWindow.scrollTo({top:0,behavior:calm.matches?'instant':'smooth'})}catch{}else scrollTo({top:0});if(SOON[k]||k=='info')show();return}going=true;location.hash=k};window.SITEOF=()=>SITE;
 startShell();startTimer();startCommunity();startWizard();startDeckWizard();startMaker();startLessons();startPupils();startPrefs();startAdmin();startStates();startLive();startStick();redeck();SITE.go=goTo;
-addEventListener('hashchange',()=>{const g=going;going=false;show(!g);KF.moved()});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go)});show();$('#home iframe').addEventListener('load',()=>{sbw();A11y.media()});addEventListener('resize',sbw);setTimeout(()=>warmP(()=>warm()),900);
+addEventListener('hashchange',()=>{const g=going;going=false;show(!g);KF.moved()});document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go)});show();$('#home iframe').addEventListener('load',()=>{sbw();A11y.media()});addEventListener('resize',sbw);
 window.APP_UP=1;if(shown=='home'){const f=$('#home iframe');let r=0;try{r=f.contentDocument.readyState=='complete'&&f.contentWindow.location.href!='about:blank'}catch{}if(r)BOOT.up();else{f.addEventListener('load',()=>BOOT.up(),{once:true});setTimeout(()=>BOOT.up(),9000);/* the words and the look are here: on a slow line the drawings come while people already read */let n=0;const w=setInterval(()=>{let d=0;try{d=f.contentWindow.location.href!='about:blank'&&f.contentDocument.readyState!='loading'}catch{}if(d&&++n>7){clearInterval(w);BOOT.up()}},250)}}else document.fonts.ready.then(()=>BOOT.up());
