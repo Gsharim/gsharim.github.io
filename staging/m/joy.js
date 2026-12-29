@@ -66,7 +66,9 @@
     ['b-run-farm', 'רצים בחווה, לאט', { runWho: 'g1', runAt: 'farm', runSpd: 'slow' }],
     ['b-run-fair', 'ריצה בלונה פארק', { runWho: 'g2', runAt: 'fair', runPace: 'up' }],
     ['b-run-castle', 'ריצה בארמון', { runWho: 'g1', runAt: 'castle' }],
-    ['b-run-desert', 'אתגר המדבר, מהר מאוד', { runWho: 'b2', runAt: 'desert', runSpd: 'max', runMode: 'hard', runPace: 'up' }]
+    ['b-run-desert', 'אתגר המדבר, מהר מאוד', { runWho: 'b2', runAt: 'desert', runSpd: 'max', runMode: 'hard', runPace: 'up' }],
+    ['b-run-ask', 'קופצים אל התשובה: פירות', { runWho: 'g1', runAt: 'farm', runTask: 'answer', runTopic: 'fruit' }],
+    ['b-run-letters', 'אוספים אותיות: בעלי חיים', { runWho: 'b1', runAt: 'candy', runTask: 'name', runTopic: 'animal' }]
   ];
   window.WSET('run', { tp: 'move', G: window.RUNS.map(function (r) { var g = { id: r[0], type: 'run', title: r[1], items: [] }, k; for (k in r[2]) g[k] = r[2][k]; return g; }) });
 })();
