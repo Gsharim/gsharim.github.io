@@ -31,7 +31,7 @@ function startDeckWizard(){startPrint();const $=q=>document.querySelector(q),dw=
  /* ---- pictures of slides ---- */
  const SN=new Map,key=(s,d=S.d)=>{const{id,...r}=s;return JSON.stringify(r)+'|'+d.th+JSON.stringify(d.st||{})};let E=null,up=false,wait={},n0=0;
  const send=m=>E?.contentWindow?.postMessage({deckIn:m},'*');
- const engineOn=()=>{if(E)return;up=false;E=document.createElement('iframe');E.title='השקופית, חיה';E.allow='autoplay';E.src='m/deck.html';fr.append(E)};
+ const engineOn=()=>{if(E)return;up=false;E=document.createElement('iframe');E.title='השקופית, חיה';E.allow='autoplay';E.src='m/deck.html';PST.frame(E);fr.append(E)};
  const engineOff=()=>{E?.remove();E=null;up=false;wait={};fr.classList.remove('wz-on')};
  addEventListener('message',e=>{const m=E&&e.source==E.contentWindow&&e.data&&e.data.deck;if(!m)return;if(m.ed&&S.ed){if(up)fr.classList.add('wz-on');return ED.on(m.ed)}if(m.ready){up=true;live();snap()}if(m.on!=null&&up)fr.classList.add('wz-on');if(m.want!=null&&S.d&&!S.pick&&m.want>=0&&m.want<S.d.sl.length){S.i=m.want;S.ed?ED.goS(m.want,1):cur()=='s'?draw(1):(live(),strip())}
   if(m.snap){const w=wait[m.snap.id];delete wait[m.snap.id];if(!w)return;/* a browser that cannot draw it shows the kind of the slide */SN.set(w.k,m.snap.u||`m/t-${w.t}.webp`);if(S.d){paintStrip();if(S.ed)ED.paint()}}});
