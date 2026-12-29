@@ -18,6 +18,8 @@ count:['#a9e6ff #e6f9ff','#ffc9b0 #fff0e6','#d6c8ff #f5f0ff'],spell:['#ffe08a #f
 };
 const paint=(s,k,p)=>{const b=PAL[k]?.[0].split(' '),n=PAL[k]?.[(p||0)%PAL[k].length].split(' ');if(!b||n==b)return s;const m=Object.fromEntries(b.map((c,i)=>[c,n[i]]));return s.replace(/#[0-9a-f]{6}/g,c=>m[c]||c)};
 /* a picture is an emoji or one of the page's own files */
+/* a thing to sort that is a word: the word on a card, small enough for three in a row */
+const wnote=(w,x,y)=>R(x-41,y-18,82,36,10,'#fff')+L(w,x,y+1,20);
 const emo=E,pic=(e,x,y,s,o='')=>/^(m\/|data:|https?:|\/_blob\/)/.test(e)?`<image href="${e.replace(/"/g,'%22')}" x="${x-s*.58}" y="${y-s*.58}" width="${s*1.16}" height="${s*1.16}" ${o}/>`:emo(e,x,y,s,o);
 const fit=(w,x,y,s,max,c)=>L(w,x,y,Math.min(s,max/(w.length*.56)),c);
 const V={
@@ -39,7 +41,7 @@ math:o=>o.minus?R(0,0,320,200,0,'#b9743a')+R(12,12,296,150,14,'#2c7a5a')+P('M12 
 more:o=>o.e?W.more().replace(/🐤/g,o.e):W.more(),
 pattern:o=>{const q=[0,1,2,3,4,5].map(i=>o.a[i%o.a.length]),b=(e,x,y)=>C(x,y+4,23,'#3b2a80','opacity=".18"')+(e[0]=='#'?C(x,y,23,e)+EL(x-7,y-9,7,5,'#fff','opacity=".55"'):C(x,y,23,'#fff')+pic(e,x,y+1,32));return bg('w15','#c7b2ff','#ece4ff')+C(40,170,70,'#fff','opacity=".3"')+C(290,20,60,'#fff','opacity=".3"')+LN('M-6 84Q160 134 326 84','#8a63d8',5)+[[40,96],[88,106],[136,111],[184,111],[232,106]].map(([x,y],i)=>Z('b b'+i,b(q[i],x,y))).join('')+C(280,96,22,'#fff','stroke="#8a63d8" stroke-width="3" stroke-dasharray="6 6"')+L('?',280,98,26,'#8a63d8')+Z('new',b(q[5],280,96),'opacity="0"')},
 order:o=>bg('w16','#d9f4b8','#f6fde6')+C(270,30,46,'#fff','opacity=".45"')+C(30,60,34,'#fff','opacity=".35"')+R(0,146,320,54,0,'#b98048')+R(0,146,320,10,0,'#cf9860')+[258,160,62].map((x,i)=>Z('p p'+i,crd(x-40,58,80,88,15)+(o.words?fit(o.a[i],x,104,26,70):pic(o.a[i],x,103,52)),'style="transform-origin:50% 100%"')+Z('k k'+i,C(x,178,14,'#fff')+L(i+1,x,180,19))).join(''),
-sort:o=>bg('w17','#ffb36b','#ffe0b8')+R(0,60,320,9,0,'#fff','opacity=".55"')+R(0,158,320,42,0,'#e07f35')+[[88,'#58cc02','#3f9c00'],[232,'#ff5a4f','#d93a31']].map(([x,a,b],i)=>P(`M${x-58} 112H${x+58}L${x+46} 176H${x-46}Z`,a)+R(x-64,102,128,18,9,b)+C(x,147,22,'#fff')+pic(o.b[i],x,148,27)).join('')+o.a.map((e,i)=>Z('i'+i,pic(e,[70,160,250][i],[40,36,40][i],38))).join(''),
+sort:o=>bg('w17','#ffb36b','#ffe0b8')+R(0,60,320,9,0,'#fff','opacity=".55"')+R(0,158,320,42,0,'#e07f35')+[[88,'#58cc02','#3f9c00'],[232,'#ff5a4f','#d93a31']].map(([x,a,b],i)=>P(`M${x-58} 112H${x+58}L${x+46} 176H${x-46}Z`,a)+R(x-64,102,128,18,9,b)+C(x,147,22,'#fff')+pic(o.b[i],x,148,27)).join('')+o.a.map((e,i)=>Z('i'+i,(/^[א-ת][א-ת ]+$/.test(e)?wnote:pic)(e,[70,160,250][i],[40,36,40][i],38))).join(''),
 shop:o=>W.shop().replace('🍞',o.a[0]).replace('🍎',o.a[1]).replace('🥕',o.a[2]),
 money:o=>`<g transform="translate(-44 0)">${''}</g>`+W.money()+Z('tag',C(272,128,31,'#fff')+pic(o.e,272,128,38)),
 clock:o=>W.clock().replace(/<path d="M160 96L135 81"/,`<path d="M160 96L${(160+29*Math.sin(o.h*Math.PI/6)).toFixed(1)} ${(96-29*Math.cos(o.h*Math.PI/6)).toFixed(1)}"`)+(o.e?C(272,136,29,'#fff')+pic(o.e,272,137,36):''),

@@ -40,7 +40,7 @@ ${filmB('boards')}
 function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...document.querySelectorAll('#bv0 .tps button')];
  const draw=(add,anim=1)=>{const l=blist();if(!add)drop(g);const f=fillG(g,l.slice(add?g.children.length:0,bst.n),bcard,x=>bworld(...x),add?null:'<li class="none">לא מצאנו לוח כזה<br><button class="go" id="ball">לכל הלוחות</button></li>');if(anim)rise(f,add&&g);peek(g,l.slice(bst.n),bcard,$('#bm'));
   $('#bm').hidden=l.length<=bst.n;$('#bless').hidden=!($('#bless').parentNode._l=l.length>0&&g.children.length>(bst.b||99));$('#bh').textContent=bst.g<0?'כל הלוחות':bst.g==12?'הלוחות שלי':BTOPIC[bst.g].n;$('#bn').textContent=l.length==1?'לוח אחד':`${l.length} לוחות`;$('#bqx').hidden=!bst.q;
-  l.slice(bst.n,bst.n+24).forEach(([b])=>{if(BORG[b.id])new Image().src=`m/b-${b.id}.webp`})};
+  if(!$('#boards').hidden)warm()};
  const go=(o,a)=>{Object.assign(bst,{n:BFIRST},o);if(bst.g>=0||bst.q)bst.n=FIRST==9?15:16;bst.b=bst.n;tabs.forEach(b=>{const on=b.dataset.g==bst.g;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});flow(g.parentNode,()=>draw(false,a))};
  tabs.forEach((b,i)=>{b.onclick=()=>{if(b.dataset.g==bst.g&&!bst.q)return;$('#bq').value='';go({g:+b.dataset.g,q:''});};b.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const vt=tabs.filter(x=>!x.parentNode.hidden),n=vt[(vt.indexOf(b)+d+vt.length)%vt.length];n.focus();n.click()}});
  let w;$('#bq').oninput=e=>{clearTimeout(w);const v=e.target.value;w=setTimeout(()=>MOV.at==2?MOV.find(v):go({q:v,g:v?-1:bst.g}),160)};$('#bqx').onclick=()=>{$('#bq').value='';MOV.at==2?MOV.find(''):go({q:''});$('#bq').focus()};
@@ -55,5 +55,5 @@ function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...
  reboard();startMoments();
  /* a board that was just made: a pupil's one is up in the row of the pupils, any other one is first among the boards below */
  const openNew=startNew((o,who,msg)=>{ready(o);rekid();const kd=KIDS.find(k=>k.key==who);tabs[13].parentNode.hidden=!MINE_B.length;MOV.to(0);go({g:-1,q:''},0);kd?scrollTo({top:0,behavior:calm.matches?'instant':'smooth'}):$('#rb').scrollIntoView({behavior:calm.matches?'instant':'smooth'});const t=$('.toast');t.textContent=msg||(kd?'הלוח נשמר אצל '+kd.n:'הלוח נשמר');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)});
- /* every picture is fetched quietly ahead of time, a few at once, so none arrives late */
- let q=null;window.warm=()=>{if(q)return;q=[...bmix];const nx=()=>{const b=q.shift();if(!b)return;const i=new Image;i.onload=i.onerror=nx;i.src=`m/b-${b.id}.webp`};for(let k=0;k<4;k++)nx()}}
+ /* the boards behind "more boards" are fetched quietly while this page is open, so none arrives late */
+ window.warm=()=>blist().slice(bst.n,bst.n+24).forEach(([b])=>{if(BORG[b.id])new Image().src=`m/b-${b.id}.webp`})}
