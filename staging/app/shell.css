@@ -116,3 +116,4 @@ html:not(.ax-still) .pop.arr :is(.ql button,.ag .ao){animation:prt .44s cubic-be
 html:not(.ax-still) .pop.arr .af{animation-delay:.2s}
 html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 }@keyframes prt{from{opacity:0;transform:translateY(14px) scale(.95)}}@keyframes mnp{from{opacity:0;transform:translateY(-6px)}}
+#sdw .sd-when{margin:8px 0 0;font-size:var(--f1,15px);color:var(--muted,#5d7180);text-align:center}
