@@ -9,7 +9,7 @@ if (process.argv[2] === 'pics') (async () => {
   /* how many touches before the picture, and how long after them. A number that always gives the same picture stands in for chance */
   const N = { cake: 9, city: 16, garden: 11, stars: 6, gifts: 3, pinata: 4, popcorn: 14, splat: 7, bubbles: 6, eggs: 6, aurora: 3, kaleido: 7, domino: 3, popit: 9, birds: 7, monsters: 2, fireflies: 3, jellyfish: 2, window: 9, sand: 4, frogs: 3, leaves: 4, snowballs: 4, balls: 3, rockets: 3, puddles: 2, fountains: 4 }, L = { eggs: 1500, puddles: 330, kitten: 900, penguins: 300, snowballs: 620, domino: 260, rockets: 250, fountains: 450, garden: 1100, aurora: 700, stars: 450, pinata: 260, gifts: 700, window: 700, popcorn: 420, caterpillar: 900, frogs: 260, peek: 700 };
   /* run and jump has a picture for every place it can start at */
-  const RUNW = { park: 'g1', sea: 'b2', snow: 'b1', candy: 'g2', night: 'b1', space: 'g2' };
+  const RUNW = { park: 'g1', sea: 'b2', snow: 'b1', candy: 'g2', night: 'b1', space: 'g2', farm: 'g1', water: 'b2', dino: 'b1', desert: 'g2', castle: 'g1', fair: 'b2' };
   const all = [...js.matchAll(/^def\('(\w+)'/gm)].map(m => m[1]).flatMap(k => k === 'run' ? Object.keys(RUNW).map(a => 'run-' + a) : [k]).filter(k => !only.length || only.includes(k)), one = async k => {
     const p = await b.newPage({ viewport: { width: 960, height: 600 } }); await p.setContent('<body style="margin:0"><div id="b" style="position:fixed;inset:0"></div><style>canvas{position:absolute;inset:0;width:100%;height:100%}</style>');
     await p.evaluate(() => { let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }); await p.addScriptTag({ content: js });
