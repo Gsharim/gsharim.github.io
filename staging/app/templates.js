@@ -17,7 +17,14 @@ const RECO='run joy-popit balloon joy-monsters race touch-fish zoo-sfarm joy-pia
 const recOf=t=>(t?(RECT[t]||'').split(' ').map(x=>'b-'+x):RECO).map(i=>TBY[i]).filter(Boolean);
 const starI='<svg class="rst" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.700 6.500 19.700l1.200-6.100-4.500-4.200 6.100-.8Z"/></svg>';
 const HAY=Object.fromEntries(TPL.map(g=>[g.id,clean([g.n,NAME[g.k],...TOPIC.filter(t=>t.t.includes(g.id)).map(t=>t.n),...g.i.map(x=>x[1])].join(' '))]));
-const tplQ=(l,s)=>{const q=clean(s).split(/\s+/).filter(Boolean);return q.length?l.filter(g=>q.every(w=>HAY[g.id].includes(w))).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0])):l};
+/* A search that finds nothing tries again and forgives: a missing or extra ו / י ("שינים"), one wrong letter in a long word, and a few spoken forms. Only then, so a search that works stays exactly as it was. */
+const SYN={'יומולדת':'יום הולדת','יומהולדת':'יום הולדת'};
+const lz=w=>w.replace(/[ךםןףץ]/g,c=>'כמנפצ'['ךםןףץ'.indexOf(c)]).replace(/(.)[וי]+/g,'$1').replace(/א$/,'ה');
+const near1=(a,b)=>{if(a==b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]==b[i])i++;return a.slice(i+1)==b.slice(i+1)||a.slice(i)==b.slice(i+1)||a.slice(i+1)==b.slice(i)||a[i]==b[i+1]&&a[i+1]==b[i]&&a.slice(i+2)==b.slice(i+2)};
+const loose=(l,hay,s)=>{const q=clean(s).split(/\s+/).filter(Boolean).flatMap(w=>(SYN[w]||w).split(' '));if(!q.length)return[];
+ const pass=far=>l.filter(x=>{const t=hay(x).split(/\s+/).filter(Boolean);return q.every(w=>{const a=lz(w);return t.some(y=>[y,/^[הובלמ]/.test(y)&&y.length>3?y.slice(1):''].some(z=>{if(!z)return false;const b=lz(z);return b==a||a.length>2&&b.length-a.length<3&&b.startsWith(a)||far&&a.length>4&&a[0]==b[0]&&near1(a,b)}))})});
+ const r=pass(0);return r.length?r:pass(1)};/* one wrong letter counts only when the spelling forms find nothing */
+const tplQ=(l,s)=>{const q=clean(s).split(/\s+/).filter(Boolean);if(!q.length)return l;const r=l.filter(g=>q.every(w=>HAY[g.id].includes(w)));return(r.length?r:loose(l,g=>HAY[g.id],s)).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))};
 const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?T.t.map(i=>TBY[i]):mix;if(st.t=='holiday')l=[...l].sort((a,b)=>soon(a)-soon(b));l=tplQ(l,st.q);return l.filter(g=>(!st.k||g.k==st.k)&&(!st.l||g.lv.includes(st.l)))};
 const tcard=(g,w)=>`<li><button class="card" data-tpl="${g.id}">${w||tworld(g)}<b>${g.n}</b></button></li>`,rcard=g=>`<li class="is-r"><button class="card" data-tpl="${g.id}" aria-label="מומלץ: ${g.n}">${tworld(g)}<b>${g.n}</b>${starI}</button></li>`;
 /* what is inside a ready game that has no pictures to show: its words, or what happens in it */
