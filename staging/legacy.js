@@ -28193,7 +28193,7 @@ ${printCSS}</style>
     };
     const go = () => {
       pl.classList.toggle("tc-day", !/night|space/.test(o.at));
-      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), over, hold });
+      tcJoy2(g, st, live, "run", { run: o, word: tell, sky: (b2) => pl.classList.toggle("tc-day", b2), fly: (v) => st.dataset.fly = v ? 1 : "", over, hold });
       const l = document.createElement("p");
       l.className = "tc-say tc-sr";
       l.setAttribute("aria-live", "polite");
@@ -28207,7 +28207,7 @@ ${printCSS}</style>
       const b = st.querySelector(".tc-all"), a = document.activeElement;
       if (!b || ![" ", "Enter", "ArrowUp"].includes(e.key) || a && a !== document.body && a !== st && a !== b || hold() || st.querySelector(".tc-over")) return;
       e.preventDefault();
-      if (!e.repeat) b._go();
+      if (!e.repeat || st.dataset.fly) b._go();
     };
     document.addEventListener("keydown", key);
   };
