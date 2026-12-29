@@ -2551,8 +2551,8 @@ function runAction(el, wrap, test){
   }
   else if (a === 'next') {
     const g = el.go || 'next';
-    if (g === 'next') goSlide((present ? pIdx : cur) + 1, test);
-    else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide((present ? pIdx : cur) - 1, test); }
+    if (g === 'next') goSlide(present && !test ? pStep(1) : (present ? pIdx : cur) + 1, test);
+    else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide(present && !test ? pStep(-1) : (present ? pIdx : cur) - 1, test); }
     else { const i = slideById(g); if (i < 0) { if (test) toast('השקופית שבחרתם כבר לא קיימת'); return; } goSlide(i, test); }
   }
   else if (a === 'star') toast('⭐ כוכב נוסף');
@@ -4515,7 +4515,7 @@ const sideDay = x => x && x._dayOf && slideById(x._dayOf) >= 0;
 /* a day can lead to several slides: the first is dayGo[i], the rest are side slides marked with the day (_dayN), in deck order */
 function dayI(ws, x){ if (!ws || !ws.dayGo || !x) return -1; const i = DAYN.findIndex((_, n) => ws.dayGo[n] === x.id); return i >= 0 ? i : (x._dayOf === ws.id && x._dayN != null ? +x._dayN : -1); }
 function daySeq(ws, i){ const f = ws.dayGo && ws.dayGo[i] ? D.slides.find(z => z.id === ws.dayGo[i]) : null;
-  const rest = D.slides.filter(z => z !== f && z._dayOf === ws.id && z._dayN != null && +z._dayN === i);
+  const rest = D.slides.filter(z => z !== f && z._dayOf === ws.id && dayI(ws, z) === i);   /* the first slide of another day is never here too, also with an old mark on it */
   return f ? [f].concat(rest).sort((a, b) => D.slides.indexOf(a) - D.slides.indexOf(b)) : rest; }
 function seqOf(x){ if (!x) return null; const w = x._dayOf ? slideById(x._dayOf) : -1;
   const ws = w >= 0 ? D.slides[w] : D.slides.find(z => z.dayGo && Object.values(z.dayGo).includes(x.id));
@@ -4530,7 +4530,7 @@ function dayAddMore(ws, i, run){ const L = daySeq(ws, i); if (!L.length && !run)
   cur = here.length ? D.slides.indexOf(here[here.length - 1]) : run[0] - 1; DAYADD = { of:ws.id, n:i }; openCatalogue(); }
 /* presenting follows the list from top to bottom: fixed slides always, and of the day slides only those of the day that was picked.
    PDAY keeps the day picked on each "which day" slide; until one is picked it is today */
-let PDAY = {};
+let PDAY = {}, dayTell = () => {};   /* dayTell: the page around, which has the arrows, hears which day was picked */
 function dayJumpy(ws, i){ if (!ws.dayJump) return false; const L = daySeq(ws, i); if (!L.length) return false;
   const a = D.slides.indexOf(ws), b = D.slides.indexOf(L[0]); return b < a || D.slides.slice(a + 1, b).some(z => z._dayOf !== ws.id); }
 function dayOn(ws){ if (PDAY[ws.id] != null) return PDAY[ws.id]; const t = new Date().getDay(); return t > 5 || dayJumpy(ws, t) ? -1 : t; }
@@ -7332,7 +7332,8 @@ renderSlide = function(s, mode, thKey, stArg){
       else say(c.dataset.say);
       /* the day leads on to its own schedule, once the right day is picked */
       const dq = s.dayGo && c.dataset.di != null ? daySeq(s, +c.dataset.di) : [];
-      if (s.dayGo && c.dataset.di != null && !dq.length && (!ask || c.dataset.today)) PDAY[s.id] = +c.dataset.di;
+      /* at once and not when the slide moves on: whoever presses "next" in between gets the day that was pressed */
+      if (s.dayGo && c.dataset.di != null && (!ask || c.dataset.today || dq.length && free)) { PDAY[s.id] = +c.dataset.di; dayTell(); }
       if (dq.length && (free || !ask || c.dataset.today)) { const di = +c.dataset.di;
         clearTimeout(wrap._dayT); /* only the last day pressed counts */
         wrap._dayT = setTimeout(() => { if (present && D.slides[pIdx] === s && wrap.isConnected) { PDAY[s.id] = di; goSlide(dayJumpy(s, di) ? D.slides.indexOf(daySeq(s, di)[0]) : pStep(1)); } }, c.dataset.today ? 1500 : 900); }
@@ -9403,10 +9404,11 @@ let mine=false,run=0,shown=-1;window.__own=()=>{if(!mine){mine=true;run++;hand.c
 playSiteGame=s=>up({game:{gid:s.gid||'',n:s.title||'משחק',k:s.gtype||'memory'}});window.__dump=()=>({slides:cur1(),theme:D.theme,style:D.style||{}});
 /* quiet until somebody really presses */
 const loud=say,ring=chime;say=(...a)=>{if(mine)loud(...a)};chime=(...a)=>{if(mine)ring(...a)};const nm=sayName;sayName=(...a)=>{if(mine)nm(...a)};
+dayTell=()=>up({day:{...PDAY}});
 drawPresent=()=>{const i=pIdx;pIdx=shown;/* an empty press asks the page for the next slide */up({want:i})};
 /* Escape after a press on the slide is heard here and not by the page around, so the page is told, and closes the window that holds the slide */
 closePresent=()=>up({esc:1});
-const show=(i,d=dn)=>{if(i===shown&&d===dn)return;pDir=d!==dn||i>shown?'next':'prev';dn=d;D=DECKS[d];pIdx=shown=i;hushSay();presentSlide(stage)};
+const show=(i,d=dn)=>{if(i===shown&&d===dn)return;pDir=d!==dn||i>shown?'next':'prev';dn=d;D=DECKS[d];pIdx=shown=i;pLand();dayTell();hushSay();presentSlide(stage)};
 addEventListener('resize',()=>presentFit(stage));
 /* the hand: shows once what can be done here, and leaves the moment a person comes */
 const hand=document.createElement('div');hand.id='hand';hand.innerHTML='<svg viewBox="0 0 40 48"><path d="M13 23V7.500a4 4 0 0 1 8 0V19l1-.200a4 4 0 0 1 4.600 2.400 4 4 0 0 1 5 2.200c3.200-.900 5.400 1 5.400 4.200v6.400C37 42 32.500 46 25.500 46c-6.500 0-9.700-2.600-12.300-7.200L7 28.400c-2.600-4.400 2.600-8 6-5.400Z" fill="#fff" stroke="#232a45" stroke-width="2.600" stroke-linejoin="round"/></svg>';document.body.append(hand);
@@ -9511,7 +9513,7 @@ addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditab
  if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
  if(lsel&&d){e.preventDefault();const t=Object.assign({x:0,y:0,z:1},(s.lay||{})[lsel.i]);t.x+=d[0]*q;t.y+=d[1]*q;(s.lay=s.lay||{})[lsel.i]=t;save();draw();return}
  if((k==='Enter'||k===' ')&&e.target.matches('.lblk,.el')){e.preventDefault();if(e.target.matches('.el')){sel=e.target.dataset.id;lsel=null}else{lsel={sid:s.id,i:[...e.target.parentNode.children].indexOf(e.target)};sel=null}edZ.firstChild._key='';draw()}},true);
-addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;PDAY={};if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
+addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;PDAY={};if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));dayOld(D1);D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!mine){mine=true;run++;hand.classList.remove('on','dn')}up({touch:1})},true);
 addEventListener('wheel',e=>{if(ed){if(e.ctrlKey||e.metaKey){e.preventDefault();edZoom(ZOOM*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006),e.clientX,e.clientY)}else if(ZOOM<=1)e.preventDefault();return}if(e.ctrlKey)return;e.preventDefault();up({wheel:e.deltaMode===1?e.deltaY*36:e.deltaY,x:e.deltaX})},{passive:false});
 show(0);up({ready:1,sizes:DECKS.map(d=>d.slides.length)})}
