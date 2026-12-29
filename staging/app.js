@@ -11994,7 +11994,9 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
  if(RC.noStore?.())SITE.say('האחסון בדפדפן הזה לא עונה. מה שיוצרים כאן אולי לא יישמר במכשיר');
  /* the account may have answered before the pages were ready */
  LV.uid=RC.me().uid;if(LV.uid)drBack(LV.uid);RC.changed('acct');
- for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);RC.missed=null}
+ for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);
+ /* the engine may have read the saved work, or got it from the account, before this page was listening: without this the page stays empty */
+ if((RC.missed||[]).some(w=>w[0]=='data'))RC.changed('data');RC.missed=null}
 /* howfilm */
 /* "איך זה עובד?": the films that explain the areas. The player is the one of the home page (h/film.js), and it is brought only when somebody comes near a film.
    HOWF: area -> n: the words for a screen reader, f: the beginning of the files' names (a new production gets a new one, because the live site plays the same files), v: goes up when h/film/<f>.js or .webp changes,
