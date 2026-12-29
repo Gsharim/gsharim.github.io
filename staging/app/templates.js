@@ -72,7 +72,7 @@ function startTemplates(){
  REST.templates=()=>{if(!st.t&&!st.k&&!st.l&&!$('#tq').value)return;$('#tq').value='';go({t:'',k:'',l:'',q:''},0)};
  window.showK=k=>{$('#tq').value='';go({t:'',q:'',l:'',k})};
  window.openT=id=>{const t=TBY[id];
-  look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in">${t.i.slice(0,7).map(([p,w])=>`<li><span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>${w}</li>`).join('')}</ul>`:tplIn(t)}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}עריכה</button></div></div>`;
+  look.innerHTML=`<button class="dx" aria-label="סגירה">${cross}</button>${tworld(t)}<div class="db"><h2 id="lt">${t.n}</h2><p>${NAME[t.k]}</p>${t.i.length?`<ul class="in${t.i.some(([p])=>p)?'':' wd'}">${t.i.slice(0,7).map(([p,w])=>`<li>${p?`<span aria-hidden="true">${p.startsWith('m/')?`<img src="${p}" alt="">`:p}</span>`:''}${w}</li>`).join('')}</ul>`:tplIn(t)}<div class="bt"><button class="go" data-play="${t.id}">${playIcon}לשחק עכשיו</button><button class="go wt" style="background:#eef4fb" data-wz="tpl" data-v="${t.id}">${editIcon}עריכה</button></div></div>`;
   look.showModal();SITE.wake();const s=look.querySelector('.sn');s._on=true;play(s)};
  look.addEventListener('click',e=>{if(e.target==look||e.target.closest('.dx'))look.close()});look.addEventListener('close',()=>{const s=look.querySelector('.sn');if(s){s._on=false;(s._p||[]).forEach(a=>a.cancel())}gone(look,()=>{drop(look);look.innerHTML=''})});
  go({},0)}
