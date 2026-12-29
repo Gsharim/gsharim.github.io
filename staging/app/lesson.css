@@ -56,3 +56,4 @@
 .ln-mb i{font-style:normal}@media(max-width:380px){.ln-mb i{display:none}}
 
 .card .ln-sb,#lessons .card .ln-sb{display:block;margin:1px 4px 0;font-size:15px;font-weight:500;color:var(--soft);text-align:center}
+#ln [data-z=rec]{width:100%;margin:10px 0 2px}

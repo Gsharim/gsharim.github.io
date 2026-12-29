@@ -706,6 +706,7 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .ln-mb i{font-style:normal}@media(max-width:380px){.ln-mb i{display:none}}
 
 .card .ln-sb,#lessons .card .ln-sb{display:block;margin:1px 4px 0;font-size:15px;font-weight:500;color:var(--soft);text-align:center}
+#ln [data-z=rec]{width:100%;margin:10px 0 2px}
 /* the pupils: all of them, a new one, a change */
 .np-n{background:#e4effa;box-shadow:none}.np-n .i{width:54px;height:54px;color:#5b7ba6}
 #np{width:min(560px,calc(100*var(--vw)) - 28px);padding:30px 34px 28px}#np h2{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.2;padding-inline-end:50px}
