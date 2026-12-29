@@ -9514,7 +9514,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const d=edDn;
 addEventListener('resize',()=>{if(ed)fitStage()});
 /* the keys of the work table are only its own: the editor of the site inside must not hear them */
 addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditable&&e.target.dataset.f){e.preventDefault();e.stopImmediatePropagation();return e.target.blur()}if(!ed||e.target.isContentEditable||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(!/^(Tab|Enter| )$/.test(e.key))e.stopImmediatePropagation();const s=slide(),k=e.key,el=sel&&(s.els||[]).find(x=>x.id===sel);
- if((e.ctrlKey||e.metaKey)&&/^[zycvdזטבהסג]$/i.test(k)){e.preventDefault();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyV:'v',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
+ if((e.ctrlKey||e.metaKey)&&/^[zycdזטבסג]$/i.test(k)){e.preventDefault();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
  if(k==='Escape'){if(sel||lsel){e.preventDefault();edClear()}else eUp({key:'esc'});return}
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],q=e.shiftKey?2:10;
  if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
