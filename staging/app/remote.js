@@ -10,13 +10,29 @@ const rcPack=async(o,z)=>{const t=JSON.stringify(o);if(!z||t.length<900)return'j
 const rcOpen=async s=>{const a=Uint8Array.from(atob(s.slice(1)),c=>c.charCodeAt(0));return JSON.parse(s[0]=='j'?new TextDecoder().decode(a):await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
 
 /* ---------- the computer ---------- */
+/* what is shown in a presentation with days, by the same rules as pSees, pStep, pLand and dayJumpy in m/deck.html:
+   fixed slides always, and of the day slides only those of the day that was picked (dk.pd), or of today until one is picked */
+const dayWk=dk=>{const l=dk.sl||[],id=new Map(l.map((x,i)=>[x.id,i])),wsOf=x=>x._dayOf&&id.has(x._dayOf)?l[id.get(x._dayOf)]:null,
+  dayI=(w,x)=>{for(let n=0;n<6;n++)if(w.dayGo?.[n]==x.id)return n;return x._dayOf==w.id&&x._dayN!=null?+x._dayN:-1},
+  has=(w,n,x)=>w.dayGo?.[n]==x.id||x._dayOf==w.id&&dayI(w,x)==n,first=(w,n)=>l.findIndex(x=>has(w,n,x)),
+  far=(w,b,f)=>{const a=l.indexOf(w);return b>=0&&(b<a||l.slice(a+1,b).some(x=>x._dayOf!=w.id&&f(x)))},
+  jump=(w,n)=>(w.dayJump||!w.dayV&&[0,1,2,3,4,5].some(m=>far(w,l.findIndex(x=>w.dayGo[m]==x.id),x=>!Object.values(w.dayGo).includes(x.id))))&&far(w,first(w,n),()=>true),
+  on=w=>{const p=dk.pd?.[w.id];if(p!=null)return p;const t=new Date().getDay();return t>5||jump(w,t)?-1:t},
+  sees=i=>{const w=wsOf(l[i]);if(!w)return true;const n=w.dayGo?on(w):-1;return n>=0&&has(w,n,l[i])};
+  return{l,wsOf,dayI,first,jump,sees}},
+ dayAny=dk=>!!dk.sl?.[dk.at]&&dk.sl.some(x=>x.dayGo||x._dayOf),
+ daySeen=dk=>{const a=Array.from({length:dk.k},(_,i)=>i);if(!dayAny(dk))return a;const W=dayWk(dk);return a.filter(W.sees)},
+ /* the place of the next (1) or the previous (-1) slide that is shown, or -1 at the end */
+ dayStep=(dk,d)=>{let j=dk.at+d;if(dayAny(dk)){const W=dayWk(dk),x=W.l[dk.at],w=x._dayOf?W.wsOf(x):W.l.find(z=>z.dayGo&&Object.values(z.dayGo).includes(x.id));if(d<0&&w?.dayGo){const n=W.dayI(w,x);if(n>=0&&W.first(w,n)==dk.at&&W.jump(w,n))return W.l.indexOf(w)}while(j>=0&&j<dk.k&&!W.sees(j))j+=d}return j<0||j>=dk.k?-1:j},
+ /* straight to a slide of some day: that is the day that is shown now */
+ dayLand=dk=>{if(!dayAny(dk))return;const W=dayWk(dk),x=W.l[dk.at],w=W.wsOf(x);if(w?.dayGo&&!W.sees(dk.at)){const n=W.dayI(w,x);if(n>=0)dk.pd={...dk.pd,[w.id]:n}}};
 const RH={dk:null,E:null,g:null,gn:'',loc:null,far:new Map(),id:rcId(),q:0,line:[],tok:50,tt:0,busy:false,pics:new Map,ask:[],sl:null,last:'',z:1,
  any(){return this.loc||this.far.size},
  src(){return this.g?this.g.contentWindow:this.E?.f.contentWindow},
  names(i){const k=this.dk;return(k.sl?k.sl[i].title||k.sl[i].t||k.sl[i].items?.[0]?.t||STN[k.sl[i].type]:k.custom?STN[k.custom[i]]:STN[DTY[DECKS[k.d].id][i]])||'שקופית'},
  kind(i){const k=this.dk;return k.sl?k.sl[i].type:k.custom?k.custom[i]:DTY[DECKS[k.d].id][i]},
  open(dk,step,E){if(this.dk&&this.dk!=dk)this.pics.clear();this.dk=dk;this.go=step;this.E=E;this.sl=null;LINK.me()},
- state(all){const k=this.dk;if(!k)return;this.out({t:'s',n:k.n,at:k.at,k:k.k,bl:this.bl?1:0,g:this.g?this.gn||'משחק':0,...(all?{l:Array.from({length:k.k},(_,i)=>[this.names(i),this.kind(i)])}:{})})},
+ state(all){const k=this.dk;if(!k)return;const v=daySeen(k);this.out({t:'s',n:k.n,at:k.at,k:k.k,v,pn:[dayStep(k,-1)>=0,dayStep(k,1)>=0],bl:this.bl?1:0,g:this.g?this.gn||'משחק':0,...(all?{l:Array.from({length:k.k},(_,i)=>[this.names(i),this.kind(i)])}:{})})},
  aim(on){const s=this.src();for(const f of[this.E?.f,this.g])if(f?.contentWindow&&f.contentWindow!=s)f.contentWindow.postMessage({mirIn:{off:1}},'*');s?.postMessage({mirIn:on&&this.any()?{on:1}:{off:1}},'*')},
  start(){this.state(1);this.aim(1)},
  stop(){if(!this.any())this.aim(0)},
@@ -29,7 +45,7 @@ const RH={dk:null,E:null,g:null,gn:'',loc:null,far:new Map(),id:rcId(),q:0,line:
  pump(){const t=performance.now();this.tok=Math.min(50,this.tok+(t-(this.tt||t))*.034);this.tt=t;while(this.line.length&&this.tok>=1){const{_m,...p}=this.line.shift();this.tok--;LINK.emit('gd',p);if(_m)this.ack()}if(this.line.length&&!this.pt)this.pt=setTimeout(()=>{this.pt=0;this.pump()},30);else if(!this.line.length)this.more()},
  /* a finger that came from the phone: [touch number, where it began, where it moved, was it lifted] */
  cur:{},touch(v,p){const c=this.cur[v]||={n:0,done:0},l=[];if(p.n<c.n||p.n==c.done)return;if(p.n!=c.n){c.n=p.n;l.push(['d',...p.d])}for(const m of p.m||[])l.push(['m',...m]);if(p.u){l.push([p.u==2?'c':'u']);c.done=p.n}this.src()?.postMessage({mirIn:{p:l}},'*')},
- hear(v,m){if(!this.dk)return;if(m.p)this.touch(v,m.p);if(m.go){const j=this.dk.at+m.go;if(j>=0&&j<this.dk.k)this.go(j)}if(Number.isInteger(m.to)&&m.to>=0&&m.to<this.dk.k)this.go(m.to);if(m.hi)this.start();if(m.end)RH.endGame?.();if(m.blank)RH.flip?.();if(m.full)this.src()?.postMessage({mirIn:{full:1}},'*');if(m.pics){this.ask=m.pics.filter(i=>i>=0&&i<this.dk.k);this.more()}},
+ hear(v,m){if(!this.dk)return;if(m.p)this.touch(v,m.p);if(m.go){const j=dayStep(this.dk,m.go<0?-1:1);if(j>=0)this.go(j)}if(Number.isInteger(m.to)&&m.to>=0&&m.to<this.dk.k)this.go(m.to);if(m.hi)this.start();if(m.end)RH.endGame?.();if(m.blank)RH.flip?.();if(m.full)this.src()?.postMessage({mirIn:{full:1}},'*');if(m.pics){this.ask=m.pics.filter(i=>i>=0&&i<this.dk.k);this.more()}},
  /* the small pictures of the slides, one after another, when nothing else is waiting */
  more(){if(this.snap||!this.ask.length||this.line.length>4||!this.E)return;if(!this.sl){if(!this.dump){this.dump=1;this.E.send({dump:1});setTimeout(()=>this.dump=0,3000)}return}const i=this.ask.shift(),u=this.pics.get(i);if(u){this.out({t:'p',i,u});return setTimeout(()=>this.more(),0)}if(!this.sl.slides[i])return this.more();this.snap=1;clearTimeout(this.st);this.st=setTimeout(()=>{this.snap=0;this.more()},4000);this.E.send({snap:[{id:'rc'+i,s:this.sl.slides[i]}],theme:this.sl.theme,st:this.sl.style})}};
 addEventListener('message',e=>{if(!RH.dk||!e.data)return;const m=e.data.mirOut;if(m&&e.source==RH.src())return RH.out({t:'m',s:RH.g?'g':'d',m});const d=e.source==RH.E?.f.contentWindow&&e.data.deck;if(!d)return;if(d.dump){RH.sl=d.dump;RH.dump=0;RH.more()}
@@ -45,9 +61,9 @@ const rcView=(box,send,o={})=>{
  const ro=new ResizeObserver(fit);ro.observe(box);
  const show=(s)=>{V.src=s;const x=F[s];V.W=x.w;V.H=x.h;for(const k in F)F[k].f.classList.toggle('on',k==s);box.classList.add('rdy');fit()};
  const heard=e=>{const s=Object.keys(F).find(k=>F[k].f.contentWindow==e.source),m=s&&e.data&&e.data.mirOut;if(!m)return;if(m.ready){F[s].up=true;if(F[s].wait){send({full:1})}}if(m.lost)send({full:1});if(m.seen){show(s)}};addEventListener('message',heard);
- const paint=()=>{const s=V.s;if(!s)return;$q('.rc-nm b').textContent=s.g||s.n;$q('.rc-nm small').textContent=s.g?`משחק מתוך ${s.n}`:`שקופית ${s.at+1} מתוך ${s.k}`;box.classList.toggle('gm',!!s.g);$q('.rc-k').setAttribute('aria-pressed',!!s.bl);$q('.rc-p').disabled=!s.at;$q('.rc-n').disabled=s.at>=s.k-1;mark()};
+ const paint=()=>{const s=V.s;if(!s)return;$q('.rc-nm b').textContent=s.g||s.n;$q('.rc-nm small').textContent=s.g?`משחק מתוך ${s.n}`:s.v?`שקופית ${s.v.indexOf(s.at)+1} מתוך ${s.v.length}`:`שקופית ${s.at+1} מתוך ${s.k}`;box.classList.toggle('gm',!!s.g);$q('.rc-k').setAttribute('aria-pressed',!!s.bl);$q('.rc-p').disabled=s.pn?!s.pn[0]:!s.at;$q('.rc-n').disabled=s.pn?!s.pn[1]:s.at>=s.k-1;mark()};
  const mark=()=>sh.querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i==V.s?.at;b.setAttribute('aria-current',on);});
- const list=on=>{if(on==!sh.hidden&&!sh._out)return;if(on){sh.querySelector('ul').innerHTML=V.l.map(([n,k],i)=>`<li><button data-i="${i}"><span><img src="${V.pics.get(i)||`m/t-${escT(k)}.webp`}" alt="" onerror="this.style.opacity=0"></span><b><i>${i+1}</i>${escT(n)}</b></button></li>`).join('');sh.hidden=false;sh._out=0;mark();sh.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});const a=V.s.at,q=V.l.map((_,i)=>i).filter(i=>!V.pics.has(i)).sort((x,y)=>Math.abs(x-a)-Math.abs(y-a));if(q.length)send({pics:q});fadeV(sh.querySelector('ul'));if(!rcStill())sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'});sh.querySelector('.rc-sx').focus({preventScroll:true})}
+ const list=on=>{if(on==!sh.hidden&&!sh._out)return;if(on){sh.querySelector('ul').innerHTML=(V.s.v||V.l.map((_,i)=>i)).filter(i=>V.l[i]).map((i,p)=>{const[n,k]=V.l[i];return`<li><button data-i="${i}"><span><img src="${V.pics.get(i)||`m/t-${escT(k)}.webp`}" alt="" onerror="this.style.opacity=0"></span><b><i>${p+1}</i>${escT(n)}</b></button></li>`}).join('');sh.hidden=false;sh._out=0;mark();sh.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});const a=V.s.at,q=V.l.map((_,i)=>i).filter(i=>!V.pics.has(i)).sort((x,y)=>Math.abs(x-a)-Math.abs(y-a));if(q.length)send({pics:q});fadeV(sh.querySelector('ul'));if(!rcStill())sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'});sh.querySelector('.rc-sx').focus({preventScroll:true})}
   else{const end=()=>{sh.hidden=true;sh._out=0};if(rcStill())return end();sh._out=1;sh.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:240,easing:'ease-in'}).onfinish=end}};
  const say=t=>{const m=$q('.rc-ms');m.hidden=!t;m.innerHTML=t||''};
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){send({to:+b.dataset.i});V.s.at=+b.dataset.i;paint();return list(false)}const c=b.className;if(c=='rc-n')send({go:1});if(c=='rc-p')send({go:-1});if(c=='rc-a')list(true);if(c=='rc-sx')list(false);if(c=='rc-e')send({end:1});if(c=='rc-k')send({blank:1});if(c=='rc-t'){V.rt=!V.rt;b.setAttribute('aria-pressed',V.rt);b.lastElementChild.textContent=V.rt?'להקטין':'להגדיל';fit()}if(c=='rc-x'||c=='rc-cl')o.close?.()});

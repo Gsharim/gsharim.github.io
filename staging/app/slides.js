@@ -50,7 +50,7 @@ function engine(box,title,on={}){const f=document.createElement('iframe'),o={f,u
  f.title=title;f.setAttribute('allow','autoplay');f.tabIndex=-1;f.src='m/deck.html';f.style.opacity=0;o.on=on;box.append(f);frames.push(o);return o}
 addEventListener('message',e=>{const o=frames.find(x=>x.f.contentWindow==e.source),m=e.data&&e.data.deck;if(!o||!m)return;
  if(m.ready){o.up=true;o.on.ready?.();if(o.want)o.show(o.d,o.i,...o.want)}
- if(m.on!=null&&o.on.shown)o.on.shown(m.on);if(m.touch)o.on.touch?.();if(m.want!=null)o.on.want?.(m.want);if(m.done!=null)o.on.done?.(m.done);if(m.wheel)scrollBy(0,m.wheel)});
+ if(m.on!=null&&o.on.shown)o.on.shown(m.on);if(m.touch)o.on.touch?.();if(m.day)o.on.day?.(m.day);if(m.want!=null)o.on.want?.(m.want);if(m.done!=null)o.on.done?.(m.done);if(m.wheel)scrollBy(0,m.wheel)});
 /* Escape that was pressed inside a slide: the window around it does what Escape does there */
 addEventListener('message',e=>{if(!e.data?.deck?.esc)return;const f=[...document.querySelectorAll('dialog[open] iframe')].find(f=>f.contentWindow==e.source),d=f&&f.closest('dialog');if(d&&d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()});
 /* a kind of slide plays for real: one frame moves over the picture that is played */
