@@ -99,7 +99,7 @@ const legsLen = w => w.big ? 132 : 92, HD = w => w.big ? .9 : 1;
 const front = (S, k, o = {}) => {
   const w = { ...WHO[k], ...(o.w || {}) }, L = legsLen(w), H = 88 + (w.big ? 18 : 0), top = -L - H, wd = w.big ? 88 : 76, W = o.walk || [], up = s => S.gait(W, 17, .3, s, v => `transform:translateY(${f1(-Math.max(0, v))}px) scaleY(${f1((1 - Math.max(0, v) / 90) * 100) / 100})`);
   const leg = (x, s) => S.g('', S.g(W.length ? up(s) : '', ln(`M0 0V${L - 16}`, s > 0 ? w.b : mix(w.b, -.1), w.big ? 32 : 28, '') + p(`M-17 ${L}v-8q0-13 17-13t17 13v8q0 3-4 3h-26q-4 0-4-3Z`, w.sh, `stroke="${mix(w.sh, -.25)}" stroke-width="2"`)), `translate(${x} ${-L})`);
-  const bob = W.length ? S.gait(W, 4, .15, 1, v => `transform:translateY(${f1(-Math.abs(v))}px)`) : '';
+  const bob = W.length ? S.gait(W, 7, .15, 1, v => `transform:translateY(${f1(-Math.max(0, v))}px)`) : '';
   const A = (sd, h) => { const [hx, hy, ex = hx * .8 + sd * 16, ey = hy * .5] = h; return arm(0, 0, ex, ey, hx, hy, w, w.big ? 27 : 24); };
   /* an arm turns at the shoulder: it goes forward (shorter) and back, and a little away from the body, never into it */
   const swing = s => W.length ? S.gait(W, 1, .3, 1, v => `transform:rotate(${f1(-s * (2 + s * v * 3))}deg) scaleY(${f1((.95 - s * v * .06) * 100) / 100})`) : '', armG = (sd, h, key) => S.g('', S.g(o[key] ? '' : swing(sd), A(sd, h)), `translate(${sd * (wd / 2 - 11)} ${top + 21})`);
@@ -110,11 +110,12 @@ const front = (S, k, o = {}) => {
 /* o.tool = a thing held in the near hand (a pencil), o.swing = the class that moves that whole arm, so hand and tool stay together */
 /* a whole person from the side, walking to the right. o.run leans and takes long steps. o.near, o.far = fixed hands from the shoulder */
 const side = (S, k, o = {}) => {
-  const w = { ...WHO[k], ...(o.w || {}) }, L = legsLen(w), H = 88 + (w.big ? 18 : 0), top = -L - H, W = o.walk || [], am = o.run ? 40 : 25, hf = o.run ? .2 : .33;
+  const w = { ...WHO[k], ...(o.w || {}) }, L = legsLen(w), H = 88 + (w.big ? 18 : 0), top = -L - H, W = o.walk || [], am = o.run ? 40 : 25, hf = o.step || (o.run ? .2 : .33);
   const leg = s => S.g(W.length ? S.gait(W, am, hf, s) : '', ln(`M0 0V${L - 14}`, s > 0 ? w.b : mix(w.b, -.16), w.big ? 32 : 28) + p(`M-13 ${L}v-9q0-11 13-11 8 0 14 6l12 4q7 2 7 10Z`, w.sh, `stroke="${mix(w.sh, -.25)}" stroke-width="2"`), `translate(0 ${-L})`);
   const sh = [0, top + 20], hand = (h, s) => h ? arm(0, 0, h[2] ?? h[0] * .45 - 6, h[3] ?? h[1] * .7 + 10, h[0], h[1], w, w.big ? 27 : 24) : arm(0, 0, o.run ? -12 : -5, 40, o.run ? 22 : 7, o.run ? 60 : 78, w, w.big ? 27 : 24);
   const ar = (h, s) => S.g(h || !W.length ? (h && s > 0 && o.swing) || '' : S.gait(W, am * .85, hf, -s), (h && s > 0 && o.tool ? `<g transform="translate(${h[0]} ${h[1]})">${o.tool}</g>` : '') + hand(h, s), `translate(${sh[0]} ${sh[1]})`);
-  const bob = W.length ? S.gait(W, o.run ? 9 : 4, hf / 2, 1, v => `transform:translateY(${f1(-Math.abs(v))}px)`) : '';
+  /* the body rises when one leg passes the other and sinks on a full step */
+  const bob = W.length ? S.gait(W, o.run ? 14 : 8, hf / 2, 1, v => `transform:translateY(${f1(-Math.max(0, v))}px)`) : '';
   return `<g>${o.noShadow ? '' : el(0, 0, 48, 10, '#1c2b3a', 'opacity=".16"')}${S.g(bob, S.g('', ar(o.far, -1) + leg(-1) + leg(1) + rc(-10, top - 12, 22, 24, 6, mix(w.s, -.12)) + (o.bag ? rc(-54, top + 6, 40, 72, 15, o.bag) : '') + p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L27 ${-L + 14}Q26 ${-L + 18} 20 ${-L + 18}H-22Q-28 ${-L + 18} -28 ${-L + 12}Z`, w.t) + (o.vest ? p(`M-29 ${top + 24}Q-28 ${top} -4 ${top}H6Q29 ${top} 29 ${top + 26}L28 ${-L + 4}H-28Z`, '#d9f22e') + rc(-29, top + 48, 58, 13, 2, '#fff') : '') + S.g(o.headCls || '', headS(w, o.mood, { helmet: o.helmet, blink: o.blink }), `translate(2 ${top - 34 * HD(w)}) scale(${HD(w)})`) + ar(o.near, 1) + (o.hold || ''), o.run ? 'rotate(9)' : ''))}</g>`;
 };
 
@@ -173,7 +174,7 @@ const hurt = (S, k, o = {}) => { const w = { ...WHO[k], ...(o.w || {}) }, y = 92
 const pair = (S, big, kid, oB = {}, oK = {}, ad = -1) => { const Y = -128, xb = ad * 54, xk = -ad * 56, mx = ad * 10, sB = [xb - ad * 33, -217], sK = [xk + ad * 27, -159], H = s => { const x = mx - s[0], y = Y - s[1]; return [x, y, x * .35 + (s == sB ? -ad : ad) * 7, y * .62]; }; const [B, C] = ad < 0 ? ['R', 'L'] : ['L', 'R'];
   return `<g transform="translate(${xb} 0)">${front(S, big, { ...oB, [B]: H(sB) })}</g><g transform="translate(${xk} 0)">${front(S, kid, { ...oK, [C]: H(sK) })}</g>`; };
 /* the same from the side, walking to the right: the adult behind, the child in front */
-const pairS = (S, big, kid, oB = {}, oK = {}) => `<g transform="translate(62 6)">${side(S, kid, { ...oK, far: [-62, 36, -34, 36] })}</g><g transform="translate(-56 0)">${side(S, big, { ...oB, near: [54, 98, 18, 62] })}</g>`;
+const pairS = (S, big, kid, oB = {}, oK = {}) => `<g transform="translate(62 6)">${side(S, kid, { step: .26, ...oK, far: [-62, 36, -34, 36] })}</g><g transform="translate(-56 0)">${side(S, big, { ...oB, near: [54, 98, 18, 62] })}</g>`;
 /* a bicycle or a scooter that fell: flat on the ground */
 const fallen = (x, y, body, z = 1, d = 1) => `<g transform="translate(${x} ${y}) scale(${z * d} ${z}) rotate(-5) skewX(-24) scale(1 .5)">${body}</g>`;
 module.exports = { pair, pairS, fallen, boom, star, hurt, Sc, WHO, mix, el, rc, p, ln, front, side, car, bus, bike, ball, wchair, tree, house, street, light, signZ, bang, skid, headF, headS, arm, R0, R1, f1, wheel };

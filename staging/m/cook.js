@@ -126,7 +126,8 @@
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#soup-ok', '#soup-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-cook-' + id, type: type, title: title, instr: instr, bgArt: 'kitchen', theme: 'sun', items: items }, more); };
@@ -184,7 +185,7 @@
     g('temp', 'sort', 'חם או קר?', 'גררו כל אוכל למקום שלו', es('🍲מרק 🍕פיצה ☕תה 🍳ביצת_עין', { col: 'c1' }).concat(es('🍦גלידה 🧊קרח 🍉אבטיח 🥛חלב', { col: 'c2' })), { cols: [bin('c1', 'חם', '🔥', RED), bin('c2', 'קר', '❄️', BLUE)] }),
     g('store', 'sort', 'למקרר או לארון?', 'איפה שומרים את האוכל? גררו למקום', es('🥛חלב 🧀גבינה 🥚ביצים 🍦גלידה', { col: 'c1' }).concat(es('🍝פסטה 🍯דבש 🍪עוגיות 🧂מלח', { col: 'c2' })), { cols: [bin('c1', 'במקרר', '❄️', BLUE), bin('c2', 'בארון', '🚪', ORANGE)] }),
     g('fruit', 'sort', 'פירות וירקות', 'פרי או ירק? גררו למקום', es('🍎תפוח 🍌בננה 🍇ענבים 🍓תות', { col: 'c1' }).concat(es('🥕גזר 🥒מלפפון 🥦ברוקולי 🥬חסה', { col: 'c2' })), { cols: [bin('c1', 'פירות', '🍎', RED), bin('c2', 'ירקות', '🥕', GREEN)], bgArt: 'garden' }),
-    g('rainbow', 'sort', 'צלחת צבעונית', 'גררו כל אוכל לצבע שלו', es('🍅עגבנייה 🍓תות 🍎תפוח', { col: 'c1' }).concat(es('🍌בננה 🍋לימון 🌽תירס', { col: 'c2' }), es('🥒מלפפון 🥦ברוקולי 🥝קיווי', { col: 'c3' })), { cols: [bin('c1', 'אדום', '🔴', RED), bin('c2', 'צהוב', '🟡', YEL), bin('c3', 'ירוק', '🟢', GREEN)], bgArt: 'garden' }),
+    g('rainbow', 'sort', 'צלחת צבעונית', 'גררו כל אוכל לצבע שלו', es('🍅עגבנייה 🍓תות 🍎תפוח', { col: 'c1' }).concat(es('🍌בננה 🍋לימון 🌽תירס', { col: 'c2' }), es('🥒מלפפון 🥦ברוקולי 🥝קיווי', { col: 'c3' })), { cols: [bin('c1', 'אדום', '🍎', RED), bin('c2', 'צהוב', '☀️', YEL), bin('c3', 'ירוק', '🍃', GREEN)], bgArt: 'garden' }),
     g('tastes', 'match', 'איזה טעם יש לזה?', 'חברו כל תמונה לטעם שלה', [['lemon', 'חמוץ'], ['honey', 'מתוק'], ['chili', 'חריף'], ['pretzel', 'מלוח']].map(function (x) { return { text: '', img: P('t-' + x[0]), b: { text: x[1] } }; }), { bgArt: 'home' }),
     g('from', 'match', 'מאיפה האוכל מגיע?', 'חברו כל אוכל למקום שממנו הוא בא', [['🥛', 'חלב', '🐄', 'פרה'], ['🥚', 'ביצה', '🐔', 'תרנגולת'], ['🍯', 'דבש', '🐝', 'דבורה'], ['🍞', 'לחם', '🌾', 'חיטה'], ['🍎', 'תפוח', '🌳', 'עץ']].map(function (x) { return { emoji: x[0], text: x[1], b: { emoji: x[2], text: x[3] } }; }), { bgArt: 'farm' }),
     g('match', 'match', 'ומה עושים במקום? במטבח', 'לכל תמונה, מצאו מה כדאי לעשות', [['soup', 'נושפים ומחכים'], ['wash', 'שוטפים במים'], ['flour', 'מערבבים לאט'], ['lick', 'לוקחים כפית נקייה'], ['burn', 'קוראים למבוגר']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),

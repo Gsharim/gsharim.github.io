@@ -40,7 +40,8 @@
   var opt = function (t, k, ok) { var o = { text: t, img: P(k) }; if (ok) o.ok = 1; return o; }, card = function (T) { return function (k) { return { text: T[k], img: P(k) }; }; };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#v-eat') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { return x[0] == '#' ? { text: '', img: P(x.slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { return x[0] == '#' ? { text: '', img: P(x.slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* two things that go together, both with a picture. And: a picture, and the word that is dragged to it */
