@@ -1968,6 +1968,10 @@ function renderSlide(s, mode, thKey, stArg){
       b.style.cssText = 'border:4px solid #e1e7eb;border-bottom-width:9px;padding:22px 18px;flex:0 1 210px;min-width:0;cursor:'+(live?'pointer':'default')+';font:inherit;font-weight:800;color:inherit;background:#fff';
       b.innerHTML = (opts.some(z => z.e) ? '<div style="font-size:74px;line-height:1;min-height:1em">'+(o.e||'')+'</div>' : '') + '<div style="font-size:28px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">'+esc(o.t||'')+'</div>';
       if (live) b.onclick = () => {
+        const old = C.querySelector('.fmore'); if (old) old.remove();
+        row.querySelectorAll('button').forEach(z => { z.style.borderColor = '#e1e7eb'; z.style.background = '#fff'; });
+        /* a hard feeling gets an answer: no confetti and no flying faces */
+        if (o.more) { b.style.borderColor = 'var(--blue,#1c8fd6)'; b.style.background = '#eef7fd'; const m = document.createElement('div'); m.className = 'card fmore'; m.setAttribute('role', 'status'); m.style.cssText = 'padding:16px 32px;font-size:32px;font-weight:800'; m.textContent = o.more; C.appendChild(m); say(o.more); return; }
         if (o.ok || opts.every(x => !x.ok)) { b.style.borderColor = 'var(--green)'; b.style.background = '#f2fde9'; say(o.t); burst(); }
         else { b.style.borderColor = '#e2574c'; b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], 240); }
       };
@@ -7334,7 +7338,8 @@ renderSlide = function(s, mode, thKey, stArg){
         wrap._dayT = setTimeout(() => { if (present && D.slides[pIdx] === s && wrap.isConnected) { PDAY[s.id] = di; goSlide(dayJumpy(s, di) ? D.slides.indexOf(daySeq(s, di)[0]) : pStep(1)); } }, c.dataset.today ? 1500 : 900); }
       else clearTimeout(wrap._dayT); };
     c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
-  if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach(b => b.addEventListener('click', () => {
+  if (mode === 'present' && s.type === 'feel') wrap.querySelectorAll('[data-opts] button').forEach((b, i) => b.addEventListener('click', () => {
+    if (((s.opts || [])[i] || {}).more) return;
     const e = b.firstElementChild ? b.firstElementChild.textContent : ''; if (!e) return;
     const r = b.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), k = wr.width / SW;
     for (let i = 0; i < 7; i++) { const f = document.createElement('span'); f.className = 'flo'; f.textContent = e;
