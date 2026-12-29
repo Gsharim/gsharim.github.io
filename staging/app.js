@@ -60,6 +60,9 @@
   function world(k) { var L = { road: window.ROAD, lang: window.LANG, safe: window.SAFE }; if (L[k]) return L[k]; for (var i = 0; i < (window.WSETS || []).length; i++) if (WSETS[i].k === k) return WSETS[i]; return null; }
   function names(k) { var w = world(k); return w && w.N || {}; }
   function sits(k) { var w = world(k), o = []; if (w) for (var x in w.S) if (w.S[x] && typeof w.S[x][0] === 'string' && w.S[x].length > 4) o.push(x); return o; }
+  /* what comes out of a wrong choice, when the picture is one of the situations of a world (its third line) */
+  function hurt(img) { var m = /^@([a-z]+)-([a-z0-9]+)$/.exec(img || ''), w = m && world(m[1]), s = w && w.S[m[2]]; return s && s[2] || ''; }
+  function whys(o) { o.forEach(function (x, n) { var w = n && hurt(x.img); if (w) x.why = w; }); return o; }
   /* one thing: 🍎תפוח, @care-hands, $2939שקדייה, or only words. _ is a space */
   function face1(s, lab) {
     var o = { text: '', img: '', emoji: '' }, m;
@@ -106,9 +109,9 @@
     str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
       if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (!s) throw new Error('again: ' + x); o = o.concat(clone(s.items)); }); return; }
       var p = l.split('|'), m = /^\*([a-z]+)\s+(.*)$/.exec(l), i;
-      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: [{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }], ans: 0 }); }); return; }
+      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: whys([{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }]), ans: 0 }); }); return; }
       m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
-      i.opts = p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); }); i.ans = 0; o.push(i);
+      i.opts = whys(p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); })); i.ans = 0; o.push(i);
     });
     return o;
   }
@@ -571,7 +574,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var opt = function (t, k, ok) { var o = { text: t, img: P(k) }; if (ok) o.ok = 1; return o; }, card = function (T) { return function (k) { return { text: T[k], img: P(k) }; }; };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#v-eat') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { return x[0] == '#' ? { text: '', img: P(x.slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { return x[0] == '#' ? { text: '', img: P(x.slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* two things that go together, both with a picture. And: a picture, and the word that is dragged to it */
@@ -782,7 +786,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#hot-ok', '#hot-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-sf-' + id, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
@@ -1015,7 +1020,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s"]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#grab-ok', '#grab-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-feel-' + id, type: type, title: title, instr: instr, bgArt: 'sky', theme: 'sun', items: items }, more); };
@@ -1201,7 +1207,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var MON = { c1: 'שקל אחד', c2: '2 שקלים', c5: '5 שקלים', c10: '10 שקלים', n20: '20 שקלים', n50: '50 שקלים', n100: '100 שקלים', n200: '200 שקלים' }, mon = function (more) { return function (k) { return mk({ text: MON[k], img: P(k) }, more); }; };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח', or '🍎=3 שקלים' when the word begins with a number), or a picture ('#pay-ok', '#pay-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-buy-' + id, type: type, title: title, instr: instr, bgArt: 'city', theme: 'sun', items: items }, more); };
@@ -1411,7 +1418,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#hands-ok', '#hands-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-care-' + id, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sky', items: items }, more); };
@@ -1618,7 +1626,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\d\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is words or a number, an emoji with a word, or a picture ('#c3', '#c3:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { x = String(x); var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"+−]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { x = String(x); var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"+−]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-num-' + id, type: type, title: title, instr: instr, bgArt: 'classroom', theme: 'sun', items: items }, more); };
@@ -1815,7 +1824,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#rain-ok', '#rain-ok:words', '#d-eat!' with its short name) */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'), k = c[0].slice(1); return x[0] == '#' ? /!$/.test(k) ? { text: N[k.slice(0, -1)], img: P(k.slice(0, -1)) } : { text: c[1] || '', img: P(k) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'), k = c[0].slice(1); return x[0] == '#' ? /!$/.test(k) ? { text: N[k.slice(0, -1)], img: P(k.slice(0, -1)) } : { text: c[1] || '', img: P(k) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* lv: the levels it suits, e very easy, m, h */
@@ -2036,7 +2046,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#h-cow-ok', '#h-cow-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-zoo-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'garden', theme: 'forest', items: items }, more); };
@@ -2218,7 +2229,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a drawing ('#hole-ok', '#hole-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-hue-' + id, type: type, title: title, instr: instr, bgArt: 'rainbow', theme: 'sun', items: items }, more); };
@@ -2482,7 +2494,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#soup-ok', '#soup-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-cook-' + id, type: type, title: title, instr: instr, bgArt: 'kitchen', theme: 'sun', items: items }, more); };
@@ -2690,7 +2703,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#rain-ok', '#rain-ok:words', '#d-eat!' with its short name) */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'), k = c[0].slice(1); return x[0] == '#' ? /!$/.test(k) ? { text: N[k.slice(0, -1)], img: P(k.slice(0, -1)) } : { text: c[1] || '', img: P(k) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'), k = c[0].slice(1); return x[0] == '#' ? /!$/.test(k) ? { text: N[k.slice(0, -1)], img: P(k.slice(0, -1)) } : { text: c[1] || '', img: P(k) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* lv: the levels it suits, e very easy, m, h */
@@ -2963,7 +2977,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח', or '🚑=101' when the word begins with a number), or a picture ('#lib-ok', '#lib-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-town-' + id, type: type, title: title, instr: instr, bgArt: 'city', theme: 'sun', items: items }, more); };
@@ -3184,7 +3199,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#warm-ok', '#warm-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
@@ -3451,7 +3467,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#hand-ok', '#hand-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-school-' + id, type: type, title: title, instr: instr, items: items, theme: 'sun', bgArt: 'classroom' }, more); };
@@ -3732,7 +3749,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח'), or a picture ('#tv-ok', '#tv-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-mind-' + id, type: type, title: title, instr: instr, bgArt: 'space', theme: 'sun', items: items }, more); };
@@ -4006,7 +4024,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#warm-ok', '#warm-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
@@ -4271,7 +4290,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח', or '🏠=2' when the word begins with a number), or a picture ('#loud-ok', '#loud-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
@@ -4563,7 +4583,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח', or '🚑=101' when the word begins with a number), or a picture ('#belt-ok', '#belt-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-trip-' + id, type: type, title: title, instr: instr, bgArt: 'sky', theme: 'sun', items: items }, more); };
@@ -4847,7 +4868,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#msg-ok', '#msg-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-net-' + id, type: type, title: title, instr: instr, items: items, theme: 'sun', bgArt: 'home' }, more); };
@@ -5141,7 +5163,8 @@ const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#soup-ok', '#soup-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-sci-' + id, type: type, title: title, instr: instr, bgArt: 'classroom', theme: 'sun', items: items }, more); };
