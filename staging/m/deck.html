@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><script src="own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
+<head><script src="press.js"></script><script src="own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
