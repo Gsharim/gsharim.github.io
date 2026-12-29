@@ -125,3 +125,13 @@ h1{font-size:54px;gap:12px}.sg{width:54px;height:54px;border-radius:17px}.sg svg
 @media(max-width:1000px){.reco.gr li:nth-child(n+7){display:none}}
 @media(max-width:640px){.reco{padding:14px 12px 18px;border-radius:24px}.reco h2{font-size:25px;margin-bottom:12px}.reco.gr{width:calc(100% - 20px);margin-top:36px}.gr+.rdy{padding-top:44px}.rcm{font-size:22px;margin:26px 0 12px}}
 .sn.ndp~b,.ndp~b{white-space:nowrap}
+/* how strong is the feeling, under the sentence of the two boards of feelings */
+.stq{position:relative;z-index:2;flex:none;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.stq>div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:6px 16px 6px 8px;box-shadow:0 2px 10px #1b274015}
+.stq b{font-size:18px;color:var(--ink,#232a45)}
+.stq button{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 16px;border:2px solid #dbe5f1;border-radius:99px;background:#fff;font:inherit;font-size:18px;font-weight:700;color:var(--ink,#232a45);cursor:pointer}
+.stq button[aria-pressed=true]{border-color:#1b9bd8;background:#e3f4fd}
+.stq svg{width:24px;height:24px}.stq rect{fill:#d3ddea}.stq rect.f{fill:#ff8a3d}
+.stq .sto{width:48px;justify-content:center;padding:0;opacity:.85}
+.stq .sto[aria-pressed=false]{opacity:.55}.stq .sto[aria-pressed=false] rect{fill:#c4cfdd}
+@media (max-width:600px){.stq{gap:6px}.stq b{display:none}.stq>div{gap:4px;padding:4px}.stq button{padding:4px 10px;font-size:16px}.stq button svg{display:none}.stq .sto svg{display:block}}
