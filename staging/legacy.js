@@ -18374,7 +18374,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     });
   }, RUNO2 = function(g) {
     const k = g.runWho === "kid" ? (g.items || []).find((i) => i.stu) : null, girl = !!+g.runGirl;
-    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|snow|candy|night|space)$/.test(g.runAt) ? g.runAt : "park" };
+    return { who: /^[bg][12]$/.test(g.runWho) ? g.runWho : girl ? "g1" : "b1", girl, name: k ? String(k.text || "").trim() : "", face: k ? safeSrc(k.img) : "", em: k && !k.img ? k.emoji || "" : "", spd: g.runSpd, pace: g.runPace, mode: g.runMode, at: /^(park|sea|water|farm|candy|snow|dino|desert|castle|fair|night|space)$/.test(g.runAt) ? g.runAt : "park" };
   }, runStart2 = function(g, st) {
     if (RM()) return;
     const m = st.querySelector(".n4-run");
