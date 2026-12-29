@@ -11875,6 +11875,7 @@ if(SHELL){
   setMedia:(id,o)=>{const m=MEDIA.get(id);if(m)mediaPut({...m,...o})},
   dropMedia(id){const m=MEDIA.get(id);if(!m)return ()=>{};if(window.Sync)Sync.touch();libMemo=null;MEDIA.delete(id);L.del('media',id);const t=setTimeout(()=>cloudFree(m.img),9000);return ()=>{clearTimeout(t);mediaPut(m)}},
   fav:()=>({sym:META.symFav?.list||[],emo:META.emoFav?.list||[],media:mediaFavIds()}),
+  favPull:()=>favPull(),/* what was starred in the presentations of the earlier site */
   setFav:(k,list)=>{META[{sym:'symFav',emo:'emoFav',media:'mediaFav'}[k]]={t:Date.now(),list};metaPut()},
   symSearch:q=>symSearch(q),
   /* ----- settings for new games ----- */
