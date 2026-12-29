@@ -9,7 +9,7 @@ for(const g of MOG)g.pic=moPic(g.p);
 for(const m of MOM){m.pic=moPic(m.p);m.qs=m.q.map(([q,o,c])=>({q,l:c.split('|').map(x=>{const[,w,r,s]=x.match(/^([^=>]+)(?:=([^>]+))?(?:>(.+))?$/);return{w,s:s||(o?o+' '+w:w),pic:moPic(r||w)}})}));
  const g=MOG.find(x=>x.id==m.g),id='m-'+m.id,l=[{w:m.n,s:m.s,pic:m.pic},...m.qs.flatMap(q=>q.l.map(c=>({...c,ask:q.q})))];
  const b=BBY[id]={id,g:-3,com:1,cid:id,mom:m,n:m.n,w:l.map(c=>c.w),from:l.map(c=>c.pic),items:l.map((c,i)=>({id:id+'-'+i,text:c.w,...(c.s!=c.w?{speech:c.s}:{}),...(c.ask?{ask:c.ask}:{}),emoji:'',img:Array.isArray(c.pic)?cardImg(...c.pic):symUrl(c.pic.photo.replace(/\D+/g,''))}))};
- b.grp=moGrp(b.items);BW[id]=[g.s,g.c,'',[0,1,m.qs[0].l.length+1]];m.find=clean([m.n,g.n,...l.map(c=>c.w),...m.qs.map(q=>q.q)].join(' '))}
+ b.grp=moGrp(b.items);BW[id]=[g.s,g.c,'',[0,1,m.qs[0].l.length+1]]}
 const moCards=b=>b.items.map((raw,i)=>({raw,w:raw.text,...(Array.isArray(b.from[i])?{b:b.from[i][0],i:b.from[i][1]}:b.from[i])}));
 /* a board with questions: the situation stands first and large, and each question is a row */
 const moKs=(b,k)=>{const at=b.grp[0][1],mx=Math.max(...b.grp.map(g=>g[2]-g[1])),r=(a,z)=>Array.from({length:z-a},(_,i)=>k(a+i)).join('');return`<div class="ks kg" style="--g:${mx};--n:${b.grp.length}">${at?`<div class="kl0">${r(0,at)}</div>`:''}<div class="kr">${b.grp.map(([q,a,z])=>`<section><h3 data-q="${q}">${q}</h3><div>${r(a,z)}</div></section>`).join('')}</div></div>`};
@@ -67,20 +67,17 @@ const MF={p:{g:null,m:null,a:[]},hosts:[],n:0,
    if(key&&!b.isConnected)MF.host().querySelector('.wha-c button,.wha-f .go')?.focus({preventScroll:true})})}};
 
 /* ---------- the page ---------- */
-const MOV={at:0,g:'',q:'',all:0,to(){},find(){},rest(){},full:m=>MF.full(m)};
-function startMoments(){const $=q=>document.querySelector(q),B=$('#boards'),sw=[...B.querySelectorAll('[data-mv]')],tb=[...B.querySelectorAll('[data-mg]')],G=$('#mog'),Q=$('#bq'),N=12;MF.hosts=[$('#mfl')];MF.w($('#mfl'));
- const list=()=>{const q=clean(MOV.q).split(/\s+/).filter(Boolean);return MOM.filter(m=>(q.length||!MOV.g||m.g==MOV.g)&&q.every(x=>(' '+m.find).includes(' '+x)||x.length>2&&m.find.includes(x))).map(m=>{const w=BBY['m-'+m.id],n=q.length?w.w.findIndex(y=>q.every(x=>clean(y).includes(x))):-1;return[w,n>0?[n,0,n==1?2:1]:null]})};
- const draw=(mv=1)=>{const l=list(),all=MOV.all||MOV.g||MOV.q?l:l.slice(0,N);drop(G);G.innerHTML=all.map(x=>bcard(x)).join('')||'<li class="none">לא מצאנו מצב כזה<br><button class="go" data-moa>לכל המצבים</button></li>';[...G.children].forEach(watch);peek(G,l.slice(all.length),bcard,$('#mom'));tb.forEach(b=>{const on=b.dataset.mg==(MOV.q?'':MOV.g);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('#moh').textContent=MOV.q?'מה מצאנו':MOV.g?MOG.find(g=>g.id==MOV.g).n:'כל המצבים';$('#mon').textContent=l.length==1?'מצב אחד':`${l.length} מצבים`;$('#bqx').hidden=!MOV.q;$('#mom').hidden=all.length>=l.length;$('#moless').hidden=!(MOV.all&&!MOV.g&&!MOV.q);
+const MOV={at:0,g:'',all:0,to(){},rest(){},full:m=>MF.full(m)};
+function startMoments(){const $=q=>document.querySelector(q),B=$('#boards'),sw=[...B.querySelectorAll('[data-mv]')],tb=[...B.querySelectorAll('[data-mg]')],G=$('#mog'),N=12;MF.hosts=[$('#mfl')];MF.w($('#mfl'));
+ const list=()=>MOM.filter(m=>!MOV.g||m.g==MOV.g).map(m=>[BBY['m-'+m.id],null]);
+ const draw=(mv=1)=>{const l=list(),all=MOV.all||MOV.g?l:l.slice(0,N);drop(G);G.innerHTML=all.map(x=>bcard(x)).join('');[...G.children].forEach(watch);peek(G,l.slice(all.length),bcard,$('#mom'));tb.forEach(b=>{const on=b.dataset.mg==MOV.g;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('#moh').textContent=MOV.g?MOG.find(g=>g.id==MOV.g).n:'כל המצבים';$('#mon').textContent=l.length==1?'מצב אחד':`${l.length} מצבים`;$('#mom').hidden=all.length>=l.length;$('#moless').hidden=!(MOV.all&&!MOV.g);
   if(mv&&!mstill())[...G.children].slice(0,12).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
  const keys=(l,k)=>l.forEach(b=>b.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const n=l[(l.indexOf(b)+d+l.length)%l.length];n.focus();n.click()}));keys(sw);keys(tb);
- const set=(i,mv=1)=>{const was=MOV.at;MOV.at=i;sw.forEach((b,j)=>{b.setAttribute('aria-selected',j==i);b.tabIndex=j==i?0:-1});[0,1,2].forEach(j=>$('#bv'+j).hidden=j!=i);$('#bvh').innerHTML=i?`מה ${pill('קרה?')}`:`מה רוצים ${pill('להגיד?')}`;$('#rb').classList.toggle('mv1',i==1);Q.placeholder=i?'מצב או מילה':'לוח או מילה';Q.setAttribute('aria-label',i?'חיפוש מצב או מילה':'חיפוש לוח או מילה');
+ const set=(i,mv=1)=>{const was=MOV.at;MOV.at=i;sw.forEach((b,j)=>{b.setAttribute('aria-selected',j==i);b.tabIndex=j==i?0:-1});[0,1,2].forEach(j=>$('#bv'+j).hidden=j!=i);$('#bvh').innerHTML=i?`מה ${pill('קרה?')}`:`מה רוצים ${pill('להגיד?')}`;$('#rb').classList.toggle('mv1',i==1);
   if(was==1&&i!=1)MF.hush();if(i==1){MF.draw();if(mv)setTimeout(MF.see,30)}if(i==2)draw(mv);if(mv&&was!=i&&!mstill())$('#bv'+i).animate([{opacity:0},{opacity:1}],{duration:240})};
- /* what was searched in one display is not carried to another one */
- const clear=()=>{if(Q.value)Q.value='';$('#bqx').hidden=true;MOV.q='';if(bst.q)MOV.b0()};
  MOV.to=(i,mv)=>{if(MOV.at==i)return;if(mv)store2(i);set(i,mv)};const store2=i=>{try{localStorage.setItem('gs-bview',i)}catch{}};
- sw.forEach((b,i)=>b.onclick=()=>{if(MOV.at==i)return;clear();MOV.to(i,1)});
- MOV.find=v=>{MOV.q=v;flow($('#bv2'),()=>draw())};MOV.rest=()=>{MOV.q=MOV.g='';MOV.all=0;MF.zero(0);if(MOV.at==2)Q.value='',draw(0)};
- tb.forEach(b=>b.onclick=()=>{if(b.dataset.mg==MOV.g&&!MOV.q)return;Q.value='';MOV.q='';MOV.g=b.dataset.mg;flow($('#bv2'),()=>draw());});
+ sw.forEach((b,i)=>b.onclick=()=>{if(MOV.at==i)return;MOV.to(i,1)});
+ MOV.rest=()=>{MOV.g='';MOV.all=0;MF.zero(0);if(MOV.at==2)draw(0)};
+ tb.forEach(b=>b.onclick=()=>{if(b.dataset.mg==MOV.g)return;MOV.g=b.dataset.mg;flow($('#bv2'),()=>draw());});
  $('#mom').onclick=()=>{MOV.all=1;const n=G.children.length;flow($('#bv2'),()=>draw(0));G.children[n]?.querySelector('button').focus({preventScroll:true})};$('#moless').onclick=()=>fold(G,N,$('#moh').parentNode,()=>{MOV.all=0;draw(0);$('#mom').focus({preventScroll:true})});
- G.addEventListener('click',e=>{if(e.target.closest('[data-moa]')){Q.value='';MOV.q=MOV.g='';draw()}});
  let v=0;try{v=+localStorage.getItem('gs-bview')||0}catch{}set(v>0&&v<3?v:0,0)}

@@ -32,4 +32,6 @@ function startLive(){if('serviceWorker'in navigator&&!navigator.serviceWorker.co
  if(RC.noStore?.())SITE.say('האחסון בדפדפן הזה לא עונה. מה שיוצרים כאן אולי לא יישמר במכשיר');
  /* the account may have answered before the pages were ready */
  LV.uid=RC.me().uid;if(LV.uid)drBack(LV.uid);RC.changed('acct');
- for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);RC.missed=null}
+ for(const w of RC.missed||[])if(w[0]=='terms')LV.terms(w[1]);
+ /* the engine may have read the saved work, or got it from the account, before this page was listening: without this the page stays empty */
+ if((RC.missed||[]).some(w=>w[0]=='data'))RC.changed('data');RC.missed=null}
