@@ -76,7 +76,8 @@
   var MON = { c1: 'שקל אחד', c2: '2 שקלים', c5: '5 שקלים', c10: '10 שקלים', n20: '20 שקלים', n50: '50 שקלים', n100: '100 שקלים', n200: '200 שקלים' }, mon = function (more) { return function (k) { return mk({ text: MON[k], img: P(k) }, more); }; };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word ('🍎תפוח', or '🍎=3 שקלים' when the word begins with a number), or a picture ('#pay-ok', '#pay-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? x.indexOf('=') > 0 ? mk(e(x.split('=')[0]), { text: x.split('=')[1] }) : e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-buy-' + id, type: type, title: title, instr: instr, bgArt: 'city', theme: 'sun', items: items }, more); };

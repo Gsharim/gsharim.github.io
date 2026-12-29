@@ -30,6 +30,9 @@
   function world(k) { var L = { road: window.ROAD, lang: window.LANG, safe: window.SAFE }; if (L[k]) return L[k]; for (var i = 0; i < (window.WSETS || []).length; i++) if (WSETS[i].k === k) return WSETS[i]; return null; }
   function names(k) { var w = world(k); return w && w.N || {}; }
   function sits(k) { var w = world(k), o = []; if (w) for (var x in w.S) if (w.S[x] && typeof w.S[x][0] === 'string' && w.S[x].length > 4) o.push(x); return o; }
+  /* what comes out of a wrong choice, when the picture is one of the situations of a world (its third line) */
+  function hurt(img) { var m = /^@([a-z]+)-([a-z0-9]+)$/.exec(img || ''), w = m && world(m[1]), s = w && w.S[m[2]]; return s && s[2] || ''; }
+  function whys(o) { o.forEach(function (x, n) { var w = n && hurt(x.img); if (w) x.why = w; }); return o; }
   /* one thing: 🍎תפוח, @care-hands, $2939שקדייה, or only words. _ is a space */
   function face1(s, lab) {
     var o = { text: '', img: '', emoji: '' }, m;
@@ -76,9 +79,9 @@
     str.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
       if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (!s) throw new Error('again: ' + x); o = o.concat(clone(s.items)); }); return; }
       var p = l.split('|'), m = /^\*([a-z]+)\s+(.*)$/.exec(l), i;
-      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: [{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }], ans: 0 }); }); return; }
+      if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: whys([{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }]), ans: 0 }); }); return; }
       m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
-      i.opts = p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); }); i.ans = 0; o.push(i);
+      i.opts = whys(p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); })); i.ans = 0; o.push(i);
     });
     return o;
   }

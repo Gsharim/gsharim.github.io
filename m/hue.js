@@ -61,7 +61,8 @@
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a drawing ('#hole-ok', '#hole-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-hue-' + id, type: type, title: title, instr: instr, bgArt: 'rainbow', theme: 'sun', items: items }, more); };
@@ -105,7 +106,7 @@
     g('pat2', 'pattern', 'מה בא אחרי? אחד ואחד', 'הסתכלו על הדוגמה. מה בא עכשיו?', es('🔴אדום 🟡צהוב 🔵כחול'), { pkinds: ['AB'] }),
     g('pats', 'pattern', 'מה בא אחרי? דוגמה בצורות', 'הסתכלו על הדוגמה. מה בא עכשיו?', shs('circle square0 triangle0 star')),
     /* sorting */
-    g('scol', 'sort', 'ממיינים לפי צבע', 'גררו כל דבר לצבע שלו', es('🍓תות 🍅עגבנייה 🚒כבאית', { col: 'c1' }).concat(es('🍌בננה 🍋לימון 🐥אפרוח', { col: 'c2' }), es('🥒מלפפון 🐸צפרדע 🥦ברוקולי', { col: 'c3' })), { cols: [bin('c1', 'אדום', '🔴', RED), bin('c2', 'צהוב', '🟡', YEL), bin('c3', 'ירוק', '🟢', GREEN)], bgArt: 'garden' }),
+    g('scol', 'sort', 'ממיינים לפי צבע', 'גררו כל דבר לצבע שלו', es('🍓תות 🍅עגבנייה 🚒כבאית', { col: 'c1' }).concat(es('🍌בננה 🍋לימון 🐥אפרוח', { col: 'c2' }), es('🥒מלפפון 🐸צפרדע 🥦ברוקולי', { col: 'c3' })), { cols: [bin('c1', 'אדום', '🍎', RED), bin('c2', 'צהוב', '☀️', YEL), bin('c3', 'ירוק', '🍃', GREEN)], bgArt: 'garden' }),
     g('sshape', 'sort', 'לאיזו צורה זה דומה?', 'גררו כל דבר לצורה שהוא דומה לה', es('🍪עוגייה ⚽כדור 🍊תפוז', { col: 'c1' }).concat(es('🍕פיצה ⛺אוהל 📐סרגל', { col: 'c2' }), es('🎁מתנה 🖼️תמונה 🧇ופל', { col: 'c3' })), { cols: [bin('c1', 'עיגול', '🔴', RED), bin('c2', 'משולש', '🔺', ORANGE), bin('c3', 'ריבוע', '🟦', BLUE)] }),
     g('roll', 'sort', 'מתגלגל, או עומד במקום?', 'מה מתגלגל, ומה לא?', es('⚽כדור 🍊תפוז 🛞גלגל 🏀כדורסל', { col: 'c1' }).concat(es('📦קופסה 📚ספרים 🧱לבנה 🎁מתנה', { col: 'c2' })), { cols: [bin('c1', 'מתגלגל', '⚽', ORANGE), bin('c2', 'עומד במקום', '📦', BLUE)], bgArt: 'home' }),
     g('corner', 'sort', 'יש פינות, או אין?', 'לאילו צורות יש פינות?', shs('square0 triangle0 rect0 hexagon0', { col: 'c1' }).concat(shs('circle oval', { col: 'c2' })), { cols: [bin('c1', 'יש פינות', '🟦', BLUE), bin('c2', 'אין פינות', '🔴', RED)] }),
