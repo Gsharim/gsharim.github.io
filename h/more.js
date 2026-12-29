@@ -128,7 +128,7 @@ const TINT = [['#fff3cf', '#e0a100'], ['#ffe3e0', '#e2443a'], ['#ffe6f2', '#d946
 const EMO = '🍕 פיצה|🚀 טיל|🦋 פרפר|🎈 בלון|🏀 כדורסל|🌻 חמנייה|🚲 אופניים|🎸 גיטרה|🍦 גלידה|🦊 שועל|🌈 קשת|🐢 צב|🎁 מתנה|🚁 מסוק|🍩 סופגנייה|🐙 תמנון|🌵 קקטוס|🎨 צבעים|🚒 כבאית|🍔 המבורגר|🐝 דבורה|🎹 פסנתר|🎂 עוגה|🦁 אריה'.split('|').map((x, i) => { const k = x.indexOf(' '); return { e: x.slice(0, k), t: x.slice(k + 1), g: [1, 7, 4, 8, 5][i % 5] }; });
 const PICS = [...SYMS.map((s, i) => ({ i, t: s[1], g: s[2] })), ...EMO];
 const sign = p => p.e ? `<i class="ic"><u class="e">${p.e}</u></i>` : `<i class="ic"><u style="background-position:${(p.i % 8 / 7 * 100).toFixed(3)}% ${((p.i / 8 | 0) / 7 * 100).toFixed(3)}%"></u></i>`;
-const wall = $('.wall'), tile = i => { const p = PICS[i]; return `<button class="sy" data-y="${i}" style="--c:${TINT[p.g][0]};--c2:${TINT[p.g][1]}">${sign(p)}<span>${p.t}</span></button>`; };
+const wall = $('.wall'), tile = i => { const p = PICS[i]; return `<button class="sy" data-y="${i}" aria-label="${p.t}" style="--c:${TINT[p.g][0]};--c2:${TINT[p.g][1]}">${sign(p)}<span>${p.t}</span></button>`; };
 const half = SYMS.length / 2, mixed = SYMS.map((_, i) => i * 23 % SYMS.length);
 wall.innerHTML = [mixed.slice(0, half), EMO.map((_, i) => SYMS.length + i), mixed.slice(half)].map(r => `<div class="ln">${pack(r.map(tile), 6)}</div>`).join('');
 $$('.ln', wall).forEach((l, i) => loop(l, $$('.gp', l), { speed: [16, -13, 19][i], gap: 14 }));
