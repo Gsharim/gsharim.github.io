@@ -29737,6 +29737,8 @@ ${printCSS}</style>
         var _a, _b;
         return { sym: ((_a = META.symFav) == null ? void 0 : _a.list) || [], emo: ((_b = META.emoFav) == null ? void 0 : _b.list) || [], media: mediaFavIds() };
       },
+      favPull: () => favPull(),
+      /* what was starred in the presentations of the earlier site */
       setFav: (k, list) => {
         META[{ sym: "symFav", emo: "emoFav", media: "mediaFav" }[k]] = { t: Date.now(), list };
         metaPut2();

@@ -2377,6 +2377,14 @@ function layFrame(node, s, ch, i){
   }));
 }
 
+/* the frame of a free object stands around what is seen: a picture has its own edges, not those of the line of writing that holds it */
+function elBox(n, el){
+  const b = { x:n.offsetLeft, y:n.offsetTop, w:n.offsetWidth, h:n.offsetHeight }, i = el.kind === 'sticker' && n.querySelector('.pcut,img');
+  if (!i || !i.offsetWidth || !i.offsetHeight) return b;
+  let w = i.offsetWidth, h = i.offsetHeight, x = i.offsetLeft, y = i.offsetTop;
+  if (i.naturalWidth && i.naturalHeight) { const k = Math.min(w / i.naturalWidth, h / i.naturalHeight), a = i.naturalWidth * k, c = i.naturalHeight * k; x += (w - a) / 2; y += (h - c) / 2; w = a; h = c; }
+  return { x:b.x + x, y:b.y + y, w, h };
+}
 /* free objects: a corner handle to resize, and the same snapping to the middle */
 function elFrame(){
   document.querySelectorAll('.efr').forEach(n => n.remove());
@@ -2384,15 +2392,24 @@ function elFrame(){
   const wrap = document.getElementById('canvasWrap'), node = wrap && wrap.querySelector('.slide'), n = wrap && wrap.querySelector('.el[data-id="' + sel + '"]');
   const el = node && (slide().els || []).find(x => x.id === sel); if (!n || !el) return;
   const f = document.createElement('div'); f.className = 'efr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
-  const put = () => { f.style.left = n.offsetLeft + 'px'; f.style.top = n.offsetTop + 'px'; f.style.width = n.offsetWidth + 'px'; f.style.height = n.offsetHeight + 'px'; };
-  put(); f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
+  const rot = el.kind === 'shape' || el.kind === 'sticker' ? el.rot || 0 : 0;
+  if (el.kind === 'sticker' && isPic(el.text)) f.classList.add('pf');
+  let hold = null;   /* the right edge that stays, while the left corner is pulled */
+  const put = () => { if (hold != null) { el.x = Math.max(Math.min(0, hold), Math.round(hold - n.offsetWidth)); n.style.left = el.x + 'px'; }
+    const b = elBox(n, el); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
+    if (rot) { f.style.transformOrigin = (n.offsetLeft + n.offsetWidth / 2 - b.x) + 'px ' + (n.offsetTop + n.offsetHeight / 2 - b.y) + 'px'; f.style.transform = 'rotate(' + rot + 'deg)'; } };
+  put();
+  /* a picture that has just arrived, or a size that settles a moment later: the frame follows */
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!f.isConnected) return ro.disconnect(); put(); }); requestAnimationFrame(() => { if (!f.isConnected) return; ro.observe(n); n.querySelectorAll('.pcut,img').forEach(i => ro.observe(i)); }); } f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
   f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const k = slideScale(node), w0 = n.offsetWidth, sx = e.clientX, key = el.kind === 'video' || el.kind === 'pup' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl';
-    const mv = ev => { const dw = (ev.clientX - sx) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
+    const k = slideScale(node), w0 = elBox(n, el).w || 1, sx = e.clientX, sy = e.clientY, cs = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180), key = el.kind === 'video' || el.kind === 'pup' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl'; if (lefty && !rot) hold = el.x + n.offsetWidth; n.classList.add('szg');
+    const mv = ev => { const dw = ((ev.clientX - sx) * cs + (ev.clientY - sy) * sn) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
       el[key] = Math.round(Math.max(el.kind === 'pup' ? 60 : key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
-      const nn = renderEl(slide(), el, 'edit'); n.innerHTML = nn.innerHTML; put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
-    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); save(); draw(); };
+      /* a picture stays the same picture and only changes its size, so it never blinks */
+      if (el.kind === 'sticker' && n.firstElementChild) n.firstElementChild.style.fontSize = el.size * 2 + 'px'; else n.innerHTML = renderEl(slide(), el, 'edit').innerHTML;
+      put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); put(); hold = null; n.classList.remove('szg'); save(); draw(); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
   }));
 }
@@ -2449,7 +2466,8 @@ function renderEl(s, el, mode){
     /* people and things that are drawn (puppet.js), standing on the slide itself */
     d.innerHTML = pupHTML(el, live, mode);
   } else if (el.kind === 'sticker') {
-    d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+el.text+'</div>';
+    d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+(isPic(el.text)?picHTML(el.text):el.text)+'</div>';
+    d.querySelectorAll('img').forEach(i => { i.draggable = false; });
   } else if (el.kind === 'shape') {
     const sz = el.size * 3;
     d.innerHTML = el.shape === 'circle'
@@ -4146,6 +4164,9 @@ function stageSync(st, force){
   wrap._key = k;
   const node = renderSlide(s, 'edit'), go = old && old._s && old._s.id !== s.id && !calmNow();
   wireInline(node, s); wireLay(node, s);
+  /* pictures that are already on the slide move over to the new drawing of it, so they do not blink while something changes */
+  if (old && !go) { const had = [...old.querySelectorAll('.el img')].filter(i => i.complete && i.naturalWidth);
+    node.querySelectorAll('.el img').forEach(i => { const j = had.findIndex(o => o.src === i.src); if (j < 0) return; const o = had.splice(j, 1)[0]; o.className = i.className; o.style.cssText = i.style.cssText; i.replaceWith(o); }); }
   if (old) node.style.cssText += ';position:absolute;top:0;right:0;transform-origin:top right;transform:' + old.style.transform;
   if (go) { old._out = true; old.inert = true; old.style.pointerEvents = 'none'; old.querySelectorAll('.lfr,.efr').forEach(n => n.remove()); wrap.replaceChildren(node, old);
     old.animate([{ opacity:1 }, { opacity:0 }], { duration:200, easing:'ease-out' }).onfinish = () => old.remove(); setTimeout(() => old.remove(), 320); }
@@ -9017,7 +9038,7 @@ body.presenting .offpill,body:has(.present) .offpill{display:none}
 .slide .lguide{position:absolute;z-index:30;pointer-events:none;background:#ff4fa3;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .slide .lguide.v{left:calc(50% - 1px);top:0;bottom:0;width:2px}.slide .lguide.h{top:calc(50% - 1px);left:0;right:0;height:2px}
 .slide .lfr,.slide .efr{position:absolute;z-index:25;border:calc(3px * var(--ik,1)) dashed #1cb0f6;border-radius:14px;pointer-events:none;box-sizing:border-box}
-.slide .efr{border-style:solid;border-width:2px}
+.slide .efr{border-style:solid;border-width:2px}.slide .efr.pf{border-radius:4px!important}.slide .efr,.slide .el.szg.szg,.slide .el.szg.szg *{transition:none!important}
 .slide .lh{position:absolute;width:26px;height:26px;scale:var(--ik,1);pointer-events:auto;touch-action:none;z-index:2}
 .slide .lh::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #1cb0f6,0 2px 6px rgba(0,0,0,.3)}
 .slide .lh.tl{top:-14px;left:-14px;cursor:nwse-resize}.slide .lh.br{bottom:-14px;right:-14px;cursor:nwse-resize}.slide .lh.tr{top:-14px;right:-14px;cursor:nesw-resize}.slide .lh.bl{bottom:-14px;left:-14px;cursor:nesw-resize}
@@ -9514,7 +9535,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const d=edDn;
 addEventListener('resize',()=>{if(ed)fitStage()});
 /* the keys of the work table are only its own: the editor of the site inside must not hear them */
 addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditable&&e.target.dataset.f){e.preventDefault();e.stopImmediatePropagation();return e.target.blur()}if(!ed||e.target.isContentEditable||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(!/^(Tab|Enter| )$/.test(e.key))e.stopImmediatePropagation();const s=slide(),k=e.key,el=sel&&(s.els||[]).find(x=>x.id===sel);
- if((e.ctrlKey||e.metaKey)&&/^[zycvdזטבהסג]$/i.test(k)){e.preventDefault();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyV:'v',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
+ if((e.ctrlKey||e.metaKey)&&/^[zycdזטבסג]$/i.test(k)){e.preventDefault();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
  if(k==='Escape'){if(sel||lsel){e.preventDefault();edClear()}else eUp({key:'esc'});return}
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],q=e.shiftKey?2:10;
  if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
