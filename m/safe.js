@@ -95,7 +95,8 @@
   var e = function (s) { var m = /^([^א-ת\s]+)(.*)$/.exec(s); return { emoji: m[1], text: m[2].replace(/_/g, ' ') }; }, es = function (l, more) { return map(l, function (x) { return mk(e(x), more); }); };
   /* a question. The right answer is written first, and goes to place "at". An answer is a word, an emoji with a word, or a scene ('#hot-ok', '#hot-ok:words') */
   var qz = function (pic, text, opts, at) {
-    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift(); o.splice(at || 0, 0, r);
+    var o = opts.map(function (x) { var c = x.split(':'); return x[0] == '#' ? { text: c[1] || '', img: P(c[0].slice(1)) } : /^[^א-ת\w"]/.test(x) ? e(x) : { text: x }; }), r = o.shift();
+    opts.forEach(function (x, n) { var k = String(x).charAt(0) === '#' ? String(x).split(':')[0].slice(1) : ''; if (n && S[k] && S[k][2]) o[n - 1].why = S[k][2]; }); /* a wrong choice: what comes out of it */ o.splice(at || 0, 0, r);
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-sf-' + id, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
