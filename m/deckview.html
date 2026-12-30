@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl" data-of="7d4448fd81"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
+<!DOCTYPE html><html lang="he" dir="rtl" data-of="ddcc808606"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body><style>
 :root{
   --ink:#22323c; --mute:#5d7180; --line:#e1e7eb; --soft:#f2f7fb;
   --green:#58cc02; --green-d:#46a302; --blue:#1c89c4; --blue-l:#eaf6ff;
@@ -1296,7 +1296,7 @@ html.a11y-contrast .ax,html.a11y-contrast .ax-o,html.a11y-contrast .ax-wd{border
 .ax-back.closing{animation:ax-fade .15s ease reverse forwards;pointer-events:none}
 html.ax-on :is(.site-feedback,.fb-tip,#qwsheet){visibility:hidden}
 @keyframes ax-fade{from{opacity:0}}@keyframes ax-pop{from{opacity:0;transform:scale(.8)}}@keyframes ax-up{from{transform:translateY(60px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.ax-back,.ax{animation:none!important}}</style><style>.edm .el,.edm .szoom:not(.scr) .lblk,.edm .lblk.lsel{touch-action:none}</style><style></style><style>
+@media(prefers-reduced-motion:reduce){.ax-back,.ax{animation:none!important}}</style><style>.edm .el,.edm .szoom:not(.scr) .lblk,.edm .lsel,.edm .lsel *{touch-action:none}</style><style></style><style>
 /* overview, my decks and templates: measured against the live games area (1440 and 390 wide) and copied */
 .gnav .gwrap{min-height:0;height:auto;padding-block:10px;align-items:center}
 .gnav .gtabs{align-self:center;height:64px;align-items:center}
@@ -2368,6 +2368,17 @@ body.pwide .panel{width:480px}
 .slide .ls.l::after,.slide .ls.r::after{width:8px;height:30px}
 .slide .ls.t,.slide .ls.b{left:50%;height:26px;width:56px;margin-left:-28px;cursor:ns-resize}.slide .ls.t{top:-13px}.slide .ls.b{bottom:-13px}
 .slide .ls.t::after,.slide .ls.b::after{height:8px;width:30px}
+.slide .lfr.lsm .lh{margin:-14px}
+/* parts of a slide: moved, deleted (gone closes the gap, void keeps the place) and copied */
+:where(.ppos){position:relative;z-index:2}:where(span,b,i,x-t,img,svg):where(.ppos){display:inline-block}
+.pgone{display:none!important}.pvoid,.pvoid *{visibility:hidden!important;pointer-events:none!important}
+.el .prt>.slide{display:block!important;width:100%!important;height:auto!important;min-height:0!important;background:none!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.pnc{position:relative!important;inset:auto!important;display:block!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;background:none!important;border:0!important;box-shadow:none!important;translate:none!important;scale:none!important;transform:none!important;overflow:visible!important;zoom:1!important;animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pnc{aspect-ratio:auto!important}.pnc::before,.pnc::after{content:none!important}
+.proot{margin:0!important;max-width:none!important}
+/* a wide drawing that was added follows its size (it was held at 250px). 1.302 keeps the ones that are already on slides as they were */
+.slide .el>div>img.pic.scw{height:1.302em!important;width:2.083em!important;max-width:none;margin:0}
+.edm .phv{outline:3px solid #1cb0f64d;outline-offset:3px;border-radius:8px}.edm .phv.lsel{outline:0}
 .slide .lfr.lstop{border-color:#ff9600}.slide .lfr.lstop .ls::after{box-shadow:0 0 0 3px #ff9600,0 2px 6px rgba(0,0,0,.3)}
 .slide .lszh{justify-content:center}.slide .lszh:has(>.dayrow),.slide .lszh:has(>.card){justify-content:space-evenly}
 .slide .lszw>.dayrow{width:auto!important;align-self:stretch}

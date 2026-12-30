@@ -9643,7 +9643,7 @@ const DEST={card:['הכרטיס מאחורי הכיתוב',[['white','לבן'],[
 const DEACT=[['','שום דבר','רק מוצג','de_no'],['say','להשמיע','מקריא בקול','de_say'],['msg','הודעה','קופצת על השקופית','de_msg'],['reveal','לגלות','משהו שהיה מוסתר','de_eye'],['next','לעבור','לשקופית אחרת','de_go'],['party','לחגוג','קונפטי וצליל','de_par'],['link','קישור','אתר או סרטון','de_lnk']];
 const DEKN={text:'הכיתוב',button:'הכפתור',video:'הסרטון',sticker:'התמונה',arrow:'החץ',circle:'העיגול',bar:'הפס',pup:'הדמות',part:'העותק'};
 /* how small and how large an added thing can be */
-const DESZ={text:[8,400],button:[8,300],sticker:[6,1000],shape:[3,700],video:[80,2000],pup:[40,2400],part:[.1,8]},DESK=e=>/video|pup/.test(e.kind)?'w':e.kind=='part'?'z':'size',DES0={w:420,z:1,size:34};
+const DESZ={text:[8,400],button:[8,300],sticker:[12,1000],shape:[3,700],video:[80,2000],pup:[40,2400],part:[.1,8]},DESK=e=>/video|pup/.test(e.kind)?'w':e.kind=='part'?'z':'size',DES0={w:420,z:1,size:34};
 /* how many can be on one slide and still be large and clear */
 const DEMX={day:16,flow:8,three:4,learned:4,remind:8,rules:10,sort:8};
 const dePage=()=>`<div class="mnu smn ge-m" id="dem" role="menu" hidden></div><dialog id="dek" aria-labelledby="dekt"><button class="dx" data-k="x" aria-label="סגירה">${cross}</button><h2 id="dekt"></h2><div class="de-kb scr"></div><footer></footer></dialog>`;
