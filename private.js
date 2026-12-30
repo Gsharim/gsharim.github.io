@@ -122,24 +122,27 @@
   function named(t) { if (inTale(t)) return true; var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
   function words(o) { var re = nameRe(true); return re ? walk(o, function (v) { return swap(v, re); }) : o; }
   function veil(o, extra) { var re = nameRe(false, extra); return re ? walk(o, function (v) { var x = swap(v, re); return x === v ? v : hide(v, x); }) : o; }
-  function peopleOf(d) { var l = []; (d.slides || []).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); }); var t = d.style && d.style.tale; if (t && t.n && !MARK.test(t.n)) l.push(t.n); drawn(d, function (o) { if (own(o.nm) && !MARK.test(o.nm) && l.indexOf(o.nm) < 0) l.push(o.nm); }); return l; }
+  /* every slide, and also the slide that is kept inside a part that was copied (els[].src). A copy may hold the same names and photos */
+  function all(d) { var r = [], go = function (s) { if (!s) return; r.push(s); (s.els || []).forEach(function (e) { if (e && e.src) go(e.src); }); }; (d.slides || d.sl || []).forEach(go); return r; }
+  function peopleOf(d) { var l = []; all(d).forEach(function (s) { if (s && PEOPLE[s.type]) (s.people || []).forEach(function (q) { if (q.n && !MARK.test(q.n)) l.push(q.n); }); if (s) (s.els || []).forEach(function (e) { if (e && e.prv && e.kind === 'text' && e.text && !MARK.test(e.text) && l.indexOf(e.text) < 0) l.push(e.text); }); }); var t = d.style && d.style.tale; if (t && t.n && !MARK.test(t.n)) l.push(t.n); drawn(d, function (o) { if (own(o.nm) && !MARK.test(o.nm) && l.indexOf(o.nm) < 0) l.push(o.nm); }); return l; }
   /* the characters of a drawing (m/puppet.js), in a story and in any slide. A name that comes with the site is nobody's name */
   var CAST = ' ילד ילדה נועה עומר אדם מאיה איתי ליה אבא אמא סבא סבתא מורה רופאה תינוק גיבור-על ';
   function own(n) { return typeof n === 'string' && !!n.trim() && CAST.indexOf(' ' + n.trim().replace(/ /g, '-') + ' ') < 0; }
-  function drawn(d, f) { (d.slides || d.sl || []).forEach(function (s) { if (s) (s.items || []).concat(s.els || []).forEach(function (x) { if (x && x.sc) (x.sc.o || []).forEach(function (o) { if (o && o.k === 'kid') f(o); }); }); }); }
+  function drawn(d, f) { all(d).forEach(function (s) { if (s) (s.items || []).concat(s.els || []).forEach(function (x) { if (x && x.sc) (x.sc.o || []).forEach(function (o) { if (o && o.k === 'kid') f(o); }); }); }); }
 
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
   var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
   function deck(d, share) {
     var H = share ? function (v, l) { return l; } : hide, kid = 0, staff = 0, day = 0, row = 0;
     d = JSON.parse(JSON.stringify(d));
-    (d.slides || []).forEach(function (s) {
-      if (!s) return;
+    all(d).forEach(function (s) {
       if (PEOPLE[s.type]) (s.people || []).forEach(function (q) { var st = q.r === 'staff', l = st ? 'צוות ' + (++staff) : 'ילד ' + (++kid); if (q.n) q.n = H(q.n, l);
         ['e', 'img'].forEach(function (k) { if (pic(q[k])) q[k] = H(q[k], st ? '👩‍🏫' : '🙂'); }); });
       if (s.type === 'guest') { if (s.sub) s.sub = H(s.sub, 'מי שמגיע היום'); ['emoji', 'e', 'img', 'pic'].forEach(function (k) { if (pic(s[k])) s[k] = H(s[k], '🙋'); }); }
       if (s.type === 'wheel') (s.names || []).forEach(function (x, i, a) { a[i] = H(x, 'שם ' + (++row)); });
       if (s.type === 'month') (s.events || []).forEach(function (v) { if (v.y && v.t) v.t = H(v.t, 'יום הולדת ' + (++day)); });
+      /* a name or a face that was copied by itself (prv) */
+      (s.els || []).forEach(function (e) { if (e && e.prv && e.text) e.text = H(e.text, e.kind === 'text' ? 'ילד' : '🙂'); });
     });
     /* a social story is told by one child. The account gets it closed like every name (peopleOf). What is shared has no name and no photo at all */
     var t = d.style && d.style.tale, me = t && t.g === 'g' ? 'הילדה' : 'הילד';

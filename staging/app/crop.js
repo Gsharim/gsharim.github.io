@@ -32,7 +32,13 @@ const CROP=(()=>{const SH=[['all','כל התמונה',0],['sq','ריבוע',1],[
   D.querySelector('h2').innerHTML=`${(o.t||['מה יראו','בתמונה?'])[0]} ${pill((o.t||['','בתמונה?'])[1])}`;const g=D.querySelector('.de-cs');g.hidden=Q.k=='lock';g.innerHTML=L.map(([k,n])=>`<button class="wz-o" data-c="sh" data-v="${k}">${n}</button>`).join('');D.classList.toggle('lk1',g.hidden);D.querySelector('[data-c=new]').hidden=!o.again;D.querySelector('[data-c=mid]').hidden=!!o.again;if(!D.open)D.showModal();drw()};
  return{is,base,of,im,bake,open}})();
 /* a picture for the place p of a slide. A photo opens the window: round for people, the exact frame in an album, and a free shape everywhere else. choose(now,done(v,o)) is the window of pictures */
+/* the big picture of a slide, or none. The places that moved parts were given are kept by the order of the parts, and this picture is the first of them (the same as emojiSet in m/deck.html) */
+const DWEM=(s,v)=>{const F=['title','word','sentence','done'].includes(s.type)&&s.layout!='plain',N=['done','guest','quiet'].includes(s.type),on=()=>s.type=='done'?!s.ne:!!s.emoji,was=on();
+  s.emoji=v;if(N){if(v)delete s.ne;else s.ne=1}const d=on()-was;
+  if(F&&d&&s.lay&&typeof s.lay=='object'){const L={};for(const i in s.lay)if(+i+d>=0)L[+i+d]=s.lay[i];if(Object.keys(L).length)s.lay=L;else delete s.lay}},
+ /* a place that may also stay without a picture */
+ PICNO=(p,s)=>/^(emoji|[ab]\.e|(items|opts)\.\d+\.e)$/.test(p)&&s.type!='sort'&&!(p=='emoji'&&s.type=='judge');
 const TAKEP=(p,s,fr,now,choose,done)=>{const al=/^pics\.(\d+)/.exec(p),F=()=>{if(/^people/.test(p))return 1;if(!al)return 0;try{const c=fr.querySelector('iframe').contentWindow.albumGeo(s).cells[al[1]];return+(c.iw/c.ih).toFixed(3)}catch{return 1.5}},
-  fit=(v,x,fresh)=>CROP.open(v,{F:F(),round:/^people/.test(p),fresh,whole:!fresh,again,done:n=>done(n,x||{})}),again=()=>choose(now,(v,x)=>CROP.is(picU(x))?fit(v,x,1):done(v,x));return CROP.is(now)?fit(now):again()};
+  fit=(v,x,fresh)=>CROP.open(v,{F:F(),round:/^people/.test(p),fresh,whole:!fresh,again,done:n=>done(n,x||{})}),again=()=>choose(now,(v,x)=>CROP.is(picU(x))?fit(v,x,1):done(v,x),PICNO(p,s)&&now?()=>done('',{}):null);return CROP.is(now)?fit(now):again()};
 /* a photo that fills the whole picture of a game, 16 by 10: a background, or a place to look for things in */
 const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c,k)=>{if(!k)return put(c);try{put(await RC.pic(await CROP.bake(c,{w}),w))}catch{put(CROP.base(c))}}});
