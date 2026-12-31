@@ -138,3 +138,5 @@ h1{font-size:54px;gap:12px}.sg{width:54px;height:54px;border-radius:17px}.sg svg
 .stq .sto{width:48px;justify-content:center;padding:0;opacity:.85}
 .stq .sto[aria-pressed=false]{opacity:.55}.stq .sto[aria-pressed=false] rect{fill:#c4cfdd}
 @media (max-width:600px){.stq{gap:6px}.stq b{display:none}.stq>div{gap:4px;padding:4px}.stq button{padding:4px 10px;font-size:16px}.stq button svg{display:none}.stq .sto svg{display:block}}
+/* what was opened lately (last.js): one more row under what is mine */
+.mine[hidden]{display:none}.mine .card small{display:block;margin:2px 4px 0;font-size:16px;color:var(--soft)}

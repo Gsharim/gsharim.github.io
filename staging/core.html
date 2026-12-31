@@ -11942,6 +11942,8 @@ if(SHELL){
   dropDeck(id){const i=DK.l.findIndex(x=>x.id===id);if(i<0)return ()=>{};const d=DK.l.splice(i,1)[0];DK.keep();if(AUTH&&DB&&PRIV&&!window.STAGING)DB.doc(DK.path()+id).set({id,updated:Date.now(),deleted:true}).catch(cloudFail);return ()=>{d.updated=Date.now();DK.l.splice(i,0,d);DK.keep();DK.push(d)}},
   /* ----- community ----- */
   async comm(force){if(!window.FBX)await new Promise((r,no)=>{addEventListener('fbready',r,{once:true});setTimeout(()=>window.FBX?r():no(Error('net')),9000)});if(force||!COMM.size||Date.now()-commT>120000){const s=await race(window.FBX.db.collection('community').get());COMM.clear();for(const d of s.docs||[]){const g=d.data();if(g&&g.id&&communityKind(g)){g.shared=true;COMM.set(g.id,g)}}commT=Date.now()}return this.commNow()},
+  /* one thing, for "lately" (app/last.js): the whole list is not read for it */
+  async commOne(id){if(COMM.has(id))return;if(!window.FBX)await new Promise((r,no)=>{addEventListener('fbready',r,{once:true});setTimeout(()=>window.FBX?r():no(Error('net')),9000)});const g=(await race(window.FBX.db.doc('community/'+id).get())).data();if(g&&g.id&&communityKind(g)){g.shared=true;COMM.set(g.id,g)}},
   commNow:()=>[...COMM.values()].map(p=>({...clone(p),what:communityKind(p),mine:!!AUTH&&p.uid===AUTH.uid})),
   onlyPics,myPics,
   async shareGame(id,o){const g=games.get(id);if(!g)throw Error('gone');const by='comm:'+id,cur=COMM.get(id),mine=cur&&cur.uid===AUTH.uid;if(!o.pics)await Private.unshare(window.FBX,by);const base=await Private.share(window.FBX,AUTH.uid,Private.game(cleanDoc(g),true),by,!!o.pics);
