@@ -3834,7 +3834,7 @@ async function cloudAudio0(t,lang,rt,still){const k=lang+'|'+rt+'|'+t;
 /* keeps a word for later without playing it; true when it is on the device */
 async function voiceSave(t,lang,rt){if(window.Private&&Private.named(t))return true;const c=await caches.open('mk-voice'),ck=voiceKey(t,lang,rt);if(await c.match(ck))return true;await c.put(ck,new Response(await voiceFetch(t,lang,rt)));return true}
 /* words the voice tends to misread; niqqud is added for the voice only, the screen text stays as is */
-const HEFIX=[['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ','(?!\\s+(?:לנו|לי|על|מה|איך|למה|מי|לחבר|לכיתה|סיפור))'],['גררו','גִּרְרוּ'],['סדרו','סַדְּרוּ'],['סובבו','סוֹבְבוּ'],['ציירו','צַיְּרוּ'],['כשקר','כְּשֶׁקַּר'],['מרים יד','מֵרִים יָד'],['ברד','בָּרָד'],['מברשות','מִבְרְשׁוֹת'],['אף, פה','אף, פֶּה'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
+const HEFIX=[['תורך','תּוֹר-חָה'],['אפתה','אָפְתָה'],['נשב','נֵשֵׁב'],['שמתי','שַׂמְתִּי'],['חברו','חַבְּרוּ','(?=\\s+(?:את|בין|כל|לפי))'],['נשחק','נְשַׂחֵק'],['שחקו','שַׂחֲקוּ'],['לשחק','לְשַׂחֵק'],['תשחקו','תְּשַׂחֲקוּ'],['משחקים','מִשְׂחָקִים'],['ספרו','סִפְרוּ','(?!\\s+(?:לנו|לי|על|מה|איך|למה|מי|לחבר|לכיתה|סיפור))'],['גררו','גִּרְרוּ'],['סדרו','סַדְּרוּ'],['סובבו','סוֹבְבוּ'],['ציירו','צַיְּרוּ'],['כשקר','כְּשֶׁקַּר'],['מרים יד','מֵרִים יָד'],['ברד','בָּרָד'],['מברשות','מִבְרְשׁוֹת'],['אף, פה','אף, פֶּה'],['התאימו','הַתְאִימוּ'],['בחרו','בַּחֲרוּ'],['מצאו','מִצְאוּ'],['לחצו','לַחֲצוּ'],['כל הכבוד','כׇּל הַכָּבוֹד'],['די','דַּי'],['עוד','עוֹד'],['עזרה','עֶזְרָה'],['כן','כֵּן'],['לא','לֹא']];
 /* a word that is alone */
 const HEONE={'המורה':'הַמּוֹרָה','פה':'פֶּה'};
 /* a third part: only where this does not follow (ספרו as count and as tell) */
@@ -3844,7 +3844,9 @@ function heNum(t){
  if(/^[\d\s+\-−–×÷=?.]+$/.test(t)&&/\d\s*[+\-−–×÷]\s*\d/.test(t))t=t.replace(/\s*\+\s*/g,' ועוד ').replace(/\s*[-−–]\s*/g,' פחות ').replace(/\s*×\s*/g,' כפול ').replace(/\s*÷\s*/g,' חלקי ').replace(/\s*=\s*/g,' שווה ').trim();
  return t.replace(/(^|[^\d.,:\/\u05d0-\u05ea-])(?:([לבמהוש])-?)?2 ([\u05d0-\u05ea]+(?:ים|ות))(?![\u05d0-\u05ea])/g,(m,b,p,w)=>w==='פחות'?m:b+(p||'')+((/ות$/.test(w)?!HE2M.includes(w):HE2F.includes(w))?'שתי ':'שני ')+w);
 }
-function heFix(t){t=heNum(t);HEFIX.forEach(([w,r,not])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])'+(not||''),'g'),'$1'+r)});return HEONE[t]||t}
+/* "הבנות ציירו" tells what they did. It is not "draw!" */
+const HEDID=/\u05d5\u05bc$/,HEWHO=/(?:^|[^\u05d0-\u05ea])(?:הם|הן|[\u05d0-\u05ea]{2,}(?:ים|ות))\s+$/;
+function heFix(t){t=heNum(t);HEFIX.forEach(([w,r,not])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])'+(not||''),'g'),(m,b,i)=>HEDID.test(r)&&HEWHO.test(t.slice(0,i)+b)?m:b+r)});return HEONE[t]||t}
 /* what the voice gets: the points of the ready content (m/nikud.js), and heFix for any other text */
 if(window.NIKUD)NIKUD.from(()=>META.says);
 const heSay=t=>window.NIKUD?NIKUD.say(String(t).replace(NOSAY,' '),heFix):Promise.resolve(heFix(t));

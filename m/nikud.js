@@ -1,13 +1,13 @@
 /* Vowel points for the voice only: the ready content of the site, sentence by sentence, as it should be said (m/nikud.txt).
-   The screen and the marking of the word that is read stay without them. A sentence that is not in the list is said as before.
+   The screen and the marking of the word that is read stay without them. In a sentence that is not in the list, only words that are sure get points (guess).
    A line in the list is the sentence with its points. When the voice needs other letters ("2 נרות" is said "שני נרות"), the line is: the text, a tab, what is said.
    How the list is made and corrected: AGENTS.md, "ניקוד לקול" */
 (function () {
   var MARKS = /[\u05b0-\u05bd\u05bf-\u05c7]/g, E = '[\\s"\u201c\u201d\u201e\'()\\[\\].,!?:;\u2026\u00b7-]*', EDGE = new RegExp('^(' + E + ')([\\s\\S]*?)(' + E + ')$');
-  var map = null, job = null;
+  var map = null, job = null, many = null, sole = null;
   var bare = function (s) { return s.replace(MARKS, ''); }, core = function (s) { return EDGE.exec(s)[2]; };
   function load() {
-    return job || (job = fetch('m/nikud.txt').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    return job || (words(), job = fetch('m/nikud.txt').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
       var m = new Map();
       t.split('\n').forEach(function (l) { if (!l) return; var i = l.indexOf('\t'); if (i < 0) m.set(bare(l), l); else m.set(l.slice(0, i), l.slice(i + 1)); });
       map = m;
@@ -21,9 +21,42 @@
   /* the words that she corrected everywhere */
   function word(t) { var m = mine(); return m && t ? t.replace(/[\u05d0-\u05ea][\u05b0-\u05bd\u05bf-\u05c7\u05d0-\u05ea\u05f3'"\u05f4]*/g, function (w) { var x = m['w:' + bare(w)]; return x && x.p || w; }) : t; }
   function cut(s, by, rest) { var a = s.split(by); return a.length < 2 ? rest(s) : a.map(function (x, i) { return i % 2 ? x : x && (one(x) || rest(x)); }).join(''); }
+  /* ---------- text that a teacher wrote ----------
+     Points only the words that are sure: a word that has one way in all the ready sentences, or one that is written the same way beside the same neighbour.
+     A word that can be read in two ways and has no such neighbour stays without points, and the voice decides as before. */
+  var ways = null, near = null;
+  function count(o, k, s, w) { var x = o.get(k); if (!x) o.set(k, x = {}); (x[s] || (x[s] = { n: 0, p: w })).n++; }
+  function learn() {
+    if (ways) return; ways = new Map(); near = new Map();
+    /* the same words come back many times: each one is worked out once */
+    var seen = new Map(), L = [], of = function (w) { var x = seen.get(w); if (!x) seen.set(w, x = { w: w, b: plain(w), s: w.search(MARKS) < 0 ? '' : sound(w) }); return x; };
+    map.forEach(function (v, k) { if (bare(v) === k) L.push((v.match(WORD) || []).map(of)); });
+    L.forEach(function (l) { l.forEach(function (x) { if (x.s) count(ways, x.b, x.s, x.w); }); });
+    var two = {}; ways.forEach(function (c, b) { if (Object.keys(c).length > 1) two[b] = 1; });
+    L.forEach(function (l) { l.forEach(function (x, i) {
+      if (!x.s || !two[x.b]) return;
+      if (i) count(near, l[i - 1].b + ' ' + x.b + '<', x.s, x.w); if (l[i + 1]) count(near, x.b + ' ' + l[i + 1].b + '>', x.s, x.w);
+    }); });
+  }
+  function plain(w) { return bare(w).replace(/'/g, '\u05f3').replace(/"/g, '\u05f4'); }
+  function guess(t) {
+    if (!map) return t; learn();
+    var W = (t.match(WORD) || []).map(plain), i = -1;
+    return t.replace(WORD, function (w) {
+      i++; if (w.length < 2 || w.search(MARKS) >= 0) return w;
+      var c = ways.get(W[i]); if (!c) return sole && sole[W[i]] || w; var k = Object.keys(c);
+      var own = function (p) { return w.indexOf("'") < 0 && w.indexOf('"') < 0 ? p : p.replace(/\u05f3/g, "'").replace(/\u05f4/g, '"'); };
+      /* "do" and "did" are written the same ("\u05e7\u05e4\u05e6\u05d5"), and so are "in the" and "in a": not sure */
+      var q = c[k[0]].p, doubt = many && many[W[i]] || !i && /^(.\u05b8..\u05b0?.|\u05d4\u05b4.*)\u05d5\u05bc$/.test(q) || /^[\u05d1\u05db\u05dc]\u05bc?\u05b0/.test(q) && ways.has('\u05d4' + W[i].slice(1));
+      if (k.length === 1) return c[k[0]].n > 1 && !doubt ? own(q) : w;
+      var a = i && near.get(W[i - 1] + ' ' + W[i] + '<') || {}, b = W[i + 1] && near.get(W[i] + ' ' + W[i + 1] + '>') || {}, all = 0, top = null, most = 0;
+      k.forEach(function (s) { var n = (a[s] ? a[s].n : 0) + (b[s] ? b[s].n : 0); all += n; if (n > most) { most = n; top = c[s].p; } });
+      return all > 1 && most / all >= .9 ? own(top) : w;
+    });
+  }
   /* the whole text, then its sentences, then the parts between commas. "rest" says what to do with a part that is not in the list */
   function put(t, rest0) {
-    var rest = function (x) { return word(rest0(x)); };
+    var rest = function (x) { return word(guess(rest0(x))); };
     if (!map && !mine()) return rest0(t);
     if (t.search(MARKS) >= 0) return one(t) || rest(t); /* points that were written on purpose stay */
     t = t.replace(/\u05be/g, '-').replace(/\s+/g, ' ').trim();
@@ -43,7 +76,8 @@
   }
   function words() {
     return known || (known = fetch('m/nikud-words.txt').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-      var o = Object.create(null); t.split('\n').forEach(function (l) { var a = l.split('|'); if (a.length > 1) a.slice(1).forEach(function (x) { var i = x.indexOf(' '); add(o, a[0], i < 0 ? x : x.slice(0, i), i < 0 ? '' : x.slice(i + 1), 0); }); }); return o;
+      var o = Object.create(null); t.split('\n').forEach(function (l) { var a = l.split('|'); if (a.length > 1) a.slice(1).forEach(function (x) { var i = x.indexOf(' '); add(o, a[0], i < 0 ? x : x.slice(0, i), i < 0 ? '' : x.slice(i + 1), 0); }); });
+      many = Object.create(null); sole = Object.create(null); Object.keys(o).forEach(function (w) { if (o[w].length > 1) many[w] = 1; else sole[w] = o[w][0].p; }); return o;
     }).catch(function () { known = null; return {}; }));
   }
   var PRE = { '\u05d4': ['\u05d4\u05b7'], '\u05d5': ['\u05d5\u05b0'], '\u05e9': ['\u05e9\u05c1\u05b6'], '\u05d1': ['\u05d1\u05bc\u05b7', '\u05d1\u05bc\u05b0'], '\u05dc': ['\u05dc\u05b7', '\u05dc\u05b0'], '\u05db': ['\u05db\u05bc\u05b0'], '\u05de': ['\u05de\u05b5'] };
@@ -75,7 +109,7 @@
   }
   /* the same without what she corrected */
   function raw(t, rest) { var m = mine; mine = function () { return null; }; try { return put(t, rest); } finally { mine = m; } }
-  window.NIKUD = { raw: raw, WORD: WORD, sound: sound, readings: readings, from: function (f) { mine = f; }, load: load, put: put, core: core, bare: bare,
+  window.NIKUD = { raw: raw, guess: guess, WORD: WORD, sound: sound, readings: readings, from: function (f) { mine = f; }, load: load, put: put, core: core, bare: bare,
     /* the first word does not wait long for the list */
     say: function (t, rest) {
       if (map || !/[\u05d0-\u05ea]/.test(t)) return Promise.resolve(put(t, rest));
