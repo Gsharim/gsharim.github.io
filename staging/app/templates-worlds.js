@@ -21,6 +21,8 @@ const paint=(s,k,p)=>{const b=PAL[k]?.[0].split(' '),n=PAL[k]?.[(p||0)%PAL[k].le
 /* a thing to sort that is a word: the word on a card, small enough for three in a row */
 const wnote=(w,x,y)=>R(x-41,y-18,82,36,10,'#fff')+L(w,x,y+1,20);
 const emo=E,pic=(e,x,y,s,o='')=>/^(m\/|data:|https?:|\/_blob\/)/.test(e)?`<image href="${e.replace(/"/g,'%22')}" x="${x-s*.58}" y="${y-s*.58}" width="${s*1.16}" height="${s*1.16}" ${o}/>`:emo(e,x,y,s,o);
+/* a drawing that was made with emoji, and got the address of a picture in place of one: the picture itself is shown */
+const PX=s=>s.replace(/<text x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)" text-anchor="middle" dominant-baseline="central" ([^>]*)>((?:m\/|data:|https?:|\/_blob\/)[^<]*)<\/text>/g,(_,x,y,z,o,e)=>pic(e,+x,+y,+z,o));
 const fit=(w,x,y,s,max,c)=>L(w,x,y,Math.min(s,max/(w.length*.56)),c);
 const V={
 spell:o=>{const c=['#ff5a4f #d93a31','#a65cf2 #7f38cc','#1cb0f6 #0a86c4','#58cc02 #3f9c00','#ffb400 #dd8a00'].map(x=>x.split(' ')),n=o.w.length,X=i=>132+31*(n-1)-62*i,last=n>2?n-1:0;let s=bg('w1','#ffe08a','#ffc94d')+C(58,48,58,'#fff','opacity=".22"')+C(268,30,40,'#fff','opacity=".2"')+R(0,150,320,50,0,'#f0a020')+EL(160,166,138,17,'#fff','opacity=".3"');
@@ -42,14 +44,14 @@ more:o=>o.e?W.more().replace(/🐤/g,o.e):W.more(),
 pattern:o=>{const q=[0,1,2,3,4,5].map(i=>o.a[i%o.a.length]),b=(e,x,y)=>C(x,y+4,23,'#3b2a80','opacity=".18"')+(e[0]=='#'?C(x,y,23,e)+EL(x-7,y-9,7,5,'#fff','opacity=".55"'):C(x,y,23,'#fff')+pic(e,x,y+1,32));return bg('w15','#c7b2ff','#ece4ff')+C(40,170,70,'#fff','opacity=".3"')+C(290,20,60,'#fff','opacity=".3"')+LN('M-6 84Q160 134 326 84','#8a63d8',5)+[[40,96],[88,106],[136,111],[184,111],[232,106]].map(([x,y],i)=>Z('b b'+i,b(q[i],x,y))).join('')+C(280,96,22,'#fff','stroke="#8a63d8" stroke-width="3" stroke-dasharray="6 6"')+L('?',280,98,26,'#8a63d8')+Z('new',b(q[5],280,96),'opacity="0"')},
 order:o=>bg('w16','#d9f4b8','#f6fde6')+C(270,30,46,'#fff','opacity=".45"')+C(30,60,34,'#fff','opacity=".35"')+R(0,146,320,54,0,'#b98048')+R(0,146,320,10,0,'#cf9860')+[258,160,62].map((x,i)=>Z('p p'+i,crd(x-40,58,80,88,15)+(o.words?fit(o.a[i],x,104,26,70):pic(o.a[i],x,103,52)),'style="transform-origin:50% 100%"')+Z('k k'+i,C(x,178,14,'#fff')+L(i+1,x,180,19))).join(''),
 sort:o=>bg('w17','#ffb36b','#ffe0b8')+R(0,60,320,9,0,'#fff','opacity=".55"')+R(0,158,320,42,0,'#e07f35')+[[88,'#58cc02','#3f9c00'],[232,'#ff5a4f','#d93a31']].map(([x,a,b],i)=>P(`M${x-58} 112H${x+58}L${x+46} 176H${x-46}Z`,a)+R(x-64,102,128,18,9,b)+C(x,147,22,'#fff')+pic(o.b[i],x,148,27)).join('')+o.a.map((e,i)=>Z('i'+i,(/^[א-ת][א-ת ]+$/.test(e)?wnote:pic)(e,[70,160,250][i],[40,36,40][i],38))).join(''),
-shop:o=>W.shop().replace('🍞',o.a[0]).replace('🍎',o.a[1]).replace('🥕',o.a[2]),
+shop:o=>PX(W.shop().replace('🍞',o.a[0]).replace('🍎',o.a[1]).replace('🥕',o.a[2])),
 money:o=>`<g transform="translate(-44 0)">${''}</g>`+W.money()+Z('tag',C(272,128,31,'#fff')+pic(o.e,272,128,38)),
 clock:o=>W.clock().replace(/<path d="M160 96L135 81"/,`<path d="M160 96L${(160+29*Math.sin(o.h*Math.PI/6)).toFixed(1)} ${(96-29*Math.cos(o.h*Math.PI/6)).toFixed(1)}"`)+(o.e?C(272,136,29,'#fff')+pic(o.e,272,137,36):''),
-plate:o=>{let i=0;return W.plate().replace(/(🥦|🍗|🥕|🍅)/g,()=>o.a[i++]).replace('🍩',o.x)},
-meal:o=>W.meal().replace('🍝',o.a[0]).replace('🥗',o.a[1]).replace('🍓',o.a[2]),
+plate:o=>{let i=0;return PX(W.plate().replace(/(🥦|🍗|🥕|🍅)/g,()=>o.a[i++]||'').replace('🍩',o.x||''))},
+meal:o=>PX(W.meal().replace('🍝',o.a[0]).replace('🥗',o.a[1]).replace('🍓',o.a[2])),
 whatif:o=>bg('w22','#8fa8d8','#cfdcf5')+C(40,30,60,'#fff','opacity=".22"')+C(290,60,44,'#fff','opacity=".22"')+P('M0 160Q160 146 320 160V200H0Z','#6cc53a')+LN('M160 84V104M160 104H84V116M160 104H236V116','#fff',6)+Z('top',crd(117,8,86,80,16)+pic(o.a[0],160,48,60))+[[236,1],[84,2]].map(([x,n])=>Z('c c'+n,crd(x-38,112,76,72,15)+(n==1?Z('ok',R(x-38,112,76,72,15,'#58cc02')+R(x-32,118,64,60,10,'#fff')):'')+pic(o.a[n],x,148,50))).join(''),
 wheel:o=>{let i=0;return W.wheel().replace(/(🐶|🐱|🐸|🐥|🐰|🦊)/g,()=>o.a[i++%o.a.length])},
-balloon:o=>W.balloon().replace('🐷',o.a[1]).replace('🐱',o.a[0]).replace('🐸',o.a[2]),
+balloon:o=>PX(W.balloon().replace('🐷',o.a[1]).replace('🐱',o.a[0]).replace('🐸',o.a[2])),
 snakes:o=>o.calm?W.snakes().replace(/<path d="M224 44Q190.*?<circle cx="222" cy="40"[^>]*>/s,LN('M196 150L222 46M214 154L240 50','#c98a4b',6)+[0,1,2,3].map(i=>LN(`M${202+i*6} ${128-i*24}l18 4`,'#c98a4b',5)).join('')):W.snakes(),
 draw:o=>{let s=W.draw();if(o.v=='grid')s=s.replace(/<path class="z arc"/,()=>[0,1,2,3,4,5,6,7,8].map(i=>R(84+i*19,24,1.500,112,0,'#cfdcea')).join('')+[0,1,2,3,4,5].map(i=>R(72,34+i*18,176,1.500,0,'#cfdcea')).join('')+'<path class="z arc"');
  if(o.v=='face'){const a=(d,c,w=8)=>`<path class="z arc" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.001"/>`;s=s.replace(/(<path class="z arc"[^>]*>)+/,'@').replace('@',C(150,80,46,'#ffe08a')+a('M196 80a46 46 0 1 1 0 -.1','#ffb400')+a('M134 66v6','#232a45',10)+a('M166 66v6','#232a45',10)+a('M126 90q24 24 48 0','#ff5a4f'))}return s},
