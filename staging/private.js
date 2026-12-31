@@ -119,7 +119,8 @@
   var tales = {};
   function tale(n) { n = String(n || '').trim(); if (n.length < 2) return; tales[n] = 1; names([n]); }
   function inTale(t) { t = String(t || ''); return Object.keys(tales).some(function (n) { return t.indexOf(n) >= 0 && new RegExp('(^|[^\u05d0-\u05eaA-Za-z0-9])[\u05d5\u05e9\u05d4\u05dc\u05d1\u05db\u05de]{0,2}' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\u05d0-\u05eaA-Za-z0-9])').test(t); }); }
-  function named(t) { if (inTale(t)) return true; var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
+  /* the voice gets the text with vowel points, and a name must be found in it all the same */
+  function named(t) { t = String(t || '').replace(/[\u05b0-\u05bd\u05bf-\u05c7]/g, '').replace(/\u05f3/g, "'"); if (inTale(t)) return true; var re = nameRe(true); return !!re && swap(String(t || ''), re) !== String(t || ''); }
   function words(o) { var re = nameRe(true); return re ? walk(o, function (v) { return swap(v, re); }) : o; }
   function veil(o, extra) { var re = nameRe(false, extra); return re ? walk(o, function (v) { var x = swap(v, re); return x === v ? v : hide(v, x); }) : o; }
   /* every slide, and also the slide that is kept inside a part that was copied (els[].src). A copy may hold the same names and photos */
