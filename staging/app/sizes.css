@@ -35,7 +35,7 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(min-width:541px) and (max-width:1000px) and (max-height:500px){.first{grid-template-columns:minmax(0,1fr) minmax(0,39%)}html:not(.tbig) .tst{width:52px}html:not(.tbig) .tmp{gap:8px}.last .br{gap:8px}}
 @media(min-width:541px) and (max-width:760px) and (max-height:500px){.last b{font-size:16px}.last em{display:none}.ls .ar{display:none}.last .go,.last.lb .go{padding:0 12px;gap:5px;font-size:15px}}
 @media(min-width:541px) and (max-width:1000px) and (max-height:500px){.ls .ar{display:none}}
-@media(min-width:541px) and (max-width:640px) and (max-height:500px){#hb{width:44px;height:44px;font-size:23px;left:8px}}
+@media(min-width:541px) and (max-width:640px) and (max-height:500px){#hb{width:44px;height:44px;font-size:23px;right:8px}.hl #hb{right:auto;left:8px}}
 @media(min-width:641px) and (max-width:1000px) and (max-height:500px){.top{height:54px;top:8px;margin-top:8px}.at-home .top{top:8px}.top .hm img{width:36px;height:36px}.top .me1{width:42px;height:42px}}
 /* windows on a phone lying down */
 @media(min-width:541px) and (max-width:1000px) and (max-height:500px){
@@ -114,3 +114,9 @@ html:not(.tbig) .tmr{grid-template-columns:1fr 1.150fr;gap:16px;height:calc(100*
 @media(min-width:341px) and (max-width:374px){#sd:not(.cu):not(.kn) .bt{gap:8px}#sd:not(.cu):not(.kn) .bt .go{flex:1 1 auto;padding:0 5px}}
 /* the largest letters on a phone leave a page of about 260: the pairs stay side by side without their icons, and nothing is cut */
 @media(max-width:310px){.first .bt .go{padding-inline:6px;font-size:15px;min-width:0}.first .bt .go .i,.first .bt .go svg{display:none}.lk.ln-go{white-space:normal;height:auto;min-height:44px;max-width:100%;text-align:start;line-height:1.25}#timer .th{gap:8px}#timer .th .hw{width:46px;padding:0;justify-content:center}#timer .th .hw span{display:none}}
+
+/* a very short phone: the start button of the timer stands beside the "?", not under it */
+@media(max-width:640px) and (max-height:600px){html:not(.tbig,.hl) .tmb{padding-inline-start:52px}html:not(.tbig,.hl) .tmr[data-s=set] #tgo{min-width:0;flex:1}}
+/* the end of a long step can always be scrolled out from under the "?" */
+@media(max-width:1240px){.wz-bd.scr{padding-bottom:84px}}
+@media(max-width:640px) and (min-height:601px) and (max-height:660px){html:not(.tbig) .tst{margin-bottom:14cqh}}
