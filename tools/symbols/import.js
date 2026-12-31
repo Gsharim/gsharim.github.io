@@ -17,6 +17,7 @@ for (const k in K) { const [w, s] = K[k]; file[k] = s.startsWith('<svg') ? s : '
 for (const id in own) { map[id] = own[id]; say(id, K[own[id]][0]) }
 const sets = fs.readdirSync(path.join(SRC, 'sets')).filter(n => /^[A-D]-\d+$/.test(n)).sort((a, b) => a[0].localeCompare(b[0]) || a.slice(2) - b.slice(2));
 for (const n of sets) { const m = json(set(n, 'map.json')); for (const id in m) { const d = m[id].file.replace(/\.svg$/, ''); file[d] ??= fs.readFileSync(set(n, 'svg/' + m[id].file), 'utf8'); word[m[id].word] ??= d; map[id] = d; say(id, m[id].word) } }
+for (const n of sets) { const m = json(set(n, 'more-words.json')); for (const id in m) say(id, m[id].join(', ')) } /* another name for a symbol of an earlier set */
 for (const n of sets) { const r = json(set(n, 'reuse.json')); for (const id in r) { const v = String(r[id]).replace(/^[A-D]-\d+\//, '').replace(/\.svg$/, ''), d = file[v] ? v : word[v]; d ? map[id] = d : bad.push(n + ' ' + id + ' ' + r[id]) } }
 const M = json(path.join(SRC, 'kit/merge.json')).merge || {}; for (const id in M) { const d = map[M[id][0]]; d ? map[id] = d : bad.push('merge ' + id) }
 /* corrections made after a set was finished: sets/fix-*, the same numbers with a new drawing */
