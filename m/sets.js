@@ -21,18 +21,3 @@
   ];
   window.WTOP = function () { return T.filter(function (t) { return window.WSETS.some(function (w) { return w.tp === t.id && w.G.length; }); }).map(function (t) { return { id: t.id, n: t.n, e: t.e, c: t.c, rec: t.rec, t: [] }; }); };
 })();
-/* Emoji that came out after 2019 (a comb, a life ring, a slide...) are an empty square on an iPhone, iPad or board that was not updated.
-   Only there, a small font (m/emoji-new.woff2, 72 pictures from Twemoji, credit in legal/) draws them. It goes under the names of the site's own fonts and only for these signs, so nothing else changes.
-   Every group has its own test, because a device can know the older ones and not the newer ones */
-(function () {
-  try {
-    if (!window.FontFace || !document.fonts) return;
-    var me = document.currentScript && document.currentScript.src, url = /sets\.js/.test(me || '') ? me.replace(/sets\.js.*$/, 'emoji-new.woff2') : new URL('m/emoji-new.woff2', document.baseURI).href;
-    var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d', { willReadFrequently: true });
-    /* a picture has colours, an empty square is only black */
-    var drawn = function (ch) { x.clearRect(0, 0, 32, 32); x.fillStyle = '#000'; x.font = '24px sans-serif'; x.textBaseline = 'top'; x.fillText(ch, 2, 2); var d = x.getImageData(0, 0, 32, 32).data; for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 90 && Math.abs(d[i] - d[i + 1]) + Math.abs(d[i + 1] - d[i + 2]) > 40) return true; return false; };
-    if (!drawn('\u2764\ufe0f') && !drawn('\ud83d\ude00')) return;
-    var no = [['\ud83e\udea5', 'U+1F6D6-1F6D7,U+1F972,U+1FA74,U+1FA83-1FA86,U+1FA96-1FAA8,U+1FAB0-1FAB6,U+1FAC0-1FAC2,U+1FAD0-1FAD6'], ['\ud83d\udedf', 'U+1F6DD-1F6DF,U+1F7F0,U+1FAB7-1FABA,U+1FAD7-1FAD9,U+1FAE0-1FAE7'], ['\ud83e\ude77', 'U+1FA75-1FA77,U+1FA87-1FA88,U+1FAAE,U+1FABB-1FABD']].filter(function (t) { return !drawn(t[0]); }).map(function (t) { return t[1]; });
-    if (no.length) ['Heebo', 'Rubik', 'Varela Round', 'Secular One', 'Amatic SC', 'Noto Sans Hebrew'].forEach(function (f) { document.fonts.add(new FontFace(f, 'url(' + url + ')', { unicodeRange: no.join(','), weight: '100 900' })); });
-  } catch (e) {}
-})();
