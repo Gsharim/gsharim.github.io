@@ -33,8 +33,8 @@ function deckEditor(S,H){const{dw,bd,fr,ol,pickOne,num,inp,edgeX,still,undo,send
  /* another day in the frame: its first slide there becomes the open one */
  const seeDay=(w,n,k)=>{X.view[w.id]=n;const r=runs().filter(r=>r.ws==w)[k||0],l=daysOf(w,n);goS(S.d.sl.indexOf(l.find(x=>{const i=S.d.sl.indexOf(x);return r&&i>=r.a&&i<=r.b})||l[0]))};
  /* ---------- pictures of this slide in another look, made by the real engine ---------- */
- const pic=(s,d=S.d)=>{const n=X.q.push({s,d,k:key(s,d)})-1,u=SN.get(X.q[n].k);return`<span class="de-p" data-q="${n}" style="${u?`background:url(${u}) center/var(--s,cover)`:thB(s.th||d.th)}"></span>`};
- const need=()=>{const by=new Map;X.q.forEach(q=>{if(SN.has(q.k))return;const g=q.d.th+js(q.d.st||0);by.has(g)?by.get(g).push(q):by.set(g,[q])});for(const l of by.values())H.ask(l.map(q=>q.s),l[0].d)},paint=()=>bd.querySelectorAll('[data-q]').forEach(e=>{const q=X.q[+e.dataset.q],u=q&&SN.get(q.k);if(u&&e._u!=u){e._u=u;e.style.background=`url(${u}) center/var(--s,cover)`}});
+ const pic=(s,d=S.d)=>{const n=X.q.push({s,d,k:key(s,d)})-1,u=SN.get(X.q[n].k);return`<span class="de-p${u?'':' pw0'}" data-q="${n}" style="${u?`background:url(${u}) center/var(--s,cover)`:thB(s.th||d.th)}"></span>`};
+ const need=()=>{const by=new Map;X.q.forEach(q=>{if(SN.has(q.k))return;const g=q.d.th+js(q.d.st||0);by.has(g)?by.get(g).push(q):by.set(g,[q])});for(const l of by.values())H.ask(l.map(q=>q.s),l[0].d)},paint=()=>bd.querySelectorAll('[data-q]').forEach(e=>{const q=X.q[+e.dataset.q],u=q&&SN.get(q.k);if(u&&e._u!=u){e._u=u;e.classList.remove('pw0');e.style.background=`url(${u}) center/var(--s,cover)`}});
  
  /* ---------- small parts ---------- */
  const face=v=>CROP.im(v)||(isU(v)?`<img class="wz-im${isPh(v)?' ph':''}" src="${base(v)}" alt="">`:v?`<span class="wz-em">${v}</span>`:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`);
