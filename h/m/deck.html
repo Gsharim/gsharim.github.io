@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><script src="../../m/own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
+<head><script src="../../m/emoji.js"></script><script src="../../m/own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מצגות · גשרים</title>
@@ -103,7 +103,7 @@ button{font:inherit;color:inherit}
 .slide .deco i{position:absolute;border-radius:50%;display:block}
 .slide .acl{display:block;height:7px;border-radius:99px;margin:14px auto 0;width:84px}
 @keyframes eq{0%,100%{height:18%}50%{height:92%}}
-@keyframes stag{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes stag{from{opacity:0;translate:0 14px;scale:.985}to{opacity:1}}
 .slide.live .card{animation:stag .4s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*{animation:stag .42s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*:nth-child(2){animation-delay:.07s}

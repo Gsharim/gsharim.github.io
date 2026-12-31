@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class=""><head><script src="../../m/press.js"></script><script src="../../m/own.js"></script><script src="../../m/readalong.js"></script><script src="../../m/again.js"></script><script src="../../m/again-pool.js"></script><script src="../../m/road.js"></script><script src="../../m/lang.js"></script><script src="../../m/safe.js"></script><script src="../../m/sets.js"></script><script src="../../m/sounds.js"></script><script src="../../m/feel.js"></script><script src="../../m/buy.js"></script><script src="../../m/care.js"></script><script src="../../m/num.js"></script><script src="../../m/when.js"></script><script src="../../m/zoo.js"></script><script src="../../m/hue.js"></script><script src="../../m/cook.js"></script><script src="../../m/fest.js"></script><script src="../../m/town.js"></script><script src="../../m/body.js"></script><script src="../../m/school.js"></script><script src="../../m/mind.js"></script><script src="../../m/sense.js"></script><script src="../../m/home.js"></script><script src="../../m/trip.js"></script><script src="../../m/net.js"></script><script src="../../m/sci.js"></script><script src="../../m/joy.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
+<html lang="he" dir="rtl" class=""><head><script src="../../m/emoji.js"></script><script src="../../m/press.js"></script><script src="../../m/own.js"></script><script src="../../m/readalong.js"></script><script src="../../m/again.js"></script><script src="../../m/again-pool.js"></script><script src="../../m/road.js"></script><script src="../../m/lang.js"></script><script src="../../m/safe.js"></script><script src="../../m/sets.js"></script><script src="../../m/sounds.js"></script><script src="../../m/feel.js"></script><script src="../../m/buy.js"></script><script src="../../m/care.js"></script><script src="../../m/num.js"></script><script src="../../m/when.js"></script><script src="../../m/zoo.js"></script><script src="../../m/hue.js"></script><script src="../../m/cook.js"></script><script src="../../m/fest.js"></script><script src="../../m/town.js"></script><script src="../../m/body.js"></script><script src="../../m/school.js"></script><script src="../../m/mind.js"></script><script src="../../m/sense.js"></script><script src="../../m/home.js"></script><script src="../../m/trip.js"></script><script src="../../m/net.js"></script><script src="../../m/sci.js"></script><script src="../../m/joy.js"></script><script>/* the test copy keeps its own local data */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)}})();</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
@@ -4743,6 +4743,8 @@ html body #play .pcv .fc{display:flex;width:100%;height:100%;padding:0;margin:0;
 html body #play .pcv .fc .em{font-size:calc(var(--pf)*.84)!important;line-height:1;filter:drop-shadow(0 calc(var(--pf)*.04) calc(var(--pf)*.03) rgba(60,35,10,.32))}
 html body #play .pcf:has(.pcl) .pcv .em{font-size:calc(var(--pf)*.66)!important}
 html body #play .pcf.ph .fc img{flex:none;width:auto;height:auto;max-width:92%;max-height:100%;object-fit:contain;border:3px solid #fff;border-radius:12px;background:#fff;box-sizing:border-box;box-shadow:0 3px 7px rgba(60,35,10,.35)}
+/* our own food symbols lie on the plate itself, with no card round them */
+html body #play .pcf.ph:has(img.symp){background:none}html body #play .pcf.ph .fc img.symp{border:0;border-radius:0;background:none;box-shadow:none;width:calc(var(--pf)*.72);height:calc(var(--pf)*.72);max-width:none;max-height:none;filter:drop-shadow(0 3px 3px rgba(60,35,10,.28))}
 .pcl{flex:none;box-sizing:border-box;width:max-content;max-width:calc(var(--pf)*1.02);max-height:calc(var(--pf)*.5);overflow:hidden;margin-top:1px;padding:1px 7px 2px;background:var(--cream,#fffaf0);border-radius:7px;box-shadow:0 1px 3px rgba(60,35,10,.35);font-weight:800;line-height:1.12;text-align:center;overflow-wrap:break-word;position:relative;z-index:3}
 .pcw{display:grid;place-items:center;box-sizing:border-box;width:96%;max-height:84%;min-height:46%;overflow:hidden;padding:4px 7px;background:#fffaf0;border:2px solid #e6cda3;border-radius:12px;box-shadow:0 3px 0 #e0c69a,0 5px 8px rgba(60,35,10,.25);font-weight:800;line-height:1.12;text-align:center;overflow-wrap:break-word;transform:rotate(calc(var(--r)*.3))}
 @media(hover:hover){.pcf:hover .pcv{transform:rotate(var(--r)) scale(1.09)}}
@@ -5887,7 +5889,9 @@ html.a11y-contrast :is(.tb:hover,.chev,.qn,.fbar,.maker-route,.maker-options,.st
 </style><script id="app">
 {
 /* the fonts of the site, for a page that is printed */
-const FONTCSS=()=>document.getElementById('gfonts')?.textContent||'';
+/* a game that was saved as a file and is opened without internet has no m/emoji.js */
+window.GEM=window.GEM||{off:{},src:'',ready:()=>Promise.resolve(),lost:()=>false,css:()=>''};
+const FONTCSS=()=>(document.getElementById('gfonts')?.textContent||'')+GEM.css([['Rubik','300 900'],['Noto Sans Hebrew','100 900'],['Varela Round','400'],['Secular One','400']]);
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 /* esc is on the way of every picture to the page, so a symbol becomes our own drawing here (m/own.js) */
@@ -9288,6 +9292,7 @@ function playerHTML(g){
  /* the file must not carry the settings of whoever made it, and it brings the accessibility window along */
  doc.documentElement.className='';doc.documentElement.removeAttribute('data-az');doc.documentElement.removeAttribute('style');
  if(KITSRC)kit.textContent=KITSRC;else kit.src=new URL('a11y.js',location.href).href;doc.getElementById('app').before(kit);
+ {const em=doc.createElement('script');em.src=GEM.src||'data:text/javascript,';doc.getElementById('app').before(em)}
  /* these styles sit after the app script, so SRC does not hold them; without them the preview and the downloaded file look different from the real game */
  ['worlds','polish','play-screens','book'].forEach(id=>{const ws=document.getElementById(id);if(ws)doc.getElementById('app').before(doc.importNode(ws,true))});
  const sc=doc.createElement('script');sc.id='emb';sc.type='application/json';sc.textContent=JSON.stringify(g).replace(/</g,'\\u003c');doc.head.append(sc);
@@ -10447,7 +10452,7 @@ async function printWord(html){
     if(own){const at=k=>parseFloat(img.style[k])/100;ctx.drawImage(bitmap,at('left')*600,at('top')*CH,at('width')*600,at('height')*CH)}
     else ctx.drawImage(bitmap,(600-bitmap.width*scale)/2,(740-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale);
     bitmap.close();
-   }else{ctx.font='260px "Segoe UI Emoji",Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(node.querySelector('.pze')?.textContent||'',300,370)}
+   }else{await GEM.ready();ctx.font='260px GEmoji,"Segoe UI Emoji",Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(node.querySelector('.pze')?.textContent||'',300,370)}
    ctx.setLineDash([8,6]);ctx.strokeStyle='#222';ctx.lineWidth=2;
    for(let i=0;i<=cols;i++){ctx.beginPath();ctx.moveTo(i*600/cols,0);ctx.lineTo(i*600/cols,CH);ctx.stroke()}
    for(let i=0;i<=rows;i++){ctx.beginPath();ctx.moveTo(0,i*CH/rows);ctx.lineTo(600,i*CH/rows);ctx.stroke()}
@@ -12880,7 +12885,7 @@ async function jigPicture(it,W,H){
  x.fillStyle='#63b04c';x.beginPath();x.moveTo(0,H*.9);x.quadraticCurveTo(W*.4,H*.76,W,H*.9);x.lineTo(W,H);x.lineTo(0,H);x.fill();
  const PAL=['#ff6f91','#ffd23f','#ffffff','#a968e8','#ff9a3c','#e5484d'],nf=Math.max(9,Math.round(9*Math.max(W/H,H/W)));for(let i=0;i<nf;i++){const fx=W*(i+.25+rnd()*.5)/nf,fy=H*(.86+rnd()*.1),r=M*(.013+rnd()*.012);x.fillStyle=PAL[i%6];for(let k=0;k<5;k++){const a=k*Math.PI*.4+i;x.beginPath();x.arc(fx+Math.cos(a)*r*1.2,fy+Math.sin(a)*r*1.2,r,0,7);x.fill()}x.fillStyle='#7a4d22';x.beginPath();x.arc(fx,fy,r*.75,0,7);x.fill()}
  x.fillStyle='#ffffff80';x.beginPath();x.ellipse(W/2,H*.5,M*.42,M*.42,0,0,7);x.fill();
- const ch=it.emoji||'⭐';let fs=M*.72;x.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;const mw=x.measureText(ch).width;if(mw>W*.9){fs*=W*.9/mw;x.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`}
+ await GEM.ready();const ch=it.emoji||'⭐';let fs=M*.72;x.font=`${fs}px GEmoji,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;const mw=x.measureText(ch).width;if(mw>W*.9){fs*=W*.9/mw;x.font=`${fs}px GEmoji,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`}
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#222';x.fillText(ch,W/2,H*.5+fs*.06);
  return {url:await out(),cv}}
 function puzzleWorld(g,st){
@@ -13756,7 +13761,7 @@ const ENG={
     x.save();x.globalAlpha=.16;x.strokeStyle='#ffffff';x.lineWidth=Math.max(W,H)/40;for(let d=-H;d<W;d+=Math.max(W,H)/9){x.beginPath();x.moveTo(d,0);x.lineTo(d+H,H);x.stroke()}x.restore();
     const PAL=['#ff8fb1','#ffd166','#7bdff2','#b2f7a1','#cdb4ff','#ffb38a','#8ecbff'];for(let i=0;i<Math.max(14,cols*rows*2);i++){x.globalAlpha=.55+rnd()*.35;x.fillStyle=PAL[i%PAL.length];const r=(8+rnd()*26)*Math.max(W,H)/720,cx=rnd()*W,cy=rnd()*H;x.beginPath();if(i%3===0){for(let k=0;k<10;k++){const a=k*Math.PI/5,rr=k%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}}else x.arc(cx,cy,r,0,7);x.fill()}x.globalAlpha=1;
     x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(W/2,H/2+H*.05,Math.min(W,H)*.42,Math.min(W,H)*.42,0,0,7);x.fill()}
-   x.font=`${Math.min(W,H)*.72}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(it.emoji||'⭐',W/2,H/2+H*.05);return cv.toDataURL('image/jpeg',.9)};
+   await GEM.ready();x.font=`${Math.min(W,H)*.72}px GEmoji,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(it.emoji||'⭐',W/2,H/2+H*.05);return cv.toDataURL('image/jpeg',.9)};
   const bp=k=>`${cols>1?(k%cols)/(cols-1)*100:0}% ${rows>1?Math.floor(k/cols)/(rows-1)*100:0}%`;
   const show=async()=>{
    const it=ims[pi],url=await sq(it);if(!S.g||S.g!==g)return;
@@ -14542,7 +14547,7 @@ function drawPaper(ctx,d,picture){
  if(d.paper==='grid'||d.paper==='lines'){ctx.strokeStyle=d.paper==='grid'?'#d3e5ef':'#bcd9e8';ctx.lineWidth=2;ctx.beginPath();const st=d.paper==='grid'?50:72;
   for(let y=st;y<H;y+=st){ctx.moveTo(0,y);ctx.lineTo(W,y)}if(d.paper==='grid')for(let x=st;x<W;x+=st){ctx.moveTo(x,0);ctx.lineTo(x,H)}ctx.stroke()}
  if(picture&&picture.el){const e=picture.el,iw=e.naturalWidth||600,ih=e.naturalHeight||600,k=Math.min(W*.92/iw,H*.92/ih);ctx.drawImage(e,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k)}
- else if(d.pic&&d.pic.emoji&&!d.pic.img){ctx.font=Math.min(W,H)*.62+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText(d.pic.emoji,W/2,H/2)}
+ else if(d.pic&&d.pic.emoji&&!d.pic.img){ctx.font=Math.min(W,H)*.62+'px GEmoji,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText(d.pic.emoji,W/2,H/2)}
 }
 function drawLoad(src){
  const one=cors=>new Promise((ok,no)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>ok({el:i,free:cors||!/^https?:/.test(src)});i.onerror=no;i.src=src});
@@ -14575,7 +14580,7 @@ ENG.draw=function(g,st){
 
  /* ---- sheet size: takes the shape of the free space, until something is drawn on it ---- */
  const canvases=()=>{baked=0;[bg,ink,live,bakeCv].forEach(c=>{c.width=Math.round(DW.w*DRAW_K);c.height=Math.round(DW.h*DRAW_K)})};
- const bgDraw=()=>{cb.setTransform(DRAW_K,0,0,DRAW_K,0,0);drawPaper(cb,DW,picture)};
+ const bgDraw=()=>{cb.setTransform(DRAW_K,0,0,DRAW_K,0,0);drawPaper(cb,DW,picture)};if(DW.pic&&GEM.lost(DW.pic.emoji))GEM.ready().then(()=>{if(cb.canvas.isConnected)bgDraw()});
  const setup=()=>{canvases();bgDraw();redraw()};
  const fit=()=>{
   if(!alive())return;const mw=main.clientWidth-28,mh=main.clientHeight-22;if(mw<60||mh<60)return;

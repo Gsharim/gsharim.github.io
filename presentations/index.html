@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><script src="../m/own.js"></script>
+<head><script src="../m/emoji.js"></script><script src="../m/own.js"></script>
 <script>/* the new pages of the site took the place of this one. It stays for the earlier site (core.html), for old browsers, and for a phone that holds the earlier remote */
 (function(){var q=location.search,ok=false;try{if(/[?&](classic|remote)=/.test(q)||sessionStorage.getItem('gs-classic'))return;ok='popover' in HTMLElement.prototype&&'showModal' in document.createElement('dialog')&&CSS.supports('selector(:has(a))')&&CSS.supports('color','color-mix(in srgb,red,blue)')&&'inert' in HTMLElement.prototype&&!![].findLast&&!!Object.hasOwn}catch(e){}
 if(ok)location.replace('../#'+(/[?&]deck=/.test(q)?'community':'slides'))})();</script>
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 .slide .deco i{position:absolute;border-radius:50%;display:block}
 .slide .acl{display:block;height:7px;border-radius:99px;margin:14px auto 0;width:84px}
 @keyframes eq{0%,100%{height:18%}50%{height:92%}}
-@keyframes stag{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes stag{from{opacity:0;translate:0 14px;scale:.985}to{opacity:1}}
 .slide.live .card{animation:stag .4s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*{animation:stag .42s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*:nth-child(2){animation-delay:.07s}

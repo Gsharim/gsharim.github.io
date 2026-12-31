@@ -17,7 +17,7 @@ const build = async D => {
     /* the mirror script comes from the engine itself; what follows it in the page (touch) stays as it was */
     const eng = fs.readFileSync(path.join(D, p[0]), 'utf8'), i = eng.indexOf('<script data-mir>') + 17, J = eng.slice(i, eng.indexOf('</script>', i)), rest = old.slice(old.indexOf('</script>', old.indexOf('window.MIRVIEW=1</script>') + 24) + 9);
     if (i < 17 || !/^<script>[^]+<\/script><\/body><\/html>\s*$/.test(rest)) throw Error('unexpected page: ' + p[1]);
-    fs.writeFileSync(path.join(D, p[1]), '<!DOCTYPE html><html lang="he" dir="rtl" data-of="' + mark(D, p) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title></head><body>' + css.map(x => '<style>' + x + '</style>').join('') + '<script>window.MIRVIEW=1</script><script>' + J + '</script>' + rest);
+    fs.writeFileSync(path.join(D, p[1]), '<!DOCTYPE html><html lang="he" dir="rtl" data-of="' + mark(D, p) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המסך של המחשב</title><script src="' + (/^h\//.test(p[1]) ? '../../m/' : '') + 'emoji.js"></script></head><body>' + css.map(x => '<style>' + x + '</style>').join('') + '<script>window.MIRVIEW=1</script><script>' + J + '</script>' + rest);
     console.log(p[1], css.length, 'styles');
   }
   await b.close(); srv.close();

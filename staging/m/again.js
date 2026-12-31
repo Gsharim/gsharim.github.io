@@ -7,9 +7,23 @@
 (function () {
   var A = window.AGAIN = { P: {}, C: {} }, SEEN = {}, TURN = {}, MADE = {}, IDX = null, LOOSE = false, BUILT = [], norm, clone, hasFace, symURL;
   /* what the engine lends: its ready games and its small helpers */
-  A.init = function (e) { BUILT = e.BUILT; norm = e.norm; clone = e.clone; hasFace = e.hasFace; symURL = e.symURL; };
+  A.init = function (e) { BUILT = e.BUILT; norm = e.norm; clone = e.clone; hasFace = e.hasFace; symURL = e.symURL || function (n) { return '@' + n; } /* how the pages write a symbol */; BUILT.forEach(function (g) { if (SYM[g.id] && g.type !== 'spell') g.items.forEach(function (i) { wear(i, i.b && i.b.text); }); }); };
   A.add = function (o) { for (var k in o) A.P[k] = o[k]; };
   A.cat = function (o) { for (var k in o) A.C[k] = o[k]; };
+
+  /* food games that show our own symbols and not emoji (Dec 31 2026): a drawing of ours is a file, so it looks the same on every device. The emoji stays on the thing, for the case that the drawing does not load.
+     A whole game at a time, never a mix: every thing of the game itself must have a symbol of exactly its word, and what comes from the pool without one is left out. tools/pics-test/sym.js checks it */
+  var SYM = {}, WORD = null, MORE = {
+    '🍪עוגייה': 2402, '🍒דובדבנים': 8303, '🫒זיתים': 8317, '👟נעל': 2621, '🧦גרב': 2298, '🍓תותים': 2400, '📚ספרים': 25191, '🥤משקה מתוק': 4732, '🍬ממתק': 22182, '🍬סוכרייה': 22182, '🍭סוכרייה': 2832, '🥚ביצה קשה': 2428, '🍿פופקורן מתוק': 5534, '🎮משחק': 10162, '🏠בית': 6964 };
+  'mem find money veg listen odd nmem nlisten shop-super shop-veg lg-wear buy-one buy-first buy-where buy-fridge buy-odd buy-cake buy-words cook-pop cook-fruit cook-rainbow cook-from cook-fsalad hol-shavuot-find sort nodd nballoon plate plate2 plate3 meal meal2 nfind buy-need'.split(' ').forEach(function (k) { SYM['b-' + k] = 1; });
+  function wear(i, also) {
+    if (!WORD) { WORD = {}; (window.OWN ? OWN.list : []).forEach(function (o) { o.w.forEach(function (x) { if (!WORD[x]) WORD[x] = o.id; }); }); }
+    var ok = true; if (i.emoji && !i.img) { var x = i.text || also || '', n = MORE[bare(i.emoji) + x] || WORD[x]; if (n) i.img = symURL(/^\d+$/.test(n) ? +n : n); else ok = false; }
+    if (i.b && !wear(i.b, i.text)) ok = false; (i.opts || []).forEach(function (o) { if (!wear(o)) ok = false; }); return ok;
+  }
+  A.syms = SYM;
+  /* a copy that a teacher made while the game still had emoji goes on with emoji */
+  function plainAs(i, its) { if (its.some(function (x) { return x.img || x.b && x.b.img; })) return; [i, i.b].concat(i.opts || []).forEach(function (o) { if (o && o.emoji) o.img = ''; }); }
 
   /* games whose whole point is one fixed list or order: they stay as they are */
   var FIX = { 'b-when-sleep': 1, 'b-when-patt': 1, 'b-body-pat': 1, 'b-sense-pat': 1, 'b-num-hear': 1, 'b-sf-callm': 1 };
@@ -121,6 +135,7 @@
     if (t.type === 'tf') o = o.concat(sides(t.items.concat(o)));
     if (t.type === 'clock' && t.items.every(function (i) { return !i.text && !i.img && !i.emoji; })) { var mm = {}; t.items.forEach(function (i) { mm[i.time.split(':')[1]] = 1; }); for (var h = 1; h < 13; h++) for (var k in mm) o.push({ text: '', time: (h < 10 ? '0' : '') + h + ':' + k }); }
     if (t.type === 'sort' || t.type === 'meal') { o = o.filter(function (i) { return i._c && t.cols[i._c - 1]; }); o.forEach(function (i) { i.col = t.cols[i._c - 1].id; }); }
+    if (SYM[t.id]) o = o.filter(function (i) { return wear(i, i.b && i.b.text); });
     return MADE[t.id] = o;
   };
 
@@ -193,9 +208,9 @@
     lv = lv || (own ? 'full' : 'mid'); TURN[id] = (TURN[id] || 0) + 1;
     var its = g.items.filter(face), m = +g.pick || its.length, pool = its.slice();
     if (t) {
-      var have = {}, tk = {}; its.forEach(function (i) { have[key(i)] = 1; }); if (!ready) t.items.forEach(function (i) { tk[key(i)] = 1; });
+      var have = {}, tk = {}; its.forEach(function (i) { have[key(i)] = 1; }); if (!ready) t.items.forEach(function (i) { i = clone(i); if (SYM[t.id]) plainAs(i, its); tk[key(i)] = 1; });
       A.more(t).forEach(function (i) {
-        var c = clone(i), k = key(c); if (have[k] || tk[k]) return; have[k] = 1; delete c.id;
+        var c = clone(i), k; if (!ready && SYM[t.id]) plainAs(c, its); k = key(c); if (have[k] || tk[k]) return; have[k] = 1; delete c.id;
         if (c._c && c.col && !ready) { var q = t.cols[c._c - 1], f = g.cols.filter(function (x) { return x.title === q.title; })[0]; if (!f) return; c.col = f.id; }
         pool.push(c);
       });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><script src="press.js"></script><script src="own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
+<head><script src="emoji.js"></script><script src="press.js"></script><script src="own.js"></script><script>{const m=new Map(),S={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:S,configurable:true});Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})/* the decks are kept by the site around, never by this page */}</script>
 <script>/* how loud: the page around decides ({vol:0 to 1}), and every sound made here passes through one knob. Songs from YouTube are told the same */
 (function(){var V=1,K=[],R=window.AudioContext||window.webkitAudioContext;
 if(R){var N=function(){var c=new R(),g=c.createGain();g.gain.value=V;g.connect(c.destination);Object.defineProperty(c,'destination',{value:g});K.push([c,g]);return c};window.AudioContext=N;window.webkitAudioContext=N}
@@ -112,7 +112,8 @@ button{font:inherit;color:inherit}
 .slide .deco i{position:absolute;border-radius:50%;display:block}
 .slide .acl{display:block;height:7px;border-radius:99px;margin:14px auto 0;width:84px}
 @keyframes eq{0%,100%{height:18%}50%{height:92%}}
-@keyframes stag{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+/* the entrance moves with translate and scale, never with transform: transform belongs to the thing itself (a picture that was turned, a tilted note), and the entrance would erase it */
+@keyframes stag{from{opacity:0;translate:0 14px;scale:.985}to{opacity:1}}
 .slide.live .card{animation:stag .4s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*{animation:stag .42s cubic-bezier(.2,.85,.3,1) both}
 .slide.live>div>*:nth-child(2){animation-delay:.07s}
@@ -1893,7 +1894,7 @@ function renderSlide(s, mode, thKey, stArg){
     C.innerHTML = (showT ? '<div class="albt" style="font-size:40px">' + esc(T) + '</div>' : '') + '<div class="albbox' + (pol ? ' polar' : '') + (G.rot ? ' pile' : '') + '" style="top:' + G.top + 'px;height:' + G.H + 'px"></div>';
     const box = C.querySelector('.albbox');
     G.cells.forEach((r, i) => {
-      const p = s.pics[i], c = document.createElement('div');
+      const p = s.pics[i], c = document.createElement('div'); c._pi = p;
       c.className = 'albc' + (p.v ? '' : ' empty') + (G.bigI === i && G.cells.length > 1 ? ' big' : ''); c.style.cssText = 'right:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--i:' + i + (G.rot ? ';--r:' + G.rot[i] + 'deg' : pol ? ';--r:' + ALBROT[i % ALBROT.length] + 'deg' : '');
       c.innerHTML = '<div class="albi">' + albumPicHTML(p.v, r.iw, r.ih, i) + '</div>' + (pol ? '<div class="albcap">' + esc(p.t || '') + '</div>' : p.t ? '<div class="albpill">' + esc(p.t) + '</div>' : '');
       if (mode === 'edit') {
@@ -1920,7 +1921,7 @@ function renderSlide(s, mode, thKey, stArg){
     const row = C.querySelector('.flowrow');
     list.forEach((it, i) => {
       if (i && !chev) row.insertAdjacentHTML('beforeend', '<svg class="flowar" viewBox="0 0 40 30" aria-hidden="true"><path d="M36 15H6M16 4L5 15l11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      const c = document.createElement('div'); c.className = (chev ? '' : 'card ') + 'flowst' + (chev && !i ? ' first' : ''); c.style.setProperty('--i', i); if (chev) c.style.setProperty('--k', Math.round(14 + 40 * i / Math.max(1, n - 1)) + '%');
+      const c = document.createElement('div'); c._pi = it; c.className = (chev ? '' : 'card ') + 'flowst' + (chev && !i ? ' first' : ''); c.style.setProperty('--i', i); if (chev) c.style.setProperty('--k', Math.round(14 + 40 * i / Math.max(1, n - 1)) + '%');
       c.innerHTML = '<span class="flown">' + (i + 1) + '</span>' + (list.some(z => z.e) ? '<span class="flowp">' + (it.e || '') + '</span>' : '') + '<span class="flowx">' + esc(it.t || '') + '</span>';
       if (s.mk === '1') c.insertAdjacentHTML('beforeend', '<span class="flowmk" aria-hidden="true"></span>');
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-label', 'צעד ' + (i + 1) + ': ' + (it.t || ''));
@@ -1945,6 +1946,7 @@ function renderSlide(s, mode, thKey, stArg){
     C.innerHTML = '<div style="font-size:40px">'+esc(T)+'</div><div class="thr lk-' + lk + '" style="display:flex;gap:' + (lk === 'cards' ? 20 : 34) + 'px">' +
       list.map((i, k) => '<div class="' + (lk === 'cards' ? 'card ' : '') + 'thrc" style="--i:' + k + ';padding:22px 26px;min-width:180px">' + (i.e ? '<div class="thrp" style="font-size:66px">'+i.e+'</div>' : '') + '<div class="thrx" style="font-size:26px;margin-top:6px">'+esc(i.t||'')+'</div>' + (s.mk === '1' ? '<span class="flowmk" aria-hidden="true"></span>' : '') + '</div>').join('') +
       '</div>';
+    C.querySelectorAll('.thrc').forEach((n, k) => { n._pi = list[k]; });
   }
   else if (s.type === 'compare' || s.type === 'nownext') {
     const a = s.a || {e:'🧥', t:'עכשיו'}, b = s.b || {e:'🎒', t:'אחר כך'};
@@ -1954,6 +1956,7 @@ function renderSlide(s, mode, thKey, stArg){
         (labels[i] ? '<div style="font-size:19px;font-weight:800;color:'+(i?'#fff':'var(--on,#fff)')+';background:'+(i?'#668092':th.acc)+';border-radius:999px;padding:4px 0;margin:0 auto 12px;width:118px">'+labels[i]+'</div>' : '') +
         (x.e ? '<div style="font-size:92px;line-height:1">'+x.e+'</div>' : '') + '<div style="font-size:30px;margin-top:6px">'+esc(x.t)+'</div></div>')
         .join('<div style="font-size:48px;color:'+th.acc+'">\u2190</div>') + '</div>';
+    C.lastChild.querySelectorAll(':scope > .card').forEach((n, k) => { n._pi = k ? b : a; });
   }
   else if (s.type === 'question' || s.type === 'truefalse' || s.type === 'feel') {
     const opts = s.opts || (s.type === 'truefalse'
@@ -1964,7 +1967,7 @@ function renderSlide(s, mode, thKey, stArg){
     const row = C.querySelector('[data-opts]');
     opts.forEach((o, i) => {
       const b = document.createElement('button');
-      b.className = 'card';
+      b.className = 'card'; b._pi = o;
       b.style.cssText = 'border:4px solid #e1e7eb;border-bottom-width:9px;padding:22px 18px;flex:0 1 210px;min-width:0;cursor:'+(live?'pointer':'default')+';font:inherit;font-weight:800;color:inherit;background:#fff';
       b.innerHTML = (opts.some(z => z.e) ? '<div style="font-size:74px;line-height:1;min-height:1em">'+(o.e||'')+'</div>' : '') + '<div style="font-size:28px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">'+esc(o.t||'')+'</div>';
       if (live) b.onclick = () => {
@@ -1997,7 +2000,7 @@ function renderSlide(s, mode, thKey, stArg){
     const secs = s.secs || 20;
     const bar = s.look === 'bar';
     const fmtT = v => v >= 60 ? Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') : String(v);
-    const ring = document.createElement('div');
+    const ring = document.createElement('div'); ring.className = 'tring';
     ring.style.cssText = bar ? 'width:720px;height:96px;border-radius:30px;background:#e8eef2;position:relative;overflow:hidden;box-shadow:0 6px 0 rgba(20,40,55,.12)'
       : 'width:260px;height:260px;border-radius:50%;background:conic-gradient(var(--green) 0turn,#e8eef2 0turn);display:grid;place-items:center;box-shadow:0 6px 0 rgba(20,40,55,.12)';
     const fill = document.createElement('div');
@@ -2078,6 +2081,7 @@ function renderSlide(s, mode, thKey, stArg){
     C.innerHTML = '<div style="font-size:42px">'+esc(T || 'מה מזג האוויר בחוץ?')+'</div>' +
       '<div style="display:flex;gap:12px;justify-content:center;margin-top:6px">' +
       ws.map(w => '<div class="card wpick" data-wx="' + (w.w || '') + '" data-say="' + esc(w.t) + '" style="padding:16px 0 14px;width:128px"><div style="font-size:64px;line-height:1.1">' + w.e + '</div><div style="font-size:21px;margin-top:6px;white-space:nowrap">' + esc(w.t) + '</div></div>').join('') + '</div>';
+    if (s.opts) C.querySelectorAll('.wpick').forEach((n, k) => { n._pi = ws[k]; });
   }
   else if (s.type === 'music') renderMusic(C, s, th, live, wrap);
   else if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') renderClass(C, s, th, live, wrap);
@@ -2102,7 +2106,7 @@ function renderSlide(s, mode, thKey, stArg){
     });
     items.forEach((it, idx) => {
       const el = document.createElement('div');
-      el.className = 'card';
+      el.className = 'card'; el._pi = s.items[idx];
       el.style.cssText = 'width:96px;height:96px;display:grid;place-items:center;font-size:46px;background:#fff;cursor:'+(live?'grab':'default');
       el.textContent = it.e;
       if (live) sortWire(el, it);
@@ -2138,7 +2142,7 @@ function renderSlide(s, mode, thKey, stArg){
     C.appendChild(tray); C.appendChild(bins);
   }
   else if (s.type === 'done') {
-    C.innerHTML = '<div style="font-size:140px;line-height:1">'+(s.emoji||'🎉')+'</div>' +
+    C.innerHTML = (s.ne ? '' : '<div style="font-size:140px;line-height:1">'+(s.emoji||'🎉')+'</div>') +
       '<div class="card" style="padding:22px 50px;font-size:52px">'+esc(T||'כל הכבוד!')+'</div>';
     if (live) setTimeout(burst, 150);
   }
@@ -2154,7 +2158,7 @@ function renderSlide(s, mode, thKey, stArg){
     let now = -1;
     const rows = list.map((i, n) => {
       const r = document.createElement('div');
-      r.className = 'card dayrow';
+      r.className = 'card dayrow'; r._pi = i;
       r.style.cssText = 'padding:12px 18px;display:flex;align-items:center;gap:14px;text-align:right';
       const lb = s.mark === 'time' ? (i.time || '--:--') : (n + 1);
       r.innerHTML = '<span class="mk" style="min-width:46px;height:46px;border-radius:99px;padding:0 '+(s.mark==='time'?12:0)+'px;background:#eef4f8;display:'+(s.mark==='none'?'none':'grid')+';place-items:center;font-size:20px;font-weight:800;flex:none;direction:ltr">'+lb+'</span>' +
@@ -2193,7 +2197,7 @@ function renderSlide(s, mode, thKey, stArg){
 
   C.classList.add('sc'); layApply(C, s);
   /* free elements on top */
-  (s.els || []).forEach(el => wrap.appendChild(renderEl(s, el, mode)));
+  (s.els || []).forEach(el => { pCtx = [thKey, stArg]; wrap.appendChild(renderEl(s, el, mode)); });
   /* a picture that was already loaded is painted together with the slide, never a moment after it */
   wrap.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; });
   return wrap;
@@ -2265,16 +2269,215 @@ function snapMid(b, node, me){ const cx = b.x + b.w / 2, cy = b.y + b.h / 2; let
     v = v || dx < 6; h = h || dy < 6; }
   return { sx, sy, v, h, gx, gy }; }
 
+/* ============================= every part of a slide, also the ones that came with it =============================
+   A press chooses the smallest thing under it: one card, one picture, one arrow, one line of words. It can be moved,
+   resized, deleted and copied. What was done to a part is kept as pt = { key: { x, y, z, h, p, v } }, on the slide, or
+   on the item the part belongs to (so it goes with the item when the order changes).
+   key = the way to the part from its owner, by names of parts. '.' is the item itself.
+   h: 1 deleted and its place stays empty, 2 deleted and the rest closes up. p, v: the words or the picture that were
+   deleted; once something else is written or chosen there, it is seen again. */
+const PVOL = new Set('today first on done now past auto hd emo emo-big ed-t ed-e lblk laid lsel ldrag lszh lszw sayable psort tsel editing away here sortit pick fresh held want big empty pgone pvoid ppos phv proot pnc sy1'.split(' '));
+const PKEYS = ['items','opts','pics','people','songs'];
+const PMAX = { flow:FLOWMAX, three:4, learned:4, remind:8, day:16, sort:8, question:4, feel:5, album:9, class:16, staffin:16, kidsin:16, music:8 };
+let pCtx = [], pTell = null;   /* pTell: the page around hears that a part was deleted, and offers the way back */
+const EMO_ALL = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3\s]/gu;
+const pSig = n => { for (const c of n.classList) if (!PVOL.has(c)) return c; return n.nodeName.toLowerCase(); };
+const pHash = v => { v = String(v == null ? '' : v); let h = 5381; for (let i = 0; i < v.length; i++) h = (h * 33 ^ v.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const pHid = (s, t) => t && t.h && !(t.p && pHash(getP(s, t.p)) !== t.v) ? t.h : 0;
+function pOwners(s){ const m = new Map();
+  PKEYS.forEach(k => { if (Array.isArray(s[k])) s[k].forEach((x, i) => { if (x && typeof x === 'object') m.set(x, [k, i]); }); });
+  ['a','b'].forEach(k => { if (s[k] && typeof s[k] === 'object') m.set(s[k], [k]); }); return m; }
+const pAny = s => !!s.pt || [...pOwners(s).keys()].some(x => x.pt);
+function pEach(C, f){ const go = p => { for (const c of p.children) { if (c._gk) f(c); if (!(c instanceof SVGElement)) go(c); } }; go(C); }
+/* gives every element its key, and words that stand beside a picture an element of their own */
+function pStamp(C, s){
+  const own = pOwners(s);
+  const go = (p, gk, o, k) => { const n = {};
+    if (p.childElementCount && p !== C) [...p.childNodes].forEach(t => { if (t.nodeType === 3 && t.nodeValue.trim()) { const x = document.createElement('x-t'); t.replaceWith(x); x.appendChild(t); } });
+    for (const c of p.children) { const g = pSig(c), i = n[g] = g in n ? n[g] + 1 : 0, seg = i ? g + '~' + i : g;
+      c._gk = gk ? gk + '/' + seg : seg;
+      if (c._pi && own.has(c._pi)) { c._o = c._pi; c._k = '.'; } else { c._o = o; c._k = k && k !== '.' ? k + '/' + seg : seg; }
+      if (!(c instanceof SVGElement)) go(c, c._gk, c._o, c._k); } };
+  go(C, '', s, '');
+}
+function pPut(n, t, s){
+  const h = pHid(s, t); n.classList.toggle('pgone', h === 2); n.classList.toggle('pvoid', h === 1);
+  if (t && (t.x || t.y || t.z && t.z !== 1)) { n.classList.add('ppos'); n.style.translate = (t.x || 0) + 'px ' + (t.y || 0) + 'px'; n.style.scale = String(t.z || 1); }
+}
+function pMarks(C, s, fresh){ pEach(C, n => { if (fresh && n._pt) return; n._pt = 1; const t = (n._o.pt || {})[n._k]; if (t) pPut(n, t, s); }); }
+function ptApply(wrap, s0, mode){
+  const C = wrap.querySelector(':scope > .sc'), s = s0._src || s0, any = pAny(s); if (!C || !any && mode !== 'edit' && !s0._src) return;
+  pStamp(C, s); if (!any) return;
+  pMarks(C, s);
+  /* while presenting, some slides draw a part again after a press: what was deleted or moved stays so */
+  if (mode === 'present' && s.type !== 'sort') { const ob = new MutationObserver(() => { pStamp(C, s); pMarks(C, s, 1); ob.takeRecords(); }); ob.observe(C, { childList:true, subtree:true }); }
+}
+/* the smallest thing under a press, inside a block */
+const pDec = n => { if (n.matches('.card')) return true; const c = getComputedStyle(n); return c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor) || c.boxShadow !== 'none' || c.borderTopStyle !== 'none' && parseFloat(c.borderTopWidth) > 0; };
+const pOne = p => p.childElementCount === 1 && ![...p.childNodes].some(x => x.nodeType === 3 && x.nodeValue.trim());
+/* things that are one thing, although they are drawn from several */
+const PATOM = '.dieb,.wheelb,.tring,.wdots,.ytplay,.playw,.ytbar,.sgplay,.mk,.epup';
+function pieceAt(t, root){
+  if (t === root || !root.contains(t)) return root;
+  const al = t.closest('.albc'); if (al && root.contains(al)) return t.closest('.albcap,.albpill') || al;
+  const at = t.closest(PATOM); if (at && at !== root && root.contains(at)) return at; if (at === root) return root;
+  let n = t; if (n instanceof SVGElement) { n = n.ownerSVGElement || n; while (n.parentElement.closest('svg')) n = n.parentElement.closest('svg'); }
+  /* the empty space between things chooses what holds them */
+  if (n === t && !(n instanceof SVGElement) && !/^(IMG|VIDEO)$/.test(n.nodeName) && (n.childElementCount ? !pOne(n) : !n.textContent.trim()) && !pDec(n)) { while (n !== root && !pDec(n)) n = n.parentElement; return n; }
+  while (n !== root && pOne(n.parentElement) && (n.nodeName === 'X-T' || !pDec(n.parentElement))) n = n.parentElement;
+  return n;
+}
+/* ---------- the chosen part: lsel = { sid, i: the block, k: a part of it (none = the whole block), e: inside a copied part } ---------- */
+const pNode = () => { const w = document.getElementById('canvasWrap'); return w && [...w.children].find(n => n._s && !n._out); };
+function pTarget(){
+  const s = slide(), node = pNode(); if (!lsel || !node || lsel.sid !== s.id) return null;
+  if (lsel.e) { const el = (s.els || []).find(x => x.id === lsel.e), d = el && node.querySelector('.el[data-id="' + lsel.e + '"]'), C = d && d.querySelector('.sc'); if (!C || !el.src) return null;
+    let n = null; pEach(C, x => { if (!n && x._gk === lsel.k) n = x; }); return n ? { s:el.src, C, el, node, n, root:C.querySelector('.proot') } : null; }
+  const C = node.querySelector(':scope > .sc'), ch = C && C.children[lsel.i]; if (!ch) return null;
+  let n = lsel.k ? null : ch; if (lsel.k) pEach(C, x => { if (!n && x._gk === lsel.k) n = x; });
+  return n ? { s, C, node, n, root:ch } : null;
+}
+const lWhole = q => !q.el && !lsel.k && q.s.type !== 'album';   /* a whole block is kept in lay, as always. An album keeps its layout there */
+const lRaw = q => lWhole(q) ? (q.s.lay || {})[lsel.i] : (q.n._o.pt || {})[q.n._k];
+const lGet = q => Object.assign({ x:0, y:0, z:1 }, lRaw(q));
+const lMoved = () => { const q = pTarget(), t = q && lRaw(q); return !!t && (lWhole(q) || !!(t.x || t.y || t.z && t.z !== 1)); };
+const lZ = z => Math.round(Math.max(.1, Math.min(8, z)) * 100) / 100;
+function lPut(q, t){
+  if (lWhole(q)) { const s = q.s; if (t) (s.lay = s.lay || {})[lsel.i] = t; else if (s.lay) { delete s.lay[lsel.i]; if (!Object.keys(s.lay).length) delete s.lay; } return; }
+  const o = q.n._o, k = q.n._k; if (t && !t.x && !t.y && (!t.z || t.z === 1) && !t.h) t = null;
+  if (t) (o.pt = o.pt || {})[k] = t; else if (o.pt) { delete o.pt[k]; if (!Object.keys(o.pt).length) delete o.pt; }
+}
+/* how a step inside the part looks on the slide: what holds it may be larger, smaller or turned */
+function pMat(q){
+  const n = q.n, t = lGet(q), k = slideScale(q.node), was = n.style.translate; n.classList.add('ppos'); n.style.transition = 'none';
+  const at = (x, y) => { n.style.translate = x + 'px ' + y + 'px'; const r = n.getBoundingClientRect(); return [(r.left + r.width / 2) / k, (r.top + r.height / 2) / k]; };
+  const o = at(t.x, t.y), a = at(t.x + 100, t.y), b = at(t.x, t.y + 100); n.style.translate = was; n.style.transition = '';
+  const m = [(a[0] - o[0]) / 100, (a[1] - o[1]) / 100, (b[0] - o[0]) / 100, (b[1] - o[1]) / 100], d = m[0] * m[3] - m[1] * m[2];
+  return Math.abs(d) < 1e-4 ? (x, y) => [x, y] : (x, y) => [(x * m[3] - y * m[2]) / d, (y * m[0] - x * m[1]) / d];
+}
+function lShift(q, dx, dy){ const t = lGet(q), [x, y] = pMat(q)(dx, dy); t.x = Math.round(t.x + x); t.y = Math.round(t.y + y); lPut(q, t); }
+
+const ELMAX = { text:[8, 400], button:[8, 300], sticker:[12, 1000], shape:[3, 700], video:[80, 2000], pup:[40, 2400], part:[.1, 8] };
+const elKey = el => el.kind === 'video' || el.kind === 'pup' ? 'w' : el.kind === 'part' ? 'z' : 'size';
+const elClamp = (el, v) => { const [a, b] = ELMAX[el.kind] || [10, 400]; v = Math.max(a, Math.min(b, v)); return el.kind === 'part' ? Math.round(v * 100) / 100 : Math.round(v); };
+/* a thing may stand partly outside the slide, but never so that nothing is left to hold */
+const elIn = (x, y, w, h) => { const a = Math.min(60, w * .6), b = Math.min(50, h * .6); return [Math.round(Math.max(a - w, Math.min(SW - a, x))), Math.round(Math.max(b - h, Math.min(SH - b, y)))]; };
+/* the frame and its corners always stay where they can be reached */
+const inSee = b => { const x = Math.min(SW - 30, Math.max(3, b.x)), y = Math.min(SH - 30, Math.max(3, b.y)); return { x, y, w:Math.max(24, Math.min(SW - 3, b.x + b.w) - x), h:Math.max(24, Math.min(SH - 3, b.y + b.h) - y) }; };
+
+/* ---------- a copied part: it is drawn by the same slide it was taken from, and only the part is left of it ---------- */
+function partInto(d, s, el, mode){
+  const box = document.createElement('div'); box.className = 'prt'; d.appendChild(box);
+  const w = renderSlide(Object.assign({}, el.src, { id:s.id + '_' + el.id, els:[], th:s.th, lay:el.src.type === 'album' ? el.src.lay : undefined, _src:el.src }), mode, pCtx[0], pCtx[1]), C = w.querySelector(':scope > .sc');
+  let n = null; if (C) pEach(C, x => { if (!n && x._gk === el.k) n = x; });
+  if (!n) return;
+  if (mode === 'edit') markInline(w, el.src);
+  for (let p = n; p !== w; p = p.parentElement) { [...p.parentElement.childNodes].forEach(x => { if (x !== p) x.remove(); }); if (p !== n) { p.classList.add('pnc'); ['padding:0','inset:auto','display:block','min-height:0','height:auto'].forEach(x => p.style.setProperty(...x.split(':'), 'important')); } }
+  n.classList.add('proot'); n.classList.remove('pgone', 'pvoid'); n.style.translate = 'none'; n.style.scale = ''; n.style.position = 'relative'; n.style.inset = 'auto';
+  if (n instanceof SVGElement) { n.style.width = '100%'; n.style.height = 'auto'; n.style.display = 'block'; }
+  box.appendChild(w); partFit(d, el);
+}
+function partFit(d, el){ const box = d.querySelector('.prt'), n = box && box.querySelector('.proot'); if (!n) return;
+  box.style.width = el.w + 'px'; box.style.zoom = el.z || 1; if (n instanceof SVGElement) return;
+  n.style.boxSizing = 'border-box'; n.style.width = '100%'; if (el.h) n.style.height = (el.fit ? el.h : el.h * el.w / (el.w0 || el.w)) + 'px';
+  const f = n._fit || (n.querySelector(':scope > .dayrow') && (t => dayFit(n, t))); if (f && el.fit) { const go = () => { if (n.isConnected) f({ w:el.w, h:el.h }); }; if (n.isConnected) go(); else requestAnimationFrame(go); } }
+/* in a copy that is already chosen, a press goes on into it, exactly as on the slide */
+function partDown(e, s, el, d){
+  if (e.button !== 0 || !lsel || lsel.e !== el.id) return false; const q = pTarget(); if (!q || !q.n.contains(e.target)) return false;
+  e.stopPropagation(); lDrag(e, q, false); return true; }
+function partTap(e, s, el, d){
+  const root = d.querySelector('.proot'); if (!root) return false;
+  /* a mouse press is held by the element itself, so what is really under it is asked for */
+  let T = e.target; if (!root.contains(T) && e.detail) T = document.elementsFromPoint(e.clientX, e.clientY).find(x => root.contains(x)); if (!T || !root.contains(T)) return false;
+  const q = lsel && lsel.e === el.id ? pTarget() : null; if (!q && !elWas) return false;
+  const f = T.closest('[data-f]'), m = T.closest('[data-e]'), n = pieceAt(T, root);
+  if (f) { inlineText(f, el.src); return true; }
+  if (q && q.n === n && m) { emojiPop(m, el.src, m.dataset.e); return true; }
+  if (n === root) { if (m && !q) { emojiPop(m, el.src, m.dataset.e); return true; } return false; }
+  sel = null; lsel = { sid:s.id, i:-1, e:el.id, k:n._gk }; draw(); return true; }
+
+/* ---------- deleting ---------- */
+/* the big picture of a slide, or none (the same as DWEM in app/crop.js) */
+const emojiSet = (s, v) => {const F=['title','word','sentence','done'].includes(s.type)&&s.layout!='plain',N=['done','guest','quiet'].includes(s.type),on=()=>s.type=='done'?!s.ne:!!s.emoji,was=on();
+  s.emoji=v;if(N){if(v)delete s.ne;else s.ne=1}const d=on()-was;
+  if(F&&d&&s.lay&&typeof s.lay=='object'){const L={};for(const i in s.lay)if(+i+d>=0)L[+i+d]=s.lay[i];if(Object.keys(L).length)s.lay=L;else delete s.lay}};
+/* arrows stand between steps: when a step goes or comes, the marks of the arrows after it move one place */
+function pArrows(s, i, d){ if (!s.pt || s.type !== 'flow') return; const P = {}; Object.keys(s.pt).forEach(k => { const m = /^(.*\/)?flowar(?:~(\d+))?$/.exec(k); if (!m) { P[k] = s.pt[k]; return; }
+    let j = +(m[2] || 0); if (d < 0 && j === Math.min(i, s.items.length - 2)) return; if (j >= i) j += d; if (j < 0) return; P[(m[1] || '') + 'flowar' + (j ? '~' + j : '')] = s.pt[k]; });
+  if (Object.keys(P).length) s.pt = P; else delete s.pt; }
+/* is there anything left to see in it, besides n */
+function pLeft(card, n){ let any = false; const go = p => { for (const c of p.childNodes) { if (any || c === n) continue; if (c.nodeType === 3) { if (c.nodeValue.trim()) any = true; continue; } if (c.nodeType !== 1 || c.matches('.acl,.flown,.flowmk,.pgone,.pvoid,.mk,.nowtag,.tick')) continue; if (/^(img|svg|video)$/i.test(c.nodeName)) { any = true; continue; } go(c); } }; go(card); return any; }
+function pDrop(s, at){ const [k, i] = at, L = s[k], w = L[i]; pArrows(s, i, -1); L.splice(i, 1);
+  if (k === 'opts' && w.ok && s.type === 'question' && L[0]) L[0].ok = true;
+  if (k === 'pics' && s.big != null) { if (+s.big === i) s.big = 0; else if (+s.big > i) s.big = +s.big - 1; } }
+function pDel(node1){
+  const node = pNode(), s1 = slide(); let q = pTarget();
+  if (node1) { const d = node1.closest('.el'), el = d && (s1.els || []).find(x => x.id === d.dataset.id), C = node1.closest('.sc'); if (!C || !node1._gk && !node1.parentElement._gk) return false; q = { s:el && el.src ? el.src : s1, C, node, n:node1._gk ? node1 : node1.parentElement, el }; }
+  if (!q || !q.n._gk) return false;
+  if (q.el && q.n.classList.contains('proot')) return false;
+  const s = q.s, a = JSON.stringify(s1), own = pOwners(s); let n = q.n;
+  /* a card that nothing is left in goes with the last thing that was in it */
+  { const c = n.parentElement.closest('.card'); if (c && q.C.contains(c) && !c.classList.contains('proot') && !pLeft(c, n)) n = c; }
+  const it = n._o !== s ? n._o : null, at = it && own.get(it), many = at && at[1] != null && s[at[0]].length > 1 && s.type !== 'truefalse';
+  const fs = [n, ...n.querySelectorAll('[data-f]')].filter(x => x.dataset && x.dataset.f), es = [n, ...n.querySelectorAll('[data-e]')].filter(x => x.dataset && x.dataset.e), f = fs.length === 1 && !es.length ? fs[0].dataset.f : '', e = es.length === 1 && !fs.length ? es[0].dataset.e : '';
+  if (n._k === '.' && many) pDrop(s, at);
+  else if (n._k !== '.' && it && (f || e) && ['items','opts','a','b'].includes(at[0])) { setP(s, f || e, ''); if (!it.t && !it.e && many) pDrop(s, at); }
+  else if (e === 'emoji' && ['title','word','sentence','steps','done','guest','quiet'].includes(s.type)) emojiSet(s, '');
+  else { const p = n.parentElement, dp = getComputedStyle(p).display, row = n.matches('.card') && [...p.children].filter(c => c.matches('.card')).length > 1, inC = p.closest('.card'), pth = it ? '' : f || e;
+    const gone = p !== q.C && !/grid/.test(dp) && (row || inC && q.C.contains(inC)), o = n._o, k = n._k;
+    (o.pt = o.pt || {})[k] = Object.assign({}, o.pt[k], { h:gone ? 2 : 1 }, pth ? { p:pth, v:pHash(getP(s, pth)) } : {}); }
+  lsel = null; save(); draw(); if (pTell) pTell({ id:s1.id, a, b:JSON.stringify(slide()) });
+  return true;
+}
+
+/* ---------- copying on the same slide. A step, a card or a person gets one more like it in the row. Anything else becomes a thing of its own, that stands anywhere ---------- */
+function pDup(only){
+  const q = pTarget(); if (!q) return null; const { s, n, node } = q, s1 = slide(), own = pOwners(s), it = n._o !== s ? n._o : null, at = it && own.get(it), cl = x => JSON.parse(JSON.stringify(x));
+  if (!only && n._k === '.' && at && at[1] != null) { const [k, i] = at, L = s[k], full = s.type === 'rules' ? L.filter(x => !!x.ok === !!it.ok).length >= 5 : L.length >= (PMAX[s.type] || 0);
+    if (!full) { const c = cl(it); if (k === 'opts') delete c.ok; if (c.pt) { delete c.pt['.']; if (!Object.keys(c.pt).length) delete c.pt; }
+      if (c.time) { const [h, m] = c.time.split(':').map(Number), x = (h * 60 + m + (+s.tstep || 45)) % 1440; c.time = String(x / 60 | 0).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }
+      if (k === 'pics' && +s.big > i) s.big = +s.big + 1;
+      pArrows(s, i, 1); L.splice(i + 1, 0, c); save(); draw();
+      const C = q.el ? (pNode().querySelector('.el[data-id="' + q.el.id + '"]') || pNode()).querySelector('.sc') : pNode().querySelector(':scope > .sc'); let g = ''; if (C) pEach(C, x => { if (x._o === c && x._k === '.') g = x._gk; });
+      if (g) { lsel = Object.assign({}, lsel, { k:g }); draw(); } return null; } }
+  const b = slideBox(node, n), z = b.w / (n.offsetWidth || b.w) || 1, es = [n, ...n.querySelectorAll('[data-e]')].filter(x => x.dataset && x.dataset.e), tx = n.textContent.trim(), cs = getComputedStyle(n), el = { id:'e' + uid(), kind:'part', x:0, y:0 }; let hh = 0;
+  const im = n.nodeName === 'IMG' ? n : null, val = es.length === 1 && (!tx || !es[0].childElementCount && es[0].textContent.trim() === tx) ? getP(s, es[0].dataset.e) : im && isPic(im.getAttribute('src')) ? im.getAttribute('src') : !n.childElementCount && tx && EMO_RE.test(tx) && !/^[0-9\s#*]+$/.test(tx) && [...tx].length < 9 ? tx : '';
+  const plain = !n.childElementCount || pOne(n) && n.firstElementChild.nodeName === 'X-T';
+  if (val && !(n.matches('.card') || pDec(n)) && s.type !== 'album') Object.assign(el, { kind:'sticker', text:val, size:elClamp({ kind:'sticker' }, (es[0] || n).getBoundingClientRect().height / slideScale(node) / 2) });
+  else if (plain && tx && !pDec(n) && n.offsetHeight < parseFloat(cs.fontSize) * 1.9) { const c = /\d+/g, m = cs.color.match(c) || [34, 50, 60], hex = '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('');
+    Object.assign(el, { kind:'text', text:tx, size:elClamp({ kind:'text' }, parseFloat(cs.fontSize) * z), color:hex, bold:+cs.fontWeight >= 600 }, n.closest('.card') ? {} : { ts:{ h:'none' } }); }
+  else { const src = cl(s), t = lWhole(q) ? (s.lay || {})[lsel.i] : null; ['id','els','_dayOf','_dayN','dayGo','dayV','_kept','th'].forEach(k => delete src[k]); if (src.type !== 'album') delete src.lay;
+    /* its own place and size are now those of the copy */
+    { const o = at ? (at[1] == null ? src[at[0]] : src[at[0]][at[1]]) : src, p = o.pt && o.pt[n._k]; if (p) { delete p.x; delete p.y; delete p.z; if (!p.h) delete o.pt[n._k]; if (!Object.keys(o.pt).length) delete o.pt; } }
+    if (src.title && !n.matches('[data-f="title"]') && !n.querySelector('[data-f="title"]') && !n.closest('[data-f="title"]')) el.nt = 1;   /* the title is not in the copy, so the panel does not offer it */
+    Object.assign(el, { src, k:n._gk, w:n.offsetWidth ? n.offsetWidth + 1 : Math.round(b.w), z:Math.round(z * 100) / 100 }); if (t && (t.w || t.h)) { el.fit = 1; if (t.h) el.h = t.h; }
+    hh = n.offsetHeight || 0; }
+  /* the name or the face of a person: stays with the teacher, like the one it was copied from (private.js) */
+  if (el.kind !== 'part') { const f = (n.closest('[data-f]') || es[0] || { dataset:{} }).dataset, w = f.f || f.e || ''; if (w !== 'title' && (/^(class|staffin|kidsin|guest|wheel)$/.test(s.type) || s.type === 'month' && n._o && n._o.y)) el.prv = 1; }
+  if (q.el) [el.x, el.y] = [b.x, b.y]; [el.x, el.y] = elIn(b.x + 26, b.y + 26, b.w, b.h); for (const o of s1.els || []) if (Math.abs(o.x - el.x) < 12 && Math.abs(o.y - el.y) < 12) { el.x += 26; el.y += 26; }
+  if (only) { if (hh && !el.h && el.src) { el.h = hh; el.w0 = el.w; } return el; }
+  (s1.els = s1.els || []).push(el); lsel = null; sel = el.id; justAdded = el.id; draw();
+  /* a part whose height came from what was around it (a picture, a round clock) keeps that height */
+  if (hh && !el.h) { const n2 = pNode().querySelector('.el[data-id="' + el.id + '"] .proot'); if (n2 && Math.abs(n2.offsetHeight - hh) > 3) { el.h = hh; el.w0 = el.w; justAdded = el.id; draw(); } }
+  if (el.kind === 'sticker') { const i = pNode().querySelector('.el[data-id="' + el.id + '"] img,.el[data-id="' + el.id + '"] .pcut'), h = i && i.offsetHeight; if (h && Math.abs(h / b.h - 1) > .04) { el.size = elClamp(el, el.size * b.h / h); justAdded = el.id; draw(); } }
+  save(); return el;
+}
+/* from a part to what holds it */
+function pUp(){ const q = pTarget(); if (!q) return; const s = slide(); let n = q.n;
+  if (n !== q.root) { n = n.parentElement; while (n !== q.root && n._k !== '.' && !pDec(n)) n = n.parentElement; }
+  if (n === q.root) { if (q.el) { sel = q.el.id; lsel = null; } else lsel = { sid:s.id, i:lsel.i }; } else lsel = Object.assign({}, lsel, { k:n._gk }); draw(); }
+function pNext(q, d){ const L = []; pEach(q.root, n => { if (n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden' && n.offsetWidth !== 0 && pieceAt(n, q.root) === n) L.push(n); });
+  const i = lsel.k ? L.indexOf(q.n) + d : 0, n = L[i]; if (!n) return false; lsel = Object.assign({}, lsel, { k:n._gk }); draw(); return true; }
+
 function wireLay(node, s){
   const C = node.querySelector(':scope > .sc'); if (!C) return;
-  if (s.type !== 'album') [...C.children].forEach((ch, i) => {
+  [...C.children].forEach((ch, i) => {
     ch.classList.add('lblk'); if (!ch._fit && ch.querySelector(':scope > .dayrow')) ch._fit = t2 => dayFit(ch, t2);
-    if (lsel && lsel.sid === s.id && lsel.i === i) ch.classList.add('lsel');
     ch.addEventListener('pointerdown', e => layDown(e, s, node, ch, i), true);
   });
   if (s.people && s.people.length > 1) peopleSort(C, s);
   if (lsel && sel) lsel = null;
-  if (lsel && lsel.sid === s.id) { const ch = C.children[lsel.i]; if (ch) requestAnimationFrame(() => layFrame(node, s, ch, lsel.i)); else lsel = null; }
+  if (lsel && lsel.sid === s.id) requestAnimationFrame(() => { if (!node.isConnected || !lsel) return; const q = pTarget(); if (q && q.node === node) { q.n.classList.add('lsel'); layFrame(q); } else if (!q) { lsel = null; layFrame(null); } });
 }
 let layDrag = null, layEat = false;
 let layPicked = 0;
@@ -2292,64 +2495,63 @@ function peopleShown(s){ const only = s.type === 'staffin' ? 'staff' : s.type ==
 function peopleMove(s, f, t){ if (f === t) return; const ix = peopleShown(s), a = ix[f], b = ix[t]; if (a == null || b == null) return;
   if (s.fmt !== 'list' && (s.people[a].r === 'staff') !== (s.people[b].r === 'staff')) return;
   const P = s.people.splice(a, 1)[0]; s.people.splice(b, 0, P); save(); draw(); }
+/* a touch browser hands a small thing's press to its bigger neighbour. The exact point decides here */
+const edHit = (e, box) => { const x = e.pointerType === 'touch' && document.elementFromPoint(e.clientX, e.clientY); return x && box.contains(x) ? x : e.target; };
 function layDown(e, s, node, ch, i){
-  if (e.button !== 0 || e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"],.lfr')) return;
-  /* on a touch screen a block moves only once it is picked, so the page still scrolls */
-  const still = e.pointerType === 'touch' && !ch.classList.contains('lsel');
-  const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
-  layDrag = { s, node, ch, i, sx:e.clientX, sy:e.clientY, t, k:slideScale(node), b0:slideBox(node, ch), moved:false, still, id:e.pointerId,
-    ppl:!!(s.people && e.target.closest('.pers,.prow2')) }; /* a press on a person picks the block; dragging a person reorders */
+  if (e.button !== 0 || e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"],.lfr,.albtools')) return;
+  /* a part that is already chosen moves by itself. Anything else moves the whole block. When the slide is seen from close up, a finger scrolls it until something is chosen */
+  const ppl = !!(s.people && e.target.closest('.pers,.prow2')), q0 = lsel && !lsel.e ? pTarget() : null, own = q0 && lsel.k && q0.n.contains(e.target) && !ppl, zm = node.closest('.scr');
+  const still = e.pointerType === 'touch' && zm && !own && !(q0 && q0.n === ch);
+  lDrag(e, own ? q0 : { s, node, n:ch, C:ch.parentElement, root:ch }, !own, { still, ppl, i, pc:pieceAt(edHit(e, ch), ch) });
 }
+function lDrag(e, q, whole, o){
+  layDrag = Object.assign({ q, node:q.node, whole, sx:e.clientX, sy:e.clientY, k:slideScale(q.node), b0:slideBox(q.node, q.n), moved:false }, o); }
 window.addEventListener('pointermove', e => {
   const d = layDrag; if (!d) return;
   const dx = (e.clientX - d.sx) / d.k, dy = (e.clientY - d.sy) / d.k;
   if (!d.moved && Math.hypot(dx, dy) * d.k < 6) return;
-  if (d.still || d.ppl) { layDrag = null; return; }
-  if (!d.moved) { d.moved = true; d.ch.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
+  if (d.still || d.ppl) { layDrag = null; return; }   /* dragging a person changes the order of the people */
+  if (!d.moved) { d.moved = true; if (d.whole) lsel = { sid:slide().id, i:d.i }; d.t = lGet(d.q); d.m = pMat(d.q); d.q.n.classList.add('ldrag'); if (sel) { sel = null; placeBar(); } document.querySelectorAll('.lfr').forEach(n => n.remove()); }
   e.preventDefault();
-  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b, d.node, d.ch);
+  const b = { x:d.b0.x + dx, y:d.b0.y + dy, w:d.b0.w, h:d.b0.h }, sn = snapMid(b, d.node, d.q.n);
   /* never all the way out of the slide */
-  let nx = d.t.x + dx + sn.sx, ny = d.t.y + dy + sn.sy;
-  const ox = nx - d.t.x, oy = ny - d.t.y;
-  if (d.b0.x + ox + d.b0.w < 40) nx = d.t.x + 40 - d.b0.x - d.b0.w; if (d.b0.x + ox > SW - 40) nx = d.t.x + SW - 40 - d.b0.x;
-  if (d.b0.y + oy + d.b0.h < 30) ny = d.t.y + 30 - d.b0.y - d.b0.h; if (d.b0.y + oy > SH - 30) ny = d.t.y + SH - 30 - d.b0.y;
-  d.nx = Math.round(nx); d.ny = Math.round(ny);
-  d.ch.style.translate = d.nx + 'px ' + d.ny + 'px';
+  const [nx, ny] = elIn(b.x + sn.sx, b.y + sn.sy, b.w, b.h), [x, y] = d.m(nx - d.b0.x, ny - d.b0.y);
+  d.nx = Math.round(d.t.x + x); d.ny = Math.round(d.t.y + y);
+  d.q.n.style.translate = d.nx + 'px ' + d.ny + 'px';
   guides(d.node, sn.v, sn.h, sn.gx, sn.gy);
 }, { passive:false });
 window.addEventListener('pointerup', () => {
   const d = layDrag; if (!d) return; layDrag = null;
-  guides(d.node, false, false); d.ch.classList.remove('ldrag');
+  guides(d.node, false, false); d.q.n.classList.remove('ldrag');
   if (d.moved) { layEat = true; setTimeout(() => { layEat = false; }, 60);
-    d.s.lay = d.s.lay || {}; d.s.lay[d.i] = { x:d.nx, y:d.ny, z:d.t.z || 1 }; lsel = { sid:d.s.id, i:d.i }; save(); draw(); return; }
-  /* a plain press picks the block; the press still does what it did before (edit the text, change the picture) */
-  lsel = { sid:d.s.id, i:d.i }; layPicked = Date.now();
-  d.node.querySelectorAll('.lblk.lsel').forEach(n => n.classList.remove('lsel')); d.ch.classList.add('lsel');
-  layFrame(d.node, d.s, d.ch, d.i);
+    d.t.x = d.nx; d.t.y = d.ny; lPut(d.q, d.t); save(); draw(); return; }
+  if (d.pc == null) return;   /* inside a copied part the press itself decides (partTap) */
+  /* a plain press picks the thing; the press still does what it did before (edit the text, change the picture) */
+  lsel = { sid:slide().id, i:d.i }; if (d.pc !== d.q.C.children[d.i]) lsel.k = d.pc._gk; layPicked = Date.now();
+  d.node.querySelectorAll('.lsel').forEach(n => n.classList.remove('lsel')); const q = pTarget(); if (q) { q.n.classList.add('lsel'); layFrame(q); }
 });
 document.addEventListener('click', e => { if (layEat) { e.stopPropagation(); e.preventDefault(); layEat = false; } }, true);
 
-/* the frame around a picked block: corner handles to resize, and a small bar */
-function layFrame(node, s, ch, i){
+/* the frame around a picked part: corner handles to resize, and for a whole block also its sides */
+function layFrame(q){
   document.querySelectorAll('.lfr').forEach(n => n.remove());
-  if (!ch.isConnected || !node.isConnected) return;
-  const f = document.createElement('div'); f.className = 'lfr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
-  const put = () => { const b = slideBox(node, ch); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
-    f.classList.toggle('low', b.y < 66 && b.y + b.h < SH - 66); f.classList.toggle('in', b.y < 66 && b.y + b.h >= SH - 66); };
+  if (!q || !q.n.isConnected || !q.node.isConnected) return;
+  const { node, n } = q, f = document.createElement('div'), whole = lWhole(q); f.className = 'lfr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
+  const put = () => { const b0 = slideBox(node, n), b = inSee(b0); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px'; f.classList.toggle('lsm', Math.min(b0.w, b0.h) < 70); };
   put();
-  f.innerHTML = ['tl','tr','bl','br'].map(k => '<i class="lh ' + k + '" data-h="' + k + '"></i>').join('') + ['l','r','t','b'].map(k => '<i class="ls ' + k + '" data-s="' + k + '" title="' + (k === 'l' || k === 'r' ? 'רוחב' : 'גובה') + '"></i>').join('') +
-    '<div class="lbar"><button type="button" data-a="mid" title="לאמצע השקופית">' + ic('layout') + '<span>לאמצע</span></button>' +
-    '<button type="button" data-a="lt" title="קטן יותר">−</button><button type="button" data-a="gt" title="גדול יותר">+</button>' +
-    ((s.lay || {})[i] ? '<button type="button" data-a="back" title="המקום והגודל המקוריים">' + ic('undo') + '<span>כמו בהתחלה</span></button>' : '') + '</div>';
+  /* a picture alone keeps its shape: only corners */
+  const pic = !n.querySelector('.card,.dayrow') && !n.matches('.card') && !n.textContent.trim().replace(EMO_ALL, '');
+  f.innerHTML = ['tl','tr','bl','br'].map(k => '<i class="lh ' + k + '" data-h="' + k + '"></i>').join('') + (whole && !pic ? ['l','r','t','b'] : []).map(k => '<i class="ls ' + k + '" data-s="' + k + '" title="' + (k === 'l' || k === 'r' ? 'רוחב' : 'גובה') + '"></i>').join('');
   node.appendChild(f);
-  const setT = (t, redraw) => { s.lay = s.lay || {}; s.lay[i] = t; ch.style.translate = t.x + 'px ' + t.y + 'px'; ch.style.scale = String(t.z); laySize(ch, t); if (redraw) { save(); draw(); } else put(); };
+  const show = t => { n.classList.add('ppos'); n.style.translate = t.x + 'px ' + t.y + 'px'; n.style.scale = String(t.z); if (whole) laySize(n, t); };
+  const setT = t => { lPut(q, t); show(t); save(); draw(); };
   /* a side stretches only the width or only the height, and stops once something inside would be cut */
   f.querySelectorAll('.ls').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]), k = slideScale(node) * (t.z || 1), sd = h.dataset.s, hor = sd === 'l' || sd === 'r';
-    const v0 = hor ? ch.offsetWidth : ch.offsetHeight, x0 = e.clientX, y0 = e.clientY, base = layCut(ch), MAX = hor ? SW - 16 : SH - 16;
+    const t = lGet(q), k = slideScale(node) * (t.z || 1), sd = h.dataset.s, hor = sd === 'l' || sd === 'r';
+    const v0 = hor ? n.offsetWidth : n.offsetHeight, x0 = e.clientX, y0 = e.clientY, base = layCut(n), MAX = (hor ? SW : SH) * 1.6;
     let good = v0, hit = false;
-    const tryV = v => { if (hor) t.w = v; else t.h = v; laySize(ch, t); if (ch._fit) ch._fit(t); return layCut(ch) <= base; };
+    const tryV = v => { if (hor) t.w = v; else t.h = v; laySize(n, t); if (n._fit) n._fit(t); return layCut(n) <= base; };
     const mv = ev => { const dd = hor ? (ev.clientX - x0) * (sd === 'r' ? 1 : -1) : (ev.clientY - y0) * (sd === 'b' ? 1 : -1);
       let v = Math.round(Math.max(40, Math.min(MAX / (t.z || 1), v0 + 2 * dd / k)));
       if (v >= good) { if (!tryV(v)) { tryV(good); } else good = v; }
@@ -2357,22 +2559,15 @@ function layFrame(node, s, ch, i){
       f.classList.toggle('lstop', hit); put(); };
     const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); f.classList.remove('lstop');
       if (hit) toast(hor ? 'צר יותר מזה כבר לא ייכנס הכול' : 'נמוך יותר מזה כבר לא ייכנס הכול');
-      if (good !== v0) { if (hor) t.w = good; else t.h = good; setT(t, true); } else { laySize(ch, (s.lay || {})[i] || {}); put(); } };
+      if (good !== v0) { if (hor) t.w = good; else t.h = good; setT(t); } else { laySize(n, lRaw(q) || {}); put(); } };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
   }));
-  f.querySelector('.lbar').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]'); if (!a) return;
-    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]);
-    if (a.dataset.a === 'back') { delete s.lay[i]; if (!Object.keys(s.lay).length) delete s.lay; save(); draw(); return; }
-    if (a.dataset.a === 'mid') { const b = slideBox(node, ch); t.x += Math.round(SW / 2 - (b.x + b.w / 2)); t.y += Math.round(SH / 2 - (b.y + b.h / 2)); return setT(t, true); }
-    t.z = Math.max(.3, Math.min(3, Math.round((t.z * (a.dataset.a === 'gt' ? 1.1 : 1 / 1.1)) * 100) / 100)); setT(t, true); };
-  f.querySelector('.lbar').onpointerdown = e => e.stopPropagation();
   f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const t = Object.assign({ x:0, y:0, z:1 }, (s.lay || {})[i]), b = slideBox(node, ch), k = slideScale(node), R = node.getBoundingClientRect();
-    const cx = R.left + (b.x + b.w / 2) * k, cy = R.top + (b.y + b.h / 2) * k, d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1;
-    const mv = ev => { const z = Math.max(.3, Math.min(3, t.z * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0)); ch.style.scale = String(z); t.zz = Math.round(z * 100) / 100; put(); };
-    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf);
-      if (t.zz) { t.z = t.zz; delete t.zz; setT(t, true); } };
+    const t = lGet(q), z0 = t.z || 1, b = slideBox(node, n), k = slideScale(node), R = node.getBoundingClientRect();
+    const cx = R.left + (b.x + b.w / 2) * k, cy = R.top + (b.y + b.h / 2) * k, d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1; let did = false;
+    const mv = ev => { t.z = lZ(z0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0); did = true; show(t); put(); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); if (did) setT(t); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
   }));
 }
@@ -2394,20 +2589,33 @@ function elFrame(){
   const f = document.createElement('div'); f.className = 'efr'; f.style.setProperty('--ik', String(Math.min(2, 1 / slideScale(node))));
   const rot = el.kind === 'shape' || el.kind === 'sticker' ? el.rot || 0 : 0;
   if (el.kind === 'sticker' && isPic(el.text)) f.classList.add('pf');
+  const free = el.kind === 'shape', wide = el.kind === 'part';   /* a shape is stretched any way, a copied part gets wider or narrower */
   let hold = null;   /* the right edge that stays, while the left corner is pulled */
-  const put = () => { if (hold != null) { el.x = Math.max(Math.min(0, hold), Math.round(hold - n.offsetWidth)); n.style.left = el.x + 'px'; }
-    const b = elBox(n, el); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
+  const put = () => { if (hold != null) { el.x = Math.round(hold - n.offsetWidth); n.style.left = el.x + 'px'; }
+    const b = rot ? elBox(n, el) : inSee(elBox(n, el)); f.style.left = b.x + 'px'; f.style.top = b.y + 'px'; f.style.width = b.w + 'px'; f.style.height = b.h + 'px';
     if (rot) { f.style.transformOrigin = (n.offsetLeft + n.offsetWidth / 2 - b.x) + 'px ' + (n.offsetTop + n.offsetHeight / 2 - b.y) + 'px'; f.style.transform = 'rotate(' + rot + 'deg)'; } };
   put();
   /* a picture that has just arrived, or a size that settles a moment later: the frame follows */
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!f.isConnected) return ro.disconnect(); put(); }); requestAnimationFrame(() => { if (!f.isConnected) return; ro.observe(n); n.querySelectorAll('.pcut,img').forEach(i => ro.observe(i)); }); } f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>'; node.appendChild(f);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!f.isConnected) return ro.disconnect(); put(); }); requestAnimationFrame(() => { if (!f.isConnected) return; ro.observe(n); n.querySelectorAll('.pcut,img').forEach(i => ro.observe(i)); }); } f.innerHTML = '<i class="lh br" data-h="br"></i><i class="lh bl" data-h="bl"></i>' + (free ? ['l','r','t','b'] : wide ? ['l','r'] : []).map(k => '<i class="ls ' + k + '" data-s="' + k + '"></i>').join(''); node.appendChild(f);
+  f.querySelectorAll('.ls').forEach(h => h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    const k = slideScale(node), sd = h.dataset.s, hor = sd === 'l' || sd === 'r', sg = sd === 'r' || sd === 'b' ? 1 : -1, W0 = n.offsetWidth, H0 = n.offsetHeight, cs = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180);
+    const x0 = el.x, y0 = el.y, kx = el.kx || 1, ky = el.ky || 1, w0 = el.w; n.classList.add('szg');
+    const mv = ev => { const dx = (ev.clientX - e.clientX) / k, dy = (ev.clientY - e.clientY) / k, d = (hor ? dx * cs + dy * sn : dy * cs - dx * sn) * sg;
+      if (wide) { el.w = Math.round(Math.max(60, Math.min(2400, w0 + d / (el.z || 1)))); partFit(n, el); }
+      else { const v = (hor ? W0 : H0) + d, q = Math.max(6, Math.min(2000, v)) / (hor ? W0 / kx : H0 / ky); el[hor ? 'kx' : 'ky'] = Math.round(q * 1000) / 1000; n.replaceChildren(renderEl(slide(), el, 'edit').firstElementChild); }
+      if (sd === 'l') el.x = Math.round(x0 + W0 - n.offsetWidth); if (sd === 't') el.y = Math.round(y0 + H0 - n.offsetHeight);
+      n.style.left = el.x + 'px'; n.style.top = el.y + 'px'; put(); };
+    const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); n.classList.remove('szg'); save(); draw(); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
+  }));
   f.querySelectorAll('.lh').forEach(h => h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
-    const k = slideScale(node), w0 = elBox(n, el).w || 1, sx = e.clientX, sy = e.clientY, cs = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180), key = el.kind === 'video' || el.kind === 'pup' ? 'w' : 'size', v0 = el[key] || (key === 'w' ? 420 : 34), lefty = h.dataset.h === 'bl'; if (lefty && !rot) hold = el.x + n.offsetWidth; n.classList.add('szg');
-    const mv = ev => { const dw = ((ev.clientX - sx) * cs + (ev.clientY - sy) * sn) / k * (lefty ? -1 : 1), r = Math.max(.25, (w0 + dw) / w0);
-      el[key] = Math.round(Math.max(el.kind === 'pup' ? 60 : key === 'w' ? 160 : 10, Math.min(key === 'w' ? 900 : 140, v0 * r)));
+    const k = slideScale(node), w0 = elBox(n, el).w || 1, sx = e.clientX, sy = e.clientY, cs = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180), key = elKey(el), v0 = el[key] || (key === 'w' ? 420 : key === 'z' ? 1 : 34), lefty = h.dataset.h === 'bl'; if (lefty && !rot) hold = el.x + n.offsetWidth; n.classList.add('szg');
+    const mv = ev => { const dw = ((ev.clientX - sx) * cs + (ev.clientY - sy) * sn) / k * (lefty ? -1 : 1), r = Math.max(.05, (w0 + dw) / w0);
+      el[key] = elClamp(el, v0 * r);
       /* a picture stays the same picture and only changes its size, so it never blinks */
-      if (el.kind === 'sticker' && n.firstElementChild) n.firstElementChild.style.fontSize = el.size * 2 + 'px'; else n.innerHTML = renderEl(slide(), el, 'edit').innerHTML;
+      if (el.kind === 'sticker' && n.firstElementChild) n.firstElementChild.style.fontSize = el.size * 2 + 'px'; else if (wide) partFit(n, el); else n.innerHTML = renderEl(slide(), el, 'edit').innerHTML;
       put(); document.querySelectorAll('.fbar').forEach(x => x.remove()); };
     const upf = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', upf); h.removeEventListener('pointercancel', upf); put(); hold = null; n.classList.remove('szg'); save(); draw(); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', upf); h.addEventListener('pointercancel', upf);
@@ -2469,17 +2677,18 @@ function renderEl(s, el, mode){
     d.innerHTML = '<div style="font-size:'+el.size*2+'px;line-height:1">'+(isPic(el.text)?picHTML(el.text):el.text)+'</div>';
     d.querySelectorAll('img').forEach(i => { i.draggable = false; });
   } else if (el.kind === 'shape') {
-    const sz = el.size * 3;
+    const sz = el.size * 3 * (el.kx || 1), sy = el.size * 3 * (el.ky || 1);
     d.innerHTML = el.shape === 'circle'
-      ? '<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+el.color+';opacity:.9"></div>'
+      ? '<div style="width:'+sz+'px;height:'+sy+'px;border-radius:50%;background:'+el.color+';opacity:.9"></div>'
       : el.shape === 'arrow'
-        ? '<svg width="'+sz+'" height="'+(sz*.6)+'" viewBox="0 0 100 60"><path d="M4 30h74M58 10l22 20-22 20" fill="none" stroke="'+el.color+'" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-        : '<div style="width:'+sz+'px;height:'+(sz*.7)+'px;border-radius:14px;background:'+el.color+';opacity:.9"></div>';
+        ? '<svg width="'+sz+'" height="'+(sy*.6)+'" viewBox="0 0 100 60" preserveAspectRatio="none" style="display:block"><path d="M4 30h74M58 10l22 20-22 20" fill="none" stroke="'+el.color+'" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<div style="width:'+sz+'px;height:'+(sy*.7)+'px;border-radius:14px;background:'+el.color+';opacity:.9"></div>';
   }
+  else if (el.kind === 'part') partInto(d, s, el, mode);
   if (el.rot && (el.kind === 'shape' || el.kind === 'sticker') && d.firstElementChild) d.firstElementChild.style.transform = 'rotate(' + el.rot + 'deg)';
   if (mode === 'edit') {
-    d.onpointerdown = e => { if (d.querySelector('[contenteditable]')) return; startDrag(e, s, el, d); };
-    d.onclick = e => { e.stopPropagation(); if (d.querySelector('[contenteditable]')) return; sel = el.id; draw(); };
+    d.onpointerdown = e => { if (d.querySelector('[contenteditable]:not([contenteditable=false])')) return; if (el.kind === 'part' && partDown(e, s, el, d)) return; startDrag(e, s, el, d); };
+    d.onclick = e => { e.stopPropagation(); if (d.querySelector('[contenteditable]:not([contenteditable=false])')) return; if (el.kind === 'part' && partTap(e, s, el, d)) return; sel = el.id; draw(); };
     if (el.kind === 'video') { d.ondblclick = e => { e.stopPropagation(); askVideo(el, v => { el.url = v.url; el.text = v.text; save(); draw(); }); }; d.title = 'לחיצה כפולה משנה את הקישור'; }
     if (el.kind === 'text' || el.kind === 'button') { d.ondblclick = e => { e.stopPropagation(); editElText(el, d); }; d.title = d.title || 'לחיצה כפולה משנה את מה שכתוב'; }
     if (el.hidden) { d.classList.add('ehid'); d.title = 'מוסתר עד שלוחצים על מה שמגלה אותו'; }
@@ -2518,7 +2727,7 @@ function editElText(el, d){
   tgt.onblur = () => end(true);
   tgt.onkeydown = e => { e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); end(false); }
-    else if (e.key === 'Enter' && (el.kind === 'button' || !e.shiftKey && false)) { e.preventDefault(); end(true); } };
+    else if (e.key === 'Enter' && (el.kind === 'button' || !e.shiftKey)) { e.preventDefault(); end(true); } };
   tgt.onpointerdown = e => e.stopPropagation(); tgt.onclick = e => e.stopPropagation();
 }
 /* a short happy sound, made in the browser */
@@ -2579,7 +2788,7 @@ function runAction(el, wrap, test){
 }
 
 /* ============================= drag ============================= */
-let dragging = null;
+let dragging = null, elWas = false;   /* elWas: it was already chosen before this press */
 function startDrag(e, s, el, node){
   if (e.button !== 0) return;
   e.preventDefault(); e.stopPropagation();
@@ -2589,6 +2798,7 @@ function startDrag(e, s, el, node){
   node.classList.add('sel');
   const stage = document.getElementById('canvasWrap');
   const sc = stage ? (stage.getBoundingClientRect().width / SW) : 1;
+  elWas = !changed || !!lsel && lsel.e === el.id;
   dragging = { el, sx:e.clientX, sy:e.clientY, ox:el.x, oy:el.y, sc, node, moved:false };
   node.classList.add('drag');
   try { node.setPointerCapture(e.pointerId); } catch(_) {}
@@ -2599,10 +2809,8 @@ window.addEventListener('pointermove', e => {
   const dx = (e.clientX - dragging.sx) / dragging.sc, dy = (e.clientY - dragging.sy) / dragging.sc;
   const w = dragging.node.offsetWidth, h = dragging.node.offsetHeight;
   const sn = snapMid({ x:dragging.ox + dx, y:dragging.oy + dy, w, h }, dragging.node.closest('.slide'), dragging.node);
-  /* a character may stand partly outside, for example only its face, large */
-  const pu = dragging.el.kind === 'pup';
-  dragging.el.x = Math.max(pu ? 60 - w : 0, Math.min(pu ? SW - 60 : SW - w, Math.round(dragging.ox + dx + sn.sx)));
-  dragging.el.y = Math.max(pu ? 60 - h : 0, Math.min(pu ? SH - 60 : SH - h, Math.round(dragging.oy + dy + sn.sy)));
+  /* anything may stand partly outside, as long as enough of it is left to hold */
+  [dragging.el.x, dragging.el.y] = elIn(Math.round(dragging.ox + dx + sn.sx), Math.round(dragging.oy + dy + sn.sy), w, h);
   { const sl = dragging.node.closest('.slide'); if (sl) guides(sl, sn.v, sn.h, sn.gx, sn.gy); }
   document.querySelectorAll('.efr').forEach(n => n.remove());
   dragging.moved = true;
@@ -6270,12 +6478,19 @@ function editablePaths(s){
   (s.bins || []).forEach((x, i) => { if (x) T.push('bins.' + i); });
   return { T, E };
 }
-function wireInline(node, s){
+/* what on the slide shows which words and which picture of it */
+function markInline(node, s){
   const { T, E } = editablePaths(s), used = new Set();
   const leaves = [...node.querySelectorAll('div,span,b,x-t')].filter(n => !n.closest('.el') && !n.closest('.deco') && n.childElementCount === 0);
   const find = v => leaves.find(n => !used.has(n) && n.textContent.trim() === String(v).trim());
   textLeaves(node, s, T, used).forEach(([p, n]) => { n.dataset.f = p; n.classList.add('ed-t'); n.title = 'לחיצה לעריכת הכיתוב'; });
-  E.forEach(p => { const n = find(getP(s, p)); if (n) { used.add(n); n.dataset.e = p; n.classList.add('ed-e'); n.title = 'לחיצה להחלפת התמונה'; } });
+  E.forEach(p => { const v = getP(s, p); let n = find(v);
+    /* a drawing or a photo in the place of the emoji */
+    if (!n && isPic(v)) { const u = hiPic(picBase(v)), i = [...node.querySelectorAll('img')].find(i => i.getAttribute('src') === u && !i.closest('.el,.deco') && !used.has(i.closest('.pcut') || i)); n = i && (i.closest('.pcut') || i); }
+    if (n) { used.add(n); n.dataset.e = p; n.classList.add('ed-e'); n.title = 'לחיצה להחלפת התמונה'; } });
+}
+function wireInline(node, s){
+  markInline(node, s);
   node.addEventListener('click', e => {
     if (e.target.closest('.el')) return;
     const t = e.target.closest('[data-f]'), em = e.target.closest('[data-e]');
@@ -6290,20 +6505,21 @@ function inlineText(n, s){
   if (n.isContentEditable) return;
   const p = n.dataset.f, old = getP(s, p);
   n.contentEditable = 'plaintext-only'; if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true';
-  n.classList.add('editing'); n.focus();
+  n.classList.add('editing'); document.querySelectorAll('.lfr').forEach(x => x.remove()); n.focus();
   const rg = document.createRange(); rg.selectNodeContents(n); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg);
   let t = null;
   n.oninput = () => { setP(s, p, n.textContent); clearTimeout(t); t = setTimeout(stripSync, 250); };
   n.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); n.blur(); } if (e.key === 'Escape') { e.stopPropagation(); setP(s, p, old); n.textContent = old; n.blur(); } };
   n.onblur = () => { n.contentEditable = 'false'; n.classList.remove('editing');
     const v = n.textContent.trim();
-    if (!v && p === 'title') { setP(s, p, old); toast('הכיתוב לא יכול להישאר ריק. החזרנו את מה שהיה'); }
+    /* words that were emptied are words that were deleted */
+    if (!v && old) { setP(s, p, old); if (n.isConnected && pDel(n)) return; }
     else setP(s, p, v);
     if (getP(s, p) !== old) save(); draw(); };
 }
 const EMO = '😀😢😠😴🤩🙂👍👎✋👐🧼🚰💧🪥🍎🍌🍇🥕🥦🍲🥪📚✏️🎨⚽🎵🧺🎒🚌🏠☀️🌧️❄️🌈⭐🎉🏆🐶🐱🐄🌱🎂🎁'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
 function emojiPop(n, s, p){
-  return openPic({ value:getP(s, p), onPick:v => { setP(s, p, v); save(); draw(); } });
+  return openPic({ value:p === 'emoji' && s.ne ? '' : getP(s, p), p:s.type === 'judge' || s.type === 'sort' ? '' : p, onPick:v => { if (p === 'emoji') emojiSet(s, v); else setP(s, p, v); save(); draw(); } });
 }
 function emojiPopOld(n, s, p){
   document.querySelectorAll('.menu').forEach(m => m.remove());
@@ -6821,7 +7037,7 @@ function renderMusic(C, s, th, live, wrap){
     const L = songs.slice(0, 8), n = L.length, cols = n === 4 ? 2 : n > 6 ? 4 : Math.min(n, 3), w = n <= 3 ? 236 : n === 4 ? 230 : n > 6 ? 196 : 200;
     const row = document.createElement('div'); row.className = 'sgrid';
     row.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',' + w + 'px);gap:' + (n > 6 ? 12 : n > 3 ? 14 : 20) + 'px;justify-content:center';
-    L.forEach((so, i) => { const c = document.createElement('div'); c.className = 'song sgt' + (n > 3 ? ' sm' : '') + (n > 6 ? ' xs' : '');
+    L.forEach((so, i) => { const c = document.createElement('div'); c._pi = so; c.className = 'song sgt' + (n > 3 ? ' sm' : '') + (n > 6 ? ' xs' : '');
       const yi = vid && ytId(so.url);
       c.innerHTML = (s.num === '0' ? '' : '<span class="sgn" style="background:' + th.acc + '">' + (i + 1) + '</span>') +
         (vid ? '<span class="sgv"><span class="sgem">' + (so.e || '🎵') + '</span>' + (yi ? '<img src="https://i.ytimg.com/vi/' + yi + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
@@ -6850,7 +7066,7 @@ function renderClass(C, s, th, live0, wrap){
     '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
     g.innerHTML = '<b class="plab" style="background:' + col + '">' + lab + '</b><div class="prow"></div>';
-    list.forEach(p => { const c = document.createElement('div'); c.className = 'pers' + (live ? ' away' : '');
+    list.forEach(p => { const c = document.createElement('div'); c._pi = p; c.className = 'pers' + (live ? ' away' : '');
       c.innerHTML = av(p) + '<span class="pn" style="font-size:' + (big > 90 ? 21 : 18) + 'px">' + esc(p.n || '') + '</span>';
       if (live) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
         c.onclick = () => { const here = c.classList.toggle('here'); c.classList.toggle('away', !here); c.setAttribute('aria-pressed', here);
@@ -6863,7 +7079,7 @@ function renderClass(C, s, th, live0, wrap){
     const cols = ppl.length <= 4 ? 1 : ppl.length <= 10 ? 2 : 3, rows = Math.ceil(ppl.length / cols) || 1;
     const rh = Math.min(70, Math.floor((360 - (rows - 1) * 10) / rows)), av2 = rh - 14, fs = Math.min(28, Math.round(rh * .42));
     const L = document.createElement('div'); L.className = 'plist'; L.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,' + (cols === 1 ? 520 : cols === 2 ? 380 : 270) + 'px))';
-    ppl.forEach(p => { const r = document.createElement('div'); r.className = 'prow2' + (live ? ' away' : '');
+    ppl.forEach(p => { const r = document.createElement('div'); r._pi = p; r.className = 'prow2' + (live ? ' away' : '');
       r.innerHTML = '<span class="pbox" aria-hidden="true">' + CHK + '</span><span class="pav" style="width:' + av2 + 'px;height:' + av2 + 'px;font-size:' + Math.round(av2 * .6) + 'px">' +
         (p.img ? '<img src="' + OWN.pic(p.img) + '" alt="">' : avPic(p.e, av2) || picHTML(p.e, '🙂')) + '</span><span class="pn" style="font-size:' + fs + 'px">' + esc(p.n || '') + '</span>';
       if (live) { r.setAttribute('role', 'checkbox'); r.tabIndex = 0; r.setAttribute('aria-checked', 'false'); r.setAttribute('aria-label', p.n || '');
@@ -7378,6 +7594,7 @@ renderSlide = function(s, mode, thKey, stArg){
   /* the same content in another mood: each type may offer looks (SOPTS vb) that only change how it is dressed */
   wrap.classList.add('ty-' + s.type); if (s.vb && s.vb !== 'card') wrap.classList.add('vb-' + s.vb); if (s.vb === 'giant' && String(s.title || '').length > 22) wrap.classList.add('vb-long');
   tsApply(wrap, s);
+  ptApply(wrap, s, mode);
   return wrap;
 };
 
@@ -7946,13 +8163,14 @@ function renderDaily(s, C, th, live){
         '<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="M14 14 86 86M86 14 14 86" stroke="#e2574c" stroke-width="10" stroke-linecap="round" opacity=".9"/></svg></div>' +
         '<div style="font-size:30px;margin-top:8px;text-decoration:line-through;text-decoration-color:#e2574c;text-decoration-thickness:4px">' + esc(no.t) + '</div></div>' +
       (yes && yes.t ? '<div style="font-size:46px;color:' + th.acc + '">\u2190</div><div class="card" style="padding:18px 34px 22px;min-width:250px"><div style="font-size:19px;color:var(--on,#fff);background:' + th.acc + ';border-radius:99px;padding:4px 0;margin:0 auto 10px;width:128px">במקום זה</div><div style="font-size:92px;line-height:1">' + yes.e + '</div><div style="font-size:30px;margin-top:6px">' + esc(yes.t) + '</div></div>' : '') + '</div>';
+    C.lastChild.querySelectorAll(':scope > .card').forEach((n, k) => { n._pi = k ? yes : no; });
   }
   else if (s.type === 'remind') {
     const list = s.items || [{e:'🧢',t:'כובע'},{e:'💧',t:'בקבוק מים'}];
     C.innerHTML = '<div class="card" style="padding:16px 40px;font-size:40px">' + esc(T || 'לא לשכוח!') + '</div>';
     const row = document.createElement('div'); row.className = 'rmdrow'; row.style.cssText = 'display:flex;gap:16px;flex-wrap:nowrap;justify-content:center;width:100%';
     const R8 = list.slice(0, 8); if (R8.length > 5) { row.classList.add('rmd8'); row.style.flexWrap = 'wrap'; row.style.gap = '12px'; row.style.maxWidth = '900px'; }
-    R8.forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c.style.cssText = 'padding:18px 16px;flex:0 1 200px;min-width:0;position:relative';
+    R8.forEach(i => { const c = document.createElement('div'); c.className = 'card rmd'; c._pi = i; c.style.cssText = 'padding:18px 16px;flex:0 1 200px;min-width:0;position:relative';
       c.innerHTML = '<span class="tick" style="border-color:' + th.acc + '"></span><div style="font-size:70px;line-height:1">' + (i.e || '') + '</div><div style="font-size:26px;margin-top:6px;line-height:1.15;overflow-wrap:anywhere">' + esc(i.t || '') + '</div>';
       if (live) { c.style.cursor = 'pointer'; c.onclick = e => { e.stopPropagation(); c.classList.toggle('done'); c.querySelector('.tick').style.background = c.classList.contains('done') ? th.acc : ''; if (c.classList.contains('done')) say(i.t || ''); }; }
       row.appendChild(c); });
@@ -7967,16 +8185,17 @@ function renderDaily(s, C, th, live){
       const col = document.createElement('div'); col.className = 'card'; col.style.cssText = 'padding:16px 22px;min-width:300px;display:flex;flex-direction:column;gap:10px;border-top:10px solid ' + c;
       col.innerHTML = '<div style="display:flex;align-items:center;gap:10px;justify-content:center;font-size:28px;color:' + c + '"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' + n + '</div>' +
         list.filter(x => !!x.ok === ok).slice(0, 5).map(x => '<div style="display:flex;align-items:center;gap:14px;font-size:27px;text-align:right"><span style="font-size:46px">' + (x.e || '') + '</span>' + esc(x.t || '') + '</div>').join('');
+      list.filter(x => !!x.ok === ok).slice(0, 5).forEach((x, k) => { col.children[k + 1]._pi = x; });
       cols.appendChild(col); });
     C.appendChild(cols);
   }
   else if (s.type === 'guest') {
     C.innerHTML = '<div style="font-size:38px">' + esc(T || 'מי מגיע היום?') + '</div>' +
-      '<div class="card" style="padding:26px 50px;display:flex;align-items:center;gap:30px"><div style="width:170px;height:170px;border-radius:50%;background:color-mix(in srgb,' + th.acc + ' 16%,#fff);display:grid;place-items:center;font-size:110px;border:6px solid ' + th.acc + '">' + (s.emoji || '👩‍🏫') + '</div>' +
+      '<div class="card" style="padding:26px 50px;display:flex;align-items:center;gap:30px">' + (s.ne ? '' : '<div style="width:170px;height:170px;border-radius:50%;background:color-mix(in srgb,' + th.acc + ' 16%,#fff);display:grid;place-items:center;font-size:110px;border:6px solid ' + th.acc + '">' + (s.emoji || '👩‍🏫') + '</div>') +
       '<div style="text-align:right"><div style="font-size:52px">' + esc(s.sub || 'רונית') + '</div><div style="font-size:26px;font-weight:700;color:#5d7180;margin-top:6px">' + esc(s.answer || 'מורה מחליפה') + '</div></div></div>';
   }
   else if (s.type === 'quiet') {
-    C.innerHTML = '<div class="qring" style="--a:' + th.acc + '"><span>' + (s.emoji || '🤫') + '</span></div><div class="card" style="padding:16px 44px;font-size:46px">' + esc(T || 'רגע של שקט') + '</div>' +
+    C.innerHTML = '<div class="qring" style="--a:' + th.acc + '"><span>' + (s.ne ? '' : s.emoji || '🤫') + '</span></div><div class="card" style="padding:16px 44px;font-size:46px">' + esc(T || 'רגע של שקט') + '</div>' +
       '<div style="font-size:22px;font-weight:700;opacity:.75">' + esc(s.sub || 'נושמים יחד עם העיגול') + '</div>';
   }
 }
@@ -9142,6 +9361,17 @@ body.pwide .panel{width:480px}
 .slide .ls.l::after,.slide .ls.r::after{width:8px;height:30px}
 .slide .ls.t,.slide .ls.b{left:50%;height:26px;width:56px;margin-left:-28px;cursor:ns-resize}.slide .ls.t{top:-13px}.slide .ls.b{bottom:-13px}
 .slide .ls.t::after,.slide .ls.b::after{height:8px;width:30px}
+.slide .lfr.lsm .lh{margin:-14px}
+/* parts of a slide: moved, deleted (gone closes the gap, void keeps the place) and copied */
+:where(.ppos){position:relative;z-index:2}:where(span,b,i,x-t,img,svg):where(.ppos){display:inline-block}
+.pgone{display:none!important}.pvoid,.pvoid *{visibility:hidden!important;pointer-events:none!important}
+.el .prt>.slide{display:block!important;width:100%!important;height:auto!important;min-height:0!important;background:none!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.pnc{position:relative!important;inset:auto!important;display:block!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;background:none!important;border:0!important;box-shadow:none!important;translate:none!important;scale:none!important;transform:none!important;overflow:visible!important;zoom:1!important;animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pnc{aspect-ratio:auto!important}.pnc::before,.pnc::after{content:none!important}
+.proot{margin:0!important;max-width:none!important}
+/* a wide drawing that was added follows its size (it was held at 250px). 1.302 keeps the ones that are already on slides as they were */
+.slide .el>div>img.pic.scw{height:1.302em!important;width:2.083em!important;max-width:none;margin:0}
+.edm .phv{outline:3px solid #1cb0f64d;outline-offset:3px;border-radius:8px}.edm .phv.lsel{outline:0}
 .slide .lfr.lstop{border-color:#ff9600}.slide .lfr.lstop .ls::after{box-shadow:0 0 0 3px #ff9600,0 2px 6px rgba(0,0,0,.3)}
 .slide .lszh{justify-content:center}.slide .lszh:has(>.dayrow),.slide .lszh:has(>.card){justify-content:space-evenly}
 .slide .lszw>.dayrow{width:auto!important;align-self:stretch}
@@ -9477,7 +9707,7 @@ const snapQ=async(l,th,st,big)=>{const Z=big?1.5:.5,L=[...l];cssT||=[...document
 /* ---------- the work table: the same slide, changed by hand. What is chosen and what was changed is told to the page around it ---------- */
 let ed=false,edN=0,edWas='',edOp=false,edTh='';const edCb={},eUp=m=>up({ed:m});
 /* with a finger the thing itself moves, and not the page */
-document.head.appendChild(document.createElement('style')).textContent='.edm .el,.edm .szoom:not(.scr) .lblk,.edm .lblk.lsel{touch-action:none}';
+document.head.appendChild(document.createElement('style')).textContent='.edm .el,.edm .szoom:not(.scr) .lblk,.edm .lsel,.edm .lsel *{touch-action:none}';
 const desk=document.createElement('div');desk.className='main edm';desk.hidden=true;desk.innerHTML='<div class="stage"><div class="sthead"><div class="sbadge"></div></div><div class="szoom"><div id="canvasWrap"></div></div></div>';document.body.append(desk);
 const edSt=desk.firstChild,edZ=desk.querySelector('.szoom'),edAsk=(k,m,f)=>{const id=++edN;edCb[id]=f;eUp({[k]:{id,...m}})};
 const eChg=t=>{if(edOp)return;const s=slide(),j=JSON.stringify(s);if(j===edWas)return;eUp({chg:{id:s.id,a:edWas,b:j,t:t?1:0}});edWas=j};
@@ -9486,17 +9716,17 @@ let edDn=null,edHold='';
 const holdS=document.head.appendChild(document.createElement('style')),hold=id=>{edHold=id;holdS.textContent=id?'#canvasWrap .el[data-id="'+CSS.escape(id)+'"],.szoom .el[data-id="'+CSS.escape(id)+'"]{visibility:hidden!important}':''};
 /* the words whose look can be changed now: the ones that were pressed, or all of those in the chosen part */
 let etx=null;
-const edTx=l=>{if(sel)return null;const n=[...edSt.querySelector('#canvasWrap').children].find(x=>x._s&&!x._out);if(!n)return null;const all=[...n.querySelectorAll('[data-f]')];
+const edTx=l=>{if(sel)return null;const n=[...edSt.querySelector('#canvasWrap').children].find(x=>x._s&&!x._out);if(!n)return null;if(lsel&&lsel.e)return null;const all=[...n.querySelectorAll('[data-f]')].filter(x=>!x.closest('.el'));
  all.forEach(x=>x.classList.toggle('tsel',x.dataset.f===etx));
- if(etx&&all.some(x=>x.dataset.f===etx))return[etx];if(l==null)return null;const b=n.querySelector(':scope>.sc').children[l],r=b?all.filter(x=>b===x||b.contains(x)).map(x=>x.dataset.f):[];return r.length?r:null};
-const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&!!(s.lay||{})[l],tx:edTx(l),...(edDn?{dn:1}:{})})};
-const over=(f,g)=>function(...a){return ed?g.apply(this,a):f.apply(this,a)};
+ if(etx&&all.some(x=>x.dataset.f===etx))return[etx];if(l==null)return null;if(lsel&&lsel.k){const q=pTarget(),r=q?all.filter(x=>q.n.contains(x)).map(x=>x.dataset.f):[];return r.length?r:null}const b=n.querySelector(':scope>.sc').children[l],r=b?all.filter(x=>b===x||b.contains(x)).map(x=>x.dataset.f):[];return r.length?r:null};
+const eTell=()=>{const s=slide(),l=lsel&&lsel.sid===s.id?lsel.i:null;eUp({sel:sel||null,lay:l,laid:l!=null&&lMoved(),...(l!=null?{pk:(lsel.e||'')+'/'+(lsel.k||''),up:!!(lsel.k||lsel.e)}:{}),tx:edTx(l),...(edDn?{dn:1}:{})})};
+pTell=m=>{etx=null;if(ed)eUp({gone:m})};const over=(f,g)=>function(...a){return ed?g.apply(this,a):f.apply(this,a)};
 save=over(save,()=>eChg());draw=over(draw,()=>{if(edOp)return;stageSync(edSt);edTab();placeBar()});
 placeBar=over(placeBar,()=>{elFrame();eTell()});stripSync=over(stripSync,()=>{});drawThumbs=over(drawThumbs,()=>{});nudgeSide=over(nudgeSide,()=>{});
 toast=over(toast,t=>eUp({say:t}));confirmBox=over(confirmBox,o=>o.ok());
-openPic=over(openPic,o=>edAsk('pic',{v:o.value||''},v=>o.onPick(v)));fitPic=over(fitPic,(v,cb,lock)=>edAsk('fit',{v,F:lock?lock.F:0},v=>cb(v)));askVideo=over(askVideo,(o,done)=>edAsk('vid',{url:o&&o.url||'',text:o&&o.text||''},done));
+openPic=over(openPic,o=>edAsk('pic',{v:o.value||'',p:/^(emoji|[ab]\.e|(items|opts)\.\d+\.e)$/.test(o.p||'')?o.p:''},v=>o.onPick(v)));fitPic=over(fitPic,(v,cb,lock)=>edAsk('fit',{v,F:lock?lock.F:0},v=>cb(v)));askVideo=over(askVideo,(o,done)=>edAsk('vid',{url:o&&o.url||'',text:o&&o.text||''},done));
 /* the page around it has the small buttons of a chosen part, so nothing covers the slide */
-const layFrame0=layFrame;layFrame=function(...a){layFrame0(...a);if(ed){document.querySelectorAll('.lbar').forEach(n=>n.remove());eTell()}};
+const layFrame0=layFrame;layFrame=function(...a){layFrame0(...a);if(ed)eTell()};
 const fit0=fitStage;fitStage=over(fit0,()=>{const W0=desk.clientWidth;if(!W0)return;ZOOM=Math.max(1,ZOOM);const sc=W0/SW*ZOOM,wrap=edZ.firstChild;wrap.style.width=Math.round(SW*sc)+'px';wrap.style.height=Math.round(SH*sc)+'px';edZ.classList.toggle('scr',ZOOM>1.01);[...wrap.children].forEach(n=>{if(n._s)Object.assign(n.style,{transform:'scale('+sc+')',transformOrigin:'top right',position:'absolute',top:'0',right:'0'})});const f=wrap.querySelector('.lfr,.efr');if(f)f.style.setProperty('--ik',String(Math.min(2.4,1/sc)))});
 const edTab=()=>{edSt.querySelectorAll('.lblk').forEach(n=>{n.tabIndex=0});edSt.querySelectorAll('.el').forEach(n=>{n.tabIndex=0})};
 const edZoom=(z,x,y)=>{if(edHold)z=1;ZOOM=Math.max(1,ZOOM);zoomSet(Math.max(1,z),x,y);eUp({zoom:ZOOM})};
@@ -9506,9 +9736,10 @@ const WSOF=id=>D.slides[slideById(id)];
 const OPS={
  clear:edClear,
  /* to a place on the slide: 0 to 1 from left to right and from top to bottom */
- at(h,v){const s=slide(),g=36,X=w=>Math.round(g+(SW-2*g-w)*h),Y=n=>Math.round(g+(SH-2*g-n)*v);if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');if(!n)return;el.x=X(n.offsetWidth);el.y=Y(n.offsetHeight);save();draw()}else if(lsel){const i=lsel.i,node=edSt.querySelector('.slide'),b=slideBox(node,node.querySelector(':scope>.sc').children[i]),t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);t.x+=X(b.w)-Math.round(b.x);t.y+=Y(b.h)-Math.round(b.y);(s.lay=s.lay||{})[i]=t;save();draw()}},
+ at(h,v){const s=slide(),g=36,X=w=>Math.round(g+(SW-2*g-w)*h),Y=n=>Math.round(g+(SH-2*g-n)*v);if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');if(!n)return;el.x=X(n.offsetWidth);el.y=Y(n.offsetHeight);save();draw()}else if(lsel){const q=pTarget();if(!q)return;const b=slideBox(q.node,q.n);lShift(q,X(b.w)-b.x,Y(b.h)-b.y);save();draw()}},
  mid(){const s=slide();if(sel){const el=s.els.find(x=>x.id===sel),n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.round((SW-n.offsetWidth)/2);el.y=Math.round((SH-n.offsetHeight)/2);save();draw()}else OPS.lay('mid')},
- lay(a){if(!lsel)return;const s=slide(),i=lsel.i,node=edSt.querySelector('.slide'),ch=node.querySelector(':scope>.sc').children[i],t=Object.assign({x:0,y:0,z:1},(s.lay||{})[i]);if(a==='back'){if(s.lay){delete s.lay[i];if(!Object.keys(s.lay).length)delete s.lay}}else{if(a==='mid'){const b=slideBox(node,ch);t.x+=Math.round(SW/2-(b.x+b.w/2));t.y+=Math.round(SH/2-(b.y+b.h/2))}else t.z=Math.max(.3,Math.min(3,Math.round(t.z*(a==='gt'?1.1:1/1.1)*100)/100));(s.lay=s.lay||{})[i]=t}save();draw()},
+ lay(a){const q=pTarget();if(!q)return;if(a==='back')lPut(q,null);else if(a==='mid'){const b=slideBox(q.node,q.n);lShift(q,SW/2-(b.x+b.w/2),SH/2-(b.y+b.h/2))}else{const t=lGet(q);t.z=lZ((t.z||1)*(a==='gt'?1.15:1/1.15));lPut(q,t)}save();draw()},
+ pdel(){pDel()},pdup(){pDup()},pup(){pUp()},pcp(){const e=pDup(1);if(e)eUp({cp:e})},
  alb(i,a){albumAct(slide(),i,a)},hear(t){mine=true;say(t,true)},
  try(id){mine=true;const w=edSt.querySelector('.slide'),el=slide().els.find(x=>x.id===id);if(!el)return;runAction(el,w,true);if(el.action==='reveal')setTimeout(()=>{const n=w.querySelector('.el[data-id="'+el.target+'"]');if(n)n.classList.remove('shown','hid')},1900)},
  type(id){const n=edSt.querySelector('.el[data-id="'+id+'"]');if(n){focus();editElText(slide().els.find(x=>x.id===id),n)}},
@@ -9524,9 +9755,11 @@ const edOn=m=>{const was=ed&&D&&D.slides[cur],keep=new Map((ed&&D?D.slides:[]).m
  desk.hidden=false;const th=s.th||D.theme;if(was&&was.id===s.id&&edTh!==th&&!calmNow())bgFade(document.getElementById('canvasWrap'));edTh=th;edWas=JSON.stringify(s);const nw=!edZ.firstChild.firstChild;stageSync(edSt,nw);fitStage();edTab();placeBar();if(etx||lsel)eTell();
  requestAnimationFrame(()=>up({on:cur}))};
 const edOff=()=>{if(!ed)return;hold('');ed=false;sel=null;lsel=null;ZOOM=1;edZ.firstChild.replaceChildren();edZ.firstChild._key='';desk.hidden=true;stage.style.display='';present=true;shown=-1};
-desk.addEventListener('pointerdown',e=>{const f=e.target.closest('[data-f]');if(f)etx=f.dataset.f;else if(!e.target.closest('.lfr,.efr')){const was=etx;etx=null;if(was&&!sel&&!lsel)setTimeout(eTell)}if(!e.target.closest('.lblk,.lfr,.el,.efr'))edClear()},true);
+desk.addEventListener('pointerdown',e=>{const f=e.target.closest('[data-f]');if(f&&!f.closest('.el'))etx=f.dataset.f;else if(!e.target.closest('.lfr,.efr')){const was=etx;etx=null;if(was&&!sel&&!lsel)setTimeout(eTell)}if(!e.target.closest('.lblk,.lfr,.el,.efr'))edClear()},true);
 /* the first press on a picture chooses it, so it can be moved. Another press opens the window of pictures */
-let edPr=false;desk.addEventListener('pointerdown',e=>{focus();const n=e.target.closest('.lblk');edPr=!!n&&lsel&&n.classList.contains('lsel')},true);desk.addEventListener('click',e=>{if(e.detail&&!edPr&&e.target.closest('.ed-e')&&e.target.closest('.lblk'))e.stopImmediatePropagation()},true);
+let edPr=false;desk.addEventListener('pointerdown',e=>{focus();const n=e.target.closest('.lblk'),q=n&&pTarget();edPr=!!q&&q.n===pieceAt(edHit(e,n),n)},true);desk.addEventListener('click',e=>{if(e.detail&&!edPr&&!e.target.closest('.albtools')&&e.target.closest('.ed-e,.albc')&&e.target.closest('.lblk'))e.stopImmediatePropagation()},true);
+/* with a mouse, what a press would choose is marked softly */
+let phv=null;const hvOff=()=>{if(phv){phv.classList.remove('phv');phv=null}};desk.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=!e.buttons&&!e.target.closest('.lfr,.efr,[contenteditable]:not([contenteditable=false])')&&e.target.closest('.lblk'),n=b?pieceAt(e.target,b):null;if(n===phv)return;hvOff();if(n){phv=n;n.classList.add('phv')}});desk.addEventListener('pointerdown',hvOff,true);desk.addEventListener('pointerleave',hvOff);
 /* pressing on something that was added chooses it, and leaves the part that was chosen before */
 document.addEventListener('input',e=>{if(!ed||!e.target.isContentEditable)return;if(e.target.dataset.f)return eChg(1);const n=e.target.closest('.el'),el=n&&(slide().els||[]).find(x=>x.id===n.dataset.id),v=e.target.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'');if(el&&v.trim()){el.text=el.kind==='button'?v.replace(/\s*\n\s*/g,' ').trim():v;eChg(1)}});
 /* the page around hears when a press on the slide has ended, what was pressed and whether it was moved */
@@ -9535,11 +9768,15 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const d=edDn;
 addEventListener('resize',()=>{if(ed)fitStage()});
 /* the keys of the work table are only its own: the editor of the site inside must not hear them */
 addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditable&&e.target.dataset.f){e.preventDefault();e.stopImmediatePropagation();return e.target.blur()}if(!ed||e.target.isContentEditable||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(!/^(Tab|Enter| )$/.test(e.key))e.stopImmediatePropagation();const s=slide(),k=e.key,el=sel&&(s.els||[]).find(x=>x.id===sel);
- if((e.ctrlKey||e.metaKey)&&/^[zycdזטבסג]$/i.test(k)){e.preventDefault();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
+ if((e.ctrlKey||e.metaKey)&&/^[zycdזטבסג]$/i.test(k)){e.preventDefault();if(lsel&&/^Key[CD]$/.test(e.code))return OPS[e.code==='KeyD'?'pdup':'pcp']();return eUp({key:{KeyZ:'z',KeyY:'y',KeyC:'c',KeyD:'d'}[e.code]||k.toLowerCase(),sh:e.shiftKey})}
  if(k==='Escape'){if(sel||lsel){e.preventDefault();edClear()}else eUp({key:'esc'});return}
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],q=e.shiftKey?2:10;
- if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');el.x=Math.max(0,Math.min(SW-n.offsetWidth,el.x+d[0]*q));el.y=Math.max(0,Math.min(SH-n.offsetHeight,el.y+d[1]*q));save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
- if(lsel&&d){e.preventDefault();const t=Object.assign({x:0,y:0,z:1},(s.lay||{})[lsel.i]);t.x+=d[0]*q;t.y+=d[1]*q;(s.lay=s.lay||{})[lsel.i]=t;save();draw();return}
+ if(el){if(d){e.preventDefault();const n=edSt.querySelector('.el[data-id="'+sel+'"]');[el.x,el.y]=elIn(el.x+d[0]*q,el.y+d[1]*q,n.offsetWidth,n.offsetHeight);save();draw()}else if(k==='Delete'||k==='Backspace'){e.preventDefault();eUp({key:'del'})}else if(k==='Enter'&&/text|button/.test(el.kind)){e.preventDefault();OPS.type(sel)}return}
+ if(lsel){const p=pTarget();if(p&&d){e.preventDefault();lShift(p,d[0]*q,d[1]*q);save();draw();return}
+  if(p&&(k==='Delete'||k==='Backspace')){e.preventDefault();return pDel()}
+  /* by the keyboard: Enter goes into the part, and writes in words or opens a picture. Tab goes on to the next thing in it */
+  if(p&&k==='Enter'){e.preventDefault();const f=p.n.matches('[data-f]')?p.n:null,m=f?null:p.n.matches('[data-e]')?p.n:p.n.childElementCount===1&&p.n.querySelector('[data-e]');if(f)return inlineText(f,p.s);if(m)return emojiPop(m,p.s,m.dataset.e);return pNext(p,1)}
+  if(p&&k==='Tab'&&lsel.k&&pNext(p,e.shiftKey?-1:1)){e.preventDefault();return}}
  if((k==='Enter'||k===' ')&&e.target.matches('.lblk,.el')){e.preventDefault();if(e.target.matches('.el')){sel=e.target.dataset.id;lsel=null}else{lsel={sid:s.id,i:[...e.target.parentNode.children].indexOf(e.target)};sel=null}edZ.firstChild._key='';draw()}},true);
 addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;PDAY={};if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));dayOld(D1);D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!mine){mine=true;run++;hand.classList.remove('on','dn')}up({touch:1})},true);
