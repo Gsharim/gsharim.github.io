@@ -30125,6 +30125,21 @@ ${printCSS}</style>
           return this.commNow();
         });
       },
+      /* one thing, for "lately" (app/last.js): the whole list is not read for it */
+      commOne(id) {
+        return __async(this, null, function* () {
+          if (COMM.has(id)) return;
+          if (!window.FBX) yield new Promise((r, no) => {
+            addEventListener("fbready", r, { once: true });
+            setTimeout(() => window.FBX ? r() : no(Error("net")), 9e3);
+          });
+          const g = (yield race(window.FBX.db.doc("community/" + id).get())).data();
+          if (g && g.id && communityKind2(g)) {
+            g.shared = true;
+            COMM.set(g.id, g);
+          }
+        });
+      },
       commNow: () => [...COMM.values()].map((p) => __spreadProps(__spreadValues({}, clone(p)), { what: communityKind2(p), mine: !!AUTH && p.uid === AUTH.uid })),
       onlyPics,
       myPics,
