@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="m/emoji.js"></script><script src="m/press.js"></script><script src="m/own.js"></script><script src="m/again.js"></script><script src="m/again-pool.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/sounds.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script src="m/joy.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
+<script src="m/emoji.js"></script><script src="m/press.js"></script><script src="m/nikud.js"></script><script src="m/names.js"></script><script src="m/own.js"></script><script src="m/again.js"></script><script src="m/again-pool.js"></script><script src="m/road.js"></script><script src="m/lang.js"></script><script src="m/safe.js"></script><script src="m/sets.js"></script><script src="m/sounds.js"></script><script src="m/feel.js"></script><script src="m/buy.js"></script><script src="m/care.js"></script><script src="m/num.js"></script><script src="m/when.js"></script><script src="m/zoo.js"></script><script src="m/hue.js"></script><script src="m/cook.js"></script><script src="m/fest.js"></script><script src="m/town.js"></script><script src="m/body.js"></script><script src="m/school.js"></script><script src="m/mind.js"></script><script src="m/sense.js"></script><script src="m/home.js"></script><script src="m/trip.js"></script><script src="m/net.js"></script><script src="m/sci.js"></script><script src="m/joy.js"></script><script>/* private test copy at /staging/: own local data, no cloud writes, not indexed */(function(){var S=/^\/staging(\/|$)/.test(location.pathname);window.STAGING=S;window.ROOT=S?'../':'';if(!S)return;var P='stg:',p=Storage.prototype,g=p.getItem,s=p.setItem,r=p.removeItem;p.getItem=function(x){return g.call(this,P+x)};p.setItem=function(x,v){return s.call(this,P+x,v)};p.removeItem=function(x){return r.call(this,P+x)};var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)})();</script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3272,7 +3272,7 @@ const deckPeople=()=>{try{return JSON.parse(localStorage.getItem(DECKK)||'[]').s
 const hasPersonal=()=>!!(deckPeople()||(META.students||[]).length||studentGroups().length||logs.size||MEDIA.size);
 /* win: where both have the same pupil, the coming details are the newer ones */
 function personalMerge(d,win=false){const both=(a,b)=>{const r={...(a||{})};for(const k in b||{})r[k]=!Object.hasOwn(r,k)?b[k]:Array.isArray(b[k])||typeof b[k]!=='object'||!b[k]?(win?b[k]:r[k]):win?{...r[k],...b[k]}:{...b[k],...r[k]};return r},byId=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));for(const x of b||[])if(win||!m.has(x.id))m.set(x.id,x);return [...m.values()]};
- META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;if(d.qw&&(d.qw.t||0)>(META.qw?.t||0))META.qw=d.qw;
+ META.students=[...new Set([...(META.students||[]),...(d.students||[])])];META.sinfo=both(META.sinfo,d.sinfo);META.studentBoards={...(win?META.studentBoards:d.studentBoards),...(win?d.studentBoards:META.studentBoards)};META.studentGroups=byId(META.studentGroups,d.studentGroups);META.mfolders=[...new Set([...(META.mfolders||[]),...(d.mfolders||[])])];META.shortcuts=byId(META.shortcuts,d.shortcuts);if(d.mediaFav&&(d.mediaFav.t||0)>(META.mediaFav?.t||0))META.mediaFav=d.mediaFav;if(d.qw&&(d.qw.t||0)>(META.qw?.t||0))META.qw=d.qw;if(d.says)META.says=win?{...META.says,...d.says}:{...d.says,...META.says};
  for(const l of d.logs||[])if(!logs.has(l.id)){logs.set(l.id,l);L.put('log',l)}for(const m of d.media||[])if(win||!MEDIA.has(m.id)){MEDIA.set(m.id,m);L.put('media',m)}libMemo=null;L.put('meta',META)}
 /* the same details on every device of the account: sync.js. Here: what goes in which drawer, and how it comes back */
 const syncTags=new Map();let syncFull=false;
@@ -3280,7 +3280,7 @@ const dayOf=l=>{const d=new Date(l.date||0);return 'l'+d.getUTCFullYear()+String
 function syncRead(){if(!AUTH||META.owner!==AUTH.uid||KIOSK)return null;const p=Private.out(personalOf(cleanDoc(META))),m={},r={m,d:{}},K=(...a)=>JSON.stringify(a);
  m.o=p.students||[];for(const n of p.students||[])m[K('n',n)]=1;
  for(const [n,i] of Object.entries(p.sinfo||{}))if((p.students||[]).includes(n))for(const [k,v] of Object.entries(i||{}))if(v!==undefined&&v!==null)m[K('i',n,k)]=v;
- for(const g of p.studentGroups||[])m[K('g',g.id)]=g;for(const c of p.shortcuts||[])m[K('c',c.id)]=c;if(p.mfolders?.length)m.f=p.mfolders;if(p.mediaFav)m.v=p.mediaFav;/* the small board. As ["q"], so that a page from before it is not confused by it */if(p.qw)m[K('q')]=p.qw;
+ for(const g of p.studentGroups||[])m[K('g',g.id)]=g;for(const c of p.shortcuts||[])m[K('c',c.id)]=c;if(p.mfolders?.length)m.f=p.mfolders;if(p.mediaFav)m.v=p.mediaFav;/* the small board. As ["q"], so that a page from before it is not confused by it */if(p.qw)m[K('q')]=p.qw;/* corrections of the reading */for(const [k,v] of Object.entries(p.says||{}))m[K('y',k)]=v;
  for(const [n,b] of Object.entries(p.studentBoards||{})){const t=syncTags.get(n);if(t)r['b'+t]={b:{n,b}}}
  for(const l of logs.values())(r[dayOf(l)]||(r[dayOf(l)]={}))[l.id]=cleanDoc(l);
  for(const x of MEDIA.values())r.d[x.id]=Private.out(cleanDoc(x));
@@ -3291,7 +3291,7 @@ function syncWrite(name,take){const T=Object.entries(take);
    const [w,n,f]=JSON.parse(k);
    if(w==='n'){if(x.d){st.delete(n);delete info[n];if(META.studentBoards)delete META.studentBoards[n]}else st.add(n)}
    else if(w==='i'){const o={...(info[n]||{})};if(x.d)delete o[f];else o[f]=x.v;info[n]=o}
-   else if(w==='g')META.studentGroups=by(META.studentGroups,n,x);else if(w==='c')META.shortcuts=by(META.shortcuts,n,x);else if(w==='q'&&!x.d)META.qw=x.v}
+   else if(w==='g')META.studentGroups=by(META.studentGroups,n,x);else if(w==='c')META.shortcuts=by(META.shortcuts,n,x);else if(w==='q'&&!x.d)META.qw=x.v;else if(w==='y'){META.says={...(META.says||{})};if(x.d)delete META.says[n];else META.says[n]=x.v}}
   META.students=[...order.filter(n=>st.has(n)),...[...st].filter(n=>!order.includes(n)).sort()];for(const n of Object.keys(info))if(!st.has(n))delete info[n];META.sinfo=info;Private.names(META.students)}
  else if(name==='d')for(const [id,x] of T){if(x.d){MEDIA.delete(id);L.del('media',id)}else{MEDIA.set(id,x.v);L.put('media',x.v)}}
  else if(name[0]==='l')for(const [id,x] of T){if(x.d){logs.delete(id);L.del('log',id)}else{logs.set(id,x.v);L.put('log',x.v)}}
@@ -3845,6 +3845,10 @@ function heNum(t){
  return t.replace(/(^|[^\d.,:\/\u05d0-\u05ea-])(?:([לבמהוש])-?)?2 ([\u05d0-\u05ea]+(?:ים|ות))(?![\u05d0-\u05ea])/g,(m,b,p,w)=>w==='פחות'?m:b+(p||'')+((/ות$/.test(w)?!HE2M.includes(w):HE2F.includes(w))?'שתי ':'שני ')+w);
 }
 function heFix(t){t=heNum(t);HEFIX.forEach(([w,r,not])=>{t=t.replace(new RegExp('(^|[^\u05d0-\u05ea\u05b0-\u05c7])'+w+'(?=$|[^\u05d0-\u05ea\u05b0-\u05c7])'+(not||''),'g'),'$1'+r)});return HEONE[t]||t}
+/* what the voice gets: the points of the ready content (m/nikud.js), and heFix for any other text */
+if(window.NIKUD)NIKUD.from(()=>META.says);
+const heSay=t=>window.NIKUD?NIKUD.say(String(t).replace(NOSAY,' '),heFix):Promise.resolve(heFix(t));
+if(CLOUD&&window.NIKUD)setTimeout(()=>{if(navigator.onLine!==false)NIKUD.load()},2500);
 /* words in another language are read by a voice of that language. A sentence that mixes languages is cut into parts, and numbers and marks stay with the words before them. A single Latin letter or a short name in capitals inside a Hebrew sentence stays with the Hebrew voice */
 const SCRIPT=[['he',/[\u05d0-\u05ea]/g],['en',/[A-Za-z\u00c0-\u024f]/g],['ru',/[\u0400-\u04ff]/g],['ar',/[\u0620-\u064a\u066e-\u06d3]/g]];
 function voiceParts(t,base='he'){t=String(t||'');if(base!=='he')return [[t,base]];
@@ -3858,7 +3862,7 @@ async function cloudSay(t,raw){CPEND++;try{return await cloudSay0(t,raw)}finally
 async function cloudSay0(t,raw){const my=++CSEQ,lang=raw?'he':nowLang(),rt=Math.max(.7,Math.min(1.4,.95*rate()));
  let left=[[t,lang]];
  try{left=voiceParts(raw||lang==='he'?t:await translateContent(t,lang),lang);if(my!==CSEQ)return;
-  while(left.length){const [w,l]=left[0],u=await cloudAudio(l==='he'&&!raw?heFix(w):w,l,+rt.toFixed(2),()=>my===CSEQ);if(my!==CSEQ)return;
+  while(left.length){const [w,l]=left[0],u=await cloudAudio(l==='he'&&!raw?await heSay(w):w,l,+rt.toFixed(2),()=>my===CSEQ);if(my!==CSEQ)return;
    if(CAUD)CAUD.pause();const a=CAUD=new Audio(u);await a.play();left.shift();
    if(left.length){await new Promise(r=>{a.onended=a.onpause=a.onerror=r});if(my!==CSEQ)return}}}catch(e){if(my===CSEQ)webSay(left.map(x=>x[0]).join(' '),left[0][1])}}
 function setSlang(l){
@@ -4037,7 +4041,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-login]'))loginM
 let settingSample=null,settingSampleSeq=0;
 function stopSettingSample(){settingSampleSeq++;if(settingSample){settingSample.pause();settingSample=null}try{speechSynthesis.cancel()}catch(e){}}
 async function playSettingSample(rt,button){stopSettingSample();const seq=settingSampleSeq,txt='בחרו את התמונה שמתאימה למילה',status=$('#sample-status');if(status)status.textContent='טוען דוגמה…';
- try{if(CLOUD&&navigator.onLine!==false){const url=await cloudAudio(heFix(txt),'he',+(.95*rt).toFixed(2));if(seq!==settingSampleSeq)return;settingSample=new Audio(url);await settingSample.play();if(status)status.textContent='משמיע דוגמה…';settingSample.onended=()=>{if(seq===settingSampleSeq&&status)status.textContent='הדוגמה הסתיימה'};
+ try{if(CLOUD&&navigator.onLine!==false){const url=await cloudAudio(await heSay(txt),'he',+(.95*rt).toFixed(2));if(seq!==settingSampleSeq)return;settingSample=new Audio(url);await settingSample.play();if(status)status.textContent='משמיע דוגמה…';settingSample.onended=()=>{if(seq===settingSampleSeq&&status)status.textContent='הדוגמה הסתיימה'};
  }else{if(!VOICES.length)loadVoices();const voice=pickVoice('he');if(!voice)throw Error('voice');const u=new SpeechSynthesisUtterance(txt);u.lang='he-IL';u.voice=voice;u.rate=.9*rt;u.onend=()=>{if(seq===settingSampleSeq&&status)status.textContent='הדוגמה הסתיימה'};u.onerror=()=>{if(seq===settingSampleSeq&&status)status.textContent='לא הצלחנו להשמיע. נסו שוב באתר המחובר לאינטרנט.'};speechSynthesis.speak(u);if(status)status.textContent='משמיע דוגמה…'}
  }catch(e){if(seq===settingSampleSeq&&status)status.textContent='לא הצלחנו להשמיע את הדוגמה. נסו שוב.'}}
 function bindSettingsNavFade(){const nav=$('.setsheet .snav');if(!nav)return;const draw=()=>{const box=nav.getBoundingClientRect(),buttons=[...nav.querySelectorAll('button')];nav.classList.toggle('nav-fade-left',buttons.some(button=>button.getBoundingClientRect().left<box.left-2));nav.classList.toggle('nav-fade-right',buttons.some(button=>button.getBoundingClientRect().right>box.right+2))};nav.onscroll=draw;requestAnimationFrame(draw)}
@@ -4611,7 +4615,7 @@ async function speakBoard(text,typing=false){
   if(aacBoard()?.muted){speechFail('ההקראה בלוח הזה מושתקת. אפשר להפעיל אותה בכפתור הרמקול');return}
   if(CLOUD){
    try{
-    const url=await cloudAudio(translated,language,0.95);
+    const url=await cloudAudio(language==='he'?await heSay(translated):translated,language,0.95);
     if(sequence!==aacSpeechSequence||view!=='aac')return;
     CAUD=new Audio(url);await CAUD.play();return;
    }catch(error){if(sequence!==aacSpeechSequence||view!=='aac')return}
@@ -11896,8 +11900,21 @@ if(SHELL){
   boardsFile:k=>exportGeneral(k),boardsRestore:generalRestoreModal,boardsReset:()=>{const was=META.communicationBoard;META.communicationBoard=freshGeneral();metaPut();quiet();return ()=>{META.communicationBoard=was;metaPut();quiet()}},
   translate:(t,l)=>translateContent(t,l),known:(t,l)=>knownTranslation(t,l),
   /* ----- voice ----- */
-  async voice(t,lang='he',rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(lang==='he'?heFix(t):t,lang,rt)}catch(e){return ''}},
+  async voice(t,lang='he',rt=.95){if(lang==='he'&&META.says){const r=await CORE.recOf(t);if(r)return r}if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(lang==='he'?await heSay(t):t,lang,rt)}catch(e){return ''}},
   parts:(t,l)=>voiceParts(t,l),
+  /* ----- corrections of the reading (app/sayfix.js). What was recorded is a file of the teacher, closed like the files of the pupils ----- */
+  says:()=>META.says||{},
+  setSay(k,v){const was=META.says?.[k],n={...(META.says||{})};if(v)n[k]={...v,t:Date.now()};else delete n[k];META.says=n;metaPut();return ()=>{const m={...(META.says||{})};if(was)m[k]=was;else delete m[k];META.says=m;metaPut()}},
+  points:t=>heSay(t),pointsRaw:t=>NIKUD.load().then(()=>NIKUD.raw(sndTxt(t),heFix)),readings:w=>NIKUD.load().then(()=>NIKUD.readings(w)),sayKey:t=>'s:'+NIKUD.bare(NIKUD.core(sndTxt(t))),
+  /* one way to say it, exactly as written. A name of a pupil never goes to the cloud */
+  async sayAs(p,rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(NIKUD.bare(p)))return '';try{return await cloudAudio(p,'he',rt)}catch(e){return ''}},
+  async recPut(blob){const id=uid();await Private.put(id,blob);return id},recDrop:id=>Private.del(id),
+  async recUrl(id){try{const b=await studentBlobGet(id);return b?URL.createObjectURL(b):''}catch(e){return ''}},
+  /* what she recorded for this text, or for the name of this pupil */
+  recOf(t){const a=META.says?.[CORE.sayKey(t)]?.a;return a?CORE.recUrl(a):Promise.resolve('')},
+  isName:t=>(META.students||[]).includes(sndTxt(t)),nameSay:n=>clone(stuInfo(n).say||null),
+  async nameVoice(n){n=sndTxt(n);const s=(META.students||[]).includes(n)?stuInfo(n).say:null;if(s?.a){const u=await CORE.recUrl(s.a);if(u)return u}return window.SAYNAMES?SAYNAMES.url(n,s?.v):''},
+  nameWays:n=>window.SAYNAMES?SAYNAMES.ways(sndTxt(n)):Promise.resolve([]),nameWay:(n,i)=>SAYNAMES.url(sndTxt(n),i),
   named:t=>Private.named(t),hideName:n=>Private.tale(n),sayName:t=>sayName(t),
   /* ----- pupils and groups ----- */
   people:()=>({names:[...(META.students||[])],info:clone(META.sinfo||{}),groups:clone(studentGroups())}),
