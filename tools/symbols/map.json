@@ -1099,5 +1099,11 @@
 "tired-zzz": {"d":"tired-zzz","w":["עייף"]},
 "toilet-help": {"d":"toilet-help","w":["אני צריך עזרה בשירותים"]},
 "touch-fire": {"d":"touch-fire","w":["לגעת באש"]},
-"up": {"d":"up","w":["למעלה"]}
+"up": {"d":"up","w":["למעלה"]},
+"food-hotdog": {"d":"food-hotdog","w":["נקניקייה"]},
+"food-porridge": {"d":"food-porridge","w":["דייסה"]},
+"food-muffin": {"d":"food-muffin","w":["מאפין"]},
+"food-peanuts": {"d":"food-peanuts","w":["בוטנים"]},
+"food-baguette": {"d":"food-baguette","w":["באגט"]},
+"food-croissant": {"d":"food-croissant","w":["קרואסון"]}
 }
