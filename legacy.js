@@ -316,6 +316,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     META.shortcuts = byId(META.shortcuts, d.shortcuts);
     if (d.mediaFav && (d.mediaFav.t || 0) > (((_a = META.mediaFav) == null ? void 0 : _a.t) || 0)) META.mediaFav = d.mediaFav;
     if (d.qw && (d.qw.t || 0) > (((_b = META.qw) == null ? void 0 : _b.t) || 0)) META.qw = d.qw;
+    if (d.says) META.says = win3 ? __spreadValues(__spreadValues({}, META.says), d.says) : __spreadValues(__spreadValues({}, d.says), META.says);
     for (const l of d.logs || []) if (!logs.has(l.id)) {
       logs.set(l.id, l);
       L.put("log", l);
@@ -340,6 +341,7 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
     if ((_a = p.mfolders) == null ? void 0 : _a.length) m.f = p.mfolders;
     if (p.mediaFav) m.v = p.mediaFav;
     if (p.qw) m[K("q")] = p.qw;
+    for (const [k, v] of Object.entries(p.says || {})) m[K("y", k)] = v;
     for (const [n, b] of Object.entries(p.studentBoards || {})) {
       const t = syncTags.get(n);
       if (t) r["b" + t] = { b: { n, b } };
@@ -387,6 +389,11 @@ var _c, _d, _e, _g, _h, _l, _m, _n;
         } else if (w === "g") META.studentGroups = by(META.studentGroups, n, x);
         else if (w === "c") META.shortcuts = by(META.shortcuts, n, x);
         else if (w === "q" && !x.d) META.qw = x.v;
+        else if (w === "y") {
+          META.says = __spreadValues({}, META.says || {});
+          if (x.d) delete META.says[n];
+          else META.says[n] = x.v;
+        }
       }
       META.students = [...order.filter((n) => st.has(n)), ...[...st].filter((n) => !order.includes(n)).sort()];
       for (const n of Object.keys(info)) if (!st.has(n)) delete info[n];
@@ -20595,6 +20602,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   const HEFIX = [["\u05E0\u05E9\u05D7\u05E7", "\u05E0\u05B0\u05E9\u05B7\u05C2\u05D7\u05B5\u05E7"], ["\u05E9\u05D7\u05E7\u05D5", "\u05E9\u05B7\u05C2\u05D7\u05B2\u05E7\u05D5\u05BC"], ["\u05DC\u05E9\u05D7\u05E7", "\u05DC\u05B0\u05E9\u05B7\u05C2\u05D7\u05B5\u05E7"], ["\u05EA\u05E9\u05D7\u05E7\u05D5", "\u05EA\u05B0\u05BC\u05E9\u05B7\u05C2\u05D7\u05B2\u05E7\u05D5\u05BC"], ["\u05DE\u05E9\u05D7\u05E7\u05D9\u05DD", "\u05DE\u05B4\u05E9\u05B0\u05C2\u05D7\u05B8\u05E7\u05B4\u05D9\u05DD"], ["\u05E1\u05E4\u05E8\u05D5", "\u05E1\u05B4\u05E4\u05B0\u05E8\u05D5\u05BC", "(?!\\s+(?:\u05DC\u05E0\u05D5|\u05DC\u05D9|\u05E2\u05DC|\u05DE\u05D4|\u05D0\u05D9\u05DA|\u05DC\u05DE\u05D4|\u05DE\u05D9|\u05DC\u05D7\u05D1\u05E8|\u05DC\u05DB\u05D9\u05EA\u05D4|\u05E1\u05D9\u05E4\u05D5\u05E8))"], ["\u05D2\u05E8\u05E8\u05D5", "\u05D2\u05B4\u05BC\u05E8\u05B0\u05E8\u05D5\u05BC"], ["\u05E1\u05D3\u05E8\u05D5", "\u05E1\u05B7\u05D3\u05B0\u05BC\u05E8\u05D5\u05BC"], ["\u05E1\u05D5\u05D1\u05D1\u05D5", "\u05E1\u05D5\u05B9\u05D1\u05B0\u05D1\u05D5\u05BC"], ["\u05E6\u05D9\u05D9\u05E8\u05D5", "\u05E6\u05B7\u05D9\u05B0\u05BC\u05E8\u05D5\u05BC"], ["\u05DB\u05E9\u05E7\u05E8", "\u05DB\u05B0\u05BC\u05E9\u05B6\u05C1\u05E7\u05B7\u05BC\u05E8"], ["\u05DE\u05E8\u05D9\u05DD \u05D9\u05D3", "\u05DE\u05B5\u05E8\u05B4\u05D9\u05DD \u05D9\u05B8\u05D3"], ["\u05D1\u05E8\u05D3", "\u05D1\u05B8\u05BC\u05E8\u05B8\u05D3"], ["\u05DE\u05D1\u05E8\u05E9\u05D5\u05EA", "\u05DE\u05B4\u05D1\u05B0\u05E8\u05B0\u05E9\u05C1\u05D5\u05B9\u05EA"], ["\u05D0\u05E3, \u05E4\u05D4", "\u05D0\u05E3, \u05E4\u05B6\u05BC\u05D4"], ["\u05D4\u05EA\u05D0\u05D9\u05DE\u05D5", "\u05D4\u05B7\u05EA\u05B0\u05D0\u05B4\u05D9\u05DE\u05D5\u05BC"], ["\u05D1\u05D7\u05E8\u05D5", "\u05D1\u05B7\u05BC\u05D7\u05B2\u05E8\u05D5\u05BC"], ["\u05DE\u05E6\u05D0\u05D5", "\u05DE\u05B4\u05E6\u05B0\u05D0\u05D5\u05BC"], ["\u05DC\u05D7\u05E6\u05D5", "\u05DC\u05B7\u05D7\u05B2\u05E6\u05D5\u05BC"], ["\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3", "\u05DB\u05C7\u05BC\u05DC \u05D4\u05B7\u05DB\u05B8\u05BC\u05D1\u05D5\u05B9\u05D3"], ["\u05D3\u05D9", "\u05D3\u05B7\u05BC\u05D9"], ["\u05E2\u05D5\u05D3", "\u05E2\u05D5\u05B9\u05D3"], ["\u05E2\u05D6\u05E8\u05D4", "\u05E2\u05B6\u05D6\u05B0\u05E8\u05B8\u05D4"], ["\u05DB\u05DF", "\u05DB\u05B5\u05BC\u05DF"], ["\u05DC\u05D0", "\u05DC\u05B9\u05D0"]];
   const HEONE = { "\u05D4\u05DE\u05D5\u05E8\u05D4": "\u05D4\u05B7\u05DE\u05BC\u05D5\u05B9\u05E8\u05B8\u05D4", "\u05E4\u05D4": "\u05E4\u05B6\u05BC\u05D4" };
   const HE2F = "\u05E9\u05E0\u05D9\u05DD \u05DE\u05D9\u05DC\u05D9\u05DD \u05E4\u05E2\u05DE\u05D9\u05DD \u05D1\u05D9\u05E6\u05D9\u05DD \u05E0\u05E9\u05D9\u05DD \u05E2\u05E8\u05D9\u05DD \u05D3\u05E8\u05DB\u05D9\u05DD \u05D0\u05D1\u05E0\u05D9\u05DD \u05E2\u05D9\u05E0\u05D9\u05D9\u05DD \u05E8\u05D2\u05DC\u05D9\u05D9\u05DD \u05D9\u05D3\u05D9\u05D9\u05DD \u05D0\u05D5\u05D6\u05E0\u05D9\u05D9\u05DD \u05E9\u05D9\u05E0\u05D9\u05D9\u05DD \u05E0\u05E2\u05DC\u05D9\u05D9\u05DD".split(" "), HE2M = "\u05E9\u05D5\u05DC\u05D7\u05E0\u05D5\u05EA \u05DB\u05D9\u05E1\u05D0\u05D5\u05EA \u05DB\u05E1\u05D0\u05D5\u05EA \u05D0\u05E8\u05D5\u05E0\u05D5\u05EA \u05DE\u05E7\u05D5\u05DE\u05D5\u05EA \u05D7\u05DC\u05D5\u05E0\u05D5\u05EA \u05E2\u05E4\u05E8\u05D5\u05E0\u05D5\u05EA \u05D0\u05D1\u05D5\u05EA \u05DC\u05D5\u05D7\u05D5\u05EA \u05E7\u05D5\u05DC\u05D5\u05EA \u05E8\u05D7\u05D5\u05D1\u05D5\u05EA \u05E9\u05DE\u05D5\u05EA \u05DE\u05D6\u05DC\u05D2\u05D5\u05EA \u05E1\u05D5\u05DC\u05DE\u05D5\u05EA \u05E0\u05E8\u05D5\u05EA \u05D5\u05D9\u05DC\u05D5\u05E0\u05D5\u05EA \u05DE\u05D8\u05D1\u05E2\u05D5\u05EA \u05DC\u05D9\u05DC\u05D5\u05EA \u05DB\u05D5\u05D7\u05D5\u05EA \u05D6\u05E0\u05D1\u05D5\u05EA".split(" ");
+  if (window.NIKUD) NIKUD.from(() => META.says);
+  const heSay = (t) => window.NIKUD ? NIKUD.say(String(t).replace(NOSAY, " "), heFix2) : Promise.resolve(heFix2(t));
+  if (CLOUD && window.NIKUD) setTimeout(() => {
+    if (navigator.onLine !== false) NIKUD.load();
+  }, 2500);
   const SCRIPT = [["he", /[\u05d0-\u05ea]/g], ["en", /[A-Za-z\u00c0-\u024f]/g], ["ru", /[\u0400-\u04ff]/g], ["ar", /[\u0620-\u064a\u066e-\u06d3]/g]];
   function cloudSay(t, raw) {
     return __async(this, null, function* () {
@@ -20614,7 +20626,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         left = voiceParts2(raw || lang === "he" ? t : yield translateContent2(t, lang), lang);
         if (my !== CSEQ) return;
         while (left.length) {
-          const [w, l] = left[0], u = yield cloudAudio2(l === "he" && !raw ? heFix2(w) : w, l, +rt.toFixed(2), () => my === CSEQ);
+          const [w, l] = left[0], u = yield cloudAudio2(l === "he" && !raw ? yield heSay(w) : w, l, +rt.toFixed(2), () => my === CSEQ);
           if (my !== CSEQ) return;
           if (CAUD) CAUD.pause();
           const a = CAUD = new Audio(u);
@@ -20867,7 +20879,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (status) status.textContent = "\u05D8\u05D5\u05E2\u05DF \u05D3\u05D5\u05D2\u05DE\u05D4\u2026";
       try {
         if (CLOUD && navigator.onLine !== false) {
-          const url = yield cloudAudio2(heFix2(txt), "he", +(0.95 * rt).toFixed(2));
+          const url = yield cloudAudio2(yield heSay(txt), "he", +(0.95 * rt).toFixed(2));
           if (seq !== settingSampleSeq) return;
           settingSample = new Audio(url);
           yield settingSample.play();
@@ -21628,7 +21640,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         }
         if (CLOUD) {
           try {
-            const url = yield cloudAudio2(translated, language, 0.95);
+            const url = yield cloudAudio2(language === "he" ? yield heSay(translated) : translated, language, 0.95);
             if (sequence !== aacSpeechSequence || view !== "aac") return;
             CAUD = new Audio(url);
             yield CAUD.play();
@@ -29821,15 +29833,90 @@ ${printCSS}</style>
       /* ----- voice ----- */
       voice(t, lang = "he", rt = 0.95) {
         return __async(this, null, function* () {
+          if (lang === "he" && META.says) {
+            const r = yield CORE.recOf(t);
+            if (r) return r;
+          }
           if (!CLOUD || navigator.onLine === false || Private.named(t)) return "";
           try {
-            return yield cloudAudio2(lang === "he" ? heFix2(t) : t, lang, rt);
+            return yield cloudAudio2(lang === "he" ? yield heSay(t) : t, lang, rt);
           } catch (e) {
             return "";
           }
         });
       },
       parts: (t, l) => voiceParts2(t, l),
+      /* ----- corrections of the reading (app/sayfix.js). What was recorded is a file of the teacher, closed like the files of the pupils ----- */
+      says: () => META.says || {},
+      setSay(k, v) {
+        var _a;
+        const was = (_a = META.says) == null ? void 0 : _a[k], n = __spreadValues({}, META.says || {});
+        if (v) n[k] = __spreadProps(__spreadValues({}, v), { t: Date.now() });
+        else delete n[k];
+        META.says = n;
+        metaPut2();
+        return () => {
+          const m = __spreadValues({}, META.says || {});
+          if (was) m[k] = was;
+          else delete m[k];
+          META.says = m;
+          metaPut2();
+        };
+      },
+      points: (t) => heSay(t),
+      pointsRaw: (t) => NIKUD.load().then(() => NIKUD.raw(sndTxt(t), heFix2)),
+      readings: (w) => NIKUD.load().then(() => NIKUD.readings(w)),
+      sayKey: (t) => "s:" + NIKUD.bare(NIKUD.core(sndTxt(t))),
+      /* one way to say it, exactly as written. A name of a pupil never goes to the cloud */
+      sayAs(p, rt = 0.95) {
+        return __async(this, null, function* () {
+          if (!CLOUD || navigator.onLine === false || Private.named(NIKUD.bare(p))) return "";
+          try {
+            return yield cloudAudio2(p, "he", rt);
+          } catch (e) {
+            return "";
+          }
+        });
+      },
+      recPut(blob) {
+        return __async(this, null, function* () {
+          const id = uid();
+          yield Private.put(id, blob);
+          return id;
+        });
+      },
+      recDrop: (id) => Private.del(id),
+      recUrl(id) {
+        return __async(this, null, function* () {
+          try {
+            const b = yield studentBlobGet2(id);
+            return b ? URL.createObjectURL(b) : "";
+          } catch (e) {
+            return "";
+          }
+        });
+      },
+      /* what she recorded for this text, or for the name of this pupil */
+      recOf(t) {
+        var _a, _b;
+        const a = (_b = (_a = META.says) == null ? void 0 : _a[CORE.sayKey(t)]) == null ? void 0 : _b.a;
+        return a ? CORE.recUrl(a) : Promise.resolve("");
+      },
+      isName: (t) => (META.students || []).includes(sndTxt(t)),
+      nameSay: (n) => clone(stuInfo(n).say || null),
+      nameVoice(n) {
+        return __async(this, null, function* () {
+          n = sndTxt(n);
+          const s = (META.students || []).includes(n) ? stuInfo(n).say : null;
+          if (s == null ? void 0 : s.a) {
+            const u = yield CORE.recUrl(s.a);
+            if (u) return u;
+          }
+          return window.SAYNAMES ? SAYNAMES.url(n, s == null ? void 0 : s.v) : "";
+        });
+      },
+      nameWays: (n) => window.SAYNAMES ? SAYNAMES.ways(sndTxt(n)) : Promise.resolve([]),
+      nameWay: (n, i) => SAYNAMES.url(sndTxt(n), i),
       named: (t) => Private.named(t),
       hideName: (n) => Private.tale(n),
       sayName: (t) => sayName2(t),
