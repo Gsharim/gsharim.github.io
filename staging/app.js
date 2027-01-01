@@ -7647,12 +7647,13 @@ const smMem=g=>g.mem||g.G.ids,smN=g=>{const G=g.G,all=smMem(g).length==G.ids.len
 const SMT={step:1800,max:7,at:0,
  async swap(c,to){const s=c.querySelector('.sn'),t=TBY[to];if(!s||!t||c._sw)return;c._sw=1;const d=document.createElement('div');d.innerHTML=tworld(t);const n=d.firstElementChild;
   await Promise.race([Promise.all([...n.querySelectorAll('img,image')].map(x=>{const i=new Image;i.src=x.currentSrc||x.src||x.getAttribute('href')||x.getAttribute('xlink:href')||'';return i.decode().catch(()=>0)})),new Promise(r=>setTimeout(r,2500))]);
-  c._sw=0;if(!s.isConnected||s!=c.querySelector('.sn'))return;const on=s._on;io.unobserve(s);seen.delete(s);(s._p||[]).forEach(a=>a.cancel());if(solo==s)solo=null;s._on=false;n._done=s._done;n._on=on;
-  const w=s.cloneNode(true);w.removeAttribute('data-w');w.classList.add('smo');w.setAttribute('aria-hidden','true');s.replaceWith(n);n.after(w);c.dataset.tpl=to;const l=c.querySelector('.smt');l.textContent=smL(to);
-  n.animate([{opacity:0,transform:'translateY(-16px) scale(.95)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>0).then(()=>{w.remove();if(n.isConnected)io.observe(n)});
-  l.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});if(on)play(n)},
+  c._sw=0;if(!s.isConnected||s!=c.querySelector('.sn'))return;const on=s._on;io.unobserve(s);seen.delete(s);(s._p||[]).forEach(a=>a.cancel());if(solo==s)solo=null;n._done=s._done;
+  /* the card turns over: the old picture closes, and only then the new one opens. Never two pictures one over the other (he saw the old one half clear on the new, Jan 1 2027) */
+  const l=c.querySelector('.smt'),T=(e,a,b,o)=>e.animate([{transform:`perspective(900px) rotateY(${a}deg)`},{transform:`perspective(900px) rotateY(${b}deg)`}],o).finished.catch(()=>0);c._sw=1;
+  l.animate([{opacity:1},{opacity:0}],{duration:170,fill:'forwards'});await T(s,0,90,{duration:210,easing:'ease-in',fill:'forwards'});c._sw=0;l.getAnimations().forEach(a=>a.cancel());if(!s.isConnected)return;
+  s.replaceWith(n);c.dataset.tpl=to;l.textContent=smL(to);l.animate([{opacity:0},{opacity:1}],{duration:260});T(n,-90,0,{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'}).then(()=>n.isConnected&&io.observe(n));n._on=s._on||on;s._on=false;if(n._on)play(n)},
  tick(){if(document.hidden||mstill()||document.querySelector('dialog[open]'))return;const now=Date.now(),l=[...seen].filter(s=>s.isConnected).map(s=>s.closest('.card[data-mem]')).filter(c=>c&&!c._sw);
-  for(const c of SMT.was||[])if(!l.includes(c)&&!c._sw&&!c.querySelector('.smo'))c._n=0;SMT.was=new Set(l);
+  for(const c of SMT.was||[])if(!l.includes(c)&&!c._sw)c._n=0;SMT.was=new Set(l);
   const go=c=>{const m=c.dataset.mem.split(' '),i=m.indexOf(c.dataset.tpl);c._t=now;c._n=(c._n||0)+1;SMT.swap(c,c._n>=Math.min(SMT.max,m.length)?m[0]:m[(i+1)%m.length])};
   const h=l.find(c=>c.querySelector('.sn')._on);if(h){if(h._n>=SMT.max)h._n=0;if(now-(h._t||0)>1500)go(h);return}
   const c=l.filter(c=>(c._n||0)<Math.min(SMT.max,c.dataset.mem.split(' ').length)&&!c.querySelector('.sn')._p).sort((a,b)=>(a._t||0)-(b._t||0)||(a.compareDocumentPosition(b)&4?-1:1))[0];if(c&&now-(c._t||0)>3600)go(c)}};
