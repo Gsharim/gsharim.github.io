@@ -14840,7 +14840,7 @@ html body #stage .qz{width:min(calc(920px + (var(--big,1) - 1)*560px),100%)}
 html body #stage .fnd,html body #stage .cnt{max-width:calc(900px*var(--big,1))}
 html body #stage .tfb{width:min(calc(680px*var(--big,1)),100%)}
 html body #stage .paid{width:min(calc(640px*var(--big,1)),100%)}
-#stage:has(.wh){overflow-x:hidden}html body #stage .wh{width:min(calc(54vh / var(--az,1)*var(--big,1)),calc(86vw / var(--az,1)),calc(480px*var(--big,1)))}
+#stage:has(.wh){overflow-x:hidden}@supports(overflow-clip-margin:12px){/* the empty corners of a turned wheel do not make the page scroll */#stage .wh{overflow:clip;overflow-clip-margin:12px}}html body #stage .wh{width:min(calc(54vh / var(--az,1)*var(--big,1)),calc(86vw / var(--az,1)),calc(480px*var(--big,1)))}
 html body #play .dr .fc .tx{font-size:clamp(13px,1em,calc(18px*var(--big,1)))}
 html body #stage .tray .dr:not(:has(.em,img)) .tx{font-size:clamp(16px,1.2em,calc(24px*var(--big,1)))}
 html body #play #stage .mt .mtf .fc .em{font-size:clamp(40px,calc(13vw / var(--az,1)*var(--is)),calc(80px*var(--big,1)))}
