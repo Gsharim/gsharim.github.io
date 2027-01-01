@@ -351,6 +351,12 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .mnb.new:after{content:"";position:absolute;top:9px;inset-inline-start:32px;width:10px;height:10px;border-radius:50%;background:#ff4b3e;box-shadow:0 0 0 2px #fff}.mnb.open:after{display:none}.mq .bl.new:after{top:0;inset-inline-start:0}
 @media(min-width:641px) and (max-width:1000px){.top nav .mnb.new:after{inset-inline-start:2px;top:8px}}@media(max-width:640px){.low .mnb.new:after{top:5px;inset-inline-start:calc(50% - 20px)}.mq .bl.new:after{top:0;inset-inline-start:0}}
 .tw{width:46px;padding:0}.lgs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.lgs button{height:46px;border-radius:23px;box-shadow:inset 0 0 0 1.500px #d5deea;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}.lgs button:hover{background:#eef4fb}.lgs [aria-pressed=true]{background:#ddf4ff;color:#146c96;box-shadow:inset 0 0 0 3px var(--blue)}
+
+/* who is playing now (who.js): a row of faces in the accessibility window, and a small face on its button */
+.wh{margin:0 0 14px}.wh[hidden]{display:none}.wh>b{display:block;margin-bottom:6px;font-size:17px;font-weight:700}.wh>div{display:flex;gap:6px;overflow-x:auto;padding:3px;margin-inline:-3px;scrollbar-width:thin}.wh button{flex:none;display:grid;justify-items:center;gap:3px;width:76px;padding:8px 4px 7px;border-radius:20px;font-size:15px;font-weight:600;line-height:1.25}.wh button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wh :is(img,i){display:grid;place-items:center;width:46px;height:46px;border-radius:50%;object-fit:cover;background:#e4effa}.wh i svg{width:26px;height:26px}.wh [aria-pressed=true]{background:#e6f5ff;box-shadow:inset 0 0 0 3px var(--blue)}@media(hover:hover){.wh button:hover{background:#f1f7fd}}
+.ta{position:relative}.whf{position:absolute;bottom:4px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff;pointer-events:none}
+/* three faces, for the news about pupils */
+.ufc{display:flex!important;align-items:center;justify-content:center;gap:4%;background:#cdeafc}.ufc img{width:27%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px #fff}
 /* ---------- the timer ---------- */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tmr{width:var(--w);margin:auto;height:calc(100*var(--vh) - 78px);min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:56px;grid-template-rows:minmax(0,1fr);align-items:center;padding:22px 0 26px}#timer .sg{background:#ffc000;box-shadow:inset 0 -6px 0 #eda900}#timer .sg svg{margin-top:-3px}
@@ -818,6 +824,8 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 @media(max-width:640px){.pf-tl .lk+h3{flex:1 0 100%;order:1;margin-top:4px}.pf-tl .lk~.ctl{flex:none}}
 @media(max-width:1000px){#info .pf-ch{display:grid;grid-template-columns:repeat(3,1fr)}#info .pf-ch button{justify-content:center;padding-inline:8px}}
 @media(max-width:640px){#info .pf-ch{grid-template-columns:1fr 1fr}#info .pf-ch button{font-size:16px}#prefs .pf-ch{gap:6px}#prefs .pf-ch button{padding-inline:10px;font-size:16px}}
+
+.pf-now{margin-top:18px;padding-top:18px;border-top:2px solid #e6eef7}.pf-now .pf-sw{background:#e9f7dc}.pf-now button.pf-sw:hover{background:#def2cb}
 /* windows of more.js */
 #mo{width:min(760px,calc(100*var(--vw)) - 28px);padding:32px 34px 30px;overflow:auto}#mo.sml{width:min(500px,calc(100*var(--vw)) - 28px)}#mo h2{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.25;padding-inline-end:52px}.mo-p{margin-top:10px;font-size:18px;line-height:1.5;color:var(--soft)}.mo-n{margin-top:8px;font-size:16px;color:var(--soft)}
 .mfv{--f1:0px;--f2:0px;-webkit-mask:linear-gradient(#0000,#000 var(--f1),#000 calc(100% - var(--f2)),#0000);mask:linear-gradient(#0000,#000 var(--f1),#000 calc(100% - var(--f2)),#0000);scrollbar-width:thin;scrollbar-color:#a9bdd6 #0000}.mfv.mt{--f1:26px}.mfv.mb{--f2:44px}

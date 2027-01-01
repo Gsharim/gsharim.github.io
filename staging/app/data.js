@@ -23,7 +23,7 @@ const GM={
  save(k,g){const c=outPic(cp1(g));for(const x of['nm','tpl','src'])delete c[x];c.items.forEach(i=>delete i.sy);const deep=o=>{if(o&&typeof o=='object'){delete o.sy;Object.values(o).forEach(deep)}};deep(c);const s=RC.saveGame({kind:'game',folder:'',...c,id:k,builtin:false});MYG[k]={type:g.type,title:s.title||g.title,full:{...inPic(cp1(s)),items:cp1(g).items,...(g.cols?{cols:cp1(g).cols}:{})}};return k},
  drop:id=>RC.dropGame(id)};
 /* what a finished game tells: the progress, and that it was played */
-const labLog=m=>{if(m.words)window.wordsBack?.(m.words);if(m.log)RC.log(m.log);if(m.played&&MYG[m.played])RC.setPlayed(m.played)};
+const labLog=m=>{if(m.words)window.wordsBack?.(m.words);if(m.log){const k=WHO.kid;RC.log(k?{...m.log,student:k.key}:m.log)}if(m.played&&MYG[m.played])RC.setPlayed(m.played)};
 
 /* ---------- boards. A saved board (a "category" with items) becomes a board of the pages: n name, w words, from where each picture comes, link: the board that a card opens ---------- */
 /* a name that nobody typed is never the same as one that is already in the list: a number is added */
