@@ -12,7 +12,7 @@ const rwUp=s=>{let tm=0;s._rw=1;s.classList.add('edg');
  for(const t of['wheel','pointerdown','touchstart'])s.parentNode.addEventListener(t,()=>clearTimeout(tm),{passive:true,capture:true});
  s.addEventListener('scroll',f,{passive:true});let w=0;new ResizeObserver(()=>{f();if(s.clientWidth!=w){w=s.clientWidth;mid(1)}}).observe(s);
  new MutationObserver(l=>{f();if(l.some(m=>m.type=='attributes'&&m.target.getAttribute(m.attributeName)=='true'))mid()}).observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-current']});
- s.addEventListener('wheel',e=>{if(rwS!=s.parentNode||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const x=Math.abs(s.scrollLeft),m=s.scrollWidth-s.clientWidth;if(m<5||(e.deltaY>0?x>=m-2:x<=2))return;e.preventDefault();s.scrollLeft+=(ltr()?1:-1)*e.deltaY*(e.deltaMode==1?30:1)},{passive:false});
+ s.addEventListener('wheel',e=>{if(rwS!=s.parentNode||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const x=Math.abs(s.scrollLeft),m=s.scrollWidth-s.clientWidth;if(m<5||(e.deltaY>0?x>=m-2:x<=2))return;e.preventDefault();GLD.x(s,(ltr()?1:-1)*e.deltaY,e)},{passive:false});
  f();mid(1)};
 {const all=r=>r.querySelectorAll('.rwx>:last-child').forEach(s=>s._rw||rwUp(s));
  new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType==1){const p=n.parentNode;if(p&&p.matches?.('.rwx')&&n==p.lastElementChild&&!n._rw)rwUp(n);else if(n.matches('.rwx')||n.firstElementChild)all(n.parentNode||n)}}).observe(document.documentElement,{childList:true,subtree:true});
