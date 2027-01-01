@@ -18,7 +18,9 @@ const t=s=>{if(l=='he'||s==null||!W[l]||!HE.test(s))return s;s=String(s);const m
 const put=(o,k,get,set)=>{let R=rec.get(o);const now=get(),c=R?.[k],he=c&&c.out===now?c.he:now;if(!he||!HE.test(he))return;const out=t(he);if(!R)rec.set(o,R={});R[k]={he,out};if(out!==now)set(out)};
 const NO='[translate=no],[contenteditable=true],[contenteditable=""],script,style',off=e=>!e||e.closest(NO+',textarea,noscript');
 const txt=n=>put(n,'#',()=>n.data,v=>{n.data=v});
-const att=e=>{for(const a of AT)if(e.hasAttribute(a))put(e,a,()=>e.getAttribute(a),v=>e.setAttribute(a,v))};
+/* data-t is words only on the row of the steps, where the style sheet draws them */
+const ATW=[...AT,'data-t'],says=(e,a)=>a!='data-t'||e.classList.contains('wz-st');
+const att=e=>{for(const a of ATW)if(e.hasAttribute(a)&&says(e,a))put(e,a,()=>e.getAttribute(a),v=>e.setAttribute(a,v))};
 /* a title with one word in a sticker (.pill) is one sentence: "מה [חדש] באתר". It is looked up whole, and the three parts go back to their places */
 const pillOf=e=>{for(const c of e.children)if(c.classList.contains('pill'))return c},HD=new WeakMap();
 const head=e=>{const p=pillOf(e);if(!p||e.closest(NO))return;const side=(from,step,make)=>{let n=from[step];if(!n||n.nodeType!=3){n=D.createTextNode('');make(n)}return n},b=side(p,'previousSibling',n=>p.before(n)),a=side(p,'nextSibling',n=>p.after(n));
@@ -28,8 +30,8 @@ const head=e=>{const p=pillOf(e);if(!p||e.closest(NO))return;const side=(from,st
 const walk=n=>{if(n.nodeType==3){if(!off(n.parentElement))txt(n);return}if(n.nodeType!=1||n.closest('[translate=no]'))return;if(off(n)){att(n);return}
  att(n);head(n);const w=D.createTreeWalker(n,5,{acceptNode:e=>e.nodeType==1&&e.matches(NO)?2:1});let x;while(x=w.nextNode())if(x.nodeType==3)txt(x);else{att(x);head(x)}};
 const face=()=>{H.lang=l;H.dir=l=='he'||l=='ar'?'rtl':'ltr'};
-let on=false;const mo=new MutationObserver(L=>{for(const m of L){const e=m.target;if(m.type=='characterData'){if(!off(e.parentElement))txt(e)}else if(m.type=='attributes'){if(!e.closest('[translate=no]'))put(e,m.attributeName,()=>e.getAttribute(m.attributeName)||'',v=>e.setAttribute(m.attributeName,v))}else{if(e.nodeType==1)head(e);for(const n of m.addedNodes)if(n.isConnected)walk(n)}}});
-const watch=()=>{if(on)return;on=true;mo.observe(H,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})};
+let on=false;const mo=new MutationObserver(L=>{for(const m of L){const e=m.target;if(m.type=='characterData'){if(!off(e.parentElement))txt(e)}else if(m.type=='attributes'){if(says(e,m.attributeName)&&!e.closest('[translate=no]'))put(e,m.attributeName,()=>e.getAttribute(m.attributeName)||'',v=>e.setAttribute(m.attributeName,v))}else{if(e.nodeType==1)head(e);for(const n of m.addedNodes)if(n.isConnected)walk(n)}}});
+const watch=()=>{if(on)return;on=true;mo.observe(H,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATW})};
 const paint=()=>{seen.clear();face();if(l!='he')watch();if(on)walk(H)};
 const TG=window.TG={get l(){return l},v:'V',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}paint();
