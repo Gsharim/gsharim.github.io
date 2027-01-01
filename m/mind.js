@@ -92,12 +92,12 @@
   };
   /* 'pop' = it will happen, 'pop:no' = it will not */
   var CJ = function (x) { var no = /:no$/.test(x), k = x.replace(':no', ''), c = C[k], a = { img: P('c-' + k + '-go'), text: c[2] }; return { text: c[0] + '. ' + (no ? c[3] : c[1]), img: P('c-' + k), ans: no ? 0 : 1, yes: a, no: a }; };
-  /* makes sense, or silly */
+  /* makes sense, or silly: [silly, sensible, why, why the sensible one is right when that is another sentence] */
   var X = {
     fish: ['דג יושב על עץ', 'דג שוחה במים', 'דג נושם רק במים.'], car: ['מכונית נוסעת על הים', 'מכונית נוסעת על הכביש', 'מכונית נוסעת על כביש. על הים שטה סירה.'], cow: ['פרה עומדת על הספה', 'פרה עומדת בשדה', 'פרה גרה בשדה או ברפת.'], bed: ['ילד ישן על השולחן', 'ילד ישן במיטה', 'במיטה רך ונעים לישון.'],
-    nest: ['פיל יושב בקן', 'ציפור יושבת בקן', 'פיל גדול וכבד. בקן גרה ציפור.'], shoe: ['נעל על הראש', 'כובע על הראש', 'נעל שמים על הרגל.'], soup: ['אוכלים מרק עם מטאטא', 'אוכלים מרק עם כף', 'מרק אוכלים עם כף.'], ice: ['ילד בבגד ים בשלג', 'ילד עם כובע וצעיף בשלג', 'בשלג קר מאוד, ולובשים בגדים חמים.']
+    nest: ['פיל יושב בקן', 'ציפור יושבת בקן', 'פיל גדול וכבד. בקן גרה ציפור.', 'בקן גרה ציפור.'], shoe: ['נעל על הראש', 'כובע על הראש', 'נעל שמים על הרגל. על הראש שמים כובע.', 'על הראש שמים כובע.'], soup: ['אוכלים מרק עם מטאטא', 'אוכלים מרק עם כף', 'מרק אוכלים עם כף.'], ice: ['ילד בבגד ים בשלג', 'ילד עם כובע וצעיף בשלג', 'בשלג קר מאוד, ולובשים בגדים חמים.']
   };
-  var XJ = function (k) { var ok = /-ok$/.test(k), x = X[k.replace('-ok', '')], a = { img: P('x-' + k.replace('-ok', '') + '-ok'), text: x[2] }; return { text: x[ok ? 1 : 0], img: P('x-' + k), ans: ok ? 1 : 0, yes: ok ? { text: 'נכון, זה הגיוני.' } : a, no: ok ? { text: 'דווקא הגיוני. ' + x[2] } : a }; };
+  var XJ = function (k) { var ok = /-ok$/.test(k), x = X[k.replace('-ok', '')], a = { img: P('x-' + k.replace('-ok', '') + '-ok'), text: x[2] }; return { text: x[ok ? 1 : 0], img: P('x-' + k), ans: ok ? 1 : 0, yes: ok ? { text: 'נכון, זה הגיוני.' } : a, no: ok ? { text: 'דווקא הגיוני. ' + (x[3] || x[2]) } : a }; };
   /* a small problem: [what happened, what helps, what comes out, what does not help, what comes out] */
   var TL = {
     dark: ['חשוך בחדר, ולא רואים כלום.', 'מדליקים פנס', 'עכשיו רואים את החדר', 'עוצמים עיניים', 'עדיין לא רואים כלום', '🔦פנס', '🥄כף'],
