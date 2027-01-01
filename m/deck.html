@@ -845,14 +845,14 @@ button{font:inherit;color:inherit}
 .slide .dslot.full{border-style:solid;border-color:#7fcf4a;background:#fff}
 .slide .dcardg{padding:12px 14px;min-width:112px;cursor:grab;touch-action:none;user-select:none}
 /* up to 8 in the day, 8 to remember, 5 rules each side: same look, a bit more compact */
-.slide .daymany .dayrow{padding:8px 14px!important;gap:10px!important;min-width:0}.slide .daymany .remo{font-size:32px!important}.slide .daymany .dayrow>span:nth-child(3){font-size:22px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slide .daymany .mk{min-width:38px!important;height:38px!important;font-size:17px!important}
+.slide .daymany .dayrow{padding:8px 14px!important;gap:10px!important;min-width:0}.slide .daymany .remo{font-size:32px!important}.slide .daymany .dayrow>span:nth-child(3){font-size:22px!important;line-height:1.12;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}.slide .daymany .mk{min-width:38px!important;height:38px!important;font-size:17px!important}
 .slide .dtray8{gap:8px!important;min-height:0!important;max-width:920px}.slide .dtray8 .dcardg{padding:8px 10px;min-width:96px;max-width:150px}.slide .dtray8 .dcardg>div:first-child{font-size:36px!important}.slide .dtray8 .dcardg>div:last-child{font-size:16px!important;line-height:1.15;overflow-wrap:anywhere}
 .slide .daymany.dayxs .dayrow{padding:5px 12px!important}.slide .daymany.dayxs .remo{font-size:26px!important}.slide .daymany.dayxs .dayrow>span:nth-child(3){font-size:19px!important}.slide .daymany.dayxs .mk{min-width:32px!important;height:32px!important;font-size:15px!important}
 .slide .daymany.day3 .dayrow{padding:5px 10px!important;gap:8px!important}.slide .daymany.day3 .dayrow>span:nth-child(3){font-size:17px!important}
 .slide .dslots16{gap:6px!important}.slide .dslots16 .dslot{width:88px!important;min-height:80px!important;padding:4px!important}.slide .dslots16 .dslot span div:first-child{font-size:26px!important}.slide .dslots16 .dslot span div:last-child{font-size:12px!important}
 .slide .dtray16{gap:6px!important}.slide .dtray16 .dcardg{padding:5px 6px!important;min-width:0!important;width:104px!important;max-width:104px!important}.slide .dtray16 .dcardg>div:first-child{font-size:26px!important}.slide .dtray16 .dcardg>div:last-child{font-size:13px!important;margin-top:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .dslots8{gap:8px!important}.slide .dslots8 .dslot{width:104px;min-height:132px;padding:6px;border-width:3px}.slide .dslots8 .dslot span div:first-child{font-size:34px!important}
-.slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+.slide .rmd8 .rmd{flex:0 0 190px!important;padding:12px 12px!important}.slide .rmd8 .rmd>div:nth-of-type(1){font-size:52px!important}.slide .rmd8 .rmd>div:nth-of-type(2){font-size:22px!important;line-height:1.15;overflow-wrap:break-word!important}
 .slide .rmd>div:nth-of-type(2){max-width:100%;box-sizing:border-box}.slide .rmd8 .rmd>div:nth-of-type(2){width:100%}.slide.vb-circle .rmd8 .rmd>div:nth-of-type(2){max-width:84%;width:84%;margin-inline:auto}
 .slide .rules5>.card{padding:12px 20px!important;gap:6px!important}.slide .rules5>.card>div:not(:first-child){font-size:23px!important;gap:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px}.slide .rules5>.card>div:not(:first-child) span{font-size:36px!important}
 .ghost{box-shadow:0 18px 40px rgba(0,0,0,.35)!important;border-radius:24px;background:#fff;color:#22323c;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -1808,9 +1808,9 @@ const BIGBTN = 'height:66px;padding:0 38px;font-size:26px';
 /* the wheel shows the names themselves; pressing it, or the button, spins it to one of them */
 const WHEELN = ['דנה','יוסי','מיכל','עומר','נועה'];
 function spinWheel(C, s, live){
-  const L = (s.names && s.names.length ? s.names : WHEELN).slice(0, 16), n = L.length, a = 360 / n;
+  const nm = (s.names || []).filter(x => String(x || '').trim()), L = (nm.length ? nm : WHEELN).slice(0, 24), n = L.length, a = 360 / n;
   const COL = ['#1cb0f6','#58cc02','#ffc800','#ff7a59','#b07cf0','#2bb5a6'], pt = d => { const r = (d - 90) * Math.PI / 180; return (150 + 140 * Math.cos(r)).toFixed(1) + ' ' + (150 + 140 * Math.sin(r)).toFixed(1); };
-  const col = i => COL[(i === n - 1 && n > 1 && i % COL.length === 0) ? 3 : i % COL.length], fs = n > 10 ? 15 : n > 7 ? 18 : 22;
+  const col = i => COL[(i === n - 1 && n > 1 && i % COL.length === 0) ? 3 : i % COL.length], fs = n > 16 ? 12.5 : n > 10 ? 15 : n > 7 ? 18 : 22;
   const w = document.createElement(live ? 'button' : 'div'); w.className = 'wheelb'; if (live) { w.type = 'button'; w.setAttribute('aria-label', 'לסובב את הגלגל'); }
   w.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true"><g class="wg"><circle cx="150" cy="150" r="147" fill="#fff"/>' +
     L.map((x, i) => (n === 1 ? '<circle cx="150" cy="150" r="140" fill="' + col(i) + '"/>' : '<path d="M150 150L' + pt(i * a - a / 2) + 'A140 140 0 ' + (a > 180 ? 1 : 0) + ' 1 ' + pt(i * a + a / 2) + 'Z" fill="' + col(i) + '" stroke="#fff" stroke-width="3"/>') +
@@ -1876,7 +1876,7 @@ function renderSlide(s, mode, thKey, stArg){
   }
   else if (s.type === 'steps') {
     C.innerHTML = '<div class="card" style="padding:28px 40px;display:flex;align-items:center;gap:26px">' +
-      '<span style="width:84px;height:84px;border-radius:50%;background:'+th.acc+';color:var(--on,#fff);display:grid;place-items:center;font-size:38px">'+(s.num||1)+'</span>' +
+      '<span style="width:84px;height:84px;border-radius:50%;background:'+th.acc+';color:var(--on,#fff);display:grid;place-items:center;flex:none;font-size:38px">'+(s.num||1)+'</span>' +
       (s.emoji ? '<span style="font-size:96px;line-height:1">'+s.emoji+'</span>' : '') +
       '<span style="font-size:42px">'+esc(T)+'</span></div>' +
       '<div style="font-size:20px;font-weight:700;opacity:.75">שלב '+(s.num||1)+' מתוך '+(s.of||1)+'</div>';
@@ -2086,7 +2086,8 @@ function renderSlide(s, mode, thKey, stArg){
   else if (s.type === 'music') renderMusic(C, s, th, live, wrap);
   else if (s.type === 'class' || s.type === 'staffin' || s.type === 'kidsin') renderClass(C, s, th, live, wrap);
   else if (s.type === 'wheel' || s.type === 'dice') {
-    C.innerHTML = '<div style="font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
+    /* the look is the look of the title: the wheel and the die stay themselves */
+    C.innerHTML = '<div' + (s.vb && s.vb !== 'card' ? ' class="card" style="padding:12px 38px;' : ' style="') + 'font-size:40px">'+esc(T || (s.type==='wheel'?'מי התורן?':'מה יצא?'))+'</div>';
     if (s.type === 'wheel') spinWheel(C, s, live); else rollDie(C, live);
   }
   else if (s.type === 'sort') {
@@ -2740,7 +2741,7 @@ function chime(){ if (sOff() || present && pMuted()) return; try { const A = chi
     g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .35);
     o.connect(g); g.connect(A.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch(_) {} }
 /* what a click on an object does, in presenting (and with "לנסות" in the editor) */
-let pHist = [];
+let pHist = [], pBack = false, pAt = -1;   /* the slides that were shown before this one, whichever way they were left; pBack: on the way back, so nothing is added */
 function elName(el){ if (!el) return ''; if (el.kind === 'pup') return el.text || 'הציור'; if (el.kind === 'sticker') return isPic(el.text) ? 'תמונה' : (el.text || 'מדבקה');
   if (el.kind === 'shape') return el.shape === 'circle' ? 'עיגול' : el.shape === 'arrow' ? 'חץ' : 'מלבן'; return el.text || 'כיתוב'; }
 function slideById(id){ return D ? D.slides.findIndex(x => x.id === id) : -1; }
@@ -2779,7 +2780,7 @@ function runAction(el, wrap, test){
   else if (a === 'next') {
     const g = el.go || 'next';
     if (g === 'next') goSlide(present && !test ? pStep(1) : (present ? pIdx : cur) + 1, test);
-    else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide(present && !test ? pStep(-1) : (present ? pIdx : cur) - 1, test); }
+    else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pBack = true; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide(present && !test ? pStep(-1) : (present ? pIdx : cur) - 1, test); }
     else { const i = slideById(g); if (i < 0) { if (test) toast('השקופית שבחרתם כבר לא קיימת'); return; } goSlide(i, test); }
   }
   else if (a === 'star') toast('⭐ כוכב נוסף');
@@ -5323,7 +5324,7 @@ function sample(k){
     album:{title:'הטיול שלנו', pics:[{v:''},{v:''},{v:''},{v:''}], lay:'big', st:'clean'},
     flow:{title:'שוטפים ידיים', items:[{e:'🚰',t:'פותחים את הברז'},{e:'🧼',t:'שמים סבון'},{e:'👐',t:'משפשפים'},{e:'💧',t:'שוטפים'},{e:'🧻',t:'מנגבים'}]},
     day:{title:'סדר היום', items:[{e:'🧺',t:'מפגש בוקר'},{e:'📚',t:'שיעור'},{e:'🥪',t:'ארוחה'},{e:'🎨',t:'יצירה'}]},
-    nownext:{title:'עכשיו ואחר כך', a:{e:'📚',t:'עכשיו'}, b:{e:'🥪',t:'אחר כך'}},
+    nownext:{title:'עכשיו ואחר כך', a:{e:'📚',t:'שיעור'}, b:{e:'🥪',t:'ארוחה'}},
     question:{title:'איזה בעל חיים זה?', opts:[{t:'פרה',e:'🐄',ok:true},{t:'חתול',e:'🐈'}]},
     judge:{title:'האור אדום. מה עושים?', emoji:SCN.still('/m/p/road-c-red.svg'), opts:[{t:'חוצים', e:'🚶', img:SCN.still('/m/p/road-c-red-hit.svg'), say:'באור אדום המכוניות נוסעות. הילדה נפגעה.', simg:SCN.still('/m/p/road-c-red-stop.svg'), ssay:'באור אדום המכוניות נוסעות. הנהג עצר ברגע האחרון.'},{t:'מחכים', e:'✋', ok:true, img:SCN.still('/m/p/road-c-red-wait.svg'), say:'חיכינו לאור ירוק, המכוניות עצרו, ואז חצינו.'}]},
     story:{title:'סדר פעולות: חציית כביש', items:[['s1','עוצרים לפני הכביש'],['s5','נותנים יד למבוגר'],['s2','מסתכלים לשני הצדדים'],['s3','רואים שהמכוניות עצרו'],['s4','חוצים במעבר החצייה']].map(x => ({t:x[1], e:SCN.still('/m/p/road-' + x[0] + '.svg')}))},
@@ -5937,12 +5938,17 @@ function presentShell(){
   p._wake = wake;
   return p;
 }
+let tabF = false;   /* what has the focus was reached with Tab, and not with a press */
+window.addEventListener('pointerdown', () => { tabF = false; }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Tab') tabF = true; }, true);
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !present) { const all = document.querySelectorAll('.scrim:not(.closing)'); const sc = all[all.length - 1]; if (sc) { if (sc._esc) sc._esc(); else shut(sc); return; } }
   if (!present) return;
   if (e.key === 'Escape') { if (e.defaultPrevented) return; const pm = document.querySelector('.pmenu'); if (pm) { pm.remove(); return; } closePresent(); }   /* an open menu closes first, the show goes on */
   if (e.key === 'PageDown' || e.key === 'ArrowDown') { pGo(1); return; }
   if (e.key === 'PageUp' || e.key === 'ArrowUp') { pGo(-1); return; }
+  /* somebody who goes over the slide with the keyboard presses what is marked, and the slide stays */
+  if (e.key === ' ' && e.target.closest && e.target.closest('button,a,[role=button],[role=checkbox]') && tabF) return;
   if (e.key === 'ArrowLeft' || e.key === ' ') { const n = pStep(1); if (n !== pIdx) { pDir = 'next'; pIdx = n; drawPresent(); } }
   if (e.key === 'ArrowRight') { const n = pStep(-1); if (n !== pIdx) { pDir = 'prev'; pIdx = n; drawPresent(); } }
 });
@@ -7059,9 +7065,10 @@ function renderClass(C, s, th, live0, wrap){
   const only = s.type === 'staffin' ? 'staff' : s.type === 'kidsin' ? 'kid' : '';
   const ppl = (s.people || []).filter(p => !only || (only === 'staff') === (p.r === 'staff'));
   const staff = ppl.filter(p => p.r === 'staff'), kids = ppl.filter(p => p.r !== 'staff');
-  const big = ppl.length > 10 ? 74 : ppl.length > 6 ? 88 : 104;
-  C.style.gap = '14px';
-  C.innerHTML = '<div style="font-size:40px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
+  const many = ppl.length > 10, big = many && staff.length && kids.length ? 62 : many ? 74 : ppl.length > 6 ? 88 : 104;
+  C.style.gap = many ? '10px' : '14px';
+  /* a full class and a long title: the title gives way, so nobody is cut at the edge */
+  C.innerHTML = '<div style="font-size:' + (many && String(s.title || '').length > 30 ? 30 : 40) + 'px">' + esc(s.title || (only === 'staff' ? 'מי מהצוות כאן היום?' : only ? 'מי מהתלמידים כאן היום?' : 'מי בכיתה היום?')) + '</div>';
   const av = p => '<span class="avw" style="width:' + big + 'px;height:' + big + 'px">' + (p.img ? '<img src="' + OWN.pic(p.img) + '" alt="">' : avPic(p.e, big - 10) || '<span style="font-size:' + Math.round(big * .56) + 'px">' + picHTML(p.e, '🙂') + '</span>') +
     '<i class="ok" aria-hidden="true">' + CHK + '</i></span>';
   const grp = (lab, list, col) => { if (!list.length) return; const g = document.createElement('div'); g.className = 'pgrp';
@@ -7073,6 +7080,9 @@ function renderClass(C, s, th, live0, wrap){
           if (here) { sayName(p.n); const q = inSlide(wrap, c); if (s.fx !== '0') sprinkle(wrap, q.x + q.w / 2, q.y, ['💛','✨','⭐'], 6, 'a-here'); } cnt(); };
         c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } }; }
       g.querySelector('.prow').appendChild(c); });
+    /* rows of about the same length, so nobody is left alone in the last one */
+    const ws = list.map(p => Math.max(big, String(p.n || '').length * (big > 90 ? 12 : 10.5) + 24) + 14), rowsAt = W => ws.reduce((a, w) => a[1] + w > W + 14 ? [a[0] + 1, w] : [a[0], a[1] + w], [1, 0])[0], r0 = rowsAt(880);
+    if (r0 > 1) { let W = 880; while (W > 300 && rowsAt(W - 20) === r0) W -= 20; g.querySelector('.prow').style.maxWidth = Math.min(880, W + 30) + 'px'; }
     const lt = (s.lay || {})[C.children.length]; g.dataset.big = big; g._fit = t => pplFit(g, t);
     C.appendChild(g); if (lt && (lt.w || lt.h)) pplFit(g, lt); };
   if (s.fmt === 'list') {
@@ -7094,7 +7104,7 @@ function renderClass(C, s, th, live0, wrap){
   if (!ppl.length) C.insertAdjacentHTML('beforeend', '<div class="card" style="padding:22px 34px;font-size:24px">מוסיפים צוות ותלמידים בצד, בלשונית "תוכן"</div>');
   const n = document.createElement('div'); n.className = 'pcnt'; if (s.cnt === '0') n.hidden = true; C.appendChild(n);
   const cnt = () => { const h = C.querySelectorAll('.pers.here,.prow2.here').length;
-    n.textContent = live ? (h ? 'הגיעו היום: ' + h + ' מתוך ' + ppl.length : 'לוחצים על כל מי שהגיע היום') : ppl.length + ' אנשים בכיתה';
+    n.textContent = live ? (h ? 'הגיעו היום: ' + h + ' מתוך ' + ppl.length : 'לוחצים על כל מי שהגיע היום') : ppl.length === 1 ? 'אדם אחד בכיתה' : ppl.length + ' אנשים בכיתה';
     if (live && h === ppl.length && h) { n.textContent = 'כולם כאן! 🎉'; if (s.fx !== '0') burst(); } };
   cnt();
 }
@@ -7624,7 +7634,9 @@ const VB_TWO = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],[
 SOPTS.title = [VB_TEXT]; SOPTS.word = [VB_TEXT]; SOPTS.sentence = [VB_TEXT];
 SOPTS.question = [VB_OPTS]; SOPTS.truefalse = [VB_OPTS]; SOPTS.feel = [VB_OPTS];
 SOPTS.nownext = [VB_TWO]; SOPTS.compare = [VB_TWO];
-['steps','done','guest','quiet','reveal','wheel','dice'].forEach(k => SOPTS[k] = (SOPTS[k] || []).concat([VB_TEXT]));
+['steps','done','guest','quiet','reveal'].forEach(k => SOPTS[k] = (SOPTS[k] || []).concat([VB_TEXT]));
+/* a wheel and a die have no card around their title to begin with */
+['wheel','dice'].forEach(k => SOPTS[k] = (SOPTS[k] || []).concat([Object.assign({}, VB_TEXT, { h:'המראה של הכותרת', o:[['card','רגיל']].concat(VB_TEXT.o.slice(1)) })]));
 const VB_MANY = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],['circle','עיגולים'],['candy','צבעוניים'],['note','פתקים']], d:'card'};
 SOPTS.remind = (SOPTS.remind || []).concat([VB_MANY]); SOPTS.outside = (SOPTS.outside || []).concat([VB_MANY]);
 const VB_YESNO = {k:'vb', vis:true, h:'המראה', o:[['card','כרטיסים'],['color','צבעוניים'],['note','פתקים']], d:'card'};
@@ -8999,6 +9011,14 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide.vb-note .card::before{content:'';position:absolute;top:-16px;left:50%;margin-left:-60px;width:120px;height:30px;background:rgba(255,255,255,.65);box-shadow:0 2px 4px rgba(0,0,0,.12);transform:rotate(3deg)}
 .slide.vb-note .card:nth-of-type(2n){transform:rotate(2deg)}
 .slide.vb-note .acl{display:none}
+/* words that go down a line part into even lines, with no single word left alone */
+.slide .sc{text-wrap:balance}
+/* on a wheel and a die only the title wears the look; its bubble points at the thing under it */
+.slide:is(.ty-wheel,.ty-dice).vb-bubble .card{margin-bottom:16px}
+.slide:is(.ty-wheel,.ty-dice).vb-bubble .card::before{top:auto;bottom:-26px;transform:scaleY(-1)}
+.slide:is(.ty-wheel,.ty-dice).vb-bubble .card::after{top:auto;bottom:-17px;transform:scaleY(-1)}
+.slide:is(.ty-wheel,.ty-dice) .sc>.pri{flex:none}
+.slide:is(.ty-wheel,.ty-dice).vb-giant .sc>.card:first-child{font-size:58px!important;line-height:1.05;padding-block:0!important;text-shadow:0 4px 0 #fff,0 -2px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 10px 18px rgba(0,0,0,.18)}
 .slide.vb-giant .card{background:none!important;border:0!important;box-shadow:none!important}
 .slide.vb-giant .card>div:first-child{font-size:84px!important;line-height:1.05;text-shadow:0 4px 0 #fff,0 -2px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 10px 18px rgba(0,0,0,.18)}
 .slide.ty-sentence.vb-giant .card>div:first-child{font-size:66px!important}
@@ -9027,7 +9047,6 @@ body:has(.scrim) .site-feedback{visibility:hidden}
 .slide.ty-steps.vb-giant .card>span:last-child{font-size:64px!important}
 .slide.ty-done.vb-giant .card{font-size:84px!important}
 .slide.ty-quiet.vb-giant .card,.slide.ty-reveal.vb-giant .card:first-child{font-size:64px!important}
-.slide:is(.ty-wheel,.ty-dice).vb-giant .card{font-size:150px!important}
 /* remind and outside: cards, circles, colours, notes */
 .slide.vb-circle :is(.rmd,.wpick){border-radius:50%!important;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0!important;border-width:5px!important}
 .slide.vb-circle .rmd{width:176px;min-width:0!important}.slide.vb-circle .wpick{width:136px!important}
@@ -9666,6 +9685,8 @@ dayTell=()=>up({day:{...PDAY}});
 drawPresent=()=>{const i=pIdx;pIdx=shown;/* an empty press asks the page for the next slide */up({want:i})};
 /* Escape after a press on the slide is heard here and not by the page around, so the page is told, and closes the window that holds the slide */
 closePresent=()=>up({esc:1});
+/* the same keys work after a press on the slide and before it: the dark screen, and the two ends of the presentation */
+addEventListener('keydown',e=>{if(!present||ed||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.code==='KeyB'||e.code==='Period'?'b':e.key==='Home'||e.key==='End'?e.key:'';if(k){e.preventDefault();up({pk:k})}});
 /* ---------- pictures on their way. A picture that is not here yet keeps its place with three small blocks. While presenting, the pictures of all the slides are fetched from the start, so a later slide does not wait,
    and a line at the very top fills up meanwhile. A picture that failed or never answers counts as finished, so nothing stays ---------- */
 const PICW=(()=>{const end=new Set,run=new Set;let need=[],had=0,q=0,tm=0,last=0,of=null,out=0;
@@ -9680,7 +9701,7 @@ const PICW=(()=>{const end=new Set,run=new Set;let need=[],had=0,q=0,tm=0,last=0
  const off=e=>{const im=e.target;if(im.tagName==='IMG')at(im).classList.remove('picw')};document.addEventListener('load',off,true);document.addEventListener('error',off,true);
  new MutationObserver(l=>{for(const m of l){if(m.type==='attributes'){if(m.target.tagName==='IMG')wait(m.target);continue}for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==='IMG')wait(n);else if(n.firstElementChild)n.querySelectorAll('img').forEach(wait)}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
  return{stop,all(l){/* the slides are sent again with every step */const w=srcs(l),k=w.join();if(of===k)return;stop();of=k;last=Date.now();need=w;had=need.filter(u=>end.has(u)).length;pump();bar()}}})();
-const show=(i,d=dn)=>{if(i===shown&&d===dn)return;pDir=d!==dn||i>shown?'next':'prev';dn=d;D=DECKS[d];pIdx=shown=i;pLand();dayTell();hushSay();presentSlide(stage);if(KEEPS)PICW.all(D.slides)};
+const show=(i,d=dn)=>{if(i===shown&&d===dn)return;if(!pBack&&pAt>=0&&pAt!==i&&pHist[pHist.length-1]!==pAt)pHist.push(pAt);pBack=false;pAt=i;pDir=d!==dn||i>shown?'next':'prev';dn=d;D=DECKS[d];pIdx=shown=i;pLand();dayTell();hushSay();presentSlide(stage);if(KEEPS)PICW.all(D.slides)};
 addEventListener('resize',()=>presentFit(stage));
 /* the hand: shows once what can be done here, and leaves the moment a person comes */
 const hand=document.createElement('div');hand.id='hand';hand.innerHTML='<svg viewBox="0 0 40 48"><path d="M13 23V7.500a4 4 0 0 1 8 0V19l1-.200a4 4 0 0 1 4.600 2.400 4 4 0 0 1 5 2.200c3.200-.900 5.400 1 5.400 4.200v6.400C37 42 32.500 46 25.500 46c-6.500 0-9.700-2.600-12.300-7.200L7 28.400c-2.600-4.400 2.600-8 6-5.400Z" fill="#fff" stroke="#232a45" stroke-width="2.600" stroke-linejoin="round"/></svg>';document.body.append(hand);
@@ -9792,7 +9813,7 @@ addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&e.target.isContentEditab
   if(p&&k==='Enter'){e.preventDefault();const f=p.n.matches('[data-f]')?p.n:null,m=f?null:p.n.matches('[data-e]')?p.n:p.n.childElementCount===1&&p.n.querySelector('[data-e]');if(f)return inlineText(f,p.s);if(m)return emojiPop(m,p.s,m.dataset.e);return pNext(p,1)}
   if(p&&k==='Tab'&&lsel.k&&pNext(p,e.shiftKey?-1:1)){e.preventDefault();return}}
  if((k==='Enter'||k===' ')&&e.target.matches('.lblk,.el')){e.preventDefault();if(e.target.matches('.el')){sel=e.target.dataset.id;lsel=null}else{lsel={sid:s.id,i:[...e.target.parentNode.children].indexOf(e.target)};sel=null}edZ.firstChild._key='';draw()}},true);
-addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;PDAY={};PICW.stop();if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));dayOld(D1);D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
+addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.deckIn)return;const m=e.data.deckIn;if(m.ax)HKIT.set(m.ax);if('keep' in m){KEEPS=m.keep?new Map():null;pHist=[];pAt=-1;pBack=false;PDAY={};PICW.stop();if(m.keep){stage._holder&&(stage._holder._hit=0);shown=-1}}if(m.snap)return snapQ(m.snap,m.theme,m.st,m.big);if(m.dump)return up({dump:window.__dump()});if(m.ret){const f=edCb[m.ret.id];delete edCb[m.ret.id];if(f&&m.ret.v!=null)f(m.ret.v);return}if(m.ed)return edOn(m.ed);if(m.op)return ed&&OPS[m.op[0]](...m.op.slice(1));if(m.slides||m.custom||m.show!=null)edOff();if(m.slides){const D1=DECKS[MINE],nw=D1.slides!==0;D1.slides=JSON.parse(JSON.stringify(m.slides));dayOld(D1);D1.theme=m.theme||'sky';D1.style=m.st||{};if(m.quiet&&dn===MINE&&shown===m.show&&stage._holder){const h=stage._holder;D=D1;const n=renderSlide(D1.slides[shown],'present');h.replaceChildren(n);h._node=n;stage._s=D1.slides[shown];presentFit(stage);noEntry(stage);return up({on:shown})}shown=-1;m.deck=MINE}if(m.custom){DECKS[MINE].slides=m.bare?[mk('title',{title:'',sub:'',emoji:''})]:mkT(m.custom);DECKS[MINE].theme=m.theme||'sky';shown=-1;m.deck=MINE}if(m.mine)mine=true;if(m.free)mine=false;if(m.show!=null){run++;hand.classList.remove('on','dn');show(m.show,m.deck??dn);requestAnimationFrame(()=>requestAnimationFrame(()=>up({on:shown})))}if(m.stop){run++;hand.classList.remove('on','dn')}if(m.act)act()});
 addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(!mine){mine=true;run++;hand.classList.remove('on','dn')}up({touch:1})},true);
 addEventListener('wheel',e=>{if(ed){if(e.ctrlKey||e.metaKey){e.preventDefault();edZoom(ZOOM*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006),e.clientX,e.clientY)}else if(ZOOM<=1)e.preventDefault();return}if(e.ctrlKey)return;e.preventDefault();up({wheel:e.deltaMode===1?e.deltaY*36:e.deltaY,x:e.deltaX})},{passive:false});
 show(0);up({ready:1,sizes:DECKS.map(d=>d.slides.length)})}
