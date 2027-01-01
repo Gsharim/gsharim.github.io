@@ -206,7 +206,7 @@ function startDeckWizard(){startPrint();const $=q=>document.querySelector(q),dw=
 
 /* printing: how many slides on a page, and how the pages will look. The engine draws every slide large, and until then the small picture of it stands there */
 function startPrint(){const $=q=>document.querySelector(q),P=$('#dp'),ul=P.querySelector('ul'),bx=P.querySelector('.dp-b'),go=P.querySelector('footer .go'),st=P.querySelector('[role=status]');let m=null,n=2,big=[],got=0;
- const pic=i=>{const u=big[i]||m.pv?.[i]||i in big&&`m/t-${m.sl[i].type}.webp`;return u?`url(${u}) center/cover`:'var(--pich)'},pgs=()=>Math.ceil(m.sl.length/n);
+ const url=i=>big[i]||m.pv?.[i]||i in big&&`m/t-${m.sl[i].type}.webp`,pic=i=>{const u=url(i);return u?`url(${u}) center/cover`:'var(--pich)'},pgs=()=>Math.ceil(m.sl.length/n);
  const say=()=>{const k=m.sl.length,p=pgs();go.disabled=got<k;st.textContent=got<k?`מכינים שקופית ${got+1} מתוך ${k}`:p==1?'דף אחד':p+' דפים'};
  const draw=()=>{const k=m.sl.length;P.querySelectorAll('[data-pn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pn==n));ul.innerHTML=Array.from({length:pgs()},(_,p)=>`<li class="n${n}" aria-label="דף ${p+1}">${Array.from({length:n},(_,j)=>p*n+j<k?`<i data-pi="${p*n+j}" style="background:${pic(p*n+j)}"></i>`:'').join('')}</li>`).join('');say()};
  window.openPr=x=>{m={...deckOf(x),pv:x.pv};m.st??={};big=[];got=0;n=2;draw();P.showModal();bx.scrollTop=0;PV.paper(m,big,i=>{got++;const e=ul.querySelector(`[data-pi="${i}"]`);if(e)e.style.background=pic(i);say()})};
