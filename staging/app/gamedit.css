@@ -50,3 +50,7 @@
 .ge-v5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.ge-v5 .wz-o{flex-direction:column;gap:6px;padding:12px 4px;border-radius:24px;font-size:16px;background:#f1f7fd}.ge-v5 .wz-o[aria-pressed=true]{background:#fff}.ge-v5 span{font:normal 28px/1 Heebo}.ge-ds{margin-bottom:18px}
 /* nine colours: one line, or five and four on a phone, never one alone */
 .ge-pl{display:grid;grid-template-columns:repeat(9,44px);gap:5px;justify-content:start}@media(max-width:640px){.ge-pl{grid-template-columns:repeat(5,44px);gap:9px}}
+
+/* a word beside each arrow (the owner, Jan 1 2027). On a phone there is room only for the arrows */
+.ge-hd .ge-b{display:flex;align-items:center;gap:7px;width:auto;padding:0 15px;border-radius:24px;font-size:16px;font-weight:700;white-space:nowrap}.ge-hd .ge-b+.ge-b{margin-inline-start:-4px}@media(max-width:640px){.ge-hd .ge-b{justify-content:center;width:44px;padding:0}.ge-hd .ge-b>span{display:none}}
+@media(min-width:641px){:is(#wz,#dw,#tm).ed:not(.wdt) .ge-ti{flex:1}:is(#wz,#dw,#tm).ed:not(.wdt) .ge-st{flex:none;position:relative;width:26px;height:26px;overflow:hidden;text-indent:60px}:is(#wz,#dw,#tm).ed:not(.wdt) .ge-st.ok:before{position:absolute;inset:3px;margin:0;width:20px;height:20px}}

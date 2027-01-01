@@ -20,6 +20,38 @@ const starI='<svg class="rst" viewBox="0 0 24 24" aria-hidden="true"><path d="m1
 const HAY=Object.fromEntries(TPL.map(g=>[g.id,clean([g.n,NAME[g.k],...TOPIC.filter(t=>t.t.includes(g.id)).map(t=>t.n),...g.i.map(x=>x[1])].join(' '))]));
 /* A search that finds nothing tries again and forgives: a missing or extra ו / י ("שינים"), one wrong letter in a long word, and a few spoken forms. Only then, so a search that works stays exactly as it was. */
 const SYN={'יומולדת':'יום הולדת','יומהולדת':'יום הולדת'};
+/* a word that is typed is a whole word or the beginning of one, with or without the small letters before it (ובהלמשכ), and never the middle of another: ים does not bring שמיים, מלחמה does not bring לחם */
+const wFit=(t,w)=>{const P=w.length<3?/^[ובהל]/:/^[ובהלמשכ]/,ok=w.length<3&&/[\u05d0-\u05ea]/.test(w)&&w.length>1?y=>y==w:y=>y.startsWith(w);return t.split(/\s+/).some(y=>ok(y)||P.test(y)&&y.length>w.length&&(ok(y.slice(1))||P.test(y[1])&&y.length>w.length+1&&ok(y.slice(2))))},
+ wRank=(n,q)=>q.reduce((a,w)=>a+(n.split(/\s+/).some(y=>y==w||/^[ובהלמשכ]/.test(y)&&y.slice(1)==w)?2:wFit(n,w)?1:0),0);
+/* what teachers say, and what it is called here: [for games, presentations and lessons, for the boards, the nearest topic when there is nothing] */
+const SAYS=Object.fromEntries([['חרדה|חרדות|דאגה|דאגות|פחדים',['מפחד','להירגע'],'מפחד','feel'],
+ ['גניבה|גניבות|לגנוב|גונב|גונבים',['מצאתי ארנק','מצאתי משהו'],'','feel'],
+ ['מוטוריקה עדינה|מוטוריקה|גרפומוטוריקה',['ציור','יצירה'],'יצירה','colors'],
+ ['כפל|לוח הכפל|לוח כפל',[],'מספרים','math'],
+ ['ירושלים|יום ירושלים|הכותל|כותל|רמדאן|הרמדאן|עיד אל פיטר|כריסמס|חג המולד',[],'','holiday'],
+ ['מסיבת יום הולדת|מסיבת יומולדת|ימי הולדת',['יום הולדת'],'יום הולדת','holiday'],
+ ['אח חדש|אחות חדשה|תינוק חדש|נולד אח|נולדה אחות',['תינוק'],'תינוק','home'],
+ ['צליל פותח|צליל ראשון|צליל פותח וסוגר|אות פותחת|אות ראשונה|מודעות פונולוגית',['באיזו אות מתחיל','מה מתחיל באות'],'','read'],
+ ['צליל סוגר|צליל אחרון|אות אחרונה',['באיזו אות נגמר'],'','read'],
+ ['מלחמה|מלחמות|טיל|טילים|רקטות|מקלט|צבע אדום|פיקוד העורף',['אזעקה'],'אזעקה','safety'],
+ ['ויסות|ויסות רגשי|ויסות חושי',['להירגע','רעש'],'מרגיע','feel'],
+ ['מעברים|מעבר|מעבר בין פעילויות',['כשיש שינוי','היום יש שינוי','משהו השתנה'],'משהו השתנה','school'],
+ ['גמילה|גמילה מחיתולים|סיר',['שירותים'],'שירותים','care'],
+ ['קשב|קשב וריכוז|ריכוז',['מקשיבים','שמים לב'],'מפגש בוקר','focus'],
+ ['בריונות|חרם|הצקות|מציקים|הצקה',['רגשות וחברים','עם חברים'],'שומר על עצמי','feel'],
+ ['אלימות|מכות',['להרביץ'],'שומר על עצמי','feel'],
+ ['גירושין|גרושים|הורים גרושים',['כל משפחה','מבית לבית','הבית של אמא'],'משפחה','home'],
+ ['פרידה|פרידות|חרדת נטישה',['נפרדים'],'מתגעגע','feel'],
+ ['מוות|אבל|שכול',['מתגעגע'],'עצוב','feel'],
+ ['קללות|לקלל|מקללים',['מילים יפות','מילים טובות'],'','feel'],
+ ['שקר|שקרים|לשקר',[],'','feel'],
+ ['מיניות|מוגנות|גבולות',['הגוף שלי','קרוב רחוק'],'שומר על עצמי','feel'],
+ ['היגיינה|ניקיון אישי',['נקיים','מתרחצים','ידיים'],'היגיינה','care'],
+ ['שרוכים|לקשור שרוכים',['שרוך'],'קמים בבוקר','care'],
+ ['סדר יום|סדר היום',['הבוקר שלי','מפגש בוקר'],'היום שלי','time']].flatMap(([k,...v])=>k.split('|').map(w=>[w,v])));
+const saysOf=s=>SAYS[clean(s).replace(/\s+/g,' ')]||SAYS[clean(s).replace(/^[הבל]/,'')]||null,
+ /* the other names of what was typed, one list after another */
+ bySays=(s,f)=>{const a=saysOf(s);if(!a)return null;const on=new Set,o=[];for(const q of a[0])for(const x of f(q)){const k=x.G||x.id||x;if(!on.has(k)){on.add(k);o.push(x)}}return o};
 /* what a teacher types is often another form of the word on the card: להתלבש finds "לובשים חולצה" and "מתלבשים". The families of words are those of the picture window (PFIND.kin).
    These come after what was found by the word itself. l = the list, r = what was found, hay = the words of each */
 const kinQ=(l,r,hay,s)=>{const N=PFIND.norm,q=N(s).split(' ').filter(Boolean),A=q.map(w=>[w,...PFIND.kin(w)].filter(x=>x.length>2));if(!q.length||!A.some(a=>a.length>1))return r;const on=new Set(r);
@@ -31,10 +63,10 @@ const loose=(l,hay,s)=>{const q=clean(s).split(/\s+/).filter(Boolean).flatMap(w=
  const r=pass(0);return r.length?r:pass(1)};/* one wrong letter counts only when the spelling forms find nothing */
 /* the name as the teacher reads it in the chosen language is searched too */
 const inLang=n=>TG.l=='he'?'':' '+clean(TG.t(n)).toLowerCase();
-const tplQ=(l,s)=>{const q=clean(s).toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return l;const fit=(g,f)=>q.every(w=>f(g).includes(w)),nm=g=>clean(g.n).toLowerCase()+inLang(g.n),
+const tplQ=(l,s,own)=>{const q=clean(s).toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return l;const sy=own?null:bySays(s,x=>tplQ(l,x,1));if(sy?.length)return sy;const fit=(g,f)=>q.every(w=>wFit(f(g),w)),nm=g=>clean(g.n).toLowerCase()+inLang(g.n),
  /* a card of several games: the one whose name has the words is what is shown and opened. All of them have it, or only the card itself: the card */
  hit=c=>{if(!c.G||fit(c,nm))return c;const m=c.G.ids.map(i=>TBY[i]),a=m.filter(x=>fit(x,nm)),b=a.length?a:m.filter(x=>fit(x,x=>HAY[x.id]));return b.length==m.length||!b.length?c:a.length==1?a[0]:{...c,id:b[0].id,mem:b.map(x=>x.id),one:b.length<2}},
- r=l.filter(g=>g.G?fit(g,nm)||g.G.ids.some(i=>fit(TBY[i],x=>HAY[x.id]+inLang(x.n))):fit(g,x=>HAY[x.id]+inLang(x.n))).map(hit);const by=(a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]),all=x=>x.G?[clean(x.n),...x.G.ids.map(i=>HAY[i])].join(' '):HAY[x.id],b=r.sort(by),has=new Set(b.map(x=>x.G||x.id)),m=[...b,...kinQ(l,[],all,s).filter(x=>!has.has(x.G||x.id))];return m.length?m:loose(l,all,s).sort(by)};
+ r=l.filter(g=>g.G?fit(g,nm)||g.G.ids.some(i=>fit(TBY[i],x=>HAY[x.id]+inLang(x.n))):fit(g,x=>HAY[x.id]+inLang(x.n))).map(hit);const by=(a,b)=>wRank(clean(b.n),q)-wRank(clean(a.n),q),all=x=>x.G?[clean(x.n),...x.G.ids.map(i=>HAY[i])].join(' '):HAY[x.id],b=r.sort(by),has=new Set(b.map(x=>x.G||x.id)),m=[...b,...kinQ(l,[],all,s).filter(x=>!has.has(x.G||x.id))];return m.length?m:loose(l,all,s).sort(by)};
 /* what fits this month: the nearest holiday and the season of now, one from each in turn (scan of Jan 1 2027). In a month with too few, the recommended ones fill the shelf */
 const monthOf=()=>{const H=cardsOf(inTopic('holiday')),near=HOL.filter(h=>holNext[h[0]]<46).sort((a,b)=>holNext[a[0]]-holNext[b[0]]).slice(0,2).map(h=>h[0]),sea=Object.keys(holNext).filter(k=>['winter','spring','summer','autumn'].includes(k)),of=k=>{const ids=inTopic('holiday').filter(i=>i.split('-')[2]==k);return[...H,...CARDS].filter((c,i,a)=>a.indexOf(c)==i&&(c.G?c.G.ids:[c.id]).some(i=>ids.includes(i))).map(c=>{const m=c.G&&c.G.ids.filter(i=>ids.includes(i));return m?{...TBY[m[0]],G:c.G,one:m.length<2,mem:m,lv:c.lv}:c})},
   q=[...near,...sea].map(of),out=[],kinds={};for(let r=0;out.length<8&&r<40;r++)for(const l of q){const i=l.findIndex(x=>(kinds[x.k]||0)<(r<8?1:2)&&!out.some(y=>y.n==x.n));if(i>=0&&out.length<8){const[x]=l.splice(i,1);kinds[x.k]=(kinds[x.k]||0)+1;out.push(x)}}

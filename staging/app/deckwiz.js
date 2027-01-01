@@ -7,7 +7,7 @@ let dwid=0;const sid=()=>'d'+Date.now().toString(36)+(dwid++).toString(36),cp=x=
 const smp=(k,o)=>({...cp(DD.SMP[k]),...cp(o||{}),id:sid()});
 /* the six ways to begin: each one tells one small story, so it can be shown as it is */
 const DWT=[
- {n:'מפגש בוקר',nm:1,th:'sky',s:()=>[smp('title',{title:'בוקר טוב',sub:'מפגש בוקר בכיתה',emoji:'☀️'}),smp('music'),smp('weather'),smp('outside'),smp('kidsin',{title:'מי הגיע היום?'}),smp('day')]},
+ {n:'מפגש בוקר',nm:1,th:'sky',s:()=>[smp('title',{title:'בוקר טוב',sub:'מפגש בוקר בכיתה',emoji:'https://static.arasaac.org/pictograms/6009/6009_300.png'}),smp('music'),smp('weather'),smp('outside'),smp('kidsin',{title:'מי הגיע היום?'}),smp('day')]},
  {n:'שלב אחרי שלב',th:'home',s:()=>[smp('title',{title:'שוטפים ידיים',sub:'',emoji:'🧼'}),smp('flow'),smp('timer',{title:'משפשפים ידיים',secs:30}),smp('question',{title:'מה עושים אחרי הסבון?',opts:[{t:'משפשפים',e:'👐',ok:true},{t:'ישנים',e:'😴'}]}),smp('done')]},
  {n:'מילים ותמונות',th:'kitchen',s:()=>[smp('title',{title:'פירות וירקות',sub:'',emoji:'🍎'}),smp('word',{title:'תפוח',emoji:'🍎'}),smp('word',{title:'גזר',emoji:'🥕'}),smp('three',{title:'פירות שאנחנו אוהבים',items:[{e:'🍌',t:'בננה'},{e:'🍇',t:'ענבים'},{e:'🍓',t:'תות'}]}),smp('sort',{items:[{e:'🍎',t:'תפוח',b:0},{e:'🥕',t:'גזר',b:1},{e:'🍌',t:'בננה',b:0},{e:'🥒',t:'מלפפון',b:1}]}),smp('done')]},
  {n:'שיעור',th:'forest',s:()=>[smp('title',{title:'הסתיו',sub:'',emoji:'🍂'}),smp('sentence',{title:'בסתיו העלים נופלים מהעצים',emoji:'🍂'}),smp('compare',{title:'קיץ וסתיו',a:{e:'☀️',t:'קיץ'},b:{e:'🍂',t:'סתיו'}}),smp('question',{title:'מה נופל מהעצים בסתיו?',opts:[{t:'עלים',e:'🍂',ok:true},{t:'שלג',e:'❄️'}]}),smp('learned',{items:[{e:'🍂',t:'עלים נופלים'},{e:'🌧️',t:'גשם ראשון'},{e:'🧥',t:'לובשים מעיל'}]})]},

@@ -357,6 +357,10 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .ta{position:relative}.whf{position:absolute;bottom:4px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff;pointer-events:none}
 /* three faces, for the news about pupils */
 .ufc{display:flex!important;align-items:center;justify-content:center;gap:4%;background:#cdeafc}.ufc img{width:27%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px #fff}
+
+/* the search before anything is typed */
+.sw-w{grid-column:1/-1}.sw-ch{display:flex;flex-wrap:wrap;gap:10px}.sw-ch .wz-o{min-height:48px;padding:0 20px;border-radius:24px;background:#eef4fb;font-size:18px;font-weight:600}.sw-ch .wz-o:hover{background:#e0ebf7}.swr ul.sw-mo{grid-template-columns:repeat(4,minmax(0,1fr))}.sw-nr{grid-column:1/-1;margin:0;font-size:19px;font-weight:600;color:var(--soft)}@media(max-width:640px){.swr ul.sw-mo{grid-template-columns:1fr 1fr}.sw-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sw-ch .wz-o{padding:0 4px;font-size:17px}}
+@media(max-width:640px){html[dir=ltr] .sw-ch{display:flex}html[dir=ltr] .sw-ch .wz-o{padding:0 15px}}
 /* ---------- the timer ---------- */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tmr{width:var(--w);margin:auto;height:calc(100*var(--vh) - 78px);min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:56px;grid-template-rows:minmax(0,1fr);align-items:center;padding:22px 0 26px}#timer .sg{background:#ffc000;box-shadow:inset 0 -6px 0 #eda900}#timer .sg svg{margin-top:-3px}
@@ -410,6 +414,7 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .thx{text-align:center;padding:30px 0 6px}.thx h2{font-size:36px;font-weight:800;letter-spacing:-.03em}.thx p{margin:8px 0 24px;font-size:19px;color:var(--soft)}.thx .bt{justify-content:center}
 @media(max-width:640px){#community .th h2{font-size:38px}#community .say{font-size:29px}.by{font-size:15px;margin-inline:4px}.gt{width:28px;height:28px;top:7px;inset-inline-end:7px}#cw .bt{flex-direction:row}#cw .bt .go{flex:1;padding:0 8px;font-size:16px}#cs{padding:18px 16px 20px}#cs .dx{top:16px;inset-inline-end:14px;width:44px;height:44px}.shh{gap:10px;padding-inline-end:54px}.shh h2{font-size:25px}#cs>.wz-st{margin:-4px 0 8px;padding-inline-end:54px}.shh .hw{width:44px;padding:0;justify-content:center;border-radius:50%}.shh .hw span{display:none}.sk{gap:16px 12px}.sfm{grid-template-columns:1fr;gap:18px}.s3p{width:62%;margin:auto}#cs .shb .bt:not(.cs-ft) .go{width:100%}#cs .shb .bt{flex-wrap:wrap}#cs .shb .bt .wz-wy{order:-1;flex:1 0 100%;text-align:start;font-size:16px}#cs .wz-wy:empty{display:none}#cs .cs-ft [data-cz=p]{flex:1}#cs .cs-ft,#cs .sfm~.bt{position:sticky;bottom:-20px;margin:0 -16px -20px;padding:26px 16px 18px;background:linear-gradient(#fff0,#fff 24px)}.oath{font-size:16px}}
 .ax-contrast .by,.ax-contrast .cb{color:#111}
+.cm-my{margin-top:46px}
 /* making a game step by step */
 :is(#wz,#dw,#ln,#tm){width:min(1380px,calc(100*var(--vw)) - 28px);height:min(900px,calc(100*var(--vh)) - 28px);max-height:none;padding:0;overflow:hidden}:is(#wz,#dw,#ln,#tm)[open]{display:flex;flex-direction:column}
 .wz-hd{flex:none;padding:26px 40px 0;padding-inline-end:104px}.wz-st{display:flex;gap:10px;list-style:none;margin:0;padding:0;max-width:980px}.wz-st li{flex:1}.wz-st button{display:block;width:100%;min-height:44px;text-align:start;font-size:16px;font-weight:600;line-height:1.2;color:#56607c;border-radius:8px}.wz-st u{display:block;height:7px;margin-bottom:9px;border-radius:4px;background:#dfe8f2;overflow:hidden}.wz-st u:after{content:"";display:block;height:100%;border-radius:4px;background:#ffc400;transform:translateX(102%);transition:transform .4s cubic-bezier(.3,.9,.25,1)}.wz-st .dn u:after,.wz-st [aria-current] u:after{transform:none}.wz-st [aria-current]{color:var(--ink);font-weight:800}.wz-st button:disabled{cursor:default}@media(hover:hover){.wz-st button:not(:disabled):hover{color:var(--ink)}.wz-st button:not(:disabled):hover u{background:#cbd9e8}}
@@ -519,6 +524,10 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .ge-v5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.ge-v5 .wz-o{flex-direction:column;gap:6px;padding:12px 4px;border-radius:24px;font-size:16px;background:#f1f7fd}.ge-v5 .wz-o[aria-pressed=true]{background:#fff}.ge-v5 span{font:normal 28px/1 Heebo}.ge-ds{margin-bottom:18px}
 /* nine colours: one line, or five and four on a phone, never one alone */
 .ge-pl{display:grid;grid-template-columns:repeat(9,44px);gap:5px;justify-content:start}@media(max-width:640px){.ge-pl{grid-template-columns:repeat(5,44px);gap:9px}}
+
+/* a word beside each arrow (the owner, Jan 1 2027). On a phone there is room only for the arrows */
+.ge-hd .ge-b{display:flex;align-items:center;gap:7px;width:auto;padding:0 15px;border-radius:24px;font-size:16px;font-weight:700;white-space:nowrap}.ge-hd .ge-b+.ge-b{margin-inline-start:-4px}@media(max-width:640px){.ge-hd .ge-b{justify-content:center;width:44px;padding:0}.ge-hd .ge-b>span{display:none}}
+@media(min-width:641px){:is(#wz,#dw,#tm).ed:not(.wdt) .ge-ti{flex:1}:is(#wz,#dw,#tm).ed:not(.wdt) .ge-st{flex:none;position:relative;width:26px;height:26px;overflow:hidden;text-indent:60px}:is(#wz,#dw,#tm).ed:not(.wdt) .ge-st.ok:before{position:absolute;inset:3px;margin:0;width:20px;height:20px}}
 /* making a presentation step by step. The frame of the window is the one of the games (wizard.css) */
 #dw .wz-fr{aspect-ratio:16/9;max-width:min(calc(100% - 18px),(100*var(--vh) - 470px)*1.778)}#dw .wz-fr iframe{width:100%;height:100%}#dw .wz-v{gap:18px;justify-content:center}
 .dw-no{margin-bottom:2px;font-size:17px;font-weight:700;color:var(--soft)}.dw-no[hidden]{display:none}
@@ -826,6 +835,11 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 @media(max-width:640px){#info .pf-ch{grid-template-columns:1fr 1fr}#info .pf-ch button{font-size:16px}#prefs .pf-ch{gap:6px}#prefs .pf-ch button{padding-inline:10px;font-size:16px}}
 
 .pf-now{margin-top:18px;padding-top:18px;border-top:2px solid #e6eef7}.pf-now .pf-sw{background:#e9f7dc}.pf-now button.pf-sw:hover{background:#def2cb}
+
+/* the boards: each with its own delete */
+.pf-bl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.pf-bl li{display:flex;align-items:center;gap:16px;padding:10px 12px;border-radius:24px;background:#f3f8fd}.pf-bt{flex:none;width:104px}.pf-bt .sn{display:block;border-radius:16px}.pf-bn{flex:1;min-width:0}.pf-bn b{display:block;font-size:18px;line-height:1.25}.pf-bn small{font-size:16px;color:var(--soft)}.pf-bl .bdel{flex:none;padding:0 10px}@media(max-width:640px){.pf-bt{width:76px}.pf-bl li{gap:11px}.pf-bl .bdel{padding:0 4px}}
+.pf-c>h2+.pf-ss{margin-top:20px}
+@media(max-width:640px){html[dir=ltr] .pf-n{display:grid;grid-template-columns:repeat(3,1fr)}html[dir=ltr] .pf-n button{max-width:none}}
 /* windows of more.js */
 #mo{width:min(760px,calc(100*var(--vw)) - 28px);padding:32px 34px 30px;overflow:auto}#mo.sml{width:min(500px,calc(100*var(--vw)) - 28px)}#mo h2{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.25;padding-inline-end:52px}.mo-p{margin-top:10px;font-size:18px;line-height:1.5;color:var(--soft)}.mo-n{margin-top:8px;font-size:16px;color:var(--soft)}
 .mfv{--f1:0px;--f2:0px;-webkit-mask:linear-gradient(#0000,#000 var(--f1),#000 calc(100% - var(--f2)),#0000);mask:linear-gradient(#0000,#000 var(--f1),#000 calc(100% - var(--f2)),#0000);scrollbar-width:thin;scrollbar-color:#a9bdd6 #0000}.mfv.mt{--f1:26px}.mfv.mb{--f2:44px}
@@ -884,6 +898,18 @@ html{overflow-x:clip}
 /* the teachers' community, under what goes home */
 .shc{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin-top:20px;padding:10px 16px;border-radius:24px;background:#f1f7fd;text-align:start}.shc:hover{background:#e3f1fc}.shc>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#fff;color:#0f86c4}.shc span{flex:1;min-width:0}.shc b{display:block;font-size:18px;font-weight:700;line-height:1.3}.shc small{display:block;font-size:16px;color:var(--soft);line-height:1.35}.shc>.i:last-child{width:20px;height:20px;flex:none;color:var(--link)}
 .mgl .more{z-index:2}
+
+/* a board that is locked for a pupil: the button fills while it is held */
+@keyframes lkh{from{box-shadow:inset 0 0 0 0 #1cb0f655}to{box-shadow:inset 0 0 0 30px #1cb0f655}}.lkh{animation:lkh 1.15s linear}#fs.m-board [data-f=x],#fs.m-board [data-bo=open]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mnu.smn button:has(>.i){display:flex;align-items:center;gap:10px}
+/* all the topics of a game, in the wizard */
+#mo.wtw{width:min(920px,calc(100*var(--vw)) - 28px);max-width:none;height:min(760px,calc(100*var(--vh)) - 28px);max-height:none;padding:26px 28px 0;display:flex;flex-direction:column;overflow:hidden}#mo.wtw:not([open]){display:none}.wtw .find{margin:14px 0 12px;width:100%}.wtw>.rwx{flex:none}.wtw .mo-s{flex:1;min-height:0;overflow:auto;padding:4px 4px 24px}.wt-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.wt-l .wz-o{display:flex;align-items:center;gap:10px;justify-content:flex-start;min-height:56px;height:auto;padding:8px 16px;border-radius:20px;text-align:start;white-space:normal;line-height:1.25}.wt-l img{width:34px;height:34px;object-fit:contain;flex:none}.wt-l i{font-style:normal;font-size:26px;flex:none}.wt-l .swn{grid-column:1/-1}.wz-all{margin:2px 0 10px}
+@media(max-width:1000px){.wt-l{grid-template-columns:1fr 1fr}}@media(max-width:640px){#sd:not(.kn) .bt{gap:8px}#sd .bt #sdo{flex:none;width:52px;height:52px;padding:0}#sd .bt #sdo svg{display:block}#sd:not(.kn) .bt #sdf{flex:0 1 auto;padding:0 18px}#sd .bt .go:not(#sdo){white-space:nowrap}}@media(max-width:640px){#mo.wtw{padding:18px 14px 0;height:calc(100*var(--vh) - 20px)}.wt-l{gap:8px}.wt-l .wz-o{padding:8px 11px;gap:7px;font-size:16px}.wt-l img{width:28px;height:28px}}
+/* answers that are pictures */
+.wz-an .wz-pc{width:52px;height:46px;flex:none;border-radius:14px}.wz-an .wz-pc .wz-em{font-size:26px}
+#sd.cu #sdo{display:none}
+#sd .bt #sdo{order:9}@media(max-width:640px){#sd.kn:not(.cu) .bt .go:not(#sdp,#sdo){flex:1 1 28%}#sd.kn:not(.cu) .bt #sdo{flex:0 0 52px}}
+@media(max-width:640px){#kd .kh{display:grid;grid-template-columns:auto 1fr;gap:0 12px;justify-content:start;padding-inline-end:52px}#kd .kh img{grid-row:1/3}#kd .kh .lk{justify-self:start;min-height:44px;margin:0}}
 /* the phone as a remote */
 #rcd{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#eaf3fd;overflow:hidden}#rcd>div{position:absolute;inset:0}
 .rc{position:relative;overflow:hidden;background:#eaf3fd;color:#232a45;container-type:size}#rcd>.rc{position:absolute}.rc-in{position:absolute;top:0;left:0;width:100%;height:100%;display:grid;grid-template:auto 1fr auto/100%;padding:max(8px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-right))}
@@ -1281,6 +1307,9 @@ main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film)
 @media(max-width:640px) and (max-height:700px){#dw.ed .de-cx:has([data-y=sm]){display:none}}
 @media(max-height:560px) and (min-width:641px){.ed .st-mo,.ed:not(.onl) .st-mo{min-height:44px;margin:2px 0 6px;padding:2px 14px}.st-mo small{display:none}:is(#wz,#dw).ed.onl:not(.wdt) .wz-md{grid-template-columns:0 minmax(0,1.25fr) minmax(0,1fr);padding-inline-start:4px}:is(#wz,#dw).ed.onl:not(.wdt) .wz-q{grid-column:2;grid-row:1}:is(#wz,#dw).ed.onl:not(.wdt) .wz-v{grid-column:3;grid-row:1}}
 @media(max-width:1240px) and (min-height:561px) and (min-width:901px){:is(#wz,#dw).ed.onl:not(.wdt) .wz-md{grid-template-rows:minmax(0,1fr)}}
+
+/* where "more options, fewer options" is, the button at the edge is only the way back after the choices were pulled aside (the owner, Jan 1 2027) */
+:is(#wz,#dw).ed.wdt:not(.fld)>.wz-md>.st-fd{display:none}
 /* a story that is drawn here (maker.js). The frame is studio.css, the same as the presentation editor */
 #tm.ed .wz-fr{aspect-ratio:1.6;border-width:7px;touch-action:none}.mk-sc,.mk-st{position:absolute;inset:0;border-radius:23px;overflow:hidden}.mk-st{touch-action:none;outline-offset:-4px;user-select:none;-webkit-user-select:none}.mk-st:focus{outline:none}.mk-st:focus-visible{outline:3px solid var(--blue)}.mk-st>svg{display:block;width:100%;height:100%;pointer-events:none;animation:mkh .16s}@keyframes mkh{from{opacity:0}}.mk-dr,.mk-dr *{cursor:grabbing!important}
 .mk-d{fill:#fff;stroke:#1c89c4;outline:none}.mk-d:focus-visible{fill:#ffd23c}

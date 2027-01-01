@@ -2861,7 +2861,7 @@ function pvInto(box, d){ miniInto(box, d.slides[0], d.theme, d.style || {}); }
 const TGRP = [['all','הכול'],['morning','בוקר וסוף יום'],['routine','הרגלים וצעדים'],['learn','ללמוד'],['quiz','חידונים'],['social','רגשות וחברה'],['event','אירועים'],['season','עונות וחגים']];
 const TPL = [
   {n:'מפגש בוקר', g:'morning', d:'בוקר טוב, מוזיקה, איזה יום היום וסדר היום', i:'calendar', th:'sky', mk:() => [
-     mk('title', {title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️'}),
+     mk('title', {title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'https://static.arasaac.org/pictograms/6009/6009_300.png'}),
      mk('staffin', {title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}]}),
      mk('kidsin', {title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}]}),
      mk('music', {title:'מוזיקת בוקר', emoji:'🎵', songs:[{e:'☀️',t:'בוקר טוב',url:''},{e:'🎶',t:'שיר הימים',url:''}]}),
@@ -3054,7 +3054,7 @@ const KGROUPS = [
 const LIVE = { season:'לוחצים', weather:'לוחצים', outside:'אנימציה', feel:'לוחצים', day:'לוחצים', nownext:'לוחצים', staffin:'לוחצים', kidsin:'לוחצים', class:'לוחצים',
   stars:'לוחצים', music:'מוזיקה', question:'משחק', truefalse:'משחק', reveal:'משחק', sort:'משחק', wheel:'משחק', dice:'משחק', timer:'אנימציה', quiet:'אנימציה', done:'אנימציה' };
 const SETS = [
-  { k:'hello', n:'בוקר טוב', d:'פתיחה חמה עם שמש עולה', e:'☀️', mk:() => [mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' })] },
+  { k:'hello', n:'בוקר טוב', d:'פתיחה חמה עם שמש עולה', e:'☀️', mk:() => [mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'https://static.arasaac.org/pictograms/6009/6009_300.png' })] },
   { k:'whoin', n:'מי כאן היום', d:'צוות ותלמידים, עם תמונות', e:'🙋', mk:() => [sample('staffin'), sample('kidsin')] },
   { k:'cal', n:'לוח שנה וחגים', d:'החודש עם החגים, ימי הולדת ואירועים, החודש הבא והעונה', e:'📅', mk:() => [sample('month'), Object.assign(sample('month'), { off:1, events:[] }), sample('season')] },
   { k:'dayout', n:'איזה יום ומה בחוץ', d:'ימי השבוע, ומזג אוויר שמשנה את השמיים', e:'🌦️', mk:() => [sample('weather'), sample('outside')] },
@@ -3683,7 +3683,7 @@ function buildDeck(pv){
   const done = (t, e) => mk('done', { title:t || 'כל הכבוד!', emoji:e || '🎉' });
   const S = [];
   if (k === 'morning') {
-    S.push(mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'☀️' }));
+    S.push(mk('title', { title:'בוקר טוב', sub:'מפגש בוקר בכיתה', emoji:'https://static.arasaac.org/pictograms/6009/6009_300.png' }));
     const day = rowsOf('day', pv);
     if (W.parts.class) { S.push(mk('staffin', { title:'מי מהצוות כאן היום?', people:[{n:'המורה',r:'staff',e:'👩‍🏫'},{n:'הסייעת',r:'staff',e:'👱‍♀️'},{n:'המטפלת',r:'staff',e:'👩‍⚕️'}] })); S.push(mk('kidsin', { title:'מי מהתלמידים כאן היום?', people:[{n:'דנה',r:'kid',e:'👧'},{n:'יוסי',r:'kid',e:'👦'},{n:'מיכל',r:'kid',e:'👧'},{n:'עומר',r:'kid',e:'🧒'},{n:'נועה',r:'kid',e:'👧'},{n:'איתי',r:'kid',e:'👦'}] })); }
     if (W.parts.music) S.push(mk('music', { title:W.music.title.trim() || 'מוזיקת בוקר', url:W.music.url.trim(), emoji:'🎵' }));
