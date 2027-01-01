@@ -42,4 +42,4 @@ function tpi(e){const P=tpi.p||(tpi.p={
 '🗂️':'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
 '📎':'<path d="M19 11.500l-7 7a4.500 4.500 0 0 1-6.400-6.400l7.5-7.500a3 3 0 0 1 4.300 4.300l-7.400 7.400a1.500 1.500 0 0 1-2.100-2.100l6.6-6.6"/>',
 '⭐':'<path d="M12 3.800l2.5 5.1 5.600.8-4 4 .9 5.600-5-2.600-5 2.600.9-5.600-4-4 5.600-.8z"/>'});
-const s=P[e];return s?`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`:e}
+const s=P[e];return s?`<svg class="tpc" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`:e}
