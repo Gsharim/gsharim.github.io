@@ -47,10 +47,10 @@
   /* what comes out of a wrong choice, when the picture is one of the situations of a world (its third line) */
   function hurt(img) { var m = /^@([a-z]+)-([a-z0-9]+)$/.exec(img || ''), w = m && world(m[1]), s = w && w.S[m[2]]; return s && s[2] || ''; }
   function whys(o) { o.forEach(function (x, n) { var w = n && hurt(x.img); if (w) x.why = w; }); return o; }
-  /* one thing: 🍎תפוח, @care-hands, $2939שקדייה, or only words. _ is a space */
+  /* one thing: 🍎תפוח, @care-hands, $2939שקדייה, or only words. _ is a space. Words that begin with a digit, or that would stick to the name: @num-n2[2] */
   function face1(s, lab) {
     var o = { text: '', img: '', emoji: '' }, m;
-    if ((m = /^@([a-z]+)-([a-z0-9-]*[a-z0-9])(.*)$/.exec(s))) { o.img = '@' + m[1] + '-' + m[2]; s = m[3]; if (!s && lab) s = names(m[1])[m[2]] || ''; }
+    if ((m = /^@([a-z]+)-([a-z0-9-]*[a-z0-9])(.*)$/.exec(s))) { o.img = '@' + m[1] + '-' + m[2]; s = m[3].replace(/^\[(.*)\]$/, '$1'); if (!s && lab) s = names(m[1])[m[2]] || ''; }
     else if ((m = /^\$([a-z0-9-]+)(.*)$/.exec(s))) { o.img = symURL(/^\d+$/.test(m[1]) ? +m[1] : m[1]); s = m[2]; }
     else if ((m = /^([^א-ת0-9a-zA-Z"'׳״(⁦]+)(.*)$/.exec(s)) && !/^[_\s.,!?-]+$/.test(m[1])) { o.emoji = m[1]; s = m[2]; }
     o.text = s.replace(/_/g, ' ').trim(); return o;
@@ -94,7 +94,7 @@
       if (l.charAt(0) === '~') { l.split(/\s+/).forEach(function (x) { var s = byId('b-' + x.slice(1)); if (!s) throw new Error('again: ' + x); o = o.concat(clone(s.items)); }); return; }
       var p = l.split('|'), m = /^\*([a-z]+)\s+(.*)$/.exec(l), i;
       if (m) { sits(m[1]).forEach(function (k) { var a = '@' + m[1] + '-' + k; o.push({ text: m[2], img: '', emoji: '', opts: whys([{ text: '', img: a + '-ok', emoji: '' }, { text: '', img: a + (m[1] === 'hue' ? '-hit' : ''), emoji: '' }]), ans: 0 }); }); return; }
-      m = /^((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
+      m = /^(?![?!.,_]+\s)((?:@|\$)[a-z0-9-]+|[^א-ת0-9a-zA-Z"'(⁦\s]+)\s+(.*)$/.exec(p[0]); i = m ? face1(m[1], false) : face1('', false); i.text = m ? m[2] : p[0].trim();
       i.opts = whys(p.slice(1).map(function (o) { return face1(o.replace(/ /g, '_'), false); })); i.ans = 0; o.push(i);
     });
     return o;

@@ -152,7 +152,7 @@
     'lg-mem3': '@lang-v-drink @lang-v-dance @lang-v-draw @lang-v-read @lang-v-open @lang-v-wash',
     'lg-first': '🏠בית 🚗מכונית 🐱חתול 🍌בננה 🍎תפוח 👟נעל 🛏️מיטה 🎈בלון 🌸פרח ☀️שמש 🚪דלת',
     'lg-wear': '🍇ענבים>1 🧀גבינה>1 🥒מלפפון>1 🍪עוגייה>1 🥚ביצה>1 🍝פסטה>1 👖מכנסיים>2 👗שמלה>2 🧥מעיל>2 🧤כפפות>2 🧣צעיף>2 👟נעל>2',
-    'lg-lverb': '@lang-v-danceהילדה_רוקדת @lang-v-closeהילד_סוגר_את_הדלת @lang-v-cryהילד_עצוב', 'lg-lplace': '@lang-p-aboveהכדור_מעל_השולחן',
+    'lg-lverb': '@lang-v-danceהילדה_רוקדת @lang-v-closeהילד_סוגר_את_הדלת @lang-v-cryהילד_עצוב', 'lg-lplace': '@lang-p-aboveהבלון_מעל_השולחן',
     'lg-memv': '@lang-v-run @lang-v-wash @lang-v-read @lang-v-close @lang-v-cry',
     'lg-pairs': '✏️עיפרון=📓מחברת 🪥מברשת_שיניים=🦷שן 🐰ארנב=🥕גזר 🐒קוף=🍌בננה 🔨פטיש=🔩בורג 🎂עוגה=🕯️נר ☀️שמש=🕶️משקפי_שמש 🐔תרנגולת=🥚ביצה ✉️מכתב=📬תיבת_דואר 🖌️מכחול=🎨צבעים',
     'lg-fam': '🍳מחבת 🥢מקלות_אכילה ☕ספל -🚲אופניים -📚ספרים -🧸דובי -🌳עץ -🧦גרב -🎸גיטרה',
@@ -177,14 +177,14 @@
   });
   /* ---------- feelings and friends ---------- */
   add({
-    'feel-hear': '@feel-f-calm=מאיה_רגועה._היא_נושמת_לאט @feel-f-proud=נועה_גאה._היא_הצליחה @feel-f-love=אדם_אוהב._הוא_מחבק_את_הדובי @feel-f-shy=מאיה_מתביישת._היא_מסתירה_קצת_את_הפנים',
+    'feel-hear': '@feel-f-calm=מאיה_רגועה._היא_נושמת_לאט @feel-f-proud=עומר_גאה._הוא_הצליח @feel-f-love=אדם_אוהב._הוא_מחבק_את_הדובי @feel-f-shy=נועה_מתביישת._היא_מסתירה_קצת_את_הפנים',
     'feel-mem3': '#feel-f-', 'feel-sortgood': '*feel', 'feel-find': '*feel', 'feel-memf': '*feel+', 'feel-listenf': '*feel', 'feel-mem': '#feel-f-',
     'feel-sortword': 'בוקר_טוב>1 אני_אוהב_אותך>1 איזה_ציור_יפה>1 בואו_נשחק_ביחד>1 תרגיש_טוב>1 בבקשה>1 אתה_מעצבן>2 אל_תשחק_איתנו>2 אתה_תינוק>2 שתוק>2 זה_לא_יפה_בכלל>2',
     'feel-sortcalm': '🛏️מיטה>1 🌙לילה>1 🍵תה_חם>1 🧩פאזל>1 🎉מסיבה>2 🚒כבאית>2 🏗️אתר_בנייה>2 🎆זיקוקים>2 🚂רכבת>2',
     'feel-match': '@feel-f-calm=רגועה @feel-f-proud=גאה @feel-f-love=אוהב @feel-f-shy=מתביישת @feel-f-surprised=מופתע',
     'feel-instead': '@feel-tower=בונים_ביחד @feel-alone=מזמינים_לשחק @feel-lose=אומרים_כל_הכבוד @feel-hug=שואלים_לפני_שמחבקים @feel-sad=יושבים_ליד_החבר @feel-help=עוזרים_לאסוף @feel-word=אומרים_מילה_טובה @feel-listen=מקשיבים_עד_הסוף @feel-throw=לוחצים_על_כרית @feel-scared=מספרים_למבוגר @feel-envy=אומרים_מזל_טוב @feel-shout=מבקשים_בקול_רגוע',
     'feel-findnice': '@feel-f-surprisedמופתע -@feel-f-tired -@feel-f-shy',
-    'feel-listen': '@feel-f-calmמאיה_רגועה._היא_נושמת_לאט @feel-f-proudנועה_גאה._היא_הצליחה @feel-f-loveאדם_אוהב._הוא_מחבק_את_הדובי @feel-f-shyמאיה_מתביישת._היא_מסתירה_קצת_את_הפנים',
+    'feel-listen': '@feel-f-calmמאיה_רגועה._היא_נושמת_לאט @feel-f-proudעומר_גאה._הוא_הצליח @feel-f-loveאדם_אוהב._הוא_מחבק_את_הדובי @feel-f-shyנועה_מתביישת._היא_מסתירה_קצת_את_הפנים',
     'feel-odd': '🌙לילה 🍵תה_חם 🧩פאזל 🎵מוזיקה_שקטה 🐱חתול_מגרגר -🎆זיקוקים -🚒כבאית -🏗️אתר_בנייה -🎉מסיבה -⛈️סופה -🚂רכבת'
   });
   /* ---------- shopping and money ---------- */
@@ -331,7 +331,7 @@
   add({
     'town-hear': '@town-p-poliשוטר=השוטר_שומר_עלינו', 'town-hearb': '@town-b-ddsמרפאת_שיניים=במרפאת_שיניים_בודקים_שיניים @town-b-pharmבית_מרקחת=בבית_מרקחת_קונים_תרופות @town-b-bakeמאפייה=במאפייה_אופים_לחם_ולחמניות @town-b-fireתחנת_כיבוי_אש=בתחנת_כיבוי_אש_עומדת_הכבאית @town-b-stopתחנת_אוטובוס=בתחנה_מחכים_לאוטובוס',
     'town-mem3': '#town-p-', 'town-listen': '#town-p-',
-    'town-listen2': '@town-p-docהרופאה_בודקת_את_הילדה @town-p-driverהנהג_מסיע_אנשים_באוטובוס @town-p-chefהטבח_מבשל_במטבח @town-p-postהדוור_מביא_מכתבים @town-p-libהספרנית_מסדרת_ספרים @town-p-barbהספר_מספר_את_השיער',
+    'town-listen2': '@town-p-docהרופאה_בודקת_את_הילד @town-p-driverהנהג_מסיע_אנשים_באוטובוס @town-p-chefהטבח_מבשל_במטבח @town-p-postהדוור_מביא_מכתבים @town-p-libהספרנית_מסדרת_ספרים @town-p-barbהספר_מספר_את_השיער',
     'town-tool': '@town-p-fireכבאי=🚒כבאית @town-p-gardגנן=🌱שתיל @town-p-cleanמנקה=🧹מטאטא @town-p-bakerאופה=🍞לחם @town-p-pharmרוקחת=💊תרופה @town-p-driverנהג_אוטובוס=🚌אוטובוס @town-p-garbפועל_ניקיון=🗑️פח @town-p-ddsרופאת_שיניים=🦷שן',
     'town-place': '@town-p-ddsרופאת_שיניים=@town-b-ddsמרפאת_שיניים @town-p-pharmרוקחת=@town-b-pharmבית_מרקחת @town-p-bakerאופה=@town-b-bakeמאפייה @town-p-postדוור=@town-b-postדואר @town-p-poliשוטר=@town-b-poli[משטרה]',
     'town-mem': '#town-p-', 'town-memb': '#town-b-', 'town-quiet': '😴חדר_שינה>1 🎭הצגה>1 📖פינת_קריאה>1 🏖️חוף_ים>2 🏟️אצטדיון>2 🏀מגרש_כדורסל>2',
@@ -359,12 +359,12 @@
     'body-mgear': '@body-p-basketכדורסל=🏀כדור_כתום ⛷️סקי=🧤כפפות_חמות',
     'body-fsit': '@body-s-legs @body-s-hug @body-s-fly @body-s-punch @body-s-roll @body-s-circ -@body-m-kick -@body-m-spin -@body-m-toes -@body-m-onefoot -@body-m-run',
     'body-fbag': '🧦גרביים 🩳מכנסיים_קצרים 🧴קרם_הגנה 🍌בננה -👠נעלי_עקב -🎸גיטרה -🧸דובי -🕯️נר -🛋️ספה -🔨פטיש',
-    'body-odd': '🏐כדורעף 🏸נוצית 🥊אגרוף 🛹סקייטבורד 🏊שחייה -🍞לחם -🧦גרב -📺טלוויזיה -🌳עץ -🎂עוגה', 'body-shadow': '🏀כדורסל 🛹סקייטבורד 🎾טניס 🥊כפפת_אגרוף 🎳באולינג',
+    'body-odd': '🏐כדורעף 🏸נוצית 🥊אגרוף 🛹סקייטבורד 🏊שחייה -🍞לחם -🧦גרב -📺טלוויזיה -🌳עץ -🎂עוגה', 'body-shadow': '🛹סקייטבורד 🥊כפפת_אגרוף 🎳באולינג 🏸נוצית',
     'body-spell': '👃אף ✋יד 🦷שן 👂אוזן 🦶רגל 👁️עין 👅לשון'
   });
   /* ---------- school and classroom ---------- */
   add({
-    'school-hear': '*school', 'school-hearb': '@school-puzzle-okהחלקים_חוזרים_לקופסה', 'school-places': '@school-p-office=במזכירות_מבקשים_עזרה @school-p-wc=בשירותים_שוטפים_ידיים',
+    'school-hear': '*school', 'school-hearb': '@school-puzzle-ok=מחזירה_את_חלקי_הפאזל_לקופסה', 'school-places': '@school-p-office=במזכירות_מבקשים_עזרה @school-p-wc=בשירותים_שוטפים_ידיים',
     'school-mem3': '*school+', 'school-sort': '*school', 'school-find': '*school', 'school-mem': '*school+', 'school-listen': '*school',
     'school-pop': '🖊️עט 📐משולש 🖌️מכחול 📎מהדק -🎈בלון -🐶כלב -🌳עץ -🧦גרב -🚲אופניים -🍌בננה -🪑כיסא',
     'school-voice': '😴בזמן_מנוחה>1 📖בזמן_סיפור>1 🎤כשחבר_מדבר>1 🏆כשמעודדים_חברים>2 🎵כששרים_ביחד>2 🛝בגינה>2',
@@ -373,7 +373,7 @@
     'school-match': '@school-chairs=מושיבים_את_הכיסא_יציב @school-desk=מציירים_על_דף @school-toy=שמים_את_הצעצוע_בתיק @school-leave=אומרים_למורה_לפני_שיוצאים @school-sand=שמים_את_החול_בדלי @school-bell=נעמדים_בתור @school-fence=קוראים_למורה @school-food=אוכלים_מהאוכל_שלי @school-door=יוצאים_אחד_אחד @school-bstand=יושבים_וחוגרים @school-bbag=בודקים_שהתיק_איתי @school-puzzle=מחזירים_לקופסה @school-books=מחזירים_למדף @school-board=מחכים_לתור @school-wait=מחכים_שיסיים_לדבר @school-stuck=מבקשים_עזרה',
     'school-mplace': '@school-p-musicחדר_מוזיקה=מנגנים @school-p-yardחצר=משחקים_בחוץ @school-p-officeמזכירות=מבקשים_עזרה', 'school-mwho': '@school-w-aideסייעת=עוזרת_ליד_השולחן @school-w-principalמנהל=מנהל_את_בית_הספר',
     'school-tools': '🖍️צבעים 📐משולש 🖊️עט 🧮חשבונייה -🛁אמבטיה -🎂עוגה -🧹מטאטא -⛺אוהל -🐘פיל -🚲אופניים', 'school-odd': '🖊️עט 📎מהדק 🖌️מכחול 📚ספרים -🍌בננה -👟נעל -🛏️מיטה -🦁אריה -🍳מחבת',
-    'school-shadow': '✏️עיפרון 📏סרגל 🖍️צבע 🚌אוטובוס 🧃מיץ 🍎תפוח', 'school-mempl': '#school-p-', 'school-spell': '🔔פעמון 📚ספרים 🖍️צבע 📓מחברת 🖊️עט 🖌️מכחול 🎨ציור'
+    'school-shadow': '✏️עיפרון 📏סרגל 🚌אוטובוס 🧃מיץ 🍎תפוח', 'school-mempl': '#school-p-', 'school-spell': '🔔פעמון 📚ספרים 🖍️צבע 📓מחברת 🖊️עט 🖌️מכחול 🎨ציור'
   });
   /* ---------- music and senses ---------- */
   add({
@@ -390,7 +390,7 @@
     'sense-mfeel': '@sense-t-fluffyכבשה=צמרירי @sense-t-roughגזע=מחוספס @sense-t-smoothבלון=חלק @sense-t-warmכוס_תה=חם @sense-t-wetמים=רטוב',
     'sense-maid': '@sense-v-caneהולך_בלי_לראות=🦯מקל_נחייה @sense-v-aidקשה_לו_לשמוע=🦻מכשיר_שמיעה @sense-v-aacלא_מדבר_בקול=🗂️לוח_תקשורת @sense-k-sunהאור_חזק_מדי=🕶️משקפי_שמש',
     'sense-fblow': '🎷סקסופון 🎺חצוצרה_זהובה -@sense-i-tamb -@sense-i-tri -@sense-i-cym -@sense-i-viol -🎹פסנתר',
-    'sense-fhelp': '@sense-k-sun @sense-k-ball @sense-k-blank -@sense-hpullמושכת_אוזניות -@sense-burnמחממת_דבק -@sense-napמרעישה_ליד_ישן',
+    'sense-fhelp': '@sense-k-sun @sense-k-ball @sense-k-blank -@sense-hpullמושך_אוזניות -@sense-burnעשן_במטבח -@sense-napמרעישה_ליד_ישן',
     'sense-fgood': '*sense', 'sense-fsmell': '🌸פרח 🍓תות 🍪עוגיות_מהתנור 🌿נענע 🍋לימון 🧴קרם -🧦גרב_מלוכלך -🚬סיגריה -💩קקי -🦨בואש -🏭עשן_ממפעל',
     'sense-odd': '🔔פעמון 🎷סקסופון 🪕בנג׳ו -👟נעל -🍞לחם -🧸דובי -🪑כיסא -🐘פיל', 'sense-shadow': '🎹פסנתר 🎷סקסופון 🪕בנג׳ו 🎤מיקרופון 🎧אוזניות', 'sense-spell': '@sense-i-accאקורדיון @sense-i-trumחצוצרה @sense-i-pianoפסנתר @sense-i-triמשולש @sense-i-maraמראקס'
   });
@@ -402,7 +402,7 @@
     'home-mem3': '#home-p- !home-p-me', 'home-mem': '#home-p- !home-p-me', 'home-listen': '@home-p-brother @home-p-cous @home-p-cat @home-p-lils',
     'home-listen2': '@home-f-dadבמשפחה_הזאת_יש_אבא_ושני_ילדים @home-f-dadsבמשפחה_הזאת_יש_שני_אבות_וילדה @home-f-babyבמשפחה_הזאת_נולד_תינוק @home-f-bothבמשפחה_הזאת_יש_אמא,_אבא,_ילדה_וילד',
     'home-famm': '@home-f-moms=שתי_אימהות_וילד @home-f-dad=אבא_ושני_ילדים @home-f-baby=משפחה_עם_תינוק @home-f-big=משפחה_גדולה @home-f-pair=סבא_וסבתא',
-    'home-bmatch': '@home-b-wetרטוב=🧷חיתול @home-b-hungryרעב=🥣דייסה @home-b-coldקר_לו=🧥מעיל', 'home-bsafe': '🧩בובה_רכה>1 🪀רעשן>1 🧢כובע>1 🔘כפתורים>2 🔪סכין>2 ☕קפה_חם>2 🔌שקע>2 🥜בוטנים>2',
+    'home-bmatch': '@home-b-wetרטוב=$22017חיתול @home-b-hungryרעב=🥣דייסה @home-b-coldקר_לו=🧥מעיל', 'home-bsafe': '🐰ארנב_מבד>1 $17196רעשן>1 🧢כובע>1 🔘כפתורים>2 🔪סכין>2 ☕קפה_חם>2 🔌שקע>2 🥜בוטנים>2',
     'home-bhelp': '@home-loud-okמשחק_בשקט_ליד_תינוק @home-feed-ok -@home-feed', 'home-roomm': '@home-r-balconyמרפסת=@home-a-waterמשקים_עציצים @home-r-hallכניסה_לבית=@home-a-coatתולים_כובע',
     'home-rsort': '🍴מזלג>1 🥣קערה>1 🫖קומקום>1 🍲סיר>1 🪥מברשת_שיניים>2 🚽אסלה>2 🪒סכין_גילוח>2 🧻נייר_טואלט>2',
     'home-odd': '🪑כיסא 📺טלוויזיה 🛁אמבטיה 🚽אסלה 🪞מראה -✈️מטוס -🦁אריה -🎡גלגל_ענק -🐘פיל -🚒כבאית -⛵סירה', 'home-memr': '#home-r-', 'home-memj': '#home-j- !home-j-sing',
@@ -429,14 +429,14 @@
   /* ---------- screens and internet ---------- */
   add({
     'net-hear': '@net-d-cam=מצלמה._מצלמים_בה_תמונות @net-d-keys=מקלדת._כותבים_בה_אותיות @net-d-mouse=עכבר._מזיזים_אותו_על_השולחן @net-d-remote=שלט._מחליפים_בו_ערוץ',
-    'net-hearok': '@net-pass-ok @net-addr-ok @net-meet-ok', 'net-mem3': '#net-d-', 'net-memi': '#net-i-', 'net-mem': '*net+', 'net-sort': '*net', 'net-listen': '*net',
+    'net-hearok': '@net-pass-ok=מקישה_את_הסיסמה,_והחבר_לא_מסתכל @net-addr-ok=לא_כותבת_איפה_היא_גרה,_ומספרת_לאבא @net-meet-ok=לא_הולך_לפגישה,_ומספר_לאבא', 'net-mem3': '#net-d-', 'net-memi': '#net-i-', 'net-mem': '*net+', 'net-sort': '*net', 'net-listen': '*net',
     'net-pop': '🖥️מסך_מחשב 🎮קונסולת_משחקים 📟זימונית 📲טלפון_חכם -🍞לחם -🧸דובי -🌳עץ -📚ספר -🔨פטיש -🥄כף',
     'net-known': '@net-q-momאמא>1 @net-q-photoשלח_תמונה>2 @net-q-secretאל_תספר>2 @net-q-keyמה_הסיסמה?>2 @net-q-meetבוא_ניפגש>2', 'net-keep': '🐶חיה_אהובה>1 🎵שיר_אהוב>1 📚ספר_אהוב>1 📞מספר_הטלפון>2 🏫השם_של_בית_הספר>2 📛השם_המלא_שלי>2',
     'net-instead': '@net-d-phoneטלפון>1 🎮משחק_בקונסולה>1 🖥️סרט_במחשב>1 @net-a-bikeרוכבים>2 @net-a-buildבונים_מגדל>2 @net-a-danceרוקדים>2 🧩פאזל>2 🎲משחק_קופסה>2', 'net-nice': '👏כל_הכבוד>1 😊אני_שמחה_שבאת>1 🌸איזה_ציור_יפה>1 🤝בואו_נשחק_יחד>1 🤐אל_תדבר_איתי>2 😂כולם_צוחקים_עליך>2 🚫אתה_לא_מוזמן>2',
     'net-match': '@net-over=נותנים_את_הטאבלט @net-grab=מבקשים_תור @net-friend=משחקים_עם_החבר @net-look=מסתכלים_על_מי_שמדבר @net-drink=שותים_רחוק_מהמחשב @net-addr=שומרים_את_הכתובת_בבית @net-pic=לא_שולחים_תמונה @net-secret=מספרים_לאבא_על_הסוד @net-meet=אומרים_לא,_ומספרים_לאמא @net-unk=נותנים_לאבא_לענות @net-pass=לא_אומרים_את_הסיסמה @net-win=לא_לוחצים @net-many=שולחים_הודעה_אחת @net-scary=הופכים_את_המסך',
     'net-muse': '@net-d-phoneטלפון=מתקשרים @net-d-mouseעכבר=מזיזים_ולוחצים @net-d-tvטלוויזיה=צופים 🖨️מדפסת=מדפיסים 🔦פנס=מאירים', 'net-micon': '@net-i-cam=לצלם @net-i-gal=תמונות @net-i-lock=נעול @net-i-msg=הודעות @net-i-mute=להשתיק @net-i-send=לשלוח @net-i-vol=להגביר @net-i-video=שיחת_וידאו @net-i-wifi=אינטרנט @net-i-full=סוללה_מלאה',
     'net-find': '@net-scary-ok @net-unk-ok @net-pic-ok -@net-floor -@net-drink -@net-loud -@net-friend', 'net-strange': '@net-q-hiמישהו_זר @net-q-houseאיפה_אתה_גר? @net-q-giftזכית_במתנה',
-    'net-odd': '⌚שעון_חכם 🎮שלט_משחקים 🖨️מדפסת 🖥️מסך -🍕פיצה -👟נעל -🐱חתול -🛏️מיטה -🚲אופניים', 'net-shadow': '💻מחשב ⌚שעון 🎮שלט_משחקים 🖨️מדפסת 🔋סוללה 🔔פעמון', 'net-listend': '@net-d-tabletנוגעים_במסך_של_הטאבלט @net-d-keysכותבים_אותיות_במקלדת',
+    'net-odd': '⌚שעון_חכם 🎮שלט_משחקים 🖨️מדפסת 🖥️מסך -🍕פיצה -👟נעל -🐱חתול -🛏️מיטה -🚲אופניים', 'net-shadow': '💻מחשב ⌚שעון 🎮שלט_משחקים 🖨️מדפסת 🔔פעמון', 'net-listend': '@net-d-tabletנוגעים_במסך_של_הטאבלט @net-d-keysכותבים_אותיות_במקלדת',
     'net-spell': '📺טלוויזיה 🔑מפתח ⌚שעון 🖨️מדפסת 🖱️עכבר 🔌תקע 🖥️מסך'
   });
   /* ---------- science and space ---------- */
@@ -472,15 +472,15 @@
     'body-tpart': [
       '& @body-b-nose נוגע באף',
       '& @body-b-ears נוגע באוזניים',
-      '& @body-b-knee נוגע בברך',
+      '& @body-b-knee נוגעת בברך',
       '& @body-b-belly נוגע בבטן',
       '& @body-b-shoulder נוגע בכתף',
-      '& @body-b-elbow נוגע במרפק',
-      '& @body-b-mouth נוגע בפה',
+      '& @body-b-elbow נוגעת במרפק',
+      '& @body-b-mouth נוגעת בפה',
       '& @body-b-head נוגע בראש',
       '& @body-b-foot נוגע בכף הרגל',
-      '& @body-b-cheek נוגע בלחי',
-      '& @body-b-eyes נוגע בעיניים'
+      '& @body-b-cheek נוגעת בלחי',
+      '& @body-b-eyes נוגעת ליד העיניים'
     ].join('\n'),
     'body-tsense': [
       '& @body-n-smell-flower מריחה פרח',
@@ -508,12 +508,12 @@
       '& @sense-i-drum מתופף על תוף',
       '& @sense-i-guitar מנגן בגיטרה',
       '& @sense-i-flut מנגנת בחליל',
-      '& @sense-i-viol מנגנת בכינור',
+      '& @sense-i-viol מנגן בכינור',
       '& @sense-i-piano מנגנת בפסנתר',
-      '& @sense-i-trum מנגן בחצוצרה',
+      '& @sense-i-trum מנגנת בחצוצרה',
       '& @sense-i-harm מנגן במפוחית',
       '& @sense-i-acc מנגן באקורדיון',
-      '& @sense-i-xylo מנגנת בקסילופון'
+      '& @sense-i-xylo מנגן בקסילופון'
     ].join('\n'),
     'sense-tfeel': [
       '& @sense-t-soft כרית רכה',
@@ -546,7 +546,7 @@
       '& @lang-p-behind הכדור מאחורי הקופסה',
       '& @lang-p-front הכדור לפני הקופסה',
       '& @lang-p-between הכדור בין הכיסאות',
-      '& @lang-p-above הכדור מעל השולחן'
+      '& @lang-p-above הבלון מעל השולחן'
     ].join('\n'),
     'lg-whom': [
       '& @lang-w-dogcat הכלב רודף אחרי החתול',
@@ -884,9 +884,9 @@
     'hue-mixm': '🔵כחול_ולבן=🩵תכלת', 'hue-pat2': '🟢ירוק 🟠כתום 🟣סגול ⚫שחור 🟤חום', 'hue-pats': '@hue-s-heartלב @hue-s-ovalאליפסה @hue-s-rect0מלבן @hue-s-rhombus0מעוין', 'hue-count': '❤️כמה_לבבות_אדומים? 🟢כמה_עיגולים_ירוקים? 🟨כמה_ריבועים_צהובים? 🔶כמה_מעוינים? 🔵כמה_עיגולים_כחולים? 🌙כמה_ירחים?',
     'hue-puz': '@hue-b-boat4סירה @hue-b-cat4חתול @hue-b-flower4פרח @hue-b-rocket4חללית @hue-b-snow4איש_שלג @hue-b-train4קטר', 'hue-hunt': '⚫שחור 🟣סגול 🟤חום 🩷ורוד 🩶אפור', 'hue-huntsh': '@hue-s-ovalאליפסה @hue-s-rhombus0מעוין 🌙ירח ➕פלוס',
     'cook-hearx': '@cook-x-pasta-go=במים_רותחים_הפסטה_נהייתה_רכה. @cook-x-rise-go=הבצק_נח,_התמלא_אוויר_וגדל. @cook-x-juice-go=סחטנו_את_התפוז,_ויצא_מיץ. @cook-x-fry-go=חתכו_את_תפוח_האדמה_למקלות,_וטיגנו._יצא_צ׳יפס.',
-    'cook-vanish': '🍴מזלג 🧂מלח 🥒מלפפון 🥚ביצה 🥗סלט ☕ספל 🍎תפוח', 'cook-wheel': '🧂מעבירים_את_המלח 🧽שוטפים_צלחת 🥕קוטפים_גזר_מהשקית 🍴מחלקים_מזלגות 🗑️זורקים_שאריות_לפח 🥗מערבבים_סלט 🧺מביאים_מפה',
+    'cook-vanish': '🍴מזלג 🧂מלח 🥒מלפפון 🥚ביצה 🥗סלט ☕ספל 🍎תפוח', 'cook-wheel': '🧂מעבירים_את_המלח 🧽שוטפים_צלחת 🥕מוציאים_גזר_מהשקית 🍴מחלקים_מזלגות 🗑️זורקים_שאריות_לפח 🥗מערבבים_סלט 🧺מביאים_מפה',
     'fest-rosh-pz': '@fest-o-shofשופר @fest-o-cardברכת_שנה_טובה @fest-o-squחצב', 'fest-sukkot-patt': '🟢ירוק 🟠כתום 🟣סגול', 'fest-hanukkah-count': '🪙כמה_מטבעות? 🥔כמה_תפוחי_אדמה_ללביבות? 🎈כמה_בלונים?', 'fest-independence-pz': '@fest-o-bbqמנגל @fest-flag-okמרים_את_הדגל_גבוה', 'fest-shavuot-pz': '@fest-o-wreזר_פרחים @fest-o-wheחיטה @fest-fruit-okסל_מלא_פירות',
-    'fest-all-van': '@fest-o-menחנוכייה @fest-o-lulלולב @fest-o-shofשופר @fest-o-hamאוזני_המן @fest-o-kidגביע_קידוש @fest-o-groרעשן @fest-o-kitעפיפון', 'fest-all-wheel': '🕯️שבת:_אומרים_"שבת_שלום" 🎤יום_העצמאות:_מניפים_דגל 🔥ל״ג_בעומר:_מתחממים_ליד_המדורה 🧺שבועות:_מרימים_סל_פירות 🥁פורים:_צועדים_בתהלוכה 🍩חנוכה:_מלקקים_סוכר_מהאצבעות',
+    'fest-all-van': '@fest-o-menחנוכייה @fest-o-lulלולב @fest-o-shofשופר @fest-o-hamאוזני_המן @fest-o-kidגביע_קידוש @fest-o-groרעשן @fest-o-kitעפיפון', 'fest-all-wheel': '🕯️שבת:_אומרים_"שבת_שלום" @fest-o-flagיום_העצמאות:_מניפים_דגל 🔥ל״ג_בעומר:_מתחממים_ליד_המדורה 🧺שבועות:_מרימים_סל_פירות 🥁פורים:_צועדים_בתהלוכה 🍩חנוכה:_מלקקים_סוכר_מהאצבעות',
     'town-count': '🚕כמה_מוניות? 🌳כמה_עצים_ברחוב? 📬כמה_תיבות_דואר? 🏠כמה_בתים? 🚲כמה_אופניים? 🎫כמה_כרטיסים?',
     'body-vanish': '🏀כדורסל 🎾כדור_טניס 🩳מכנסיים_קצרים 🍎תפוח 🧴קרם_הגנה 🥊כפפת_אגרוף 🔑מפתח', 'body-patm': '@body-m-waveמנופפים_לשלום @body-m-circמסובבים_ידיים @body-m-squatמכופפים_ברכיים @body-m-spinמסתובבים', 'body-puz': '@body-p-soccerמשחק_כדורגל @body-p-slideמתגלש @body-p-swingמתנדנדת @body-p-ropeקופצת_בחבל @body-p-hoopמסובבת_חישוק',
     'body-snake': '', 'body-wheel': '@body-m-stretchמתמתחים @body-m-jackקופצים_ופותחים_רגליים @body-m-danceרוקדים @body-m-runרצים_במקום @body-m-sideמתכופפים_לצדדים @body-m-kickבועטים_באוויר @body-m-waveמנופפים_לשלום', 'body-wheels': '@body-s-hugמחבקים_את_עצמנו @body-s-drumמתופפים_על_הברכיים @body-s-legsמנענעים_רגליים @body-s-sideמתכופפים_לצדדים @body-s-headמטים_את_הראש @body-s-circמסובבים_ידיים @body-s-waveמנופפים_לשלום', 'body-wheelt': '@body-b-elbowנוגעים_במרפק @body-b-footנוגעים_בכף_הרגל @body-b-cheekנוגעים_בלחי @body-b-mouthנוגעים_בפה @body-b-eyesנוגעים_ליד_העיניים',
@@ -898,7 +898,7 @@
     'home-wheel': '@home-j-hangתולים_כביסה @home-j-trashמוציאים_זבל @home-j-shopמסדרים_קניות 🧸מסדרים_צעצועים 🐶נותנים_אוכל_לחיה', 'home-hiw': '😊חיוך 👍אגודל_למעלה 👊אגרוף_לאגרוף', 'home-fun': '⚽משחקים_בכדור 🧩מרכיבים_פאזל 🎨מציירים 🍕מכינים_פיצה 🎵שרים 🏖️נוסעים_לים 🌳הולכים_לפארק',
     'home-vanish': '🪑כיסא 🎹פסנתר 🕯️נר 🧦גרב 🕰️שעון ☕ספל 🎮שלט_משחקים', 'home-count': '🔑כמה_מפתחות? 🥄כמה_כפות? 🌷כמה_פרחים_באגרטל? 🖼️כמה_תמונות_על_הקיר? 👟כמה_נעליים? 📚כמה_ספרים_על_המדף?', 'home-puz': '@home-w-picnicפיקניק @home-w-readסיפור_עם_סבתא @home-w-bakeאופים_עם_סבתא @home-w-gameמשחק_קופסה @home-w-walkטיול_עם_הכלב',
     'trip-listen3': '@trip-v-busאוטובוס @trip-v-trainרכבת @trip-v-planeמטוס @trip-v-shipאונייה', 'trip-count': '🚌כמה_אוטובוסים? 🎒כמה_תיקים? ⛺כמה_אוהלים? 🌴כמה_דקלים? 🚲כמה_אופניים? 🚁כמה_מסוקים?', 'trip-wheel': '🎡ללונה_פארק 🏊לבריכה 🛒לסופר 🎬לקולנוע 🐄לחווה 📚לספרייה 🍕לפיצרייה',
-    'trip-van': '👗שמלה 🩱בגד_ים 🪥מברשת_שיניים 👟נעליים 🕶️משקפי_שמש 🧥מעיל 🎧אוזניות', 'net-hearfr': '@net-share-okשואל_לפני_ששולח_תמונה', 'net-vanish': '🖨️מדפסת 🎮שלט_משחקים 🖱️עכבר ⌨️מקלדת 📺טלוויזיה 🔦פנס 📻רדיו', 'net-puzzle': '@net-c4מראים_ציור_בשיחה @net-a-buildבונים_מגדל @net-a-bikeרוכבים @net-t2משחקים_בטאבלט @net-friend-okבונים_יחד',
+    'trip-van': '👗שמלה 🩱בגד_ים 🪥מברשת_שיניים 👟נעליים 🕶️משקפי_שמש 🧥מעיל 🎧אוזניות', 'net-hearfr': '@net-share-ok=שואל_לפני_ששולח_תמונה', 'net-vanish': '🖨️מדפסת 🎮שלט_משחקים 🖱️עכבר ⌨️מקלדת 📺טלוויזיה 🔦פנס 📻רדיו', 'net-puzzle': '@net-c4מראים_ציור_בשיחה @net-a-buildבונים_מגדל @net-a-bikeרוכבים @net-t2משחקים_בטאבלט @net-friend-okבונים_יחד',
     'net-break': '🧩מרכיבים_פאזל 🎵שרים_שיר 🧱בונים_בקוביות 🤸מתמתחים 🥤שותים_מים 🎲משחקים_במשחק_קופסה 🌳יוצאים_החוצה', 'net-good': '🌸את_חשובה_לי 💪אתה_יכול ☀️שיהיה_יום_יפה 🤝בוא_נשחק 😄הצחקת_אותי ⭐עשית_את_זה_יפה 💗התגעגעתי',
     'sci-hearx': '@sci-x-f-duck-go=בתוך_הברווז_יש_אוויר,_והוא_צף. @sci-x-e-oil-go=השמן_צף_על_המים,_והם_לא_מתערבבים. @sci-x-e-pepper-go=נגענו_עם_סבון,_והפלפל_ברח_לצדדים. @sci-x-e-rocket-go=האוויר_יצא_אחורה,_והבלון_טס_קדימה. @sci-x-h-sunice-go=בשמש_חם,_והקרח_נהיה_מים. @sci-x-l-mirror-go=האור_קפץ_מהמראה,_והכוכב_מאיר. @sci-x-s-print-go=על_הירח_אין_רוח,_והעקבות_נשארות.',
     'sci-vanish': '🔍זכוכית_מגדלת 🧪מבחנה ⚖️מאזניים ⏱️שעון_עצר 🧤כפפות 🔋סוללה 🥽משקפי_מגן', 'sci-wheel': '🪁איך_הרוח_מרימה 🌱שותלים_זרע 🌈עושים_קשת_עם_מים 🥚ביצה_במי_מלח 🛝איזו_מכונית_מתגלגלת_רחוק 🎨מערבבים_צבעים 🧃שותים_דרך_קשית_ארוכה'
@@ -911,7 +911,7 @@
       '@feel-f-calm איך היא מרגישה?|רגועה|כועסת|עצובה',
       '@feel-f-angry איך הוא מרגיש?|כועס|שמח|עייף',
       '@feel-f-tired איך הוא מרגיש?|עייף|מופתע|כועס',
-      '@feel-f-proud איך היא מרגישה?|גאה|מפחדת|עייפה',
+      '@feel-f-proud איך הוא מרגיש?|גאה|מפחד|עייף',
       '@feel-f-surprised איך הוא מרגיש?|מופתע|עייף|כועס',
       '@feel-f-scared איך היא מרגישה?|מפחדת|שמחה|רגועה'
     ].join('\n'),
@@ -1425,7 +1425,7 @@
       'זורקים בתוכי לכלוך. מי אני?|🗑️פח|🎒תיק|🥣קערה',
       'יש לי שרוכים, ואני על הרגל. מי אני?|👟נעל|🧤כפפה|🧢כובע',
       'מכסים אותי בלילה, ואני חמה ורכה. מי אני?|🛏️שמיכה|🍽️צלחת|🔔פעמון',
-      'אני מברישה את השיער. מי אני?|💇מברשת שיער|🥄כף|🔨פטיש'
+      'חובשים אותי על הראש בשמש. מי אני?|🧢כובע|🥄כף|🔨פטיש'
     ].join('\n')
   });
   /* numbers: made by the rule, not written one by one */
@@ -1590,7 +1590,7 @@
       '🧈 ממה עושים חמאה?|🥛מחלב|🍎מתפוח|🥚מביצה',
       '🍳 מאיפה באה החביתה?|🐔מהתרנגולת|🐝מהדבורה|🐟מהדג',
       '🧶 ממה עושים צמר?|🐑מהכבשה|🐸מהצפרדע|🐍מהנחש',
-      '🍦 מה צריך מהפרה כדי לעשות גלידה?|🥛חלב|🧣צמר|🥚נוצות',
+      '🍦 מה צריך מהפרה כדי לעשות גלידה?|🥛חלב|🧣צמר|🪶נוצות',
       '🌸 איך הדבורה עוזרת לפרחים?|מעבירה אבקה|אוכלת אותם|צובעת אותם'
     ].join('\n'),
     'zoo-what': [
@@ -1880,7 +1880,7 @@
       'התחנה שלי מגיעה. מה עושים?|@town-ring-ok לוחצים על הכפתור|@town-ring לא לוחצים',
       'הסרט התחיל. מה עושים?|@town-cine-ok מסתכלים בסרט|@town-cine מדליקים טלפון',
       'רופאת השיניים מבקשת לפתוח פה. מה עושים?|@town-teeth-ok פותחים|@town-teeth סוגרים',
-      'מישהי באה עם ידיים מלאות. מה עושים?|@town-door-ok מחזיקים לה דלת|@town-door ממשיכים ללכת',
+      'מישהו בא עם ידיים מלאות. מה עושים?|@town-door-ok מחזיקים לו דלת|@town-door ממשיכים ללכת',
       'יש תור למרפאה. מה עושים?|@town-wait-ok מחכים לתור|@town-wait נכנסים מיד'
     ].join('\n'),
     'town-why': [
@@ -1904,10 +1904,10 @@
       'מי קופצת בחבל?|@body-p-rope|@body-p-bowl'
     ].join('\n'),
     'body-whoget': [
-      'מי נוגע בעיניים?|@body-b-eyes|@body-b-knee',
+      'מי נוגעת ליד העיניים?|@body-b-eyes|@body-b-knee',
       'מי נוגעת בפה?|@body-b-mouth|@body-b-foot',
       'מי נוגעת בלחי?|@body-b-cheek|@body-b-elbow',
-      'מי נוגעת בכתף?|@body-b-shoulder|@body-b-knee',
+      'מי נוגע בכתף?|@body-b-shoulder|@body-b-knee',
       'מי נוגע בכף הרגל?|@body-b-foot|@body-b-head',
       'מי מראה את כף היד?|@body-b-hand|@body-b-belly'
     ].join('\n'),
@@ -2117,12 +2117,12 @@
       'מה נמס בשמש?|🍦גלידה|🔑מפתח'
     ].join('\n'),
     'sense-who': [
-      'מי מנגנת בכינור?|@sense-i-viol|@sense-i-drum',
-      'מי מנגן בחליל?|@sense-i-flut|@sense-i-piano',
+      'מי מנגן בכינור?|@sense-i-viol|@sense-i-drum',
+      'מי מנגנת בחליל?|@sense-i-flut|@sense-i-piano',
       'מי מנגן בקסילופון?|@sense-i-xylo|@sense-i-trum',
-      'מי מנער מראקס?|@sense-i-mara|@sense-i-guitar',
+      'מי מנענעת מראקס?|@sense-i-mara|@sense-i-guitar',
       'מי מנגן בתוף מרים?|@sense-i-tamb|@sense-i-viol',
-      'מי מנגן במשולש?|@sense-i-tri|@sense-i-acc',
+      'מי מנגנת במשולש?|@sense-i-tri|@sense-i-acc',
       'מי מקיש במצילתיים?|@sense-i-cym|@sense-i-flut',
       'מי מנגן במפוחית?|@sense-i-harm|@sense-i-xylo',
       'מי מנגן באקורדיון?|@sense-i-acc|@sense-i-mic'
