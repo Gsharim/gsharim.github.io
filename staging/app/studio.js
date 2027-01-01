@@ -1,12 +1,15 @@
 /* Editing is a whole page, not a window: the same frame for a presentation (#dw) and for a game (#wz).
    A way back on the right, undo, the film and the green button on the left, the real thing in the middle, the choices beside it and the rooms at the edge.
-   STUDIO(dialog, leave, moved, esc): esc is what Escape does, one thing at a time (what is being added, what is chosen, and only then the page). It gives: on() after the window opened, fit() after every drawing, wide() = there is room for the columns (class wdt), fold(yes) = the choices are put aside and the slide grows (class fld) */
+   mo={less}: the editor opens simple, the content and nothing else, and one button under it, "more options", brings the other rooms (class smp = they are put away). The names of those rooms are written on it. less() goes back to the content. It stays as the teacher left it until the page is opened again.
+   STUDIO(dialog, leave, moved, esc, mo): esc is what Escape does, one thing at a time (what is being added, what is chosen, and only then the page). It gives: on() after the window opened, fit() after every drawing, wide() = there is room for the columns (class wdt), fold(yes) = the choices are put aside and the slide grows (class fld) */
 Object.assign(I,{st_bk:'M5 12h14m-6-6 6 6-6 6',st_fd:'M5 5v14M20 12H9.500M14 7l-5 5 5 5'});
-const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>innerWidth/(window.AZ||1)>=1001&&innerHeight/(window.AZ||1)>=561,wide=()=>d.classList.contains('wdt');
+const STUDIO=(d,leave,moved,esc,mo)=>{const md=d.querySelector('.wz-md'),big=()=>innerWidth/(window.AZ||1)>=1001&&innerHeight/(window.AZ||1)>=561,wide=()=>d.classList.contains('wdt');
  const bk=document.createElement('button');bk.className='st-bk';bk.dataset.z='x';bk.innerHTML=`${ic('st_bk')}<span>חזרה</span>`;bk.setAttribute('aria-label','חזרה, הכול נשמר');bk.title='הכול נשמר לבד';d.querySelector('.ge-hd').prepend(bk);
  const fb=document.createElement('button');fb.className='st-fd';fb.type='button';md.append(fb);
  const fold=y=>{d.classList.toggle('fld',!!y);const t=y?'להציג את האפשרויות':'להסתיר את האפשרויות';fb.innerHTML=`${ic('st_fd')}<small aria-hidden="true">${y?'להציג':'להסתיר'}</small>`;fb.setAttribute('aria-label',t);fb.setAttribute('aria-expanded',!y);fb.title=t};fold(0);
  fb.addEventListener('click',e=>{e.stopPropagation();fold(!d.classList.contains('fld'))});
+ let all=0;const mb=mo&&document.createElement('button'),less=y=>{if(!mo)return;all=!y;d.classList.toggle('smp',!!y);mb.innerHTML=`${ic('ge_r')}<span><b>${y?'עוד אפשרויות':'פחות אפשרויות'}</b>${y?'':'<b class="sh">פחות</b>'}${y?`<small>${[...d.querySelectorAll('.ge-n button small')].slice(1).map(e=>`<span>${e.textContent}</span>`).join(', ')}</small>`:''}</span>`;mb.setAttribute('aria-expanded',!y);mb.setAttribute('aria-label',y?'עוד אפשרויות':'פחות אפשרויות')};
+ if(mo){mb.type='button';mb.className='st-mo';d.querySelector('.wz-q').append(mb);mb.addEventListener('click',e=>{e.stopPropagation();less(all);if(all)d.querySelector('.ge-n [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});else mo.less()})}
  /* the edge between the page and the choices is pulled: wider or narrower, within limits, and what is inside rearranges itself. Kept on this device, for each editor. Pulled far beyond the smallest, the choices are put aside; two presses bring the usual width back */
  const rs=document.createElement('div'),RK='mk_pw_'+d.id,LO=d.id=='wz'?346:300,hi=()=>Math.max(LO,Math.min(820,Math.floor(innerWidth/(window.AZ||1)-(d.id!='wz'?Math.max(172,Math.min(256,innerWidth/(window.AZ||1)*.145)):0)-514)));let pw=0;try{pw=+localStorage.getItem(RK)||0}catch{}
  const now=()=>d.querySelector('.wz-q').offsetWidth,wset=v=>{const h=hi();v=v&&Math.round(Math.max(LO,Math.min(h,v)));v?d.style.setProperty('--pw',v+'px'):d.style.removeProperty('--pw');rs.setAttribute('aria-valuemin',LO);rs.setAttribute('aria-valuemax',h);rs.setAttribute('aria-valuenow',v||now());return v},keep=v=>{pw=v;try{v?localStorage.setItem(RK,v):localStorage.removeItem(RK)}catch{}};
@@ -23,7 +26,7 @@ const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>in
  d.addEventListener('close',()=>d.open||near(1));
  /* the button of the browser or of the phone that goes back leaves the editor, and not the site. A small window that is open above it closes first */
  const mine=()=>history.state&&history.state.st;let live=0,ret=null;
- const on=()=>{ret=null;fold(0);fit();live=1;if(!mine())history.pushState({st:1},'')};
+ const on=m=>{ret=null;fold(0);less(!m&&!all);fit();live=1;if(!mine())history.pushState({st:1},'')};
  /* showing or playing from here comes back here, to the same place, when it is over */
  const F=document.getElementById('fs'),again=f=>{ret=f;setTimeout(()=>F.open||ret==f&&(ret=null),5000)};F.addEventListener('close',()=>{const f=ret;ret=null;f&&setTimeout(()=>document.querySelector('dialog[open]')||f(),30)});
  addEventListener('popstate',()=>{if(ret&&F.open){history.pushState({st:1},'');return F.close()}if(!live||!d.open)return;const l=[...document.querySelectorAll('dialog[open]')].filter(x=>x!=d);if(l.length){l.at(-1).close();history.pushState({st:1},'');return}leave()});
@@ -31,4 +34,4 @@ const STUDIO=(d,leave,moved,esc)=>{const md=d.querySelector('.wz-md'),big=()=>in
   /* the page comes back softly */if(!mstill()&&!document.querySelector('dialog[open]'))document.querySelectorAll('.top,main:not([hidden])').forEach(m=>m.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'}))});
  /* the browser does not always let a page stop its own Escape, so the key itself is caught, and nothing closes before it is saved */
  d.addEventListener('keydown',e=>{if(e.key!='Escape'||e.defaultPrevented||!d.classList.contains('ed')||e.target.closest('dialog')!=d)return;e.preventDefault();(esc||leave)()});
- return{again,on,fit,wide,fold}};
+ return{again,on,fit,wide,fold,less,simple:()=>!!mo&&d.classList.contains('smp')}};
