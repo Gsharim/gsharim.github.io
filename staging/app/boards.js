@@ -65,8 +65,8 @@ function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...
  window.openB=(id,in_,at)=>{if(!in_)LKB.length=0;const b=BBY[id];if(b){if(!in_)LAST.board(b);SITEOF().playB(b,1,at)}};
  $('#boards').addEventListener('click',e=>{const c=e.target.closest('[data-board]');if(c)openB(c.dataset.board,0,c.dataset.at?+c.dataset.at:null)});
  document.addEventListener('click',e=>{const c=e.target.closest('[data-edit]');if(c){const b=BBY[c.dataset.edit];$('#fs').close();return openNew(b)}
-  const x=e.target.closest('[data-bdel]');if(x){const o=BBY[x.dataset.bdel];sure(`למחוק את ״${o.n}״?`,o.sc=='general'?'עותקים שכבר נתתם לתלמידים נשארים.':'הלוח יירד מהלוחות של '+dn(o.sc)+'.','למחוק',()=>{$('#fs').close();$('#kd').close();const back=BD.drop(o);reboard();rekid();undoT('הלוח נמחק',()=>{back();reboard();rekid()})})}});
- reboard();startMoments();
+  const x=e.target.closest('[data-bdel]');if(x){const o=BBY[x.dataset.bdel];sure(`למחוק את ״${o.n}״?`,o.sc=='general'?'עותקים שכבר נתתם לתלמידים נשארים.':'הלוח יירד מהלוחות של '+dn(o.sc)+'.','למחוק',()=>{$('#fs').close();$('#kd').close();const back=BD.drop(o);reboard();rekid();reprefs();undoT('הלוח נמחק',()=>{back();reboard();rekid();reprefs()})})}});
+ window.editB=b=>openNew(b);reboard();startMoments();
  /* a board that was just made: a pupil's one is up in the row of the pupils, any other one is first among the boards below */
  const openNew=startNew((o,who,msg)=>{ready(o);rekid();const kd=KIDS.find(k=>k.key==who);tabs[13].parentNode.hidden=!MINE_B.length;wipe();MOV.to(0);if(!kd)go(MINE_B.includes(o)?{g:12,all:0}:o.g>=0?{g:o.g,all:0}:{g:-1,all:1},0);kd?scrollTo({top:0,behavior:calm.matches?'instant':'smooth'}):$('#rb').scrollIntoView({behavior:calm.matches?'instant':'smooth'});const t=$('.toast');t.textContent=msg||(kd?'הלוח נשמר אצל '+kd.n:'הלוח נשמר');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)});
  /* the boards behind "more boards" are fetched quietly while this page is open, so none arrives late */
