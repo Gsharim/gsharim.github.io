@@ -37,3 +37,8 @@
 @media(max-width:640px){#info .pf-ch{grid-template-columns:1fr 1fr}#info .pf-ch button{font-size:16px}#prefs .pf-ch{gap:6px}#prefs .pf-ch button{padding-inline:10px;font-size:16px}}
 
 .pf-now{margin-top:18px;padding-top:18px;border-top:2px solid #e6eef7}.pf-now .pf-sw{background:#e9f7dc}.pf-now button.pf-sw:hover{background:#def2cb}
+
+/* the boards: each with its own delete */
+.pf-bl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.pf-bl li{display:flex;align-items:center;gap:16px;padding:10px 12px;border-radius:24px;background:#f3f8fd}.pf-bt{flex:none;width:104px}.pf-bt .sn{display:block;border-radius:16px}.pf-bn{flex:1;min-width:0}.pf-bn b{display:block;font-size:18px;line-height:1.25}.pf-bn small{font-size:16px;color:var(--soft)}.pf-bl .bdel{flex:none;padding:0 10px}@media(max-width:640px){.pf-bt{width:76px}.pf-bl li{gap:11px}.pf-bl .bdel{padding:0 4px}}
+.pf-c>h2+.pf-ss{margin-top:20px}
+@media(max-width:640px){html[dir=ltr] .pf-n{display:grid;grid-template-columns:repeat(3,1fr)}html[dir=ltr] .pf-n button{max-width:none}}

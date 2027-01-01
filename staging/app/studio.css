@@ -73,3 +73,6 @@
 @media(max-width:640px) and (max-height:700px){#dw.ed .de-cx:has([data-y=sm]){display:none}}
 @media(max-height:560px) and (min-width:641px){.ed .st-mo,.ed:not(.onl) .st-mo{min-height:44px;margin:2px 0 6px;padding:2px 14px}.st-mo small{display:none}:is(#wz,#dw).ed.onl:not(.wdt) .wz-md{grid-template-columns:0 minmax(0,1.25fr) minmax(0,1fr);padding-inline-start:4px}:is(#wz,#dw).ed.onl:not(.wdt) .wz-q{grid-column:2;grid-row:1}:is(#wz,#dw).ed.onl:not(.wdt) .wz-v{grid-column:3;grid-row:1}}
 @media(max-width:1240px) and (min-height:561px) and (min-width:901px){:is(#wz,#dw).ed.onl:not(.wdt) .wz-md{grid-template-rows:minmax(0,1fr)}}
+
+/* where "more options, fewer options" is, the button at the edge is only the way back after the choices were pulled aside (the owner, Jan 1 2027) */
+:is(#wz,#dw).ed.wdt:not(.fld)>.wz-md>.st-fd{display:none}
