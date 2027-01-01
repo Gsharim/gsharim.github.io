@@ -61,7 +61,7 @@ const BF=(()=>{
  const NM=new WeakMap,names=x=>{let k=NM.get(x);if(!k)NM.set(x,k=[x.w,...x.a||[]].map(PFIND.norm));return k};
  const near=(x,q,T,M)=>{const N=names(x),n=N[0];if(n==q)return 0;if(N.includes(q))return.5;const t=n.split(' ');if(M.length&&M.every(m=>t.some(y=>like(m,y))))return.8+t.length/100;if(N.some((a,i)=>i&&a.split(' ').length>1&&M.length&&M.every(m=>a.split(' ').some(y=>like(m,y)))))return.95;
   if(T.length>1){if((' '+q+' ').includes(' '+n+' ')&&!(t.length==1&&SM.has(n)))return 1.2-t.length/20;if(t.length==1&&M.some(m=>like(m,n)))return 1.3}
-  return q.length>1&&t.some(y=>y.startsWith(q))?3:9};
+  return q.length>1&&t.some(y=>PFIND.st(y,q))?3:9};
  const find=raw=>{const q=PFIND.norm(raw),T=q.split(' '),M0=T.filter(t=>!SM.has(t)),M=M0.length?M0:T,O=own(),nm=[...all(),...moms()].map(nameOf),L=[...O,...words()],num=/\d/.test(q)||/^(מספר|לספור|חשבון|מתמטיקה)/.test(q),[B0,S0,E]=PFIND.find([nm,L,EMOL().flatMap(g=>g.l)],raw);
   const sort=(L,P)=>{const at=new Map(P.map((x,i)=>[x,i])),o=[];for(const x of L){const s=near(x,q,T,M);if(s<9||at.has(x))o.push([s,at.get(x)??1e3,x])}return o.sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
   const S=sort(L,S0).filter(x=>num||!/^\d+$/.test(x[2].w)).map(x=>x[2]),B=sort(nm,B0).filter((x,i,l)=>x[0]<3||l[0][0]>=3&&i<4).map(x=>x[2]);

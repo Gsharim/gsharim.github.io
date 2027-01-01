@@ -1,5 +1,5 @@
 /* the boards by situation (moments.js) */
-.mvw{margin:26px 0 0;height:64px;border-radius:32px;padding:6px}.mvw button{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:26px;font-size:19px;white-space:nowrap}.mvw .i{width:24px;height:24px;flex:none}.rb.mv1 .find{display:none}
+.mvr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 22px;margin:26px 0 0}.mvs{display:flex;gap:8px}.mvs[hidden]{display:none}.mvs button{height:46px;padding:0 20px;border-radius:23px;background:#fff;font-size:17px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px #1b4d7a14}.mvs [aria-pressed=true]{color:#0f5f91;box-shadow:inset 0 0 0 3px var(--blue)}.mvw{margin:0;height:64px;border-radius:32px;padding:6px}.mvw button{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:26px;font-size:19px;white-space:nowrap}.mvw .i{width:24px;height:24px;flex:none}.rb.mv1 .find{display:none}
 #bv2 .tps i{overflow:hidden}#bv2 .tps .sy{height:50px;border-radius:0;box-shadow:none;background-color:transparent}#bv2 .tps .ph,.wha .ph{border-radius:0}
 .kg .sy,.wha .sy{background-origin:content-box}
 /* one question after another */
@@ -19,8 +19,8 @@
 .bh.big .kg{grid-template-columns:minmax(130px,17%) 1fr!important}.bh.big .kr{grid-auto-rows:auto}.bh.big .kr section>div{grid-auto-rows:auto}
 /* in the small window */
 
-@media(max-width:1000px){.wha:not(.whas) .wha-f{padding-inline-end:60px}.mvw{margin-inline:auto}}
-@media(max-width:640px){.mvw{display:flex;width:100%;height:auto;margin-top:20px}.mvw button{flex-direction:column;gap:3px;height:66px;padding:0 4px;font-size:14.500px;letter-spacing:-.02em;line-height:1.1}
+@media(max-width:1000px){.wha:not(.whas) .wha-f{padding-inline-end:60px}}
+@media(max-width:640px){.mvr{margin-top:20px}.mvw{display:flex;width:100%;height:auto}.mvs{width:100%}.mvs button{flex:1;padding:0 8px;font-size:16px}.mvw button{flex-direction:column;gap:3px;height:66px;padding:0 4px;font-size:14.500px;letter-spacing:-.02em;line-height:1.1}
 .wha{scroll-margin:6px 0 90px;height:min(700px,calc(100*var(--svh,1vh) - 184px));min-height:480px;margin-inline:-8px;border-radius:30px}.wha-m{padding:14px 12px 12px;gap:10px}.wha-q button{min-height:52px;padding:6px 20px;font-size:25px;gap:9px}.wha-q .i{width:21px;height:21px}.wha-c{gap:9px}.wha-c button{border-radius:22px;padding:5px}.wha-c span{font-size:clamp(14px,min(16cqh,13cqw),26px)}
 .wha-t{gap:7px;padding:6px;border-radius:26px;align-self:stretch;justify-content:flex-start}.wha-t .go{width:48px;height:48px}.wha-t ul{gap:6px;flex:1}.wha-t li{flex:1 1 0;min-width:0;height:58px}.wha-t li button,[dir=ltr] .wha-t li button{width:100%;height:58px;padding:3px;flex-direction:column;gap:0;justify-content:center;border-radius:16px;font-size:11.500px;line-height:1.05;letter-spacing:-.02em}.wha-t li b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wha-t li .sy{width:36px;height:36px}.wha-t .no{width:auto;border-radius:16px;border-width:2px}
 .wha-e{flex-wrap:wrap;justify-content:center;gap:9px}.wha-e li{flex:0 0 calc(50% - 5px)}.wha-e button{aspect-ratio:1.12;border-radius:24px;padding:6px}.wha-e .sy{width:56cqw;height:56cqw}.wha-e b{font-size:16px}.wha.end .wha-m{gap:16px}.wha-x{padding:12px 18px;font-size:19px;border-radius:24px}.wha.end .wha-f{gap:9px}.wha.end .wha-f>*{height:52px;padding:0 18px;font-size:17px}.whas{height:auto;min-height:0;margin:0;border-radius:0}
