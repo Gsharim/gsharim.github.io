@@ -290,4 +290,4 @@ const PFIND=(()=>{
   if(!any()&&/^[הבלמכוש]/.test(q)&&q.length>3)r=one(lists,q.slice(1));
   if(q.includes(' ')&&r[1].length+r[2].length<6){const W=q.split(' ').filter(w=>w.length>2&&!SKIP.has(w)),m=lists.map(()=>new Map);for(const w of W)for(const v of[w,/^[הבלמכוש]/.test(w)&&w.length>3?w.slice(1):'']){if(!v)continue;const R=one(lists,v);if(!R.some(l=>l.length))continue;R.forEach((l,i)=>l.forEach(([s,x])=>m[i].set(x,Math.min(m[i].get(x)??99,s)-(m[i].has(x)?1:0))));break}r=r.map((l,i)=>{const on=new Set(l.map(x=>x[1]));return[...l,...[...m[i]].filter(([x])=>!on.has(x)).map(([x,s])=>[s+10,x])]})}
   return r.map(l=>l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]))};
- return{scenes,topics,find,of,norm,fold,root}})();
+ return{scenes,topics,find,of,norm,fold,root,kin}})();

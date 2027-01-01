@@ -1,6 +1,6 @@
 /* The community: what other teachers made, ready to take. Same way of showing as the templates and the boards */
 const CK={game:['🎮','משחקים','משחק'],board:['💬','לוחות','לוח'],deck:['🖥️','מצגות','מצגת'],file:['📎','קבצים','קובץ']};
-const CTP=[['morning','בוקר וסדר יום'],['feel','רגשות וחברה'],['lang','שפה וקריאה'],['math','חשבון ומספרים'],['life','כישורי חיים'],['food','אוכל ובריאות'],['nature','בעלי חיים וטבע'],['holiday','חגים ועונות'],['move','תנועה והפסקות']];
+const CTP=[['morning','בוקר וסדר יום'],['feel','רגשות וחברים'],['lang','שפה וקריאה'],['math','חשבון ומספרים'],['life','כישורי חיים'],['food','אוכל ובריאות'],['nature','בעלי חיים וטבע'],['holiday','חגים ועונות'],['move','תנועה והפסקות']];
 const MATE=['#e8590c','#1c7ed6','#2b8a3e','#9c36b5','#c2255c','#0b7285','#a35200','#5f3dc4'];
 /* what is in the community now, newest first: id, k kind, n name, w who, t topic, d days ago, x a few words, me is it mine, and what it is made of: g a game, b a board, m a deck, f a file */
 const COM=[],CGOT=new Set,CTM={sense:'move',money:'life',time:'morning',safety:'life',colors:'math',focus:'lang',holidays:'holiday'};let CMST='';

@@ -53,3 +53,6 @@ html{overflow-x:clip}
 .mr-n{margin:14px 0 -4px}.mr-n[hidden]{display:none}
 /* Arabic letters go lower than the line: with the usual height of a line the dots of the last letter are cut */
 [lang=ar],[lang=ar] *{letter-spacing:0!important}[lang=ar] :is(.ks,.wha-c,.bub) span,.bp[lang=ar] :is(b,h3,h4),[lang=ar] :is(#bsn li b,.wha-e b,.wha-x,.wha-t b,.wha-q button){line-height:1.5!important}
+/* the teachers' community, under what goes home */
+.shc{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin-top:20px;padding:10px 16px;border-radius:24px;background:#f1f7fd;text-align:start}.shc:hover{background:#e3f1fc}.shc>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#fff;color:#0f86c4}.shc span{flex:1;min-width:0}.shc b{display:block;font-size:18px;font-weight:700;line-height:1.3}.shc small{display:block;font-size:16px;color:var(--soft);line-height:1.35}.shc>.i:last-child{width:20px;height:20px;flex:none;color:var(--link)}
+.mgl .more{z-index:2}
