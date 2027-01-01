@@ -162,6 +162,8 @@
     /* run and jump: the pupil who runs. In a shared copy a drawn child runs instead */
     if (share && g.type === 'run') { g.items = []; if (g.runWho === 'kid') g.runWho = g.runGirl ? 'g1' : 'b1'; }
     (g.items || []).forEach(function (x) { if (!x || !x.stu) return; n++; if (share) { x.text = 'תלמיד ' + n; if (pic(x.img)) x.img = ''; delete x.stu; } else { x.text = hide(x.text, 'תלמיד ' + n); } });
+    /* what was changed in the other choices of the card (app/same.js) is the teacher's alone: not in a shared copy */
+    if (share) delete g.smk; else if (g.smk) Object.keys(g.smk).forEach(function (k) { (g.smk[k].items || []).forEach(function (x, i) { if (x && x.stu) x.text = hide(x.text, 'תלמיד ' + (i + 1)); }); });
     if (g.pnames) g.pnames = share ? '' : hide(g.pnames, 'שחקן 1, שחקן 2, שחקן 3, שחקן 4');
     return share ? g : dataOut(g);
   }

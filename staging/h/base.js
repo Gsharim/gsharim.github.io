@@ -29,7 +29,7 @@ const head=e=>{const p=pillOf(e);if(!p||e.closest(NO))return;const side=(from,st
  let out=he;if(l!='he'){const key=(he[0].trim()+' ['+he[1].trim()+'] '+he[2].trim()).trim(),x=t(key),q=x!==key&&/^([^]*?)\[([^]*?)\]([^]*)$/.exec(x);if(q)out=[q[1].trim()?q[1].trim()+' ':'',q[2].trim(),q[3].trim()?' '+q[3].trim():''];else if(he===now)return}
  HD.set(e,{he,out});[b,m,a].forEach((n,i)=>{if(n.data!==out[i])n.data=out[i]})};
 const walk=n=>{if(n.nodeType==3){if(!off(n.parentElement))txt(n);return}if(n.nodeType!=1||n.closest('[translate=no]'))return;if(off(n)){att(n);return}
- att(n);head(n);const w=D.createTreeWalker(n,5,{acceptNode:e=>e.nodeType==1&&e.matches(NO)?2:1});let x;while(x=w.nextNode())if(x.nodeType==3)txt(x);else{att(x);head(x)}};
+ att(n);head(n);const w=D.createTreeWalker(n,5,{acceptNode:e=>e.nodeType==1&&e.matches(NO)?2:1});let x;while(x=w.nextNode())if(x.nodeType==3){/* what was typed is never translated */if(!/^(textarea|noscript)$/.test(x.parentNode.localName))txt(x)}else{att(x);head(x)}};
 const face=()=>{H.lang=l;H.dir=l=='he'||l=='ar'?'rtl':'ltr'};
 let on=false;const mo=new MutationObserver(L=>{for(const m of L){const e=m.target;if(m.type=='characterData'){if(!off(e.parentElement))txt(e)}else if(m.type=='attributes'){if(says(e,m.attributeName)&&!e.closest('[translate=no]'))put(e,m.attributeName,()=>e.getAttribute(m.attributeName)||'',v=>e.setAttribute(m.attributeName,v))}else{if(e.nodeType==1)head(e);for(const n of m.addedNodes)if(n.isConnected)walk(n)}}});
 const watch=()=>{if(on)return;on=true;mo.observe(H,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATW})};
@@ -57,7 +57,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 addEventListener('resize',again);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'9ae6fb76',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'a29f762e',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
