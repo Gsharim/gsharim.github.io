@@ -177,6 +177,8 @@ const spots = (D, only) => {
     if (!raw || own || z !== 1) { o.ps = 236 * WIDE[o.k] * g; o.sx = (o.w - o.ps) / 2; o.sy = DOWN[o.k] * o.h / 300; o.nb = t.ny * o.h / 300; }
     const p = o.ps * t.ps; o.sx += (o.ps - p) / 2; o.sy += (o.ps - p) * .6 + t.py * q; o.ps = p; o.q = q;
   });
+  /* from left to right the first area stands on the left */
+  if (!only && window.TG && !TG.rtl()) L.forEach(o => { o.x = 1240 - o.x; o.r = -o.r; });
   L.W = 1240; L.H = 392; return L;
 };
 const FACE = { games: '🧩', boards: '💬', slides: '🎡', timer: '⏰', people: '💛' }, SHOT = { games: 'g-match', boards: 'board', slides: 'sl-wheel', timer: 'clock', people: 'g-memory' };
@@ -259,12 +261,12 @@ const enter = () => {
   });
   const mine = runs; Promise.all(runs.map(a => a.finished)).then(() => { if (runs === mine) { f.classList.remove('in'); } }, () => {});
 };
-phone.addEventListener('change', draw);
+phone.addEventListener('change', draw); window.TG?.on(draw); window.TG?.ready.then(() => { if (!TG.rtl()) draw(); });
 const SIGN = {
   games: 'M9 4h4a2.300 2.300 0 1 1 4 0h3v5a2.300 2.300 0 1 0 0 4v7H4v-7a2.300 2.300 0 1 0 0-4V4Z', boards: 'M4 5h16v11h-9l-4 4v-4H4ZM8 9h3M8 12h6',
   slides: 'M3 5h18M5 5v10h14V5M12 15v5M8 20h8', timer: 'M12 8v5l3 2M10 2h4M12 5a8 8 0 1 0 .1 0Z', people: 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-5h4v5', looks: 'M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12ZM12 9a3 3 0 1 0 .1 0Z'
 };
-$$('h2[data-k]').forEach(h => { const a = AREAS.find(o => o.k === h.dataset.k); h.innerHTML = `<span class="sign" style="--c:${a.d};--c3:${a.e}">${icon(SIGN[a.k])}</span>${h.textContent}`; });
+$$('h2[data-k]').forEach(h => { const a = AREAS.find(o => o.k === h.dataset.k); h.dataset.fam = h.closest('.twos') ? 'pair' : 'area'; h.innerHTML = `<span class="sign" style="--c:${a.d};--c3:${a.e}">${icon(SIGN[a.k])}</span>${h.textContent}`; });
 $$('.go[data-open]').forEach(b => b.insertAdjacentHTML('beforeend', BACK));
 /* shortcuts: what the teacher chose to keep at hand. Five are seen at once, up to ten can be kept */
 const KIND = { games: 'משחק', boards: 'לוח תקשורת', slides: 'מצגת', timer: 'טיימר', url: 'קישור לאתר' }, MAX = 10;

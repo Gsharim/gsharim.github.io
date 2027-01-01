@@ -405,3 +405,33 @@ main .fin{padding-top:calc(var(--u)*34)!important;padding-bottom:34px;background
 /* long Russian words on a narrow phone */
 @media(max-width:420px){html[lang=ru] h2{font-size:34px!important;overflow-wrap:anywhere}}
 html[dir=ltr] .ls-a{left:auto;right:0}html[dir=ltr] .lsn:hover .ls-d svg{transform:translateX(4px) scaleX(-1)}
+/* ---- from left to right, and words that are longer than the Hebrew ---- */
+main>section:not(.first) :is(.tell,.top2) h2{max-width:100%;min-width:0}.top2 h2{flex:0 1 auto}.top2 .go{flex:none}
+html[dir=ltr] .lsn{padding:0 0 0 22px}html[dir=ltr] .ls-n{padding:0 7px 0 20px}@media(min-width:641px){html:not([lang=he]) .ls-n{font-size:20px;gap:11px}}
+html[dir=ltr] .ls-a>path,html[dir=ltr] .ls-a>g:first-child{transform:translateX(250px) scaleX(-1)}
+@media(max-width:640px){html[dir=ltr] .lsn{padding:0 0 0 12px}html[dir=ltr] .ls-n{padding:0 5px 0 15px}}
+html[dir=ltr] .first .piece .name{padding:0 calc(var(--p)*6*var(--ns)) 0 max(9px,calc(var(--p)*15*var(--ns)))}html[dir=ltr] .piece:hover .dot{transform:translateX(4px)}
+@media(min-width:641px){html:not([lang=he]) .first .piece .name{font-size:max(12px,calc(var(--p)*17.500*var(--ns)))}html:not([lang=he]) .first .piece .name b{white-space:normal;width:min-content;line-height:1.02;text-align:start}}
+@media(max-width:640px){html[dir=ltr] .first .piece .name{padding:0 5px 0 14px}}
+html[dir=ltr] .tin:before{inset:0 auto 0 0}
+@media(min-width:1001px){html:not([lang=he]) .tin{grid-template-columns:calc(var(--u)*178) minmax(0,1fr)}html:not([lang=he]) .tin:before{width:calc(var(--u)*178)}}
+html:not([lang=he]) .ho b{white-space:normal;font-size:max(12px,calc(var(--u)*14.500));line-height:1.12;text-align:start;overflow-wrap:anywhere}
+html[dir=ltr] .eride .eng{scale:-1 1}html[dir=ltr] .ecar:after{right:auto;left:calc(var(--u)*-22)}
+@media(min-width:761px){html[dir=ltr] .far .eride{transform:translateX(100vw)}html[dir=ltr] .come .eride{animation-name:comel}html[dir=ltr] .come .ecar .wh{animation-name:rolll}}
+@keyframes comel{from{transform:translateX(100vw)}}@keyframes rolll{from{rotate:1800deg}}
+@media(min-width:1001px){html:not([lang=he]) main>section.make .sub{font-size:max(38px,calc(var(--u)*78))}}
+html:not([lang=he]) .ebox b{white-space:normal;text-align:center;font-size:max(12px,calc(var(--u)*17.500));line-height:1.06;padding:0 2px}
+@media(max-width:760px){html:not([lang=he]) .ebox b{font-size:13px;letter-spacing:-.03em}}
+html[lang=ru] .cart b{font-size:max(12px,calc(var(--u)*15))}
+@media(max-width:640px){html:not([lang=he]) main>section.soft4 .sub{white-space:normal;padding:0 16px}html:not([lang=he]) .top2 .go{font-size:0;gap:0;width:50px;height:50px;min-height:50px;padding:0;justify-content:center}html:not([lang=he]) .top2 .go svg{margin:0}}
+html[dir=ltr] .tag i{transform-origin:0 50%}
+html:not([lang=he]) .low2 button{white-space:normal;line-height:1.1}
+html:not([lang=he]) .ready .figs p>span{max-width:7.5em}
+@media(min-width:641px) and (max-width:1240px){html[dir=ltr] .ls-a .p1{display:none}}
+@media(min-width:641px) and (max-width:1400px){html[dir=ltr] main footer.fin{padding-inline-end:104px!important}}
+/* the bubble grows first, and the new word comes in when there is room for it, so it is never seen cut */
+@media(min-width:1001px){.tchips{justify-content:safe center}.tchips .in b{animation:pinb .46s ease-out backwards}}@keyframes pinb{0%,52%{opacity:0;transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.tchips .in b{animation:none}}
+@media(min-width:641px) and (max-width:1240px){html:not([lang=he]) main>section.twos .go{padding-inline:15px;min-height:44px;height:44px;font-size:15px;gap:6px}html:not([lang=he]) main>section.twos .top2{gap:8px}}
+@media(max-width:640px){html:not([lang=he]) main>section:not(.first) .tell h2[data-k]{font-size:36px;gap:10px;text-align:start}html:not([lang=he]) main>section:not(.first) .tell h2[data-k=boards]{font-size:28.500px;letter-spacing:-.04em}}
+@media(max-width:640px){html[lang=ru] .twos .clock{width:236px;margin-left:-118px}html[lang=ru] .low2 button{font-size:13.500px;padding-inline:2px;letter-spacing:-.02em}}
