@@ -577,6 +577,8 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .dw-st .dw-ld{z-index:4}
 /* no line with one word alone; on a phone the "?" stands in the corner, so the number of pages moves beside it */
 #mo.msd .mo-p,#mo.mrm li{text-wrap:balance}@media(max-width:640px){#dp footer p{padding-inline-start:54px}}
+/* on a phone one option was left alone in a second line, and two of the four buttons of the slide broke into two lines */
+@media(max-width:640px){#dw .wz-rw0>.wz-gs{gap:5px}#dw .wz-rw0>.wz-gs .wz-o{padding:0 10px;font-size:15px}#dw:not(.ed) .dw-tl .i{display:none}#dw:not(.ed) .dw-tl{gap:5px}#dw:not(.ed) .dw-tl button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}#dw.ed .wz-v .de-cx button[data-y]:has(span){flex:1 1 auto!important}}
 /* changing a presentation: rooms on the right, choices in the middle, the real slide on the left. It stands on gamedit.css */
 #dw:not(.ed) :is(.ge-hd,.ge-n,.de-tp,.de-cx){display:none}#dw.ed .dw-tl,#dw.ed .dw-no{display:none}
 #dw.ed{width:min(1640px,calc(100*var(--vw)) - 28px);height:min(980px,calc(100*var(--vh)) - 28px)}
