@@ -1,10 +1,10 @@
 /* זיכרון וחשיבה: the ready presentations, like m/safe-decks.js. See m/sets.js.
    MIND.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides */
 (() => {
-  const F = window.MIND, P = k => '@mind-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.MIND, P = k => '@mind-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'lib', or the right way 'lib-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? pic = what is seen while they think, a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, pic, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(pic), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -41,7 +41,7 @@
     { n: 'מרכיבים פאזל', c: '#e8a052 #fbe3c4', th: 'sand', w: 'חלקים סדר שלבים להתחיל לסיים', p: [0, 1, 2, 3], s: [T('מרכיבים פאזל', 'מתחילים בחלק אחד', '🧩'), ST('ארבעה צעדים', F.ST.jig), X('מה רואים בסוף?', 1, '#s-e4', '#s-e1'), TF('אפשר לבקש עזרה באמצע', 1), HOW('איך אני מרגיש כשאני מסיים?'), D('הפאזל שלם!', '🧩')] },
     { n: 'מחפשים אוצר לפי מפה', c: '#4fc08a #cdf2df', th: 'park', w: 'מפה הוראות שלבים אוצר לחפור', p: [0, 1, 2, 4], s: [T('מחפשים אוצר', 'המפה אומרת לאן ללכת', P('s-f1')), ST('ארבעה צעדים', F.ST.map), X('מה עושים לפני שחופרים?', 0, '#s-f1', '#s-f4'), FX('lock'), M('איזה אוצר הייתם רוצים למצוא?', '💎'), D('מצאנו אוצר!', '💎')] },
     { n: 'קצת בכל פעם', c: '#ff8f7a #ffdcd3', th: 'mint', w: 'לחלק משימה גדולה לסחוב ספרים עומס', p: [0, 1, 2, 4], s: [T('קצת בכל פעם', 'גם משימה גדולה מתחילה בקטן', '📚'), J('carry'), J('carry-ok'), Q('carry', 'שישה ספרים צריכים להגיע לשולחן. מה עושים?', 'carry-ask', ['✌️', 'שניים בכל פעם'], ['📚', 'את כולם יחד']), FX('heavy'), M('איזו משימה גדולה אפשר לחלק?', '💭'), D('הכול הגיע!')] },
-    { n: 'עשו כמו שצריך? זיכרון וחשיבה', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('tower-ok'), J('kite'), J('key-ok'), J('box'), J('plank-ok'), J('pour'), J('note-ok'), J('paint'), J('wind-ok'), J('carry'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? זיכרון וחשיבה', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('tower-ok'), J('kite'), J('key-ok'), J('box'), J('plank-ok'), J('pour'), J('note-ok'), J('paint'), J('wind-ok'), J('carry'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 510 + i, g: 'mind', ...d, w: d.w + ' זיכרון חשיבה קשב ריכוז פתרון בעיות' }));
   F.jS = J; F.qS = Q;

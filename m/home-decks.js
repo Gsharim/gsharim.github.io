@@ -1,9 +1,9 @@
 /* בית ומשפחה: the ready presentations (570 to 599). See m/sets.js. Built like m/care-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.HOMEW, P = k => '@home-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.HOMEW, P = k => '@home-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'hand', or the right way 'hand-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -37,7 +37,7 @@
     { n: 'קרה לי משהו בבית: מספרים', c: '#ff7f7f #ffdcdc', th: 'calm', w: 'נשבר אמת לשקר סליחה כעס טורקת דלת להירגע', p: [0, 1, 2, 5], s: [T('קרה לי משהו בבית', 'אפשר לספר, ואפשר להירגע', '💛'), J('broke'), Q('broke', 'האגרטל נשבר לי בטעות. מה עושים?', ['🗣️', 'מספרים לאמא'], ['🐶', 'מאשימים את הכלב']), J('broke-ok'), TF('כל אחד שובר משהו לפעמים', 1), Q('slam', 'אני מאוד כועסת. מה עושים?', ['😌', 'מחבקים כרית ונושמים'], ['🚪', 'טורקים את הדלת'], 1), J('slam-ok'), HOW('מה מרגיע אותי?', ['🤗', 'חיבוק'], ['🎧', 'מוזיקה'], ['💧', 'מים'], ['🛏️', 'פינה שקטה']), M('אוהבים אותי גם כשטעיתי', '💛'), D('סיפרתי, ועכשיו קל לי', '😌')] },
     { n: 'לילה טוב בבית', c: '#4b5bb5 #c9d0f5', th: 'night', w: 'סיפור שינה אור פנס שקט אחות ישנה שגרה שלבים', p: [0, 1, 2, 7], s: [T('לילה טוב בבית', 'ארבעה צעדים, וישנים', '🌙'), ST('ארבעה צעדים', A.nit), ...EACH(A.nit), Q('night', 'אחותי ישנה, ואני עוד ער. מה עושים?', ['🔦', 'קוראים עם פנס'], ['💡', 'מדליקים אור גדול']), J('night-ok'), X('מה עוזר להירדם?', 0, '📖סיפור', '🥁תוף'), M('לילה טוב, בית. לילה טוב, משפחה', '🌙'), D('חלומות נעימים!', '😴')] },
     { n: 'שומרים על הבית', c: '#39b8c9 #c9f1f5', th: 'home', w: 'ספה קיר לצייר בוץ נעליים כללים', p: [0, 1, 2, 5], s: [T('שומרים על הבית', 'כדי שלכולם יהיה נעים', '🏡'), J('wall'), Q('wall', 'בא לי לצייר ציור ענק. איפה?', ['📄', 'על דף גדול'], ['🧱', 'על הקיר']), Q('mop', 'אבא שטף, והנעליים שלי בבוץ. מה עושים?', ['👟', 'חולצים ליד הדלת'], ['🏃', 'רצים פנימה'], 1), J('mop-ok'), J('jump'), J('jump-ok'), SO('איפה עושים את זה?', 'בבית', 'בחוץ', [['📖', 0], ['⚽', 1], ['🧩', 0], ['🚲', 1]]), LN(['📄', 'מציירים על דף'], ['👟', 'נעליים ליד הדלת'], ['🛋️', 'על הספה יושבים']), D('הבית שלנו נקי ונעים!', '✨')] },
-    { n: 'עשו כמו שצריך? בבית', c: '#7a86e8 #c3caff', th: 'home', w: 'נכון לא נכון שיפוט מצבים חידון משפחה', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('out'), J('bowl-ok'), J('nap'), J('remote-ok'), J('lift'), J('out-ok'), J('couch'), J('bags-ok'), J('slam'), J('take-ok'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? בבית', c: '#7a86e8 #c3caff', th: 'home', w: 'נכון לא נכון שיפוט מצבים חידון משפחה', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('out'), J('bowl-ok'), J('nap'), J('remote-ok'), J('lift'), J('out-ok'), J('couch'), J('bags-ok'), J('slam'), J('take-ok'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 570 + i, g: 'home', ...d, w: d.w + ' בית משפחה' }));
   F.jS = J; F.qS = Q;

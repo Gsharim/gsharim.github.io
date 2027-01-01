@@ -2,10 +2,10 @@
    ROAD.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides. ROAD.slides(l, url) turns '@road-x' into an address.
    A presentation is named after what the pupil learns to do, not after a subject */
 (() => {
-  const R = window.ROAD, P = k => '@road-' + k, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const R = window.ROAD, P = k => '@road-' + k, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? */
-  const J = (k, t) => { const j = R.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = R.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? the words of the two choices can change with the story */
   const Q = (k, t, a = 'חוצים', b = 'מחכים', ea = '🚶', eb = '✋') => { const q = R.Q(k); return { type: 'judge', title: t || q.text + '. מה עושים?', emoji: P('c-' + k), opts: [out(a, ea, q.yes, q.ans), out(b, eb, q.no, !q.ans)] }; };
   const T = (title, sub) => ({ type: 'title', title, sub, emoji: '🚸' }), ST = (title, l) => ({ type: 'story', title, items: l.map(([k, t]) => ({ t, e: P(k) })) }), ONE = (k, t) => ST(t, [[k, t]]), D = t => ({ type: 'done', title: t, emoji: '🎉' });
@@ -21,7 +21,7 @@
     { n: 'נוסעים בטוח במכונית', c: '#7fb8ff #dcecff', th: 'sky', w: 'חגורה מושב חלון דלת נסיעה רכב', p: [0, 1, 2, 4], s: [T('נוסעים בטוח במכונית', 'יושבים, חוגרים ונוסעים'), ST('סדר פעולות: נוסעים במכונית', [['belt', 'יושבים במושב וחוגרים'], ['window', 'הידיים נשארות בפנים'], ['exitsafe', 'יוצאים לצד המדרכה']]), J('nobelt'), J('belt'), J('handout'), J('window'), J('exitroad'), J('exitsafe'), D('נסיעה טובה ובטוחה!')] },
     { n: 'מחכים לאוטובוס ויורדים ממנו', c: '#ff9a5c #ffe0c8', th: 'city', w: 'תחנה הסעה קו צהוב', p: [0, 1, 2, 4], s: [T('מחכים לאוטובוס ויורדים ממנו', 'איפה עומדים, ומתי חוצים?'), ST('סדר פעולות: אוטובוס', [['buswait', 'מחכים רחוק מהכביש'], ['busgone', 'ירדנו? מחכים שהאוטובוס ייסע'], ['zebra', 'חוצים במעבר החצייה']]), J('busedge'), J('buswait'), Q('bus'), J('busfront'), J('busgone'), D('הגענו בשלום!')] },
     { n: 'שיראו אותי בחושך', c: '#7a86e8 #c3caff', th: 'night', w: 'לילה אפוד זוהר ערב בגדים בהירים', p: [0, 1, 2, 3], s: [T('שיראו אותי בחושך', 'למה לובשים אפוד זוהר?'), J('dark'), J('vest'), X('מה לובשים כשיוצאים בחושך?', [['dark', 'בגדים כהים'], ['vest', 'אפוד זוהר', 1]]), J('parked'), LN([['🦺', 'לובשים אפוד זוהר'], ['🤝', 'הולכים עם מבוגר']]), D('עכשיו רואים אותנו!')] },
-    { n: 'עשו כמו שצריך?', c: '#a893f0 #e5dcff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה'), J('zebra'), J('nozebra'), J('phone'), J('look'), J('parked'), J('hand'), J('nohelmet'), J('belt'), J('ballrun'), J('wheel'), D('שמנו לב לכול!')] },
+    { n: 'זה בסדר?', c: '#a893f0 #e5dcff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה'), J('zebra'), J('nozebra'), J('phone'), J('look'), J('parked'), J('hand'), J('nohelmet'), J('belt'), J('ballrun'), J('wheel'), D('שמנו לב לכול!')] },
     { n: 'הולכים לבית הספר', c: '#f0c040 #fff0c0', th: 'spring', w: 'סיפור חברתי בוקר דרך הליכה מדרכה', p: [0, 1, 3, 5], s: [T('הולכים לבית הספר', 'סיפור על הדרך'), ONE('hand', 'בבוקר הולכים עם אמא, יד ביד'), ONE('sidewalk', 'הולכים על המדרכה'), Q('red', 'הגענו לרמזור, והוא אדום. מה עושים?'), ONE('look', 'לפני שחוצים מסתכלים לשני הצדדים'), Q('stopcar', 'המכוניות עצרו. מה עושים?'), ONE('zebra', 'חוצים ביחד במעבר החצייה'), F('איך מרגישים כשהולכים בזהירות?'), D('הגענו בשלום!')] }
   ];
   R.DK = DK.map((d, i) => ({ id: 22 + i, g: 'road', ...d, w: d.w + ' זהירות בדרכים בטיחות כביש' }));

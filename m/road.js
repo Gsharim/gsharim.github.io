@@ -48,7 +48,7 @@
   /* one situation as an item of the game "as it should be, or not" */
   var J = function (k) {
     var s = S[k];
-    return s[1] ? { text: s[0], img: P(k), ans: 1, yes: { text: s[2] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[2] } }
+    return s[1] ? { text: s[0], img: P(k), ans: 1, yes: { text: s[2] }, no: { text: 'דווקא זה בסדר. ' + s[2] } }
       : { text: s[0], img: P(k), ans: 0, yes: both(k, s[4], s[5]), no: { img: P(k + '-ok'), text: s[2] } };
   };
   /* to cross now, or to wait? key: [what we see, may we cross, crossing (hurt, or it went well), crossing (stops in time), waiting] */
@@ -70,16 +70,16 @@
   var N = { zebra: 'במעבר חצייה', nozebra: 'בלי מעבר חצייה', helmet: 'עם קסדה', two: 'שניים יחד', belt: 'חגורים', handout: 'יד בחלון', sidewalk: 'על המדרכה', playroad: 'כדור בכביש', onroad: 'על הכביש', walkbike: 'יורדים וחוצים', hand: 'יד ביד', vest: 'אפוד זוהר', buswait: 'מחכים רחוק' };
   var ord = [['s1', 'עוצרים לפני הכביש'], ['s5', 'נותנים יד למבוגר'], ['s2', 'מסתכלים לשני הצדדים'], ['s3', 'רואים שהמכוניות עצרו'], ['s4', 'חוצים במעבר החצייה']];
   var map = function (l, f) { return l.split(' ').map(f); }, it = function (k, more) { var o = { text: N[k] || S[k][0], img: P(k) }, x; for (x in more || {}) o[x] = more[x]; return o; };
-  var judge = function (id, title, l, more) { var g = { id: id, type: 'tf', tfView: 'scene', title: title, instr: 'עשו כמו שצריך?', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך', bgArt: 'city', theme: 'sun', items: map(l, J) }, x; for (x in more || {}) g[x] = more[x]; return g; };
+  var judge = function (id, title, l, more) { var g = { id: id, type: 'tf', tfView: 'scene', title: title, instr: 'זה בסדר?', tfYes: 'בסדר', tfNo: 'לא בסדר', bgArt: 'city', theme: 'sun', items: map(l, J) }, x; for (x in more || {}) g[x] = more[x]; return g; };
   var opt = function (t, k, ok) { var o = { text: t, img: P(k) }; if (ok) o.ok = 1; return o; };
   var G = [
     { id: 'b-rd-go', type: 'tf', tfView: 'scene', title: 'לחצות עכשיו?', instr: 'חוצים עכשיו, או מחכים?', tfYes: '🚶 חוצים', tfNo: '✋ מחכים', shuffle: false, bgArt: 'city', theme: 'sun', items: map('red green car nozebra stopcar ball free bus', Q) },
-    judge('b-rd-cross', 'עשו כמו שצריך? חוצים כביש', 'nozebra zebra red green pull hand phone look parked wheel'),
-    judge('b-rd-near', 'עשו כמו שצריך? ליד הכביש', 'ballrun sidewalk playroad ballwait onroad playyard dark vest'),
-    judge('b-rd-bike', 'עשו כמו שצריך? אופניים וקורקינט', 'nohelmet helmet ridecross walkbike two scooter'),
-    judge('b-rd-car', 'עשו כמו שצריך? במכונית', 'nobelt belt handout window exitroad exitsafe'),
-    judge('b-rd-bus', 'עשו כמו שצריך? באוטובוס', 'busedge buswait busfront busgone'),
-    judge('b-rd-all', 'עשו כמו שצריך? הכול יחד', 'nozebra zebra red green pull hand phone look parked ballrun sidewalk onroad playyard playroad dark vest nohelmet helmet ridecross walkbike two scooter nobelt belt handout exitroad exitsafe busfront busgone buswait', { pick: 8 }),
+    judge('b-rd-cross', 'זה בסדר? חוצים כביש', 'nozebra zebra red green pull hand phone look parked wheel'),
+    judge('b-rd-near', 'זה בסדר? ליד הכביש', 'ballrun sidewalk playroad ballwait onroad playyard dark vest'),
+    judge('b-rd-bike', 'זה בסדר? אופניים וקורקינט', 'nohelmet helmet ridecross walkbike two scooter'),
+    judge('b-rd-car', 'זה בסדר? במכונית', 'nobelt belt handout window exitroad exitsafe'),
+    judge('b-rd-bus', 'זה בסדר? באוטובוס', 'busedge buswait busfront busgone'),
+    judge('b-rd-all', 'זה בסדר? הכול יחד', 'nozebra zebra red green pull hand phone look parked ballrun sidewalk onroad playyard playroad dark vest nohelmet helmet ridecross walkbike two scooter nobelt belt handout exitroad exitsafe busfront busgone buswait', { pick: 8 }),
     { id: 'b-rd-order', type: 'order', title: 'סדר פעולות: חציית כביש', instr: 'מה עושים קודם, ומה אחר כך?', bgArt: 'city', theme: 'sun', items: ord.map(function (o) { return { text: o[1], img: P(o[0]) }; }) },
     { id: 'b-rd-sort', type: 'sort', title: 'זהיר או מסוכן?', instr: 'גררו כל תמונה למקום שלה', bgArt: 'city', theme: 'sun', cols: [{ id: 'c1', title: 'זהיר', emoji: '👍', color: '#58cc02' }, { id: 'c2', title: 'מסוכן', emoji: '⚠️', color: '#ff7a59' }], items: map('zebra helmet belt', function (k) { return it(k, { col: 'c1' }); }).concat(map('nozebra two playroad', function (k) { return it(k, { col: 'c2' }); })) },
     { id: 'b-rd-match', type: 'match', title: 'ומה עושים במקום?', instr: 'לכל מעשה מסוכן, מצאו את הדרך הנכונה', bgArt: 'city', theme: 'sun', items: [['nozebra', 'חוצים במעבר חצייה'], ['nohelmet', 'חובשים קסדה'], ['nobelt', 'יושבים וחוגרים'], ['playroad', 'משחקים בחצר'], ['onroad', 'הולכים על המדרכה']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; }) },

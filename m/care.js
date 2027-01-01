@@ -61,7 +61,7 @@
   /* one situation as an item of the game "as it should be, or not": 'hands', or the right way 'hands-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -87,7 +87,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-care-' + id, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sky', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -105,12 +105,12 @@
     g('who', 'quiz', 'מי עשה כמו שצריך? נקיים', 'לחצו על מי שעשה כמו שצריך', [['hands', 0], ['mud', 1], ['nose', 1], ['trash', 0], ['tap', 1], ['laundry', 0]].map(function (x) { return qz('', 'מי עשה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('clean2', 'balloon', 'פוצצו את מה שמנקה אותנו', 'פוצצו רק בלונים של דברים שמנקים', es('🧼סבון 🪥מברשת_שיניים 🚿מקלחת 🧴שמפו', { ok: 1 }).concat(es('🍕פיצה ⚽כדור 🚗מכונית')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
-    judge('eat', 'עשו כמו שצריך? אוכלים נקי', 'hands floorf-ok cup hands-ok floorf cup-ok', { bgArt: 'kitchen' }),
-    judge('sick', 'עשו כמו שצריך? לא מדביקים', 'sneeze nose-ok cup sneeze-ok nose cup-ok', { bgArt: 'classroom' }),
-    judge('bathr', 'עשו כמו שצריך? באמבטיה ובשירותים', 'teeth knock-ok tap mud-ok knock teeth-ok mud tap-ok'),
-    judge('morn', 'עשו כמו שצריך? בבוקר', 'alarm-ok coat laces-ok bag alarm coat-ok laces bag-ok', { bgArt: 'sky' }),
-    judge('house', 'עשו כמו שצריך? עוזרים בבית', 'plate laundry-ok spill fridge-ok plate-ok laundry spill-ok fridge', { bgArt: 'kitchen' }),
-    judge('all', 'עשו כמו שצריך? נקיים ועצמאיים', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('eat', 'זה בסדר? אוכלים נקי', 'hands floorf-ok cup hands-ok floorf cup-ok', { bgArt: 'kitchen' }),
+    judge('sick', 'זה בסדר? לא מדביקים', 'sneeze nose-ok cup sneeze-ok nose cup-ok', { bgArt: 'classroom' }),
+    judge('bathr', 'זה בסדר? באמבטיה ובשירותים', 'teeth knock-ok tap mud-ok knock teeth-ok mud tap-ok'),
+    judge('morn', 'זה בסדר? בבוקר', 'alarm-ok coat laces-ok bag alarm coat-ok laces bag-ok', { bgArt: 'sky' }),
+    judge('house', 'זה בסדר? עוזרים בבית', 'plate laundry-ok spill fridge-ok plate-ok laundry spill-ok fridge', { bgArt: 'kitchen' }),
+    judge('all', 'זה בסדר? נקיים ועצמאיים', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('ohands', 'סדר פעולות: שוטפים ידיים', 'hands'),
     steps('oteeth', 'סדר פעולות: מצחצחים שיניים', 'teeth'),
@@ -135,7 +135,7 @@
       ['נשפך חלב על הרצפה.', 'spill-ask', ['מנקים את החלב', 'spill-ok'], ['הרצפה נקייה, ואף אחד לא מחליק', 'spill-ok'], ['הולכים משם', 'spill'], ['מחליקים ונופלים', 'spill-hit']],
       ['אני לא מצליחה לפתוח את הבקבוק.', 'help-ask', ['מבקשים עזרה', 'help-ok'], ['המורה פותחת, ואפשר לשתות', 'help-ok'], ['כועסים ומושכים חזק', 'help'], ['המיץ נשפך', 'help-hit']]]), { bgArt: 'sky' }),
     /* sorting, matching, finding */
-    g('sort', 'sort', 'כמו שצריך, או לא? נקיים', 'גררו כל תמונה למקום שלה', map('hands-ok sneeze-ok laundry-ok', card({ col: 'c1' })).concat(map('floorf nose trash', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? נקיים', 'גררו כל תמונה למקום שלה', map('hands-ok sneeze-ok laundry-ok', card({ col: 'c1' })).concat(map('floorf nose trash', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('where', 'sort', 'באמבטיה או במטבח?', 'איפה משתמשים בזה? גררו למקום', es('🪥מברשת_שיניים 🧴שמפו 🧻נייר 🚿מקלחת', { col: 'c1' }).concat(es('🍽️צלחת 🥄כף 🍳מחבת 🍞לחם', { col: 'c2' })), { cols: [bin('c1', 'באמבטיה', '🛁', BLUE), bin('c2', 'במטבח', '🍳', ORANGE)] }),
     g('tidy', 'sort', 'לאן זה הולך? מסדרים את החדר', 'גררו כל דבר למקום שלו', es('👕חולצה 🧦גרב 👖מכנסיים', { col: 'c1' }).concat(es('🍌קליפה 📰נייר 📦קרטון', { col: 'c2' }), es('🧸דובי ⚽כדור 🧩פאזל', { col: 'c3' })), { cols: [bin('c1', 'לכביסה', '🧺', BLUE), bin('c2', 'לפח', '🗑️', ORANGE), bin('c3', 'למשחקים', '🧸', GREEN)] }),
     g('daynight', 'sort', 'בבוקר או בערב?', 'מתי עושים את זה? גררו למקום', map('alarm-ok md m1 m2', card({ col: 'c1' })).concat(map('mp e2 e1', card({ col: 'c2' }))), { cols: [bin('c1', 'בבוקר', '☀️', '#ffb020'), bin('c2', 'בערב', '🌙', PURPLE)], bgArt: 'sky' }),

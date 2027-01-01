@@ -1,9 +1,9 @@
 /* מטבח ואוכל: the ready presentations. See m/sets.js. Built like m/care-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.COOK, P = k => '@cook-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.COOK, P = k => '@cook-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'soup', or the right way 'soup-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what will the food become? 'corn', or a question that is not true 'corn:no' */
   const XX = k => { const j = F.JX(k); return { type: 'judge', title: j.text, emoji: j.img, opts: [out('כן', '👍', j.yes, j.ans), out('לא', '👎', j.no, !j.ans)] }; };
   /* does the tool fit the food? 'soup-no' */
@@ -38,7 +38,7 @@
     { n: 'מהשדה אל הלחם', c: '#dcb045 #fff0c0', th: 'farm', w: 'חיטה קמח בצק מאפייה חקלאות שלבים', p: [0, 1, 2, 5], s: [T('מהשדה אל הלחם', 'איך נולד הלחם?', '🌾'), ST('חמישה צעדים', A.bread), ...EACH(A.bread), XX('rise'), X('ממה עושים לחם?', 1, '🌾חיטה', '🍌בננה', '🥛חלב'), D('לחם טרי!', '🍞')] },
     { n: 'שומרים על חבר עם אלרגיה', c: '#66b8f2 #d2ebfd', th: 'class', w: 'אגוזים בוטנים רגישות מסוכן לשאול מבוגר חלב מקולקל', p: [0, 1, 2, 4], s: [T('שומרים על חבר עם אלרגיה', 'יש אוכל שמסוכן לו', '🥜'), Q('nuts', 'לחבר אסור לאכול אגוזים. מה נותנים לו?', ['🍎', 'תפוח'], ['🥜', 'אגוזים']), J('nuts-ok'), M('אומרים: "רגע, מותר לך לאכול את זה?"', '🗣️'), X('את מי שואלים?', 0, '👩‍🏫מבוגר', '🧸דובי'), J('old'), J('old-ok'), TF('לפני שנותנים אוכל לחבר, שואלים מבוגר', 1), D('שמרנו על החבר!', '💚')] },
     { n: 'אחרי הארוחה', c: '#58b8a8 #cdeee8', th: 'home', w: 'שטיפת כלים לנקות פח מגבת סדר עזרה שלבים', p: [0, 1, 3, 4], s: [T('אחרי הארוחה', 'מסדרים יחד', '🧽'), ST('ארבעה צעדים', A.clean), ...EACH(A.clean), X('לאן הולכות השאריות?', 0, '🗑️לפח', '🎒לתיק'), X('במה שוטפים כלים?', 1, '🧽סבון וספוג', '🧃מיץ'), D('המטבח נקי!', '✨')] },
-    { n: 'עשו כמו שצריך? מטבח ואוכל', c: '#f28c6a #ffd9c9', th: 'kitchen', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('wash-ok'), J('flour'), J('oven-ok'), J('soup'), J('reach-ok'), J('allp'), J('water-ok'), J('talk'), J('yuck-ok'), J('burn'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? מטבח ואוכל', c: '#f28c6a #ffd9c9', th: 'kitchen', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('wash-ok'), J('flour'), J('oven-ok'), J('soup'), J('reach-ok'), J('allp'), J('water-ok'), J('talk'), J('yuck-ok'), J('burn'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 350 + i, g: 'cook', ...d, w: d.w + ' מטבח אוכל ארוחה' }));
   F.jS = J; F.qS = Q;

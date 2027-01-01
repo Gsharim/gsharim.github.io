@@ -1,10 +1,10 @@
 /* אנשים ומקומות בקהילה: the ready presentations, like m/safe-decks.js. See m/sets.js.
    TOWN.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides */
 (() => {
-  const F = window.TOWN, P = k => '@town-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.TOWN, P = k => '@town-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'lib', or the right way 'lib-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? pic = what is seen while they think, a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, pic, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(pic), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -36,7 +36,7 @@
     { n: 'עוצרים ליד המאבטח', c: '#8fce5a #e0f5c9', th: 'city', w: 'בידוק כניסה תיק קניון שומר', p: [0, 1, 2, 4], s: [T('עוצרים ליד המאבטח', 'לפני שנכנסים, בודקים את התיק', P('p-guard')), WHO('guard', 'המאבטח שומר על כולם'), Q('guard', 'הגענו לכניסה. מה עושים?', 'guard-ask', ['🎒', 'עוצרים, ופותחים תיק'], ['🏃', 'רצים פנימה'], 1), J('guard'), J('guard-ok'), TF('המאבטח בודק את כולם, לא רק אותי', 1), M('אומרים למאבטח: "שלום, תודה!"', '👋'), D('נכנסנו בבטחה!')] },
     { n: 'לאן הולכים? מקומות בעיר', c: '#4fc08a #cdf2df', th: 'sun', w: 'ספרייה דואר מרפאה מספרה קולנוע מאפייה', p: [0, 1, 3, 5], s: [T('לאן הולכים?', 'מקומות בעיר, ומה עושים בהם', '🗺️'), ONE('b-doc', 'במרפאה יש רופאה'), ONE('b-lib', 'בספרייה יש ספרים'), ONE('b-barb', 'במספרה מסתפרים'), ONE('b-post', 'בדואר שולחים מכתבים'), X('רוצים להסתפר. לאן הולכים?', 0, '#b-barb', '#b-post'), X('רוצים ספר חדש. לאן הולכים?', 1, '#b-lib', '#b-doc'), X('לא מרגישים טוב. לאן הולכים?', 0, '#b-doc', '#b-cine'), M('לאן אתם הכי אוהבים ללכת?', '💭'), D('מכירים את העיר!')] },
     { n: 'מתי מתקשרים לעזרה?', c: '#ff7f7f #ffd6d6', th: 'mint', w: 'חירום 100 101 102 כבאים אמבולנס משטרה טלפון', p: [0, 1, 3, 4], s: [T('מתי מתקשרים לעזרה?', 'רק כשבאמת צריך', '📞'), Q('fire', 'יש טלפון על השולחן, ומשעמם. מתקשרים לכבאים?', 'fire-ask', ['🙅', 'לא, רק בשריפה'], ['😄', 'כן, בצחוק']), J('fire'), J('fire-ok'), LN(['🚓', 'משטרה: 100'], ['🚑', 'אמבולנס: 101'], ['🚒', 'כבאים: 102']), X('מישהו נפצע. למי מתקשרים?', 0, '🚑101', '🍕פיצרייה'), SO('מתקשרים לעזרה?', 'מתקשרים', 'לא מתקשרים', [['🔥', 0], ['🥱', 1], ['🤕', 0], ['😂', 1]]), M('אומרים: מה קרה, ואיפה אנחנו', '🏠'), D('יודעים איך לקרוא לעזרה!')] },
-    { n: 'עשו כמו שצריך? אנשים ומקומות', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('hold-ok'), J('lib'), J('door-ok'), J('run'), J('teeth-ok'), J('feet'), J('mail-ok'), J('lift'), J('guide-ok'), J('cine'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? אנשים ומקומות', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('hold-ok'), J('lib'), J('door-ok'), J('run'), J('teeth-ok'), J('feet'), J('mail-ok'), J('lift'), J('guide-ok'), J('cine'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 420 + i, g: 'town', ...d, w: d.w + ' אנשים מקומות קהילה מקצועות עיר' }));
   F.jS = J; F.qS = Q;

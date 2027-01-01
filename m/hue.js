@@ -28,7 +28,7 @@
   /* one situation as an item of the game "as it should be, or not": 'hole', or the right way 'hole-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), s = S[k.replace('-ok', '')];
-    return ok ? { text: s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[4] } }
+    return ok ? { text: s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא זה בסדר. ' + s[4] } }
       : { text: s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2] }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* real colour or a funny one: key: [the thing in its real colour, in the funny colour, what the real colour is] */
@@ -66,7 +66,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-hue-' + id, type: type, title: title, instr: instr, bgArt: 'rainbow', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה מציירים קודם, ומה אחר כך?', B[k][2].map(function (x, i) { return { text: x, img: P('b-' + k + (i + 1)) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -87,9 +87,9 @@
     g('who', 'quiz', 'מי הצליח?', 'לחצו על מי שהצליח', [['lid', 0], ['tower', 1], ['wheel', 1], ['hole', 0], ['ripe', 1], ['wall', 0]].map(function (x) { return qz('', 'מי הצליח?', ['#' + x[0] + '-ok', '#' + x[0] + '-hit'], x[1]); }), { bgArt: 'classroom' }),
     /* what we see happens: as it should be, or not */
     judge('fit', 'הצורה מתאימה, או לא?', 'hole lid-ok wheel tower-ok bowl piece-ok hole-ok wheel-ok lid tower bowl-ok piece', { instr: 'הצורה מתאימה?', tfYes: 'מתאימה', tfNo: 'לא מתאימה', pick: 8, bgArt: 'home' }),
-    judge('art', 'עשו כמו שצריך? בשיעור ציור', 'brush cap-ok apron wall-ok cap brush-ok wall apron-ok', { bgArt: 'classroom' }),
+    judge('art', 'זה בסדר? בשיעור ציור', 'brush cap-ok apron wall-ok cap brush-ok wall apron-ok', { bgArt: 'classroom' }),
     judge('tell', 'הצבע מספר לי: מה עושים?', 'ripe tap-ok bins give-ok tap ripe-ok give bins-ok', { bgArt: 'garden' }),
-    judge('all', 'עשו כמו שצריך? צבעים וצורות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('all', 'זה בסדר? צבעים וצורות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     g('real', 'tf', 'אמיתי או מצחיק?', 'ככה זה באמת, או שזה ציור מצחיק?', map('banana elephant-x sun berry-x cucumber snow-x sea banana-x leaf sun-x elephant cucumber-x snow leaf-x berry sea-x', fn), { tfView: 'scene', tfYes: 'אמיתי', tfNo: 'מצחיק', pick: 8, bgArt: 'garden' }),
     /* two colours, and what comes out */
     g('mixtf', 'tf', 'מערבבים צבעים: מה יוצא?', 'מה יקרה כשמערבבים?', [mx('yb', 'ירוק'), mx('rb', 'צהוב'), mx('ry', 'כתום'), mx('yb', 'אדום'), mx('rw', 'ורוד'), mx('ry', 'כחול'), mx('rb', 'סגול'), mx('bw', 'שחור')], { tfView: 'scene', tfYes: 'כן', tfNo: 'לא', pick: 6, bgArt: 'classroom' }),

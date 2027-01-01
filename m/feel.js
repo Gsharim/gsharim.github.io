@@ -72,7 +72,7 @@
   /* one situation as an item of the game "as it should be, or not": 'grab', or the right way 'grab-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what happened, and is it nice? The answer turns the child to us */
@@ -95,7 +95,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-feel-' + id, type: type, title: title, instr: instr, bgArt: 'sky', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -113,12 +113,12 @@
     g('pleasant', 'tf', 'נעים או לא נעים?', 'קרה משהו. נעים לילד?', Object.keys(W).map(JW), { tfView: 'scene', tfYes: 'נעים', tfNo: 'לא נעים' }),
     g('cause', 'quiz', 'מה הם מרגישים?', 'הסתכלו מה קרה, ובחרו', [qz('#w-balloon-ask', 'הבלון של נועה עף לשמיים. מה היא מרגישה?', ['😢עצובה', '😀שמחה', '😴עייפה']), qz('#w-gift-ask', 'אדם קיבל מתנה. מה הוא מרגיש?', ['😀שמח', '😡כועס', '😢עצוב'], 1), qz('#w-storm-ask', 'יש ברקים. מה מאיה מרגישה?', ['😨מפחדת', '😴עייפה', '😀שמחה'], 2), qz('#w-fall-ask', 'המגדל של טל נפל. מה הוא מרגיש?', ['😡כועס', '😀שמח', '😴עייף']), qz('#w-bed-ask', 'כבר לילה. מה אדם מרגיש?', ['😴עייף', '😡כועס', '😨מפחד'], 1), qz('#w-ice-ask', 'הגלידה של מאיה נפלה. מה היא מרגישה?', ['😢עצובה', '😴עייפה', '😀שמחה'], 2)]),
     /* what we see happens: as it should be, or not */
-    judge('play', 'עשו כמו שצריך? משחקים ביחד', 'grab tower-ok line grab-ok lose tower line-ok lose-ok', { bgArt: 'garden' }),
-    judge('care', 'עשו כמו שצריך? חבר צריך אותי', 'sad help-ok laugh alone sad-ok help laugh-ok alone-ok newkid newkid-ok', { pick: 8 }),
-    judge('anger', 'עשו כמו שצריך? כשכועסים', 'hit throw-ok throw hit-ok lose lose-ok'),
-    judge('words', 'עשו כמו שצריך? מילים וקול', 'word word-ok shout listen-ok sorry listen shout-ok sorry-ok'),
-    judge('home', 'עשו כמו שצריך? רגשות בבית', 'scared shout-ok envy throw scared-ok envy-ok', { bgArt: 'home' }),
-    judge('all', 'עשו כמו שצריך? רגשות וחברים', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('play', 'זה בסדר? משחקים ביחד', 'grab tower-ok line grab-ok lose tower line-ok lose-ok', { bgArt: 'garden' }),
+    judge('care', 'זה בסדר? חבר צריך אותי', 'sad help-ok laugh alone sad-ok help laugh-ok alone-ok newkid newkid-ok', { pick: 8 }),
+    judge('anger', 'זה בסדר? כשכועסים', 'hit throw-ok throw hit-ok lose lose-ok'),
+    judge('words', 'זה בסדר? מילים וקול', 'word word-ok shout listen-ok sorry listen shout-ok sorry-ok'),
+    judge('home', 'זה בסדר? רגשות בבית', 'scared shout-ok envy throw scared-ok envy-ok', { bgArt: 'home' }),
+    judge('all', 'זה בסדר? רגשות וחברים', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('ocalm', 'סדר פעולות: אני כועס, ונרגע', 'calm'),
     steps('omake', 'סדר פעולות: רבנו, ומשלימים', 'makeup', { bgArt: 'home' }),

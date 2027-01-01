@@ -264,7 +264,7 @@ const enter = () => {
 phone.addEventListener('change', draw); window.TG?.on(draw); window.TG?.ready.then(() => { if (!TG.rtl()) draw(); });
 const SIGN = {
   games: 'M9 4h4a2.300 2.300 0 1 1 4 0h3v5a2.300 2.300 0 1 0 0 4v7H4v-7a2.300 2.300 0 1 0 0-4V4Z', boards: 'M4 5h16v11h-9l-4 4v-4H4ZM8 9h3M8 12h6',
-  slides: 'M3 5h18M5 5v10h14V5M12 15v5M8 20h8', timer: 'M12 8v5l3 2M10 2h4M12 5a8 8 0 1 0 .1 0Z', people: 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-5h4v5', looks: 'M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12ZM12 9a3 3 0 1 0 .1 0Z'
+  slides: 'M3 5h18M5 5v10h14V5M12 15v5M8 20h8', timer: 'M12 8v5l3 2M10 2h4M12 5a8 8 0 1 0 .1 0Z', people: 'M9 4.700a3.300 3.300 0 1 0 .1 0ZM2.800 19c.4-4 2.800-5.800 6.200-5.800s5.800 1.800 6.200 5.800M15.800 5a3.200 3.200 0 0 1 0 6.200M17.800 13.600c2 .7 3.100 2.500 3.400 5.400', lessons: 'M5 19c0-9 14-5 14-14M5 17a2 2 0 1 0 .1 0ZM19 3a2 2 0 1 0 .1 0Z', looks: 'M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12ZM12 9a3 3 0 1 0 .1 0Z'
 };
 $$('h2[data-k]').forEach(h => { const a = AREAS.find(o => o.k === h.dataset.k); h.dataset.fam = h.closest('.twos') ? 'pair' : 'area'; h.innerHTML = `<span class="sign" style="--c:${a.d};--c3:${a.e}">${icon(SIGN[a.k])}</span>${h.textContent}`; });
 $$('.go[data-open]').forEach(b => b.insertAdjacentHTML('beforeend', BACK));
