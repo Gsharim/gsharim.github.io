@@ -600,6 +600,7 @@
 - סמל חדש: אחרי `tools/symbols/build.js` מוסיפים את המילה שלו לנושאים המתאימים ב-`TOPICS`. שם נוסף לסמל קיים: ב-`more-words.json` של הסט בתיקיית הציורים, וב-`tools/symbols/map.json`.
 - `SCENES`: ציורים מהמשחקים המוכנים שנראים טוב גם חתוכים לריבוע. בודקים כל תוספת בחיתוך ריבוע.
 - 31.12.2026: 287 סמלים חדשים (סטים D-9 עד D-11, קידומות say, body, day, do, op, eat, own, place, nature, who) ו-75 ציורים מהמשחקים ב-`SCENES`. ציור רחב של משחק שלא נחתך טוב מקבל עותק ריבועי, `staging/m/p/cut-*.svg`, מ-`tools/symbols/cuts.js`. ב"מה קרה?" סמל שלא על לוח מוכן נכתב `#say-regret`.
+- 2.1.2027: 1,098 סמלים חדשים (סט D-12, קידומות tell, ill, mood, plan, guard, learn, month, feast, meal, crop, chef, house, wear, go, wild, world, fun, act, how, aid). חמישה נושאים חדשים: חודשי השנה, רגיעה וחושים, עזרים ונגישות, מושגים, משפטים שלמים. `WITH` ב-`newboard.js` מוסיף את שאר הסמלים של הנושא מתחת ללוח המוכן (רגשות, אוכל, בריאות, חירום, חגים). תרגום השם: `staging/m/tr.json`, ושם הנושא: `staging/app/ui-words.json`.
 - הנושאים שרואים בלי חיפוש: לוחות מוכנים, ו-`MORE`/`LAST` ב-`newboard.js`.
 
 ## מועדפים בחלון התמונות (29.12.2026)
