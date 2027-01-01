@@ -27,9 +27,9 @@ const MF={p:{g:null,m:null,a:[]},hosts:[],n:0,
  now(){const p=MF.p,s=MF.step();return!s?{q:'מה קרה?',l:MOG.map(g=>({w:g.n,s:g.n,pic:g.pic}))}:s==1?{q:p.g.q,l:MOM.filter(m=>m.g==p.g.id).map(m=>({w:m.n,s:m.s,pic:m.pic}))}:s<9?p.m.qs[p.a.length]:null},
  /* what was said until now. The situation alone is left out when the first answer already says it ("it broke, the glass broke") */
  said(){const p=MF.p;if(!p.m)return[];const a=p.a.map((c,i)=>c?{...c,at:i+2}:null).filter(Boolean),m={w:p.m.n,s:p.m.s,pic:p.m.pic,at:1},f=m.s.split(' ')[0],one=p.a[0]?.s||'';return[{...m,mute:one.startsWith(m.s)||f.length>2&&f!='אני'&&one.startsWith(f.replace(/[ךםןףץ]$/,x=>'כמנפצ'['ךםןףץ'.indexOf(x)]))||one.startsWith(f+' ')&&f.length>3},...a]},
- text(){const l=MF.said().filter(c=>!c.mute);return MF.lang()=='he'?l.map(c=>/[?.!]$/.test(c.s)?c.s:c.s+'.').join(' '):l.map(c=>MF.t(c.w)).join(', ')},
+ text(){const l=MF.said().filter(c=>!c.mute);return MF.lang()=='he'?l.map(c=>/[?.!]$/.test(c.s)?c.s:c.s+'.').join(' '):l.map(c=>MF.t(c.w)).join(MF.lang()=='ar'?'، ':', ')},
  /* several things one after another. A new press, or closing, stops the rest */
- async say(l){if(MF.fs&&!BO.voice)return;const my=++MF.n;for(const c of l){if(my!=MF.n)return;const he=MF.lang()=='he',v=vNo+1,x=he?c.s:MF.t(c.w);await(he?speak(x):sayF(x,MF.lang()));if(vNo!=v||my!=MF.n)return;
+ async say(l){if(MF.fs&&!BO.voice)return;const my=++MF.n;for(const c of l){if(my!=MF.n)return;const he=MF.lang()=='he',v=vNo+1,x=he?c.s:trV(c.w);await(he?speak(x):sayF(x,MF.lang()));if(vNo!=v||my!=MF.n)return;
    await new Promise(r=>{const t0=Date.now(),w=setInterval(()=>{const on=!vox.paused&&!vox.ended||window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending);if(!on&&Date.now()-t0>260||Date.now()-t0>9000||vNo!=v||my!=MF.n){clearInterval(w);r()}},60)});if(vNo!=v)return;await new Promise(r=>setTimeout(r,180))}},
  hush(){MF.n++;vNo++;vox.pause();try{speechSynthesis.cancel()}catch{}},
  ask(){const o=MF.now();return o?[{w:o.q,s:o.q}]:[]},
@@ -44,7 +44,7 @@ const MF={p:{g:null,m:null,a:[]},hosts:[],n:0,
  fit(){const h=MF.host(),c=h?.querySelector('.wha-c');if(!c||!c.clientWidth)return;const n=c.children.length,w=c.clientWidth,H=c.clientHeight;let k=1,top=0;for(let j=1;j<=n;j++){const l=Math.ceil(n/j),a=Math.min(w/j*.92,H/l*1.08,360)*(1-(l*j-n)*.05);if(a>top+.5){top=a;k=j}}c.style.setProperty('--c',k);c.style.setProperty('--r',Math.ceil(n/k))},
  /* dir: 1 forward, -1 back, 0 as it is. from: where the pressed card stood, so that its picture flies up into the sentence */
  draw(dir=0,from){const h=MF.host();if(!h)return;const p=MF.p,s=MF.step(),o=MF.now(),said=MF.said(),still=mstill(),T=MF.t,g=p.g||{s:'sky',c:'#6cc8ff #d5f2ff #7ed957 #5cbf35'},end=s==9;
-  h.dir=MF.lang()=='he'?'rtl':'ltr';h.lang=MF.lang();h.classList.toggle('end',end);
+  h.dir=rtlOf(MF.lang())?'rtl':'ltr';h.lang=MF.lang();h.classList.toggle('end',end);
   const bgk=g.s+g.c;if(h._bg!=bgk){h._bg=bgk;const old=h.querySelector('.wha-b'),n=document.createElement('div');n.className='wha-b';n.innerHTML=`<svg class="wsv" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${own(bg('mf',...g.c.split(' ').slice(0,2))+SC[g.s](...g.c.split(' ')))}</svg>`;h.prepend(n);if(old){n.after(old);if(still)old.remove();else n.animate([{opacity:0},{opacity:1}],{duration:320}).onfinish=()=>old.remove();if(!still)old.after(n)}}
   let m=h.querySelector('.wha-m');if(!m){m=document.createElement('div');m.className='wha-m';h.append(m)}
   const chip=c=>`<li><button data-mt="${c.at}" aria-label="${escT(T(c.w))}, לשנות" title="לשנות">${moSy(c.pic)}<b>${escT(T(c.w))}</b></button></li>`,left=p.m?p.m.qs.length-p.a.length:3;

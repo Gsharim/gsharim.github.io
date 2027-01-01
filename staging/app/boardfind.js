@@ -85,4 +85,7 @@ const BF=(()=>{
   if(d.wd!=null){root.querySelector('.bfw .on')?.classList.remove('on');k.classList.add('on');pop(k);o.word(last[+d.wd],k)}
   else if(d.wq!=null)o.word({w:d.wq,say:d.wq,my:1},k);else if('wm'in d)o.more();else if(d.tg!=null)o.topic(+d.tg);
   else if(d.board){e.stopPropagation();o.board(d.board,d.at===''||d.at==null?null:+d.at)}});
- return{find,html,topics,on,words}})();
+ /* what is typed in the language of the board: the words whose translation begins with it, or has a word that does */
+ const TN=s=>s.toLowerCase().replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ё/g,'е').replace(/[^a-zа-я\u0621-\u064a0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ const by=(raw,l)=>{const q=TN(raw),e=q.split(' ').at(-1),o=[];if(!q)return o;for(const x of[...own(),...words()]){const t=trW(x.w,l);if(t==x.w)continue;const n=TN(t),w=n.split(' ').map(y=>l=='ar'?y.replace(/^ال/,''):y),r=n==q?0:n.startsWith(q)?1:e.length>1&&w.some(y=>y==e)?2:e.length>1&&(w.some(y=>y.startsWith(e))||n.startsWith(e))?3:9;if(r<9)o.push([r+n.length/100,x])}const on=new Set;return o.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter(x=>!on.has(x.w)&&on.add(x.w))};
+ return{find,by,html,topics,on,words}})();

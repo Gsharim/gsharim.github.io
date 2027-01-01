@@ -6,8 +6,9 @@ const index=()=>vIdx||(vIdx=fetch('m/say.json').then(r=>r.json()).catch(()=>{vId
 const pack=n=>PACK[n]||(PACK[n]=fetch(`m/say-${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(()=>{delete PACK[n];return null}));
 const ready=b=>index().then(x=>{new Set(b.w.map((_,i)=>x[b.items?.[i]?.speech||wordOf(b,i)]?.[0])).forEach(n=>n!=null&&pack(n))});
 async function speak(w){const my=++vNo;vox.pause();try{speechSynthesis.cancel()}catch{}
- if(!MADE[w]){const a=(await index())[w],p=a&&await pack(a[0]);if(p)MADE[w]=URL.createObjectURL(p.slice(a[1],a[1]+a[2],'audio/mpeg'))}
- if(my!=vNo)return;if(MADE[w]){vox.src=MADE[w];try{await vox.play()}catch{}return}
+ /* what the teacher corrected (app/sayfix.js) comes before our recording */
+ const mine=RC.fixed(w);if(!mine&&!MADE[w]){const a=(await index())[w],p=a&&await pack(a[0]);if(p)MADE[w]=URL.createObjectURL(p.slice(a[1],a[1]+a[2],'audio/mpeg'))}
+ if(my!=vNo)return;if(!mine&&MADE[w]){vox.src=MADE[w];try{await vox.play()}catch{}return}
  /* words of the teacher's own: the voice of the site makes them. A pupil's name is never sent, the device reads it */
  const u=RC.isName(w)&&await RC.nameVoice(w)||await RC.voice(w);if(my!=vNo)return;if(u){vox.src=u;try{await vox.play()}catch{}return}RC.sayName(w)}
 /* a whole board that can be pressed: the bubble says the last word */
