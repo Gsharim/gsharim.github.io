@@ -3807,9 +3807,7 @@ function webSay(t,lang='he',retry){try{
 }catch(e){speechFail('ההקראה לא עובדת כרגע',t)}}
 /* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
 const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
-const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'}};
-/* Arabic is read aloud, but it is not a language of the boards */
-const VLANG={...LANGS,ar:{v:'ar-XA',name:'ar-XA-Wavenet-A'}};
+const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'},ar:{n:'العربية',s:'AR',v:'ar-XA',name:'ar-XA-Wavenet-A'}},VLANG=LANGS;
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 /* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
 const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
@@ -4513,19 +4511,21 @@ const CATEGORY_TRANSLATIONS={
  'מה אני רוצה להגיד':['What I want to say','Что я хочу сказать'],'אנשים':['People','Люди'],
  'מה עושים':['Activities','Занятия'],'לאן הולכים':['Places','Куда идём'],'לוח תקשורת':['Communication board','Коммуникационная доска']
 };
-function contentLanguage(text){return /[\u0590-\u05ff]/.test(text)?'he':/[\u0400-\u04ff]/.test(text)?'ru':/[a-z]/i.test(text)?'en':null}
+function contentLanguage(text){return /[\u0590-\u05ff]/.test(text)?'he':/[\u0400-\u04ff]/.test(text)?'ru':/[\u0620-\u06d3]/.test(text)?'ar':/[a-z]/i.test(text)?'en':null}
 function knownTranslation(text,language){
  const source=contentLanguage(text);
  if(!source||source===language)return text;
- return (source==='he'&&language!=='he'?(AAC_TRANSLATIONS[text]||CATEGORY_TRANSLATIONS[text])?.[language==='en'?0:1]:null)||TRC[language+'|'+text];
+ return (source==='he'&&language!=='he'?(AAC_TRANSLATIONS[text]||CATEGORY_TRANSLATIONS[text])?.[{en:0,ru:1}[language]]:null)||TRC[language+'|'+text];
 }
+/* our own Arabic words are in m/tr.json, with the boards of the new site */
+let ARJ=null;const arWord=async(t,l)=>{if(l!=='ar')return '';try{const j=await(ARJ=ARJ||fetch('m/tr.json').then(r=>r.json()));return(j[t]?.[2]||'').replace(/[\u064c-\u0652\u0670]/g,'')}catch(e){ARJ=null;return ''}};
 function translateContent(text,language){
  text=String(text||'');
  if(!text.trim())return Promise.resolve(text);
  const known=knownTranslation(text,language);if(known)return Promise.resolve(known);
  const key=language+'|'+text;
  if(!languageRequests.has(key)){
-  const request=trText(text,language).finally(()=>languageRequests.delete(key));languageRequests.set(key,request);
+  const request=arWord(text,language).then(w=>w||trText(text,language)).finally(()=>languageRequests.delete(key));languageRequests.set(key,request);
  }
  return languageRequests.get(key);
 }
@@ -4543,7 +4543,7 @@ async function refreshBoardLanguage(){
  for(const node of nodes){
   if(!node.isConnected)continue;
   const translated=labels.get(node.dataset.boardSource);if(translated===undefined)continue;
-  node.textContent=translated;node.dir=language==='he'?'rtl':'ltr';
+  node.textContent=translated;node.dir=language==='he'||language==='ar'?'rtl':'ltr';
   const button=node.closest('[data-phrase],[data-aac-category]');if(button&&!aacEditing){button.setAttribute('aria-label',translated);button.title=translated;}
  }
  if(result.some(x=>x.status==='rejected'))toast('חלק מהמילים עדיין בעברית. נדרש חיבור לאינטרנט לתרגום חדש.');
@@ -11902,18 +11902,24 @@ if(SHELL){
   boardsFile:k=>exportGeneral(k),boardsRestore:generalRestoreModal,boardsReset:()=>{const was=META.communicationBoard;META.communicationBoard=freshGeneral();metaPut();quiet();return ()=>{META.communicationBoard=was;metaPut();quiet()}},
   translate:(t,l)=>translateContent(t,l),known:(t,l)=>knownTranslation(t,l),
   /* ----- voice ----- */
-  async voice(t,lang='he',rt=.95){if(lang==='he'&&META.says){const r=await CORE.recOf(t);if(r)return r}if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(lang==='he'?await heSay(t):t,lang,rt)}catch(e){return ''}},
+  async voice(t,lang='he',rt=.95){if(META.says){const r=await CORE.recOf(t,lang);if(r)return r}if(!CLOUD||navigator.onLine===false||Private.named(t))return '';try{return await cloudAudio(await CORE.points(t,lang),lang,rt)}catch(e){return ''}},
   parts:(t,l)=>voiceParts(t,l),
   /* ----- corrections of the reading (app/sayfix.js). What was recorded is a file of the teacher, closed like the files of the pupils ----- */
   says:()=>META.says||{},
   setSay(k,v){const was=META.says?.[k],n={...(META.says||{})};if(v)n[k]={...v,t:Date.now()};else delete n[k];META.says=n;metaPut();return ()=>{const m={...(META.says||{})};if(was)m[k]=was;else delete m[k];META.says=m;metaPut()}},
-  points:t=>heSay(t),pointsRaw:t=>NIKUD.load().then(()=>NIKUD.raw(sndTxt(t),heFix)),readings:w=>NIKUD.load().then(()=>NIKUD.readings(w)),sayKey:t=>'s:'+NIKUD.bare(NIKUD.core(sndTxt(t))),
+  /* the other languages: "s:ar|text" and "w:ar|word". Written without the marks that only the voice needs (Arabic vowels, Russian stress) */
+  bareOf:(t,l='he')=>l==='he'?NIKUD.bare(t):String(t).replace(l==='ar'?/[\u064b-\u0652\u0670\u0640]/g:/\u0301/g,'').toLowerCase(),
+  wordRe:l=>l==='he'?/[\u05d0-\u05ea][\u05b0-\u05bd\u05bf-\u05c7\u05d0-\u05ea\u05f3'"\u05f4]*/g:l==='ar'?/[\u0620-\u065f\u0670-\u06d3]+/g:l==='ru'?/[\u0400-\u04ff][\u0400-\u04ff\u0301]*/g:/[A-Za-z\u00c0-\u024f][A-Za-z\u00c0-\u024f'\u2019]*/g,
+  wordKey:(w,l='he')=>'w:'+(l==='he'?'':l+'|')+CORE.bareOf(w,l),
+  fixed(t,l='he'){const m=META.says;if(!m||!Object.keys(m).length)return false;return !!m[CORE.sayKey(t,l)]||(String(t).match(CORE.wordRe(l))||[]).some(w=>m[CORE.wordKey(w,l)])},
+  points(t,l='he'){if(l==='he')return heSay(t);const m=META.says;if(!m)return t;const p=m[CORE.sayKey(t,l)]?.p;return p||String(t).replace(CORE.wordRe(l),w=>m[CORE.wordKey(w,l)]?.p||w)},
+  pointsRaw:(t,l='he')=>l!=='he'?Promise.resolve(t):NIKUD.load().then(()=>NIKUD.raw(sndTxt(t),heFix)),readings:w=>NIKUD.load().then(()=>NIKUD.readings(w)),sayKey:(t,l='he')=>'s:'+(l==='he'?'':l+'|')+CORE.bareOf(NIKUD.core(sndTxt(t)),l).replace(/[؟،]+$/,''),
   /* one way to say it, exactly as written. A name of a pupil never goes to the cloud */
-  async sayAs(p,rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(NIKUD.bare(p)))return '';try{return await cloudAudio(p,'he',rt)}catch(e){return ''}},
+  async sayAs(p,l='he',rt=.95){if(!CLOUD||navigator.onLine===false||Private.named(CORE.bareOf(p,l)))return '';try{return await cloudAudio(p,l,rt)}catch(e){return ''}},
   async recPut(blob){const id=uid();await Private.put(id,blob);return id},recDrop:id=>Private.del(id),
   async recUrl(id){try{const b=await studentBlobGet(id);return b?URL.createObjectURL(b):''}catch(e){return ''}},
   /* what she recorded for this text, or for the name of this pupil */
-  recOf(t){const a=META.says?.[CORE.sayKey(t)]?.a;return a?CORE.recUrl(a):Promise.resolve('')},
+  recOf(t,l){const a=META.says?.[CORE.sayKey(t,l)]?.a;return a?CORE.recUrl(a):Promise.resolve('')},
   isName:t=>(META.students||[]).includes(sndTxt(t)),nameSay:n=>clone(stuInfo(n).say||null),
   async nameVoice(n){n=sndTxt(n);const s=(META.students||[]).includes(n)?stuInfo(n).say:null;if(s?.a){const u=await CORE.recUrl(s.a);if(u)return u}return window.SAYNAMES?SAYNAMES.url(n,s?.v):''},
   nameWays:n=>window.SAYNAMES?SAYNAMES.ways(sndTxt(n)):Promise.resolve([]),nameWay:(n,i)=>SAYNAMES.url(sndTxt(n),i),
