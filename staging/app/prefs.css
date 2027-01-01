@@ -35,3 +35,5 @@
 @media(max-width:640px){.pf-tl .lk+h3{flex:1 0 100%;order:1;margin-top:4px}.pf-tl .lk~.ctl{flex:none}}
 @media(max-width:1000px){#info .pf-ch{display:grid;grid-template-columns:repeat(3,1fr)}#info .pf-ch button{justify-content:center;padding-inline:8px}}
 @media(max-width:640px){#info .pf-ch{grid-template-columns:1fr 1fr}#info .pf-ch button{font-size:16px}#prefs .pf-ch{gap:6px}#prefs .pf-ch button{padding-inline:10px;font-size:16px}}
+
+.pf-now{margin-top:18px;padding-top:18px;border-top:2px solid #e6eef7}.pf-now .pf-sw{background:#e9f7dc}.pf-now button.pf-sw:hover{background:#def2cb}
