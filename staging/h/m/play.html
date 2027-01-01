@@ -3555,6 +3555,20 @@ html body #play .gdnf .fc img,html body #play .gdnin .fc img{width:100%;height:1
 @keyframes gdncheer{0%,100%{transform:none}18%{transform:scale(1.07,.9)}42%{transform:translateY(-9%) rotate(-4deg)}62%{transform:scale(1.05,.94)}80%{transform:translateY(-3%) rotate(3deg)}}
 .gdnside.numover .gdnbk{transform:scale(1.07)}
 .gdnside.numover .gdnbr{box-shadow:0 0 0 5px #fff,0 0 22px 6px #ffd23f}
+/* where the things stand, when they do not grow */
+.gdn[data-k]:not([data-k=grow]) .gdnpl{display:none}
+.gdn[data-k]:not([data-k=grow]) .gdnf{top:19%}
+.gdn[data-k]:not([data-k=grow]) .gdnfl svg{display:none}.gdn[data-k]:not([data-k=grow]) .gdnfl b{border-radius:50%;background:#fffdf6;border:calc(var(--s)*.035) solid var(--pt);inset:12%;font-size:calc(var(--s)*.3)}
+.gdn[data-k=meadow] .gdnrow:before{height:calc(var(--s)*.14);bottom:4%;background:rgba(40,80,20,.22);box-shadow:none}
+.gdn[data-k=shelf] .gdnfence,.gdn[data-k=sea] .gdnfence,.gdn[data-k=sky] .gdnfence,.gdn[data-k=shelf] .gdnans:before,.gdn[data-k=sea] .gdnans:before,.gdn[data-k=sky] .gdnans:before,.gdn[data-k=road] .gdnans:before{display:none}
+.gdn[data-k=shelf]:before{left:0;right:0;top:0;bottom:0;border-radius:0;background:linear-gradient(transparent 72%,#e6b98a 72% 73.5%,#d9a46c 73.5%),linear-gradient(#fff6e600,#fff6e6 84px)}
+.gdn[data-k=shelf] .gdnrow:before{left:-1%;right:-1%;height:calc(var(--s)*.14);bottom:0;border-radius:8px;background:linear-gradient(#e9b87a,#c98d52);box-shadow:0 4px 0 #a86f3b,0 9px 12px rgba(90,50,10,.22)}
+.gdn[data-k=sea]:before{top:30px;background:linear-gradient(#8fdcf5,#4bb4e6 45%,#2f8fd0)}
+.gdn[data-k=sea] .gdnrow:before{height:calc(var(--s)*.16);bottom:6%;background:rgba(255,255,255,.3);box-shadow:none}
+.gdn[data-k=sky]:before{left:0;right:0;top:0;bottom:0;border-radius:0;background:radial-gradient(circle at 20% 30%,#ffffff55 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#ffffff55 0 2px,transparent 3px),linear-gradient(#9fd4ff00,#9fd4ff 84px,#dff2ff)}
+.gdn[data-k=sky] .gdnrow:before{display:none}
+.gdn[data-k=road]:before{background:linear-gradient(#b9dd8c,#8fc95a)}
+.gdn[data-k=road] .gdnrow:before{left:-4%;right:-4%;height:calc(var(--s)*.34);bottom:0;border-radius:10px;background:linear-gradient(90deg,#fff 0 60%,transparent 60%) 0 58%/calc(var(--s)*.5) 4px repeat-x,#5c6470;box-shadow:0 4px 0 #474e59}
 /* the answers: wooden signs in the ground */
 .gdnans{flex:none;position:relative;display:flex;justify-content:center;align-items:flex-start;gap:var(--ag);padding:8px 62px 16px;transition:transform .45s ease}
 .gdnans:before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;top:46%;background:linear-gradient(#5fa535,#4d9029);border-radius:50% 50% 0 0/14px 14px 0 0}
@@ -4973,8 +4987,8 @@ html body #play #stage .sja{--k:#46a302;display:flex;flex-direction:row;align-it
 html body #play #stage .sja0{--k:#ff7a59}html body #play #stage .sjnt .sja1{--k:#2f97dd}html body #play #stage .sjnt .sja0{--k:#9b6bec}.sja i{font-style:normal;font-size:1.5em;line-height:1;flex:none}.sja svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 html body #play #stage .sja.pick{background:#fff4c9}.waiting .sja{opacity:.5}
 html body #play #stage .sjr{flex-direction:row;gap:18px;background:#fff;color:#2b2140;border-radius:24px;padding:14px 20px;border:4px solid #58cc02;text-align:start}
-html body #play #stage .sjr.no{border-color:#ff9a5c}
-.sjm{flex:none;width:60px;height:60px;border-radius:50%;background:#58cc02;display:grid;place-items:center}.sjr.no .sjm{background:#ff8a4c}.sjm svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+html body #play #stage .sjr.no{border-color:#ffd257}
+.sjm{flex:none;width:60px;height:60px;border-radius:50%;background:#58cc02;display:grid;place-items:center}.sjr.no .sjm{background:none;font-style:normal;font-size:42px;line-height:1}@media(max-width:900px){.sjr.no .sjm{font-size:34px}}@media(max-height:720px){.sjtall .sjr.no .sjm{font-size:26px}}.sjm svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .sjx{flex:1;min-width:0;font-size:calc(22px*var(--fs));line-height:1.3}.sjx b{display:block;font-size:1.25em}.sjg{flex:none;display:flex;align-items:center;gap:12px}
 html body #play #stage .sjg .btn{min-height:60px;padding:0 28px;font-size:22px;white-space:nowrap}html body #play #stage .sjg .sjw{width:60px;height:60px;flex:none}
 @media(max-width:900px){.sjt{font-size:calc(22px*var(--fs))}html body #play #stage .sja{font-size:calc(20px*var(--fs));min-height:72px}.sjx{font-size:calc(18px*var(--fs))}.sjm{width:46px;height:46px}.sjm svg{width:28px;height:28px}}
@@ -5790,8 +5804,35 @@ html body #play .ph .hpill button{color:var(--pink)}
 html body #play .ph :is(#p-l,#p-m,#p-f):active{transform:none;opacity:.6}
 html body #play .ph :is(#p-l,#p-m,#p-f,.hpill button):hover{background:rgba(255,255,255,.55)}
 html body #play .ph #p-r{margin-inline-end:6px}
+/* the top row of a game: the board and the full screen stay out, the rest is under three dots, and a long name moves in a loop (the owner, Jan 1 2027) */
+#play #p-o{display:grid;place-items:center}
+#play .pmn{position:absolute;z-index:120;inset-inline-end:max(10px,calc(2vw/var(--az,1)));top:calc(66px/var(--az,1));display:grid;gap:4px;min-width:210px;padding:8px;border-radius:22px;background:#fff;box-shadow:0 18px 50px rgba(24,48,90,.28);color:#232a45}
+#play .pmn[hidden]{display:none}
+html body #play#play .pmn button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:52px;padding:6px 14px;border-radius:16px;background:none;box-shadow:none;color:#232a45!important;font-weight:600;font-size:17px;line-height:1.2;transform:none}
+html body #play#play .pmn button:hover{background:#eef4fb}html body #play#play .pmn button:focus-visible{outline:3px solid #1c7fb8;outline-offset:-3px}
+#play .pmn svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#play .pmn .hold{display:none}
+#play.in-pv .pmn #p-m{display:none!important}
+html body #play .ph #p-o{background:none;border-color:transparent;box-shadow:none}html body #play .ph #p-o:hover{background:rgba(255,255,255,.55)}
+#play .pt{min-width:0;text-overflow:clip}#play .ptx{display:inline-block;white-space:nowrap}
+#play .pt.run{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent)}
+#play .pt.run .ptx{animation:ptrun var(--pd,9s) linear 1.2s infinite;padding-inline-start:12px}#play .pt.run .ptx::after{content:attr(data-t);padding-inline-start:56px}
+@keyframes ptrun{to{transform:translateX(var(--px,0))}}
+#play.no-bar .bar,#play.play-touch .bar{display:none}
+@media(max-width:430px){html body #play#play .ph .pt{display:block;font-size:17px}}
+/* the end of a game: two big buttons with a picture for the pupil, and the rest waits under one small button for the teacher (the owner, Jan 1 2027) */
+#play .wtwo{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(430px,78vw);margin:18px auto 0}
+html body #play .wbig{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:14px 10px;border-radius:30px;background:#edf3fb;color:#232a45;box-shadow:0 5px 0 #d3deee;font-weight:800;font-size:24px;line-height:1.2;text-align:center;transition:transform .12s,box-shadow .12s}
+html body #play .wbig.g{background:#58cc02;color:#fff;box-shadow:0 5px 0 #46a302}
+html body #play .wbig:active{transform:translateY(4px);box-shadow:0 1px 0 #d3deee}html body #play .wbig.g:active{box-shadow:0 1px 0 #46a302}
+html body #play .wbig:focus-visible,html body #play .wmore:focus-visible{outline:4px solid #1c7fb8;outline-offset:3px}
+#play .wbi{display:grid;place-items:center;width:84px;height:72px;overflow:hidden;border-radius:16px}#play .wbi>svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#play .wbi .fc{width:100%;height:100%;min-height:0;padding:0;display:grid;place-items:center}#play .wbi .fc img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}#play .wbi .em{font-size:56px;line-height:1.15}
+html body #play .wmore{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;padding:0 16px;border-radius:22px;color:#56607c;font-weight:600;font-size:16px}
+#play .wmore i,#play #p-o i{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:-9px 0 currentColor,9px 0 currentColor;margin:0 9px}
+html body #play .wrest{display:grid;grid-template-columns:1fr;gap:10px;width:min(430px,78vw);margin:6px auto 0}html body #play .wrest .btn{width:100%;margin:0;justify-content:center}html body #play .wrest[hidden]{display:none}
+@media(max-height:560px){html body #play .wbig{min-height:96px;font-size:20px}#play .wbi{height:44px;width:60px}#play .wbi .em{font-size:36px}#play .wbi>svg{width:38px;height:38px}}
+.t-hc .wbig{outline:2px solid #fff}
 /* a narrow phone: nothing empty takes room in the top row, so the full screen button stays on the screen */
-@media(max-width:430px){html body #play#play .ph{gap:7px}html body #play .ph :is(.pst:empty,.bar,.pt){display:none}html body #play .ph #pst{min-width:0;font-size:14px;line-height:1.1}html body #play .ph #p-r{margin-inline:auto 4px}}
+@media(max-width:430px){html body #play#play .ph{gap:7px}html body #play .ph :is(.pst:empty,.bar){display:none}html body #play .ph #pst{min-width:0;font-size:14px;line-height:1.1}html body #play .ph #p-r{margin-inline:auto 4px}}
 @media(max-width:380px){html body #play#play .ph{gap:3px}}
 @media(max-width:340px){html body #play#play .ph{gap:2px}html body #play .ph #p-r{margin-inline:auto 0}}
 
@@ -6098,7 +6139,7 @@ const BUILT=[
  {id:'b-seasons',type:'sort',title:'חורף או קיץ?',instr:'גררו כל דבר לעונה שלו',cols:[{id:'s1',title:'חורף',emoji:'⛄',color:'#1cb0f6'},{id:'s2',title:'קיץ',emoji:'☀️',color:'#ff9600'}],items:[mkI('☂️','מטרייה',{col:'s1'}),mkI('🧣','צעיף',{col:'s1'}),mkI('🌧️','גשם',{col:'s1'}),mkI('🧤','כפפות',{col:'s1'}),mkI('🏖️','חוף ים',{col:'s2'}),mkI('🍉','אבטיח',{col:'s2'}),mkI('🍦','גלידה',{col:'s2'}),mkI('👡','כפכפים',{col:'s2'})]},
  {id:'b-dayparts',type:'order',title:'בוקר, צהריים, ערב',instr:'סדרו לפי סדר היום',items:[mkI('🌅','בוקר'),mkI('☀️','צהריים'),mkI('🌇','ערב'),mkI('🌙','לילה')]},
  {id:'b-calm',type:'order',title:'מה עושים כשכועסים?',instr:'סדרו את השלבים',focus:'אפשר להירגע, ואפשר לבקש עזרה',items:[mkI('✋','עוצרים'),mkI('😮‍💨','נושמים עמוק 3 פעמים'),mkI('🔢','סופרים עד 5'),mkI('🗣️','אומרים מה מרגישים'),mkI('🙋','מבקשים עזרה')]},
- {id:'b-feeltf',type:'tf',title:'רגשות: נכון או לא נכון?',instr:'האם זה נכון?',items:[mkI('😀','כשמקבלים מתנה שמחים',{ans:1}),mkI('😢','כשנופלים ונפגעים צוחקים',{ans:0}),mkI('😨','בחושך לפעמים מפחדים',{ans:1}),mkI('😡','כשכועסים מרביצים',{ans:0})]},
+ {id:'b-feeltf',type:'tf',title:'רגשות: נכון או לא נכון?',instr:'האם זה נכון?',items:[mkI('😀','כשמקבלים מתנה שמחים',{ans:1}),mkI('😢','כשמישהו נופל, מותר לצחוק עליו',{ans:0}),mkI('😨','בחושך לפעמים מפחדים',{ans:1}),mkI('😡','כשכועסים, מותר להרביץ',{ans:0})]},
  {id:'b-bag',type:'find',title:'מסדרים את התיק',instr:'לחצו על מה ששמים בתיק לבית הספר',items:[mkI('📓','מחברת',{ok:1}),mkI('✏️','עיפרון',{ok:1}),mkI('🥪','כריך',{ok:1}),mkI('💧','בקבוק מים',{ok:1}),mkI('🛏️','מיטה'),mkI('📺','טלוויזיה'),mkI('🌱','עציץ')]},
  {id:'b-sandwich',type:'order',title:'מכינים כריך',instr:'סדרו את השלבים',items:[mkI('🍞','לוקחים לחם'),mkI('🧈','מורחים'),mkI('🧀','שמים גבינה'),mkI('🥒','מוסיפים ירק'),mkI('🥪','סוגרים ואוכלים')]},
  {id:'b-emerg',type:'quiz',title:'למי מתקשרים?',instr:'בחרו למי מתקשרים',focus:'במקרה חירום אומרים למבוגר ומתקשרים',items:[mkI('🚑','כשמישהו נפצע מתקשרים ל...',{opts:['מד״א 101','משטרה 100','כבאות 102'],ans:0}),mkI('🔥','כשיש שריפה מתקשרים ל...',{opts:['מד״א 101','כבאות 102','משטרה 100'],ans:1}),mkI('👮','כשצריך שוטר מתקשרים ל...',{opts:['משטרה 100','כבאות 102','מד״א 101'],ans:0})]},
@@ -6113,7 +6154,7 @@ const BUILT=[
  {id:'b-meal',type:'meal',title:'בונים ארוחה מאוזנת',instr:'לחצו על מאכל ואז על החלק שלו בצלחת',focus:'ארוחה מאוזנת: ירקות ופירות, חלבון ופחמימות',rounds:4,mealPer:2,cols:[{id:'m2',title:'חלבון',emoji:'🍗',color:'#ff6f3c'},{id:'m3',title:'פחמימות',emoji:'🍞',color:'#e0a800'},{id:'m1',title:'ירקות ופירות',emoji:'🥗',color:'#58cc02'}],items:[mkI('🥦','ברוקולי',{col:'m1'}),mkI('🥕','גזר',{col:'m1'}),mkI('🍎','תפוח',{col:'m1'}),mkI('🍌','בננה',{col:'m1'}),mkI('🍅','עגבנייה',{col:'m1'}),mkI('🥒','מלפפון',{col:'m1'}),mkI('🍇','ענבים',{col:'m1'}),mkI('🥬','חסה',{col:'m1'}),mkI('🍗','עוף',{col:'m2'}),mkI('🥚','ביצה',{col:'m2'}),mkI('🐟','דג',{col:'m2'}),mkI('🧀','גבינה',{col:'m2'}),mkI('🥩','בשר',{col:'m2'}),mkI('🥜','בוטנים',{col:'m2'}),mkI('🍞','לחם',{col:'m3'}),mkI('🍚','אורז',{col:'m3'}),mkI('🥔','תפוח אדמה',{col:'m3'}),mkI('🍝','פסטה',{col:'m3'}),mkI('🌽','תירס',{col:'m3'}),mkI('🥖','באגט',{col:'m3'})]},
  {id:'b-meal2',type:'meal',title:'ארבע קבוצות מזון',instr:'הניחו כל מאכל בקבוצה שלו',rounds:4,mealPer:1,cols:[{id:'g1',title:'ירקות',emoji:'🥦',color:'#58cc02'},{id:'g2',title:'פירות',emoji:'🍎',color:'#ff4b4b'},{id:'g3',title:'חלב וגבינה',emoji:'🥛',color:'#1cb0f6'},{id:'g4',title:'לחם ודגנים',emoji:'🍞',color:'#e0a800'}],items:[mkI('🥕','גזר',{col:'g1'}),mkI('🥒','מלפפון',{col:'g1'}),mkI('🍅','עגבנייה',{col:'g1'}),mkI('🥦','ברוקולי',{col:'g1'}),mkI('🍎','תפוח',{col:'g2'}),mkI('🍌','בננה',{col:'g2'}),mkI('🍇','ענבים',{col:'g2'}),mkI('🍓','תות',{col:'g2'}),mkI('🥛','חלב',{col:'g3'}),mkI('🧀','גבינה',{col:'g3'}),mkI('🍦','גלידה',{col:'g3'}),mkI('🍞','לחם',{col:'g4'}),mkI('🍚','אורז',{col:'g4'}),mkI('🍝','פסטה',{col:'g4'}),mkI('🥐','קרואסון',{col:'g4'})]},
  {id:'b-ndrink',type:'sort',title:'מה שותים כל יום?',instr:'גררו כל משקה לקבוצה שלו',focus:'מים הם המשקה הכי טוב לגוף',cols:[{id:'d1',title:'טוב לשתות כל יום',emoji:'💧',color:'#1cb0f6'},{id:'d2',title:'רק לפעמים',emoji:'🥤',color:'#ff9600'}],items:[mkI('💧','מים',{col:'d1'}),mkI('🥛','חלב',{col:'d1'}),mkI('🍵','תה בלי סוכר',{col:'d1'}),mkI('🚰','מים מהברז',{col:'d1'}),mkI('🥤','משקה מתוק',{col:'d2'}),mkI('🧃','מיץ ממותק',{col:'d2'}),mkI('🍹','משקה קל',{col:'d2'}),mkI('🍧','ברד',{col:'d2'})]},
- {id:'b-nmatch',type:'match',title:'מה זה נותן לגוף?',instr:'גררו לכל מאכל את מה שהוא נותן לגוף',items:[mkI('🥛','',{b:{text:'עצמות חזקות'}}),mkI('🍌','',{b:{text:'אנרגיה'}}),mkI('🥕','',{b:{text:'ראייה טובה'}}),mkI('🍊','',{b:{text:'הגנה מהצטננות'}}),mkI('💧','',{b:{text:'מרווה צמא'}}),mkI('🥦','',{b:{text:'גוף בריא'}})]},
+ {id:'b-nmatch',type:'match',title:'מה זה נותן לגוף?',instr:'גררו לכל מאכל את מה שהוא נותן לגוף',items:[mkI('🥛','',{b:{text:'עצמות חזקות'}}),mkI('🍌','',{b:{text:'אנרגיה'}}),mkI('🥕','',{b:{text:'ראייה טובה'}}),mkI('🍊','',{b:{text:'ויטמין C'}}),mkI('💧','',{b:{text:'מרווה צמא'}}),mkI('🥦','',{b:{text:'גוף בריא'}})]},
  {id:'b-nquiz',type:'quiz',title:'מה עדיף לבחור?',instr:'בחרו את המאכל הבריא יותר',focus:'בוחרים בריא, ומדי פעם מותר גם ממתק',items:[mkI('🤔','מה בריא יותר?',{opts:['תפוח','סוכרייה'],ans:0}),mkI('🤔','מה בריא יותר?',{opts:['צ׳יפס','גזר'],ans:1}),mkI('🥵','מה שותים כשצמאים?',{opts:['משקה מתוק','מים','עוגה'],ans:1}),mkI('🌅','מה טוב לארוחת בוקר?',{opts:['שוקולד','דייסה','סוכרייה'],ans:1}),mkI('🏫','מה לוקחים לבית הספר?',{opts:['ענבים','סופגנייה'],ans:0}),mkI('🍿','איזה נשנוש בריא?',{opts:['מלפפון','גלידה','ממתק'],ans:0})]},
  {id:'b-ntf',type:'tf',title:'נכון או לא נכון? אוכל ובריאות',instr:'האם זה נכון?',items:[mkI('💧','צריך לשתות מים כל יום',{ans:1}),mkI('🍬','אפשר לאכול רק ממתקים',{ans:0}),mkI('🥦','ירקות עוזרים לגוף לגדול',{ans:1}),mkI('🥤','משקה מתוק הוא הכי טוב לצמא',{ans:0}),mkI('🦷','מצחצחים שיניים אחרי האוכל',{ans:1}),mkI('🍳','ארוחת בוקר היא לא חשובה',{ans:0}),mkI('🍎','פירות הם נשנוש בריא',{ans:1})]},
  {id:'b-nodd',type:'odd',title:'מה לא בריא?',instr:'מצאו את המאכל שלא בריא',rounds:6,items:[mkI('🥕','גזר',{ok:1}),mkI('🥦','ברוקולי',{ok:1}),mkI('🍎','תפוח',{ok:1}),mkI('🍌','בננה',{ok:1}),mkI('🥒','מלפפון',{ok:1}),mkI('🍅','עגבנייה',{ok:1}),mkI('🍟','צ׳יפס'),mkI('🍔','המבורגר'),mkI('🍭','סוכרייה'),mkI('🍩','סופגנייה'),mkI('🍫','שוקולד')]},
@@ -6138,7 +6179,7 @@ const HOLT=[
  ['pesach','sort','אוכלים בפסח?',{instr:'גררו כל מאכל לקבוצה שלו',bgArt:'home',theme:'sun',focus:'בפסח לא אוכלים חמץ',cols:[{id:'ok',title:'אוכלים בפסח',emoji:'🫓',color:'#58cc02'},{id:'hm',title:'חמץ',emoji:'🍞',color:'#ff9600'}],items:[...holItems('מצה=36117=🫓|ביצה=7132=🥚|פירות=28339=🍎',{col:'ok'}),mkI('🍞','לחם',{col:'hm'}),mkI('🥐','קרואסון',{col:'hm'}),mkI('🍕','פיצה',{col:'hm'})]}],
  ['pesach','memory','זיכרון פסח',{bgArt:'home',theme:'sun',items:holItems('מצה=36117=🫓|יין=2614=🍷|ביצה=7132=🥚|מרק=2573=🍲|משפחה=2392=👨‍👩‍👧‍👦|אביב=5553=🌷')}],
  ['pesach','listen','מה שמעת? פסח',{bgArt:'home',theme:'sun',items:holItems('מצה=36117=🫓|יין=2614=🍷|ביצה=7132=🥚|לשיר=32015=🎵|לנקות=17269=🧹|משפחה=2392=👨‍👩‍👧‍👦')}],
- ['memorial','order','מה עושים בצפירה?',{instr:'סדרו את השלבים',endMsg:'עכשיו יודעים מה עושים',confetti:false,bgArt:'',theme:'calm',items:holItems('שומעים צפירה=6891|עומדים=26075=🧍|שקט=5936=🤫|בסוף מתחבקים=4550=🤗')}],
+ ['memorial','order','מה עושים בצפירה של יום הזיכרון?',{instr:'סדרו את השלבים',endMsg:'עכשיו יודעים מה עושים',confetti:false,bgArt:'',theme:'calm',items:holItems('שומעים צפירה=6891|עומדים=26075=🧍|שקט=5936=🤫|ממשיכים=2432=🚶')}],
  ['independence','find','מה שייך ליום העצמאות?',{instr:'לחצו על כל מה שמתאים ליום העצמאות',bgArt:'sky',theme:'fun',items:[...holItems('דגל ישראל=25170=🇮🇱|זיקוקים=5474=🎆|מנגל=5393',{ok:1}),...holItems('חנוכייה=36125=🕎|מסכה=5904=🎭|מצה=36117=🫓')]}],
  ['independence','memory','זיכרון יום העצמאות',{bgArt:'sky',theme:'fun',items:holItems('דגל ישראל=25170=🇮🇱|זיקוקים=5474=🎆|מנגל=5393|לרקוד=35747=💃|לשיר=32015=🎵|בלון=8313=🎈')}],
  ['shavuot','find','מצאו מאכלי חלב',{instr:'לחצו על כל מה שעשוי מחלב',bgArt:'farm',theme:'forest',items:[...holItems('עוגת גבינה=38499=🍰|גבינה=25363=🧀|חלב=2445=🥛|יוגורט=2618',{ok:1}),mkI('🍎','תפוח'),mkI('🥕','גזר'),mkI('🍞','לחם')]}],
@@ -6191,7 +6232,7 @@ const NEWT=[
  {id:'b-shop-toys',type:'shop',title:'קונים מתנה לחבר',place:'toys',listN:2,items:SHT('⚽ כדור 5|🧸 דובי 7|🚗 מכונית 6|🎈 בלון 1|🎨 צבעים 4|🎸 גיטרה 9|🚂 רכבת 8|🎲 קובייה 2')}
 ];
 if(window.ROAD)NEWT.push(...ROAD.G);if(window.LANG)NEWT.push(...LANG.G.map(({lv,...g})=>g));if(window.SAFE)NEWT.push(...SAFE.G);if(window.WSETS)WSETS.forEach(w=>NEWT.push(...w.G));
-BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));window.AGAIN&&AGAIN.init({BUILT,norm,clone,hasFace,symURL});BUILT.forEach(askLv);
+BUILT.push(...NEWT.map(t=>({...norm({...(TLOOK[t.id]?{bgArt:TLOOK[t.id][0],theme:TLOOK[t.id][1]}:{}),...t}),kind:'template',builtin:true})));window.AGAIN&&AGAIN.init({BUILT,topics:()=>TOPICS,norm,clone,hasFace,symURL});BUILT.forEach(askLv);
 const TOPICS=[
  {id:'sense',n:'מוזיקה וחושים',e:'🎵',c:'#5c4bd6',rec:['touch','draw','balloon'],t:['b-touch-fire','b-touch-balloon','b-touch-tower','b-touch-fish','b-spot-kitchen','b-draw']},
  {id:'holiday',n:'חגים',e:'🕎',c:'#a560e8',rec:['memory','find','listen','order','sort'],get t(){return holidayIds()}},
@@ -6814,7 +6855,14 @@ function okTone(item){if(!okOnly(S.g))return;S.aided=!!S.shown;S.shown=false;con
 /* the speaker in the bar of a game: silences this game only (effects, music, reading, videos), or brings it back. The words board keeps talking, it is the pupil's voice */
 let MBASE=null;/* inside a presentation the button is the presentation's own: DECKV is its volume, and a press is passed on to it */
 const allQuiet=()=>MUTE||window.DECKV===0||A11Y.sounds===false&&A11Y.voice===false;
-function quietBtn(){const b=document.getElementById('p-m');if(!b)return;const q=allQuiet(),l=q?'להפעיל את הקול':'להשתיק';b.innerHTML=ic(q?'nonote':'note');b.title=l;/* a note, not a speaker: the speaker beside the instruction is the one that reads aloud */b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',q)}
+/* the three dots of a game, and a long name that moves in a loop */
+const pmnShut=back=>{const m=$('#play .pmn'),b=$('#p-o');if(!m||m.hidden)return false;m.hidden=true;b.setAttribute('aria-expanded','false');if(back)b.focus({preventScroll:true});return true};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('.pmn,#p-o'))pmnShut()},true);
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('button');if(!c)return;if(c.id==='p-o'){if(!pmnShut()){const m=$('#play .pmn');m.hidden=false;c.setAttribute('aria-expanded','true');const f=[...m.children].find(x=>x.getClientRects().length);if(f&&!e.detail)f.focus({preventScroll:true})}}else if(c.closest('.pmn'))pmnShut()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pmnShut(true)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+function nameRun(pl){const p=pl.querySelector('.ph .pt'),x=p&&p.firstElementChild;if(!x)return;const go=()=>{if(!x.isConnected)return;p.classList.remove('run');const w=x.offsetWidth,long=w>p.clientWidth+2&&p.clientWidth>40;if(!long||RM()||document.body.classList.contains('pv'))return;p.classList.add('run');const d=w+56;x.style.setProperty('--px',(getComputedStyle(p).direction==='rtl'?d:-d)+'px');x.style.setProperty('--pd',Math.max(6,d/38).toFixed(1)+'s')};
+ go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);if(window.ResizeObserver){const o=new ResizeObserver(()=>{if(!x.isConnected)return o.disconnect();go()});o.observe(p)}}
+function quietBtn(){const b=document.getElementById('p-m');if(!b)return;const q=allQuiet(),l=q?'להפעיל את הקול':'להשתיק';b.innerHTML=ic(q?'nonote':'note')+`<b>${l}</b>`;b.title=l;/* a note, not a speaker: the speaker beside the instruction is the one that reads aloud */b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',q)}
 function quietMedia(){document.querySelectorAll('#play video,#vplayer video,#bigview video').forEach(v=>{v.muted=MUTE});document.querySelectorAll('iframe[src*="youtube-nocookie"]').forEach(f=>{try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:MUTE?'mute':'unMute',args:[]}),'https://www.youtube-nocookie.com')}catch(e){}})}
 function setQuiet(on){if(window.DECKV!==undefined){if(on)hush();return parent.postMessage({lab:{snd:!on}},'*')}if(MBASE===null)MBASE=MUTE;MUTE=on;if(!on&&A11Y.sounds===false&&A11Y.voice===false)A11yKit.set({sounds:true,voice:true});if(on){hush();stopMusic()}else{if(!document.querySelector('#play .start'))startMusic();sfx('tap')}quietMedia();quietBtn()}
 document.addEventListener('play',e=>{if(MUTE&&MBASE!==null&&e.target.tagName==='VIDEO')e.target.muted=true},true);
@@ -7360,7 +7408,7 @@ Object.assign(A11Y_KIT.host,{
  b.onclick=()=>{if(drag)return;tip.classList.remove('on');setTabK='fb';stuEdit=null;settingsModal()};
  const flash=()=>{if(document.hidden||!b.offsetWidth||document.querySelector('.modal,#play:not([hidden])'))return;tip.textContent=MSG[mi++%MSG.length];tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),5000)};
  setTimeout(()=>{flash();setInterval(flash,45000)},9000)}
-const HPILL=()=>`<div class="hpill" role="group" aria-label="לוח זמין ונגישות"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="לוח זמין" title="לוח תקשורת זמין"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.200 2.500h13.600A2.700 2.700 0 0 1 21.500 5.200v11.100a2.700 2.700 0 0 1-2.700 2.700H12l-4.500 3.200V19H5.200a2.700 2.700 0 0 1-2.700-2.700V5.200a2.700 2.700 0 0 1 2.700-2.700Z"/><g stroke="none"><rect x="5.600" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ff5a4f"/><rect x="12.700" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ffb800"/><rect x="5.600" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#1cb0f6"/><rect x="12.700" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#58cc02"/></g></svg><b>לוח זמין</b></button><button data-a11y aria-label="נגישות" title="נגישות">${$('#b-a11y').innerHTML}</button></div>`;
+const HPILL=game=>`<div class="hpill" role="group" aria-label="לוח זמין ונגישות"><button data-qwopen aria-haspopup="dialog" aria-expanded="false" aria-label="לוח זמין" title="לוח תקשורת זמין"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.200 2.500h13.600A2.700 2.700 0 0 1 21.500 5.200v11.100a2.700 2.700 0 0 1-2.700 2.700H12l-4.500 3.200V19H5.200a2.700 2.700 0 0 1-2.700-2.700V5.200a2.700 2.700 0 0 1 2.700-2.700Z"/><g stroke="none"><rect x="5.600" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ff5a4f"/><rect x="12.700" y="5.400" width="5.700" height="4.800" rx="1.300" fill="#ffb800"/><rect x="5.600" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#1cb0f6"/><rect x="12.700" y="11.500" width="5.700" height="4.800" rx="1.300" fill="#58cc02"/></g></svg><b>לוח זמין</b></button>${game?'':`<button data-a11y aria-label="נגישות" title="נגישות">${$('#b-a11y').innerHTML}</button>`}</div>`;
 function qwFab(){const on=A11Y.qw&&A11Y.qwFab!==false;document.documentElement.classList.toggle('no-qw',!on);if(!on)qwClose()}
 let QWBTN=null;
 function qwPlace(){const sh=$('#qwsheet:not(.out)');if(!sh||!QWBTN||!QWBTN.isConnected||!QWBTN.offsetWidth)return qwClose();const r=QWBTN.getBoundingClientRect(),z=r.width/QWBTN.offsetWidth||1,W=innerWidth/z,w=sh.offsetWidth,mid=(r.left+r.width/2)/z,left=Math.max(12,Math.min(W-w-12,mid-w/2));sh.style.left=left+'px';sh.style.top=(r.bottom/z+10)+'px';sh.style.setProperty('--qx',(mid-left)+'px')}
@@ -10832,10 +10880,10 @@ function launchGame(g,from){
  Object.assign(S,{g,base:clone(g),from,mist:0,done:0,total:0,drop:null,sel:null,won:false,leave:null});
  const pl=$('#play');pl.lang=LANGS[g._contentLang||'he'].v;
  applyLook(pl,g);
- pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt">${esc(g.title||T[g.type].n)}</div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div><button class="pb" id="p-r" aria-label="מההתחלה">${ic('rst')}</button>${HPILL()}<button class="pb" id="p-m"></button><button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button></div>
+ pl.innerHTML=`<div class="ph"><button class="pb" id="p-x" aria-label="יציאה">${ic('x')}<span class="hold"></span></button><div class="pt"><span class="ptx" data-t="${esc(g.title||T[g.type].n)}">${esc(g.title||T[g.type].n)}</span></div><span class="pst" id="pst"></span><div class="bar"><i id="pbar"></i></div>${HPILL(1)}<button class="pb" id="p-f" aria-label="מסך מלא">${ic('full')}</button><button class="pb" id="p-o" aria-label="עוד אפשרויות" title="עוד אפשרויות" aria-haspopup="true" aria-expanded="false"><i aria-hidden="true"></i></button></div><div class="pmn" role="group" aria-label="עוד אפשרויות" hidden><button id="p-r">${ic('rst')}<b>מההתחלה</b></button><button id="p-m"></button><button data-a11y>${$('#b-a11y').innerHTML}<b>נגישות</b></button></div>
  ${g.focus?`<div class="pfocus">${esc(g.focus)}</div>`:''}
  <div class="pin" id="pinw"><button class="pb" id="p-s" aria-label="השמעת ההוראה">${ic('snd')}</button><span id="pin">${esc(g.instr)}</span></div>
- <div id="stage"></div>`;quietBtn();
+ <div id="stage"></div>`;quietBtn();nameRun(pl);
  if(pl.hidden)playOpener=document.activeElement;
  pl.hidden=false;document.body.style.overflow='hidden';playBehind(true);
  try{if(from!=='hash'&&from!=='kiosk')location.replace('#play-'+g.id)}catch(e){}
@@ -11015,7 +11063,7 @@ function playBehind(on){document.querySelectorAll('header.top,#home,#editor,#por
 function playFocus(el){if(!el||document.body.classList.contains('pv'))return;/* the editor's preview must never take the cursor out of the field being typed in */if(!el.matches('button,a[href],input,select,textarea,[tabindex]'))el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}
 window.addEventListener('keydown',e=>{
  const pl=$('#play');if(pl.hidden||!$('#modal').hidden||$('#qwsheet,#lmenu,.bv,.vplay'))return;
- if(e.key==='Escape'){if(KIOSK||!S.base||S.base.lockExit||document.fullscreenElement||e.target.matches&&e.target.matches('input,textarea,select'))return;e.preventDefault();e.stopPropagation();sureLeave(()=>exitPlay());return}
+ if(e.key==='Escape'){if(pmnShut(true)){e.preventDefault();e.stopImmediatePropagation();return}if(KIOSK||!S.base||S.base.lockExit||document.fullscreenElement||e.target.matches&&e.target.matches('input,textarea,select'))return;e.preventDefault();e.stopPropagation();sureLeave(()=>exitPlay());return}
  if(e.key!=='Tab')return;
  const w=pl.querySelector('.win'),root=w||pl,a=document.activeElement;
  const f=[...root.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[inert]'));
@@ -11037,6 +11085,7 @@ $('#play').addEventListener('click',e=>{
  if(b.id==='p-m')return setQuiet(!allQuiet());
  if(b.id==='p-s')return say(S.g.instr,true);
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
+ if(b.dataset.more!=null){const r=b.nextElementSibling,o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o);if(o){const f=r.querySelector('button');f&&f.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}return}
  if(b.dataset.hard!=null){S.only=hardGame();return begin(S.level,S.student,S.team)}
  if(b.dataset.other!=null){$('.win')&&$('.win').remove();return startScreen()}
  if(b.dataset.like!=null){const n=S.nx;$('.win')&&$('.win').remove();return n&&launchGame(n,S.from)}
@@ -11058,7 +11107,7 @@ function win(extra=''){
   const w=document.createElement('div');w.className='win';
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
-  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${hardGame()?'<button class="btn w" data-hard>עוד פעם רק את מה שהיה קשה</button>':''}${(META.students||[]).length?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':S.base.levels&&SCORED(g.type)?'<button class="btn w" data-other>רמה אחרת</button>':''}${like&&!EMBED?`<button class="btn w" data-like>${(v=>v?`<span class="lk-p" aria-hidden="true">${face({img:v.img,emoji:v.emoji},false)}</span>`:'')(topVis(like)[0])}<span>עוד משחק כזה</span></button>`:''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
+  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="wtwo"><button class="wbig g" data-again aria-label="לשחק שוב"><span class="wbi" aria-hidden="true">${ic('rst')}</span><b>שוב</b></button>${like&&!EMBED?`<button class="wbig" data-like><span class="wbi" aria-hidden="true">${(v=>v?face({img:v.img,emoji:v.emoji},false):ic('play'))(topVis(like)[0])}</span><b>עוד משחק</b></button>`:`<button class="wbig" data-exit><span class="wbi" aria-hidden="true">${ic('home')}</span><b>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</b></button>`}</div>${(x=>x?`<button class="wmore" data-more aria-expanded="false">למורה: עוד<i aria-hidden="true"></i></button><div class="row wrest" hidden>${x}</div>`:'')(`${like&&!EMBED?`<button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>`:''}${hardGame()?'<button class="btn w" data-hard>עוד פעם רק את מה שהיה קשה</button>':''}${(META.students||[]).length?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':S.base.levels&&SCORED(g.type)?'<button class="btn w" data-other>רמה אחרת</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}`)}</div>`;
   $('#play').append(w);embedTell('done');playFocus(w.querySelector('.wc'));
   if(g.confetti&&g.theme!=='calm'&&!RM()){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';w.prepend(c);setTimeout(()=>c.remove(),4200)}}
   const wn=S.team?(wins.length>1?'':wins[0]):S.student,wt=S.team?(wn?' ניצח!':'תיקו!'):g.endMsg||'כל הכבוד!';if(!wn)say(wt);else if(S.g.speak)sayName(wn,S.team?wt:', '+wt);
@@ -11374,7 +11423,7 @@ function worldHand(g,root,pick,aim){let t=0,hand=null,touched=false;
  const show=()=>{if(touched||S.g!==g||S.won||!root.isConnected||RM()||!root.animate)return;const el=pick();if(!el)return;
   const z=playZoom(),a=unzoom(el.getBoundingClientRect()),[x,y]=aim().map(v=>v/z),tx=x-(a.left+a.width/2),ty=y-(a.top+a.height/2);
   const h=hand=document.createElement('div');h.className='whand';h.setAttribute('aria-hidden','true');h.innerHTML=`<span class="wgi">${el.outerHTML.replace(/tabindex="0"|role="button"/g,'')}</span><svg viewBox="0 0 48 56"><path d="M17 5a5 5 0 0 1 10 0v18l11 3a7 7 0 0 1 5 8l-2 11a9 9 0 0 1-9 8H22a9 9 0 0 1-7-4L5 34a5 5 0 0 1 8-6l4 4z" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/></svg>`;
-  Object.assign(h.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});$('#play').append(h);
+  Object.assign(h.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});$('#play').append(h);lowHand(h,el,z);
   const an=h.animate([{opacity:0,transform:'translate(0,26px)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'scale(1.08)',offset:.28},{opacity:1,transform:`translate(${tx}px,${ty}px) scale(1.08)`,offset:.72},{opacity:1,transform:`translate(${tx}px,${ty}px) scale(1.08)`,offset:.86},{opacity:0,transform:`translate(${tx}px,${ty+20}px) scale(1)`}],{duration:2600,easing:'ease-in-out'});
   an.onfinish=()=>{h.remove();if(hand===h){hand=null;t=setTimeout(show,9000)}}};
  root.addEventListener('pointerdown',stop,true);root.addEventListener('keydown',stop,true);t=setTimeout(show,1500);return stop}
@@ -11498,11 +11547,13 @@ function worldSweep(g,root,els){let t=0,hand=null,touched=false;
 /* a world's own sounds: same mute, volume and calm rules as wfx */
 function wplaySound(fn){const g=S.g;if(QUIET()||(g&&g.sound===false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(g&&g.theme==='calm'?.45:1)}catch(e){}}
 /* a hand taps the thing to press, once in a while, until the first touch */
+/* the showing hand stands under the word and never on it (the owner, Jan 1 2027) */
+const lowHand=(h,el,z)=>{z=z||1;const s=h.querySelector(':scope>svg'),a=el.getBoundingClientRect();if(!s)return;let b=0;for(const x of [el,...el.querySelectorAll('*')]){if(![...x.childNodes].some(n=>n.nodeType===3&&/\S/.test(n.data)))continue;const r=x.getBoundingClientRect();if(r.width>4&&r.height>4&&getComputedStyle(x).visibility!=='hidden')b=Math.max(b,r.bottom)}if(b&&b+50*z<innerHeight)s.style.top=Math.round((b-a.top)/z+1)+'px'};
 function worldTapHand(g,root,pick){let t=0,hand=null,touched=false;
  const stop=()=>{touched=true;clearTimeout(t);if(hand){hand.remove();hand=null}};
  const show=()=>{if(touched||S.g!==g||S.won||!root.isConnected||RM()||!root.animate)return;const el=pick();if(!el)return;const a=pageRect(el),h=hand=document.createElement('div');
   h.className='whand';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 48 56"><path d="M17 5a5 5 0 0 1 10 0v18l11 3a7 7 0 0 1 5 8l-2 11a9 9 0 0 1-9 8H22a9 9 0 0 1-7-4L5 34a5 5 0 0 1 8-6l4 4z" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/></svg>';
-  Object.assign(h.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});$('#play').append(h);
+  Object.assign(h.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});$('#play').append(h);lowHand(h,el);
   h.animate([{opacity:0,transform:'translate(0,30px)'},{opacity:1,transform:'none',offset:.25},{opacity:1,transform:'translate(0,-6px)',offset:.45},{opacity:1,transform:'none',offset:.6},{opacity:1,transform:'translate(0,-6px)',offset:.75},{opacity:0,transform:'translate(0,16px)'}],{duration:2200,easing:'ease-in-out'}).onfinish=()=>{h.remove();if(hand===h){hand=null;t=setTimeout(show,9000)}}};
  root.addEventListener('pointerdown',stop,true);root.addEventListener('keydown',stop,true);t=setTimeout(show,1500);return stop}
 /* how many lines a text needs at a font size and width (Infinity: a word is wider than the line) */
@@ -11562,6 +11613,10 @@ function numDrag(g,root,sel,zone,act){
  /* the click that follows a drag is not a tap */
  return b=>!!(b&&b._drag&&Date.now()-b._drag<350)}
 /* count: a vegetable garden. every thing that is counted goes into the basket and leaves a numbered flower behind */
+/* only what really grows stands in the garden. Animals are on the grass, vehicles on the road, sea things in the water, what flies in the sky, and the rest on a shelf (the owner, Jan 1 2027) */
+const GDN_K=[['grow',/[🍎🍏🍐🍊🍋🍌🍉🍇🍓🍒🍑🥭🍍🥝🍅🥑🍆🥔🥕🌽🫑🥒🥬🥦🧄🧅🍄🥜🫘🌰🌷🌸🌹🌺🌻🌼💐🌱🌿☘🍀🌾🌵🪴🍃🍂🍁🌳🌲🌴🍈🫐🫛🏵🍋]/u],['sea',/[🐟🐠🐡🦈🐙🐋🐬🐳🦀🦐🦞🦑🐚⛵🚤🛥🚢⛴🛶🪸🪼]/u],['meadow',/[🐀-🐿🦁-🦄🦇🦉-🦋🦌-🦏🦒-🦖🦙-🦩🐻🐼🐐🪲🪳🦆🦫🦬🦭🪿🪱🏠🏡⛺🏕]/u],['road',/[🚗🚕🚙🚌🚎🏎🚓🚑🚒🚐🛻🚚🚛🚜🏍🛵🚲🛴🚂🚆🚃🚍🚖🚘🚔]/u],['sky',/[🌙🌛🌜🌝🌞⭐🌟✨☀☁🌈✈🛩🚁🎈🪁🚀🛸🛰🪂🎆🎇]/u]],
+ GDN_W=/תפוח|אגס|תפוז|לימון|בננ|אבטיח|ענב|תות|דובדב|אפרסק|מנגו|אננס|קיווי|עגבני|אבוקדו|חציל|תפוחי אדמה|גזר|תירס|פלפל|מלפפון|חסה|ברוקולי|פטרי|פרח|שתיל|עלה|עלים|עץ|עצים|דקל|רימון|תמר|זית/,
+ gdnKind=r=>{const e=String(r.emoji||'');if(e){for(const [k,x] of GDN_K)if(x.test(e))return k;return'shelf'}return GDN_W.test(r.text||'')?'grow':'shelf'};
 const GDN_PETALS=['#ff8fab','#ffb443','#b58cf5','#5cc3f2','#ff7f6b','#f58be0'];
 const GDN_PLANT='<svg class="gdnpl" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M50 60V22" stroke="#3f8f2f" stroke-width="7" stroke-linecap="round"/><path d="M50 46C30 48 14 38 8 20c22-2 38 6 42 26z" fill="#63b944"/><path d="M50 46c20 2 36-8 42-26-22-2-38 6-42 26z" fill="#4fa535"/><path d="M50 46C38 40 24 30 14 24M50 46c12-6 26-16 36-22" stroke="#ffffff55" stroke-width="2" fill="none"/></svg>';
 const GDN_FLOWER='<svg viewBox="-50 -50 100 100" aria-hidden="true">'+[0,60,120,180,240,300].map(a=>'<ellipse cx="0" cy="-29" rx="16" ry="20" transform="rotate('+a+')"/>').join('')+'<circle r="23" fill="#fff3c0" stroke="#ffd257" stroke-width="3"/></svg>';
@@ -11627,14 +11682,14 @@ function countWorld(g,st){
   const nums=[...set].sort((a,b)=>a-b);if(g.shuffle!==false){shuffle(nums);placeRight(nums,v=>v===n)}
   q.textContent=r.text||'';q.parentElement.hidden=!r.text;
   cells=Array.from({length:n},(_,i)=>{const c=document.createElement('button');c.className='gdni';c.setAttribute('aria-label','לספור');c.style.setProperty('--pt',GDN_PETALS[(i+ri)%GDN_PETALS.length]);c.style.setProperty('--d',Math.min(i*40,420)+'ms');c.innerHTML=`<span class="gdngrow">${GDN_PLANT}<span class="gdnfl">${GDN_FLOWER}<b></b></span><span class="gdnf" data-pull>${pic(r)}</span></span><i class="gdnno"></i>`;return c});
-  bed.textContent='';side.innerHTML=basket();bk=side.firstElementChild;ans.classList.remove('down');
+  root.dataset.k=gdnKind(r);bed.textContent='';side.innerHTML=basket();bk=side.firstElementChild;ans.classList.remove('down');
   ans.innerHTML=nums.map((v,i)=>`<button class="opt gdnsg" data-v="${v}" style="--d:${120+i*70}ms"><span class="gdnst"></span><b>${v}</b></button>`).join('');
   /* tells the answer timer that a new question is on screen */
   st.querySelector('.gdnmark')?.remove();const mk=document.createElement('i');mk.className='qz gdnmark';mk.hidden=true;st.append(mk);
   fit();if(!still()){numFx('grow');bk.animate([{transform:`translate(${innerWidth*.6}px,0)`},{transform:'translate(-8px,0) rotate(-2deg)',offset:.8},{transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'})}
   if(g.speak&&ri>0)say(r.text)};
  /* the end of the day: a tractor collects the baskets and drives home */
- const finish=()=>{round++;s.busy=true;cells.forEach(c=>c.classList.add('bye'));ans.classList.add('down');
+ const finish=()=>{round++;s.busy=true;cells.forEach(c=>c.classList.add('bye'));ans.classList.add('down');later(()=>{root.dataset.k='meadow'},still()?0:420);
   const W=st.clientWidth,H=st.clientHeight,most=W<640?3:5,list=rs.slice(-most),w=Math.min(W*.95/(1.95+list.length*1.06),H*.26,130),ride=document.createElement('div');ride.className='gdnride';ride.setAttribute('aria-hidden','true');
   ride.innerHTML=`<div class="gdntr">${GDN_TRACTOR}<i class="gdnsm"></i><i class="gdnsm"></i></div><div class="gdnwg"><div class="gdnload">${list.map(()=>basket()).join('')}</div><i class="gdnside2"></i><i class="gdnwh gdnspin"></i><i class="gdnwh gdnspin"></i></div>`;
   ride.style.setProperty('--w',w.toFixed(0)+'px');root.append(ride);
@@ -13366,8 +13421,8 @@ function tfScene(g,st){
   const wf=film&&window.WFILM?WFILM(own[1].replace(/\.svg.*$/,'')):0,ms=wf||(!o.img?250:!film?700:bad&&!/lang-/.test(own[1])?2300:/lang-t-/.test(own[1])?3200:/-(go)\.svg/.test(safeSrc(o.img))?2600:hit&&/-wait\.svg/.test(safeSrc(o.img))?4200:1500);
   if(bad&&film&&!wf&&!/lang-/.test(own[1]))setTimeout(()=>{if(S.g===g&&qi===me0)wfx('boing')},1350);
   setTimeout(()=>{if(S.g!==g||qi!==me0||!root.isConnected)return;result(v,s,hit,o,shown)},ms)};
- const result=(v,s,hit,o,shown)=>{const q=S.cur=qs[qi],last=qi+1>=qs.length,solve=!hit&&(late||g.autoSolve&&s.m>=g.autoSolve&&g.autoSolve>0),head=hit?(shown?'ככה עושים נכון':'נכון!'):'לא נכון.';
-  const p=panel('sjb sjr '+(hit?'yes':'no'),`<i class="sjm" aria-hidden="true">${hit?CK:XX}</i><div class="sjx" role="status"><b>${head}</b>${o.text?`<span>${esc(o.text)}</span>`:''}</div><div class="sjg"><button class="pb sjw" data-w aria-label="לראות שוב" title="לראות שוב">${ic('rst')}</button><button class="btn g" data-n>${hit||late?(last?'סיום':'הלאה'):solve?'איך עושים נכון?':'לנסות שוב'}</button></div>`);
+ const result=(v,s,hit,o,shown)=>{const q=S.cur=qs[qi],last=qi+1>=qs.length,solve=!hit&&(late||g.autoSolve&&s.m>=g.autoSolve&&g.autoSolve>0),head=hit?(shown?'ככה עושים נכון':'נכון!'):late?'כמעט!':'כמעט! בואו נסתכל שוב.';
+  const p=panel('sjb sjr '+(hit?'yes':'no'),`<i class="sjm" aria-hidden="true">${hit?CK:'🤔'}</i><div class="sjx" role="status"><b>${head}</b>${o.text?`<span>${esc(o.text)}</span>`:''}</div><div class="sjg"><button class="pb sjw" data-w aria-label="לראות שוב" title="לראות שוב">${ic('rst')}</button><button class="btn g" data-n>${hit||late?(last?'סיום':'הלאה'):solve?'איך עושים נכון?':'לנסות שוב'}</button></div>`);
   if(!shown){if(hit){right++;good(null);sfx('ok');burst(box,14,['#ffd23f','#58cc02','#38a9ea'],'★')}else if(S.team)setTimeout(nextTurn,600)}
   tell(head+' '+(o.text||''));if(hit||late){S.done=qi+1;prog()}
   const n=p.querySelector('[data-n]');n.focus({preventScroll:true});let t0=Date.now();

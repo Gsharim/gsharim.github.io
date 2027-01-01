@@ -124,6 +124,8 @@
     steps('ofire', 'סדר פעולות: יש אש בבית', 'fire'),
     steps('oburn', 'סדר פעולות: נכוויתי ביד', 'burn', { bgArt: 'kitchen' }),
     steps('olost', 'סדר פעולות: הלכתי לאיבוד', 'lost', { bgArt: 'city' }),
+    /* a rocket alarm is not the Memorial Day siren: here one goes to the safe room (the owner, Jan 1 2027) */
+    g('alarm', 'order', 'יש אזעקה, הולכים לממ״ד', 'מה עושים קודם, ומה אחר כך?', [['6214', 'שומעים אזעקה'], ['safe-room', 'הולכים לממ״ד'], ['24021', 'סוגרים את הדלת'], ['36914', 'מחכים עם מבוגר']].map(function (x) { return { text: x[1], img: +x[0] ? 'https://static.arasaac.org/pictograms/' + x[0] + '/' + x[0] + '_300.png' : '@' + x[0] }; }), { endMsg: 'עכשיו יודעים מה עושים', confetti: false }),
     /* and what then */
     g('whome', 'whatif', 'מה יקרה אם? בבית', '', wi([
       ['הדובי על מדף גבוה.', 'climb-ask', ['מבקשים מאבא', 'climb-ok'], ['אבא מוריד, והדובי אצלנו', 'climb-ok'], ['מטפסים על הארון', 'climb'], ['נופלים, והראש כואב', 'climb-hit']],

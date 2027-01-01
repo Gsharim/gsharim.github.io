@@ -154,3 +154,7 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 .ta{position:relative}.whf{position:absolute;bottom:4px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff;pointer-events:none}
 /* three faces, for the news about pupils */
 .ufc{display:flex!important;align-items:center;justify-content:center;gap:4%;background:#cdeafc}.ufc img{width:27%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 5px #fff}
+
+/* the search before anything is typed */
+.sw-w{grid-column:1/-1}.sw-ch{display:flex;flex-wrap:wrap;gap:10px}.sw-ch .wz-o{min-height:48px;padding:0 20px;border-radius:24px;background:#eef4fb;font-size:18px;font-weight:600}.sw-ch .wz-o:hover{background:#e0ebf7}.swr ul.sw-mo{grid-template-columns:repeat(4,minmax(0,1fr))}.sw-nr{grid-column:1/-1;margin:0;font-size:19px;font-weight:600;color:var(--soft)}@media(max-width:640px){.swr ul.sw-mo{grid-template-columns:1fr 1fr}.sw-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sw-ch .wz-o{padding:0 4px;font-size:17px}}
+@media(max-width:640px){html[dir=ltr] .sw-ch{display:flex}html[dir=ltr] .sw-ch .wz-o{padding:0 15px}}
