@@ -139,4 +139,3 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 #fs.fsf .fc{height:76px;background:none;pointer-events:none;transition:opacity .3s}#fs.fsf .fn{display:none}
 #fs.fsf .fc .fd,#fs.fsf .fc [data-f=x]{pointer-events:auto;color:#fff;background:#101728cc;border-radius:25px}#fs.fsf .fc .fd{padding:2px 6px}#fs.fsf .fc .fk{color:#fff}#fs.fsf .fc [data-f=x]{height:50px}#fs.fsf .fc [data-f=x]:hover{background:#101728}
 #fs.fsf.idl .fc{opacity:0}#fs.fsf.idl .fc :is(.fd,button){pointer-events:none}
-html[dir=ltr] .mnl b{white-space:normal;font-size:17px;letter-spacing:0}

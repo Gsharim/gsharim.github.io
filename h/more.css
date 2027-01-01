@@ -404,3 +404,4 @@ main .fin{padding-top:calc(var(--u)*34)!important;padding-bottom:34px;background
 @media(max-width:640px){.thead{flex-wrap:wrap;gap:8px}.tlang{width:100%}.tlang button{flex:1}}
 /* long Russian words on a narrow phone */
 @media(max-width:420px){html[lang=ru] h2{font-size:34px!important;overflow-wrap:anywhere}}
+html[dir=ltr] .ls-a{left:auto;right:0}html[dir=ltr] .lsn:hover .ls-d svg{transform:translateX(4px) scaleX(-1)}
