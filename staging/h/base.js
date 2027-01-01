@@ -3,12 +3,10 @@
    Every one of them is tried here. Only what is missing is drawn by a small font (m/emoji-new.woff2, pictures from Twemoji, credit in legal/); nothing else changes, and a device that knows them all loads nothing.
    There are two such fonts: emoji-new (2017 and newer, most old devices) and emoji-old (all the rest: a board with a cut emoji font, or with none). Each is loaded only when something of it is missing.
    What was found is remembered on the device for a week, so the check is not made on every page.
-   Drawing 1,400 emoji for the first time is slow (on Windows about 4 thousandths of a second each), so it is done in a worker, away from the page: on the page itself it froze a first visit for seconds.
-   One worker serves the page and all its frames (top.__gem). A browser that cannot draw in a worker makes the check on the page, as before.
    The font goes under the names of the fonts of the page, once for every weight they are declared with: the browser chooses by weight first, so a face with another weight is never looked at (that is why it did not work in games until Dec 31 2026).
    For a canvas, and for a list of fonts without ours, there is the name GEmoji.
      GEM.ready()      a promise: the pictures are here (at once when nothing is missing). Before drawing an emoji on a canvas
-     GEM.lost(text)   is there something in it that this device does not know? While the check still runs the answer is yes, so whoever asks waits for ready()
+     GEM.lost(text)   is there something in it that this device does not know?
      GEM.src          the address of this file, for a game that is saved as a file
      GEM.css(f)       the same as CSS, for a page that is made for printing. f = its fonts: [[name, weight], ...]
    Loaded by every page, before its content. Plain old JavaScript. ONE, SEQ, OLD and VS are written by tools/emoji/build.py */
@@ -22,12 +20,11 @@
     var dir = new URL(/\/m\/emoji\.js/.test(me) ? './' : /\/h\/base\.js/.test(me) ? '../m/' : 'm/', me || d.baseURI).href; GEM.src = dir + 'emoji.js';
     var list = function (s) { var l = []; s.split(' ').forEach(function (r) { var a = r.split('-'), z = parseInt(a[1] || a[0], 16); for (var c = parseInt(a[0], 16); c <= z; c++) l.push(String.fromCodePoint(c)); }); return l; };
     /* all = every old emoji too. Otherwise only one of every 40 of them, a quick look that finds a device without them */
-    var paper = function (w, h) { var c = d.createElement('canvas'); c.width = w; c.height = h; return c; };
-    var find = function (all, paper) {
+    var find = function (all) {
       var few = function (c, i) { return all || i % 40 === 0; };
       var one = list(ONE), seq = SEQ.split(' '), old = list(OLD).filter(few), vs = list(VS).filter(few).map(function (c) { return c + '\ufe0f'; }), L = ['\ud83d\ude00'].concat(one, seq, old, vs), i;
       /* all of them on one canvas, in a green that no picture has: what comes out only green, or empty, is not a picture */
-      var B = 20, N = 40, cv = paper(B * N, B * Math.ceil((L.length + 1) / N));
+      var B = 20, N = 40, cv = d.createElement('canvas'); cv.width = B * N; cv.height = B * Math.ceil((L.length + 1) / N);
       var x = cv.getContext('2d', { willReadFrequently: true }); x.font = '14px sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
       /* a square of our own at the end: when it is not read back, the browser hides what is on a canvas, and nothing can be learned */
       var own = function (n, c) { x.fillStyle = c; x.fillRect(n % N * B, Math.floor(n / N) * B, B, B); };
@@ -37,7 +34,6 @@
       var P = x.getImageData(0, 0, cv.width, cv.height).data, at = ((L.length % N) * B + 10 + (Math.floor(L.length / N) * B + 10) * cv.width) * 4;
       if (P[at] < 200 || P[at + 1] > 60 || P[at + 2] < 200 || P[at + 3] < 200) return null;
       var drawn = function (n) { var X = n % N * B, Y = Math.floor(n / N) * B; for (var y = Y; y < Y + B; y++) for (var k = (y * cv.width + X) * 4, e = k + B * 4; k < e; k += 4) if (P[k + 3] > 60 && (P[k] > 60 || P[k + 2] > 60 || P[k + 1] < 200)) return true; return false; };
-      if (typeof document === 'undefined' && !drawn(0)) throw 0; /* a worker that has no emoji at all says nothing about the page */
       var off = [], n1 = one.length, n2 = n1 + seq.length;
       for (i = 1; i < L.length; i++) if (!drawn(i) || i > n1 && i <= n2 && x.measureText(L[i]).width > wide) off.push(L[i]);
       return off;
@@ -45,63 +41,32 @@
     /* the mark is the lists themselves (their length) and the browser: a new one is asked again */
     var KEY = 'gem', mark = [ONE.length + SEQ.length + OLD.length + VS.length, navigator.userAgent].join('|'), off = null, kept;
     try { kept = JSON.parse(localStorage.getItem(KEY)); if (kept && kept.m === mark && Date.now() - kept.t < 6048e5 && kept.t <= Date.now()) off = kept.off; } catch (e) {}
-    var save = function (l) { try { localStorage.setItem(KEY, JSON.stringify({ m: mark, t: Date.now(), off: l })); } catch (e) {} };
-    var isOld = function (l) { var news = SEQ.split(' ').concat(list(ONE)); return l.some(function (s) { return news.indexOf(s) < 0; }); };
-    /* the check on the page itself */
-    var here = function () {
-      var l = find(false, paper); if (!l) return [];
-      if (isOld(l)) { l = find(true, paper); save(l || []); }
+    if (!off) {
+      var save = function (l) { try { localStorage.setItem(KEY, JSON.stringify({ m: mark, t: Date.now(), off: l })); } catch (e) {} }, news = SEQ.split(' ').concat(list(ONE)), hit;
+      off = find(); if (!off) return;
+      hit = off.some(function (s) { return news.indexOf(s) < 0; });
+      if (hit) { off = find(true); save(off); }
       /* the long look waits until the page is quiet. What it finds is used by the next page (a game is a page of its own) */
-      else { var later = function () { setTimeout(function () { try { save(find(true, paper)); } catch (e) {} }, 4000); }; if (d.readyState === 'complete') later(); else w.addEventListener('load', later); }
-      return l || [];
+      else w.addEventListener('load', function () { setTimeout(function () { try { save(find(true)); } catch (e) {} }, 4000); });
+    }
+    if (!off.length) return;
+    var a = {}, b = {}, ONES = {}; list(ONE).forEach(function (c) { ONES[c] = 1; });
+    off.forEach(function (s) { GEM.off[s] = 1; GEM.off[s.replace('\ufe0f', '')] = 1; var h = Array.from(s), to = ONES[s] || h.length > 1 && h[1] !== '\ufe0f' ? a : b; h.forEach(function (c) { to[c.codePointAt(0)] = 1; }); });
+    for (var q in a) delete b[q];
+    var range = function (o) { var run = []; Object.keys(o).map(Number).sort(function (p, q) { return p - q; }).forEach(function (n) { var l = run[run.length - 1]; if (l && l[1] === n - 1) l[1] = n; else run.push([n, n]); }); return run.map(function (l) { return 'U+' + l[0].toString(16) + (l[1] > l[0] ? '-' + l[1].toString(16) : ''); }).join(','); };
+    /* the files that are needed: [address, what is taken from it] */
+    var F = [[dir + 'emoji-new.woff2', range(a)], [dir + 'emoji-old.woff2', range(b)]].filter(function (f) { return f[1]; });
+    GEM.lost = function (t) { t = String(t || ''); for (var k in GEM.off) if (t.indexOf(k) >= 0) return true; return false; };
+    GEM.css = function (f) { return f.concat([['GEmoji', '100 900']]).map(function (o) { return F.map(function (u) { return "@font-face{font-family:'" + o[0] + "';src:url('" + u[0] + "') format('woff2');font-weight:" + o[1] + ';unicode-range:' + u[1] + '}'; }).join('\n'); }).join('\n'); };
+    var put = function (n, wt, st) { return F.map(function (u) { var f = new FontFace(n, 'url("' + u[0] + '")', { unicodeRange: u[1], weight: wt, style: st }); f._gem = 1; d.fonts.add(f); return f; }); };
+    var mine = Promise.all(put('GEmoji', '100 900', 'normal').map(function (f) { return f.load().catch(function () {}); }));
+    GEM.ready = function () { return Promise.race([mine, new Promise(function (ok) { setTimeout(ok, 5000); })]); };
+    /* the fonts of the page itself, as they are declared. Asked again when more of them come */
+    var seen = {}, look = function () {
+      var l = []; d.fonts.forEach(function (f) { if (!f._gem) l.push([f.family.replace(/["']/g, ''), f.weight, f.style]); });
+      l.forEach(function (o) { var k = o.join('|'); if (seen[k]) return; seen[k] = 1; put(o[0], o[1], o[2]); });
     };
-    /* the same in a worker: first the quick look, and the long one a little later. null = it cannot be done there */
-    var away = function () {
-      if (!w.Worker || !w.OffscreenCanvas || !w.Blob) return null;
-      return new Promise(function (ok, no) {
-        var src = 'var ONE=' + JSON.stringify(ONE) + ',SEQ=' + JSON.stringify(SEQ) + ',OLD=' + JSON.stringify(OLD) + ',VS=' + JSON.stringify(VS) + ',list=' + list + ',find=' + find + ',paper=function(w,h){return new OffscreenCanvas(w,h)};onmessage=function(e){var r=null;try{r={off:find(e.data.all,paper)}}catch(x){r={bad:1}}postMessage(r)}';
-        var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), wk = new Worker(url), all = false, done = false;
-        var end = function () { wk.terminate(); URL.revokeObjectURL(url); }, fail = function () { end(); if (!done) no(); };
-        wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); fail(); };
-        wk.onmessage = function (e) {
-          var l = e.data.off; if (e.data.bad) return fail();
-          if (all) { if (l) save(l); end(); if (!done) { done = true; ok(l || []); } return; }
-          if (!l) { end(); done = true; return ok([]); }
-          all = true; if (isOld(l)) return wk.postMessage({ all: true });
-          done = true; ok(l); setTimeout(function () { wk.postMessage({ all: true }); }, 4000);
-        };
-        wk.postMessage({ all: false });
-      });
-    };
-    var use = function (off) {
-      if (!off.length) return;
-      var a = {}, b = {}, ONES = {}; list(ONE).forEach(function (c) { ONES[c] = 1; });
-      off.forEach(function (s) { GEM.off[s] = 1; GEM.off[s.replace('\ufe0f', '')] = 1; var h = Array.from(s), to = ONES[s] || h.length > 1 && h[1] !== '\ufe0f' ? a : b; h.forEach(function (c) { to[c.codePointAt(0)] = 1; }); });
-      for (var q in a) delete b[q];
-      var range = function (o) { var run = []; Object.keys(o).map(Number).sort(function (p, q) { return p - q; }).forEach(function (n) { var l = run[run.length - 1]; if (l && l[1] === n - 1) l[1] = n; else run.push([n, n]); }); return run.map(function (l) { return 'U+' + l[0].toString(16) + (l[1] > l[0] ? '-' + l[1].toString(16) : ''); }).join(','); };
-      /* the files that are needed: [address, what is taken from it] */
-      var F = [[dir + 'emoji-new.woff2', range(a)], [dir + 'emoji-old.woff2', range(b)]].filter(function (f) { return f[1]; });
-      GEM.lost = function (t) { t = String(t || ''); for (var k in GEM.off) if (t.indexOf(k) >= 0) return true; return false; };
-      GEM.css = function (f) { return f.concat([['GEmoji', '100 900']]).map(function (o) { return F.map(function (u) { return "@font-face{font-family:'" + o[0] + "';src:url('" + u[0] + "') format('woff2');font-weight:" + o[1] + ';unicode-range:' + u[1] + '}'; }).join('\n'); }).join('\n'); };
-      var put = function (n, wt, st) { return F.map(function (u) { var f = new FontFace(n, 'url("' + u[0] + '")', { unicodeRange: u[1], weight: wt, style: st }); f._gem = 1; d.fonts.add(f); return f; }); };
-      var mine = Promise.all(put('GEmoji', '100 900', 'normal').map(function (f) { return f.load().catch(function () {}); }));
-      /* the fonts of the page itself, as they are declared. Asked again when more of them come */
-      var seen = {}, look = function () {
-        var l = []; d.fonts.forEach(function (f) { if (!f._gem) l.push([f.family.replace(/["']/g, ''), f.weight, f.style]); });
-        l.forEach(function (o) { var k = o.join('|'); if (seen[k]) return; seen[k] = 1; put(o[0], o[1], o[2]); });
-      };
-      look(); d.addEventListener('DOMContentLoaded', look); w.addEventListener('load', look); if (d.fonts.addEventListener) d.fonts.addEventListener('loadingdone', look);
-      return mine;
-    };
-    var wait = function (p, ms) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, ms); })]); };
-    var use0 = function (l) { var p = use(l); if (p) GEM.ready = function () { return wait(p, 5000); }; };
-    if (off) { use0(off); return; }
-    var ask = null, box = w; try { if (w.top.document) box = w.top; } catch (e) {}
-    try { ask = box.__gem = box.__gem || away(); } catch (e) {}
-    if (!ask) { use0(here()); return; }
-    GEM.lost = function () { return true; };
-    var got = ask.then(function (l) { return l; }, here).then(function (l) { GEM.lost = function () { return false; }; return use(l); }).catch(function () {});
-    GEM.ready = function () { return wait(got, 8000); };
+    look(); d.addEventListener('DOMContentLoaded', look); w.addEventListener('load', look); if (d.fonts.addEventListener) d.fonts.addEventListener('loadingdone', look);
   } catch (e) {}
 })(window);
 /* accessibility: one set of settings for every page, also inside the frames of the site. The window itself is drawn in shell.js.
