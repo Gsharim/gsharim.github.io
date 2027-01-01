@@ -5937,7 +5937,7 @@ const DRF=k=>{const rd=q=>{try{return JSON.parse(localStorage.getItem(q))}catch{
  noRoom=go=>sure('לצאת בלי לשמור?','אין במכשיר הזה מקום לטיוטה, ומה שהכנתם יימחק.','לצאת',go);
 
 /* ---------- when something was saved, here or on another device: the lists that are on the screen follow ---------- */
-const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();QK.fresh()};
+const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();window.drawG?.();QK.fresh()};
 /* quick */
 /* ---------- the shortcuts on the home page. They are kept in the account, in the same list as in the earlier site (META.shortcuts): {id, text, emoji, img, target}.
    target: {kind: game, id} · {kind: board, scope} · {kind: category, id, scope} · {kind: url, url} · {kind: deck, id} · {kind: idea, id: its name} (ready things, see THINGS in h/home.js) ---------- */
@@ -12613,7 +12613,7 @@ const shPages=()=>`<main id="home" hidden aria-label="דף הבית"></main>
 <ul>${UPD.slice(1).map(u=>`<li><button class="card ur" data-go="${u[5]}">${u[4]()}<span class="ut"><em style="--c:${u[6]}">${u[1]}</em><time>${u[0]}</time><b>${u[2]}</b><p>${u[3]}</p></span></button></li>`).join('')}</ul></div></main>
 <main id="soon" hidden><div class="so"></div></main>`;
 const shPops=()=>`<div class="pop" id="mn" popover role="dialog" aria-label="תפריט"><ul class="mnl">${AR.map((a,i)=>`<li style="--n:${i}"><button data-go="${a[0]}">${awPic(a)}<span><b>${a[1]}</b><small>${a[2]}</small></span></button></li>`).join('')}</ul>
-<div class="mq"><button data-kids>${ic('pfk')}<span>התלמידים שלי</span></button><nav class="mg" aria-label="מידע על האתר">${['פרטיות','תנאי שימוש','יצירת קשר'].map(t=>`<button data-info="${t}">${t}</button>`).join('')}</nav><button data-go="updates" class="bl">${ic('bell')}<span>עדכונים</span></button></div></div>
+<div class="mq"><button data-kids>${ic('pfk')}<span>התלמידים שלי</span></button><button data-go="updates" class="bl">${ic('bell')}<span>עדכונים</span></button><nav class="mg" aria-label="מידע על האתר">${['פרטיות','תנאי שימוש','יצירת קשר'].map(t=>`<button data-info="${t}">${t}</button>`).join('')}</nav></div></div>
 <div class="pop" id="sw" popover role="dialog" aria-label="חיפוש באתר"><div class="swh"><label class="find">${srcI}<input type="search" autofocus maxlength="40" placeholder="נושא, חג או מילה" aria-label="חיפוש באתר" autocomplete="off" enterkeyhint="search"></label><button class="px" aria-label="סגירה">${shX}</button></div><div class="swr" aria-live="polite"></div></div>
 <div class="pop" id="qw" popover role="dialog" aria-label="לוח תקשורת זמין"></div>
 <div class="pop" id="axw" popover role="dialog" aria-label="נגישות">${pHead('נגישות')}<div class="lgs" role="group" aria-label="שפה">${TG.L.map(k=>`<button translate="no" lang="${k}" data-lg="${k}">${TG.names[k]}</button>`).join('')}</div><div class="seg as" role="tablist" aria-label="נגישות"><i></i>${['לראות','לשמוע','ללחוץ','לדבר'].map((t,i)=>`<button role="tab" data-at="${i}" aria-selected="${!i}" tabindex="${i?-1:0}">${t}<u></u></button>`).join('')}</div><div class="ab">

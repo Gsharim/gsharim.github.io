@@ -41,7 +41,7 @@ html:not([lang=he]) :has(>.ln-mb){flex-wrap:wrap}html:not([lang=he]) :has(>.ln-m
 
 /* from left to right: a switch is on to the right, and the long name of an area in the menu stands on two lines */
 html[dir=ltr] :is(.oath i,.pf-sw>i,.wz-sw i){scale:-1 1}html[dir=ltr] .swt:after{translate:3px 3px}html[dir=ltr] [aria-checked=true]>.swt:after{translate:23px 3px}
-html:not([lang=he]) .mnl b{white-space:normal;font-size:19px;line-height:1.12}@media(max-width:1000px){}@media(max-width:640px){html:not([lang=he]) .mnl b{font-size:16px}}
+html:not([lang=he]) .mnl b{white-space:normal;font-size:19px;line-height:1.12}@media(max-width:1000px){}@media(max-width:1000px){html:not([lang=he]) .mq{flex-wrap:wrap;justify-content:center}html:not([lang=he]) .mg{flex:1 0 100%;justify-content:center}}@media(max-width:640px){html:not([lang=he]) .mnl b{font-size:16px}}
 /* the way back points to where the reading starts, and the words beside the film have room */
 html[dir=ltr] svg path[d^="M5 12h14m-6-6"]{transform:scaleX(-1);transform-origin:12px 12px}
 @media(min-width:1001px){html:not([lang=he]) main .first:has(>.film){grid-template-columns:1fr clamp(400px,(calc(100*var(--vh)) - 450px)*1.78,min(600px,50%));column-gap:44px}html:not([lang=he]) .first .bt{gap:10px;flex-wrap:nowrap}html:not([lang=he]) .first .bt .go{padding-inline:18px;font-size:18px;white-space:nowrap}}
