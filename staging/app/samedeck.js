@@ -3,7 +3,7 @@
    dg(name, "id label|id label|...")   the first one is what opens. A new presentation about a subject that is here joins its line */
 const DGOF={};
 const dg=(n,s)=>{const o=s.split('|').map(x=>{const i=x.indexOf(' ');return[x.slice(i+1),+x.slice(0,i)]}).filter(([,i])=>dkBy(i));if(o.length<2)return;const G={n,o};o.forEach(([,i])=>DGOF[i]=G)};
-dg('מחכים לתור','50 סיפור חברתי|10 סיפור קצר|107 במגלשה|138 בקופה');
+dg('מחכים לתור','50 התור שלי|10 עומדים בתור|107 במגלשה|138 בקופה');
 dg('נוסעים בהסעה','56 סיפור חברתי|484 צעד אחר צעד|485 מצבים בדרך');
 dg('הולכים לשירותים','58 סיפור חברתי|166 צעד אחר צעד');
 dg('ישנים אצל סבתא','328 סיפור חברתי|616 מה עוזר להירדם');
