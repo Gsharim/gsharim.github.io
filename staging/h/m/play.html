@@ -2470,7 +2470,8 @@ html body #play .wi.whole .opt .tx{overflow-wrap:normal;word-break:normal;min-wi
 #play.play-touch{background:#0b1220!important}#play.play-touch.tc-day{background:#dff3ff!important}
 .play-touch .pin{display:none}
 #play.play-touch:not(.tc-day) .pt,#play.play-touch:not(.tc-day) .pst{color:#eaf2fb!important}.play-touch .bar{visibility:hidden}
-.tc{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--ink:#eaf2fb}
+/* two hands play at once: the page must not zoom and hide the way out */
+.tc{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--ink:#eaf2fb}
 .tc-day .tc{--ink:#22313b}
 .tc-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tc-main{position:absolute;left:50%;bottom:5%;width:clamp(120px,24vmin,210px);height:clamp(120px,24vmin,210px);margin-left:calc(clamp(120px,24vmin,210px)/-2);padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 40% 32%,#ffe98a,#ffc800 60%);box-shadow:0 12px 0 #b98f00,0 0 0 14px rgba(255,255,255,.12);color:#4a3a00;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s,box-shadow .1s}
@@ -2485,7 +2486,7 @@ html body #play .wi.whole .opt .tx{overflow-wrap:normal;word-break:normal;min-wi
 .tc-fish .f{fill:var(--fc,#ffa726);transition:fill .4s}.tc-fish .t{fill:var(--fd,#fb8c00);transition:fill .4s}
 .tc-bub{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);pointer-events:none;box-sizing:border-box}
 #play.play-touch.tc-fishbg{background:linear-gradient(#0f7fae,#06445f)!important}#play.play-touch.tc-day.tc-fishbg{background:linear-gradient(#c9f0ff,#7fd0f0)!important}
-.tc-joy canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.tc.tc-jt{touch-action:none}.tc-all{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}.tc-all:focus-visible{outline:5px solid #ffc800;outline-offset:-7px;border-radius:14px}.tc-no{margin:auto;text-align:center;padding:24px;font-size:20px;color:var(--ink,#eaf2fb)}
+.tc-joy canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.tc.tc-jt{touch-action:none}.tc-all{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}/* the whole screen is one button: a ring around it was seen only as two dark corners */html body #play #stage .tc-all:focus-visible{outline:0!important}.tc-no{margin:auto;text-align:center;padding:24px;font-size:20px;color:var(--ink,#eaf2fb)}
 .tc-weed{position:absolute;left:0;right:0;bottom:0;width:100%;height:24%;pointer-events:none}
 /* ---- the places of the touch games ---- */
 .tc-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tc-bg *{pointer-events:none}
@@ -3921,7 +3922,7 @@ html body #play #stage .fcb.fcb-low .fcbb{min-height:44px;font-size:17px}
 .fcb.fcb-still .fcbc,.fcb.fcb-still.fcb-end .fcbc{transition:none!important}
 @media(prefers-reduced-motion:reduce){.fcb *{animation:none!important;transition:none!important}}
 /* balloons: sky, hill and a hot-air balloon */
-.skb{position:relative;flex:1 1 auto;width:100%;height:100%;min-height:0;overflow:hidden;isolation:isolate}
+.skb{touch-action:none;position:relative;flex:1 1 auto;width:100%;height:100%;min-height:0;overflow:hidden;isolation:isolate}
 #play #stage.wfull>.skb{flex-shrink:1}
 .skbcl i{position:absolute;width:210px;height:64px;border-radius:64px;background:#fff;opacity:.72;animation:skbwind 46s linear infinite alternate}
 .skbcl i:before,.skbcl i:after{content:"";position:absolute;border-radius:50%;background:#fff}
@@ -4024,7 +4025,7 @@ html body #play .vnfly .fc img{max-width:100%;max-height:100%;border-radius:10px
 .vnh.wing{display:grid;grid-template:minmax(0,1fr) var(--bd)/minmax(0,62fr) minmax(0,38fr)}
 .vnh.wing .vnbd{grid-column:1/-1}
 .vnh.wing .vnopts{grid-row:1;grid-column:2;align-items:center;padding:6px}
-.vnopts[hidden]{display:none}
+/* answers that rise into place do not make the stage jump */.vnh{overflow:clip}.vnopts[hidden]{display:none}
 html body #play #stage .vnc{all:unset;box-sizing:border-box;flex:none;width:var(--ow);height:var(--oh);min-height:0;position:relative;cursor:pointer;background:#fffdf6;color:#2b2140;border:3px solid #ffd23f;border-radius:16px;box-shadow:0 4px 0 #b98616,0 8px 14px rgba(50,25,5,.3);padding:5px;-webkit-tap-highlight-color:transparent;transition:transform .16s,opacity .3s;animation:vnin .45s cubic-bezier(.3,1.4,.5,1) backwards}
 html body #play #stage .vnc:nth-child(2){animation-delay:.09s}html body #play #stage .vnc:nth-child(3){animation-delay:.18s}
 @keyframes vnin{from{opacity:0;transform:translateY(40px) scale(.8)}}
