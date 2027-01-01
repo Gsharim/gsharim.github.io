@@ -434,3 +434,4 @@ html:not([lang=he]) .ready .figs p>span{max-width:7.5em}
 @media(prefers-reduced-motion:reduce){.tchips .in b{animation:none}}
 @media(min-width:641px) and (max-width:1240px){html:not([lang=he]) main>section.twos .go{padding-inline:15px;min-height:44px;height:44px;font-size:15px;gap:6px}html:not([lang=he]) main>section.twos .top2{gap:8px}}
 @media(max-width:640px){html:not([lang=he]) main>section:not(.first) .tell h2[data-k]{font-size:36px;gap:10px;text-align:start}html:not([lang=he]) main>section:not(.first) .tell h2[data-k=boards]{font-size:28.500px;letter-spacing:-.04em}}
+@media(max-width:640px){html[lang=ru] .twos .clock{width:236px;margin-left:-118px}html[lang=ru] .low2 button{font-size:13.500px;padding-inline:2px;letter-spacing:-.02em}}
