@@ -12012,7 +12012,7 @@ window.__appReady=1;
 }
 </script>
 <script>if(window.STAGING){var rb=document.createElement('div');rb.id='stg-ribbon';rb.innerHTML='🧪 גרסת בדיקה<span class="stg-long"> פרטית · השינויים כאן לא נשמרים בענן</span> <a href="../">לאתר האמיתי</a>';document.body.appendChild(rb)}</script>
-<script id="sw">if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
+<script id="sw">if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){/* the rest of the site is kept for a visit without internet, once this one is quiet */setTimeout(function(){r.active&&r.active.postMessage({rest:1})},9000)}).catch(function(){})})</script>
 <script id="legacy-loader">if(window.__legacy){var ls=document.createElement('script');ls.src='legacy.js';ls.onerror=function(){window.__bootCheck&&window.__bootCheck()};document.body.appendChild(ls)}</script>
 <script type="module" id="fbmod">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';

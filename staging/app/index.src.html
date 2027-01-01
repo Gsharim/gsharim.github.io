@@ -32,7 +32,7 @@ var H=document.documentElement,f=document.createElement('iframe'),went=0;f.id='c
 function app(){if(went)return;went=1;BOOT.at(3);var s=document.createElement('script');s.src='app.js?v=V';s.onerror=function(){BOOT.fail('net')};s.onload=function(){BOOT.at(4);if(!window.APP_UP)BOOT.fail('old')};document.body.appendChild(s)}
 window.CORE_UP=function(C){window.CORE=C;BOOT.at(2);C.ready.then(app)};f.onload=function(){if(!window.CORE)BOOT.fail(navigator.onLine===false?'net':'old')};
 setTimeout(function(){BOOT.fail('net')},45000);H.appendChild(f);
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})})();</script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){/* the rest of the site is kept for a visit without internet, once this one is quiet */setTimeout(function(){r.active&&r.active.postMessage({rest:1})},9000)}).catch(function(){})})})();</script>
 <noscript><p style="font:20px Arial;padding:40px;text-align:center">כדי לפתוח את גשרים צריך להפעיל JavaScript בדפדפן.</p></noscript>
 </body>
 </html>

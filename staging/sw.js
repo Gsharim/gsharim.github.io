@@ -4,24 +4,57 @@
    Spoken words are not here: the app keeps them itself, in the cache called mk-voice.
    To drop all the saved copies on every device, raise VERSION. */
 'use strict';
-var VERSION = 35;
+var VERSION = 36;
 var HERE = new URL(self.registration.scope).pathname;
 var TEST = /\/staging\/$/.test(HERE);
 var PREFIX = TEST ? 'gesher-stg-' : 'gesher-app-';
 var PAGES = PREFIX + VERSION, PICS = 'gesher-pics';
 var FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-';
 /* the new pages, the engine with the account (core.html), the player of games and the player of presentations. The pictures around them are kept when they are first seen */
-var FIRST = ['./', 'core.html', 'app.js', 'app.css', 'h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/emoji.js', 'm/own.js', 'm/road.js', 'm/road-decks.js', 'm/lang.js', 'm/lang-decks.js', 'm/safe.js', 'm/safe-decks.js', 'm/sets.js', 'm/again.js', 'm/readalong.js', 'm/press.js', 'm/nikud.js', 'm/nikud.txt', 'm/names.js', 'm/again-pool.js', 'm/sounds.js', 'm/feel.js', 'm/feel-decks.js', 'm/buy.js', 'm/buy-decks.js', 'm/care.js', 'm/care-decks.js', 'm/num.js', 'm/num-decks.js', 'm/when.js', 'm/when-decks.js', 'm/zoo.js', 'm/zoo-decks.js', 'm/hue.js', 'm/hue-decks.js', 'm/cook.js', 'm/cook-decks.js', 'm/fest.js', 'm/fest-decks.js', 'm/town.js', 'm/town-decks.js', 'm/body.js', 'm/body-decks.js', 'm/school.js', 'm/school-decks.js', 'm/mind.js', 'm/mind-decks.js', 'm/sense.js', 'm/sense-decks.js', 'm/home.js', 'm/home-decks.js', 'm/trip.js', 'm/trip-decks.js', 'm/net.js', 'm/net-decks.js', 'm/sci.js', 'm/sci-decks.js', 'm/joy.js', 'm/joy-play.js', 'm/tales.js', 'm/scenes.js', 'm/puppet-art.js', 'm/puppet.js', 'm/puppet-moves.js', 'm/puppet-close.js', 'm/deck.html', 'm/tha.webp', 'fonts.css', 'h/varela-he.woff2', 'h/amatic-he.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
+var FIRST = ['h/index.html', 'h/base.js', 'h/base.css', 'h/home.js', 'h/home.css', 'h/more.js', 'h/more.css', 'h/shell.css', 'h/link.js', 'h/logo.svg', 'h/m/play.html', 'm/emoji.js', 'm/own.js', 'm/road.js', 'm/road-decks.js', 'm/lang.js', 'm/lang-decks.js', 'm/safe.js', 'm/safe-decks.js', 'm/sets.js', 'm/again.js', 'm/readalong.js', 'm/press.js', 'm/nikud.js', 'm/nikud.txt', 'm/names.js', 'm/again-pool.js', 'm/sounds.js', 'm/feel.js', 'm/feel-decks.js', 'm/buy.js', 'm/buy-decks.js', 'm/care.js', 'm/care-decks.js', 'm/num.js', 'm/num-decks.js', 'm/when.js', 'm/when-decks.js', 'm/zoo.js', 'm/zoo-decks.js', 'm/hue.js', 'm/hue-decks.js', 'm/cook.js', 'm/cook-decks.js', 'm/fest.js', 'm/fest-decks.js', 'm/town.js', 'm/town-decks.js', 'm/body.js', 'm/body-decks.js', 'm/school.js', 'm/school-decks.js', 'm/mind.js', 'm/mind-decks.js', 'm/sense.js', 'm/sense-decks.js', 'm/home.js', 'm/home-decks.js', 'm/trip.js', 'm/trip-decks.js', 'm/net.js', 'm/net-decks.js', 'm/sci.js', 'm/sci-decks.js', 'm/joy.js', 'm/joy-play.js', 'm/tales.js', 'm/scenes.js', 'm/puppet-art.js', 'm/puppet.js', 'm/puppet-moves.js', 'm/puppet-close.js', 'm/deck.html', 'm/tha.webp', 'fonts.css', 'h/varela-he.woff2', 'h/amatic-he.woff2', 'site-menu.js', 'a11y.js', 'legal.js', 'private.js', 'sync.js', 'legal/', 'logo.svg', FB + 'app.js', FB + 'auth.js', FB + 'storage.js', FB + 'firestore.js'];
 
+/* The first visit has to stay light. So the install takes only what the page has just loaded, at the very same addresses, and the browser gives it from what it already has.
+   All the rest (FIRST, about a hundred files) comes two at a time when the page says that it is quiet ({rest:1}, in app/index.src.html and in core.html) */
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(PAGES).then(function (c) {
-    return Promise.all(FIRST.map(function (u) { return c.add(u).catch(function () {}); }));
+    var get = function (u, key) { return fetch(u).then(function (r) { if (r.ok) return c.put(key, r); }).catch(function () {}); };
+    return fetch('./').then(function (r) {
+      if (!r.ok) return;
+      return r.clone().text().then(function (t) {
+        var v = (/app\.js(\?v=\w{8})/.exec(t) || ['', ''])[1];
+        return Promise.all([c.put(HERE, r), get('core.html?shell=1', HERE + 'core.html'), get('app.js' + v, 'app.js' + v), get('app.css' + v, 'app.css' + v)]);
+      });
+    }).catch(function () {});
   }));
 });
+/* what was brought is written down, so a visit that ended in the middle goes on from there next time */
+var resting = null;
+function rest() {
+  return resting = resting || caches.open(PAGES).then(function (c) {
+    return c.match('_rest').then(function (r) { return r ? r.json() : []; }).then(function (done) {
+      var left = FIRST.filter(function (u) { return done.indexOf(u) < 0; });
+      var next = function () {
+        var u = left.shift(); if (!u) return;
+        return c.add(u).then(function () { done.push(u); return c.put('_rest', new Response(JSON.stringify(done))); }).catch(function () {}).then(next);
+      };
+      return Promise.all([next(), next()]);
+    });
+  }).catch(function () {}).then(function () { resting = null; });
+}
+self.addEventListener('message', function (e) { if (e.data && e.data.rest) e.waitUntil(rest()); });
+/* an older copy goes away. Until rest() brings the new files, its pages and code still serve a visit without internet. Drawings and sounds are not passed on: that is what VERSION is for */
+function pass(n) {
+  return Promise.all([caches.open(n), caches.open(PAGES)]).then(function (o) {
+    return Promise.all(FIRST.map(function (u) {
+      if (/\.(webp|woff2|svg)$/.test(u)) return;
+      return Promise.all([o[0].match(u), o[1].match(u)]).then(function (r) { if (r[0] && !r[1]) return o[1].put(u, r[0]); });
+    }));
+  }).catch(function () {}).then(function () { return caches.delete(n); });
+}
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (names) {
-    return Promise.all(names.map(function (n) { return n.indexOf(PREFIX) === 0 && n !== PAGES ? caches.delete(n) : null; }));
+    return Promise.all(names.map(function (n) { return n.indexOf(PREFIX) === 0 && n !== PAGES ? pass(n) : null; }));
   }).then(function () { return self.clients.claim(); }));
 });
 
