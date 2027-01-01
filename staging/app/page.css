@@ -118,7 +118,7 @@ h1{font-size:54px;gap:12px}.sg{width:54px;height:54px;border-radius:17px}.sg svg
 .sn0{background:#e4effa;box-shadow:none}
 /* the templates page: the way back, on top and all along the list */
 .go.tbk{height:48px;padding:0 20px;font-size:18px;margin-bottom:22px}.tbk .i,.tpf .i{width:22px;height:22px}.tpf{position:sticky;bottom:18px;z-index:6;display:flex;justify-content:center;gap:10px;margin-top:34px;padding-bottom:4px;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s;pointer-events:none}.tpf.on{opacity:1;transform:none}.tpf.on .go{pointer-events:auto}.tpf .go{box-shadow:0 0 0 1px #e8eaf2,0 12px 30px #1b2d5a38}#tup,#aup{width:58px;padding:0}
-@media(max-width:1000px){.tpl>.tbk{display:flex;margin-inline:auto}}@media(max-width:640px){.tpl{padding-top:20px}.go.tbk{height:46px;font-size:17px;margin-bottom:16px}.tpf{bottom:94px;justify-content:flex-start}.tpf .go{height:50px;padding:0 16px}#tup,#aup{width:50px;padding:0}}
+@media(max-width:1000px){.tpl>.tbk{display:flex;margin-inline:auto}}@media(max-width:640px){.tpl{padding-top:20px}.go.tbk{height:46px;font-size:17px;margin-bottom:16px}/* the ? stands at the right */.tpf{bottom:94px;justify-content:flex-end}.tpf .go{height:50px;padding:0 16px}#tup,#aup{width:50px;padding:0}}
 /* the recommended ones: a warm shelf of their own above the rest */
 .reco{background:linear-gradient(#fff6d6,#fffbef);border:2px solid #ffe08a;border-bottom-width:5px;border-radius:30px;padding:18px 22px 24px;margin-top:22px}.reco h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:30px;font-weight:800}.reco .tg{min-height:0;margin:0}
 .rst{width:30px;height:30px;fill:#ffc21a;stroke:#e39b00;stroke-width:1.500;stroke-linejoin:round;flex:none}
