@@ -35,12 +35,33 @@ const face=()=>{H.lang=l;H.dir=l=='he'||l=='ar'?'rtl':'ltr'};
 let on=false;const mo=new MutationObserver(L=>{for(const m of L){const e=m.target;if(m.type=='characterData'){if(!off(e.parentElement))txt(e)}else if(m.type=='attributes'){if(says(e,m.attributeName)&&!e.closest('[translate=no]'))put(e,m.attributeName,()=>e.getAttribute(m.attributeName)||'',v=>e.setAttribute(m.attributeName,v))}else{if(e.nodeType==1)head(e);for(const n of m.addedNodes)if(n.isConnected)walk(n)}}});
 const watch=()=>{if(on)return;on=true;mo.observe(H,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATW})};
 const paint=()=>{seen.clear();face();if(l!='he')watch();if(on)walk(H)};
-const TG=window.TG={get l(){return l},v:'eb1ae809',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
- async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}paint();
+/* The other languages are longer than the Hebrew that the screens are drawn for. Where a name does not fit its button, it stays on one line inside a soft edge and goes round:
+   it waits, slides out, and comes back from the other side. With motion turned off it breaks into lines, a little smaller, instead */
+const BOX='button,[role=tab],a,summary,.chip',still=()=>H.classList.contains('ax-still')||matchMedia('(prefers-reduced-motion:reduce)').matches,px=v=>parseFloat(v)||0;
+const css=()=>{if(D.getElementById('gs-fit'))return;const e=D.createElement('style');e.id='gs-fit';e.textContent='gs-fit{display:inline-block;box-sizing:content-box;min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap;vertical-align:bottom;text-align:start;padding:0 9px;margin:0 -9px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}gs-fit.calm{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:.82em;line-height:1.15;-webkit-mask-image:none;mask-image:none}';D.head.append(e)};
+const unfit=()=>{for(const e of D.querySelectorAll('gs-fit'))e.replaceWith(...e.childNodes);for(const h of D.querySelectorAll('[data-gsh]')){h.style.fontSize='';delete h.dataset.gsh}};
+/* a title is read whole at a glance, so a long one gets smaller letters until it fits its column */
+const titles=()=>{for(const h of D.querySelectorAll('h1'))if(h.clientWidth>60&&h.scrollWidth>h.clientWidth+1){const f=px(getComputedStyle(h).fontSize),n=Math.max(22,Math.floor(f*h.clientWidth/h.scrollWidth*.96));if(n<f){h.style.setProperty('font-size',n+'px','important');h.dataset.gsh=1}}};
+/* the room there is for the words inside the button: its width without its padding, and without what stands beside them in the same row */
+const room=(el,b)=>{let w=b.clientWidth;for(let e=el;e!=b;e=e.parentElement){const p=e.parentElement,c=getComputedStyle(p);w-=px(c.paddingLeft)+px(c.paddingRight);if(/flex/.test(c.display)&&!/column/.test(c.flexDirection))for(const o of p.childNodes){if(o==e)continue;let q=0;if(o.nodeType==1){const s=getComputedStyle(o);if(s.position=='absolute'||s.position=='fixed'||s.display=='none')continue;q=o.offsetWidth+px(s.marginLeft)+px(s.marginRight)}else if(o.nodeType==3&&o.data.trim()){const r=D.createRange();r.selectNodeContents(o);q=r.getBoundingClientRect().width}else continue;w-=q+px(c.columnGap)}}return Math.floor(w-2)};
+const roll=(g,w)=>{const full=g.scrollWidth-18,over=full-w;if(over<=1)return;const go=full+6,back=w+6,V=34,wait=1600,t=wait+(go+back)/V*1000,a=wait/t,m=a+go/V*1000/t;g.animate([{textIndent:'0px',offset:0},{textIndent:'0px',offset:a},{textIndent:-go+'px',offset:m},{textIndent:back+'px',offset:m},{textIndent:'0px',offset:1}],{duration:t,iterations:Infinity})};
+const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
+ for(const b of D.querySelectorAll(BOX)){const r=b.getBoundingClientRect();if(r.width<20||r.bottom<-100||r.top>innerHeight+400||!b.checkVisibility?.())continue;
+  const w=D.createTreeWalker(b,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!n.data.trim()||p.localName=='gs-fit'||p.closest('[translate=no],.vh,svg,textarea,select,[contenteditable]')||p.closest(BOX)!=b)continue;
+   const g=D.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width<2||getComputedStyle(p).position=='absolute'&&p.offsetWidth<3)continue;
+   let out=q.left<r.left-1.5||q.right>r.right+1.5;for(let e=p;!out&&e&&e!=D.body;e=e.parentElement){const c=getComputedStyle(e);if(/auto|scroll/.test(c.overflowX))break;if(c.overflowX!='visible'){const k=e.getBoundingClientRect();out=q.left<k.left-1.5||q.right>k.right+1.5}}
+   if(out)jobs.push([n,b])}}
+ if(!jobs.length)return;css();
+ for(const[n,b]of jobs){const g=D.createElement('gs-fit');n.before(g);g.append(n);if(calm){g.className='calm';continue}const w=room(g,b);if(w<14){g.replaceWith(n);continue}g.style.width=w+'px';roll(g,w)}};
+let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
+addEventListener('resize',again);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
+new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
+const TG=window.TG={get l(){return l},v:'9b682ca4',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+ async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
 face();if(l!='he')watch();
-TG.ready=load(l).then(()=>{if(l!='he')paint()},()=>{/* the words did not arrive: Hebrew for now, and next time again */l='he';face()});
+TG.ready=load(l).then(()=>{if(l!='he'){paint();later(800)}},()=>{/* the words did not arrive: Hebrew for now, and next time again */l='he';face()});
 if(window.BOOT&&!up){const u=BOOT.up;BOOT.up=()=>TG.ready.then(u)}})();
 /* emoji */
 /* Emoji that this device does not know (a teddy bear on a board from 2018, a toothbrush on an old iPhone, a flag on Windows) are an empty square, or nothing at all.
