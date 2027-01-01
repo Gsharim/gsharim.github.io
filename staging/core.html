@@ -3807,7 +3807,7 @@ function webSay(t,lang='he',retry){try{
 }catch(e){speechFail('ההקראה לא עובדת כרגע',t)}}
 /* cloud voice: the site's own voice, same on every browser. Key works only on the site's address */
 const CKEY='AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M',CLOUD=/(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
-const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'},ar:{n:'العربية',s:'AR',v:'ar-XA',name:'ar-XA-Wavenet-A'}},VLANG=LANGS;
+const LANGS={he:{n:'עברית',s:'עב',v:'he-IL',name:'he-IL-Wavenet-A'},en:{n:'English',s:'EN',v:'en-US',name:'en-US-Wavenet-F'},ru:{n:'Русский',s:'RU',v:'ru-RU',name:'ru-RU-Wavenet-A'},ar:{n:'العربية',s:'AR',v:'ar-XA',name:'ar-XA-Wavenet-D'}},VLANG=LANGS;
 let SLANG='he';try{SLANG=LANGS[localStorage.getItem('mk_slang')]?localStorage.getItem('mk_slang'):'he'}catch(e){}
 /* a game is always in Hebrew: whoever plays it cannot change the language, and a board in another language does not change it either. SLANG is the language of the boards */
 const nowLang=()=>{const p=document.getElementById('play');return KIOSK||p&&!p.hidden?'he':SLANG};
@@ -3817,9 +3817,11 @@ async function trText(t,to){if(window.Private&&Private.named(t))return t;const k
  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,target:to,format:'text'})});
  if(!r.ok)throw new Error('tr '+r.status);const j=await r.json();const o=(j.data&&j.data.translations[0].translatedText)||t;
  TRC[k]=o;try{const ks=Object.keys(TRC);if(ks.length>800)ks.slice(0,200).forEach(x=>delete TRC[x]);localStorage.setItem('mk_tr',JSON.stringify(TRC))}catch(e){}return o}
-const voiceKey=(t,lang,rt)=>'https://tts.cache/'+encodeURIComponent(lang+'|'+rt+'|'+t);
+/* the Arabic voice adds a syllable after a word that ends with a bare consonant ("kis" becomes "kisu"). A sukun at the end of a phrase stops it, and a final ة is said as h. Only for the voice, never on the screen. Measured on all the words of the boards */
+const arEnd=t=>{const E='(?=\\s*(?:[.,!?:;\u060c\u061b\u061f]|$))';return t.replace(new RegExp('([\u0621\u0624\u0626\u0628\u062a-\u063a\u0641-\u0647])(\u0651?)'+E,'g'),'$1$2\u0652').replace(new RegExp('\u0629'+E,'g'),'\u0647\u0652')};
+const voiceKey=(t,lang,rt)=>'https://tts.cache/'+encodeURIComponent((lang==='ar'?'ar2':lang)+'|'+rt+'|'+t);
 async function voiceFetch(t,lang,rt){if(window.Private&&Private.named(t))throw Error('name'); /* a pupil's name is read by the device, never by the cloud voice */const L=VLANG[lang];
- const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
+ const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+CKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:lang==='ar'?arEnd(t):t},voice:{languageCode:L.v,name:L.name},audioConfig:{audioEncoding:'MP3',speakingRate:rt}})});
  if(!r.ok)throw new Error('tts '+r.status);const j=await r.json();const bin=atob(j.audioContent),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  return new Blob([a],{type:'audio/mpeg'})}
 /* the voice is paid for and shared by everyone: the same word is asked for once at a time, and a word that was already replaced by a newer press is not asked for at all */
