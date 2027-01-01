@@ -7,7 +7,7 @@ const SAME=[],SAMEOF={};
 const sm=(n,q,o)=>{o=o.map(([l,i])=>[l,'b-'+i]).filter(([,i])=>TBY[i]&&!SAMEOF[i]);if(o.length<2)return;const k=TBY[o[0][1]].k;o=o.filter(([,i])=>TBY[i].k==k);const G={n,k,ids:o.map(x=>x[1]),d:[{q,o}],from:id=>[id],of:([id])=>({id})};SAME.push(G);G.ids.forEach(i=>SAMEOF[i]=G);return G};
 /* "was it done right?" and "what happens if?": one card for every topic, and inside it the situations */
 {const J={rd:'בדרך',sf:'בבית ובחוץ',feel:'רגשות וחברים',buy:'קניות וכסף',care:'נקיים ועצמאיים',when:'הכול בזמן שלו',zoo:'חיות וטבע',hue:'צבעים וצורות',cook:'מטבח ואוכל',fest:'חגים ועונות',town:'אנשים ומקומות',body:'שומרים על הגוף',school:'בבית הספר',mind:'זיכרון וחשיבה',sense:'מוזיקה וחושים',home:'בית ומשפחה',trip:'טיולים ונסיעות',net:'מסכים ואינטרנט',sci:'מדע וחלל'},OLD={sf:'wi-safe',feel:'wi-friends',school:'wi-class'},tail=t=>t.n.replace(/^[^?]*\?\s*/,'');
- for(const p in J){const all=TPL.filter(t=>t.id.startsWith(`b-${p}-`)),j=all.filter(t=>t.k=='tf'&&/^עשו כמו שצריך\?/.test(t.n)),big=j.find(t=>t.id==`b-${p}-all`||t.id=='b-fest-all-ok'),w=all.filter(t=>t.k=='whatif'&&/^מה יקרה אם\?/.test(t.n)),o=t=>[tail(t),t.id.slice(2)];
+ for(const p in J){const all=TPL.filter(t=>t.id.startsWith(`b-${p}-`)),j=all.filter(t=>t.k=='tf'&&/^זה בסדר\?/.test(t.n)),big=j.find(t=>t.id==`b-${p}-all`||t.id=='b-fest-all-ok'),w=all.filter(t=>t.k=='whatif'&&/^מה יקרה אם\?/.test(t.n)),o=t=>[tail(t),t.id.slice(2)];
   if(big)sm('זה בסדר? '+J[p],'באיזה נושא?',[['הכול ביחד',big.id.slice(2)],...j.filter(t=>t!=big).map(o)]);
   sm('מה יקרה אם? '+J[p],'באיזה נושא?',[...w.map(o),...(OLD[p]&&TBY['b-'+OLD[p]]?[[tail(TBY['b-'+OLD[p]])+', עם סמלים',OLD[p]]]:[])])}}
 /* a small memory game beside the same game in full */
