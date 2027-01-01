@@ -1,17 +1,17 @@
 /* the films that explain the areas (howfilm.js). The look of the player itself is h/film.css, which is built into app.css */
-#hfm{width:min(1240px,calc(100*var(--vw)) - 28px,(calc(100*var(--vh)) - 72px)*1.778);padding:10px;border-radius:40px;overflow:hidden}#hfm .film{border:0;border-radius:30px;box-shadow:none}#hfm .film.f-fs{border-radius:0}#hfm .dx{top:22px;left:22px;z-index:6}
+#hfm{width:min(1240px,calc(100*var(--vw)) - 28px,(calc(100*var(--vh)) - 72px)*1.778);padding:10px;border-radius:40px;overflow:hidden}#hfm .film{border:0;border-radius:30px;box-shadow:none}#hfm .film.f-fs{border-radius:0}#hfm .dx{top:22px;inset-inline-end:22px;z-index:6}
 #hfm h2{display:none;position:absolute;top:18px;right:22px;font-size:23px;font-weight:800;line-height:32px}
 /* in a page: it stands where the card stood */
 main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film){grid-template-columns:1fr clamp(430px,(calc(100*var(--vh)) - 450px)*1.78,720px)}main .film.f-fs{border-radius:0}
 @media(min-width:1001px) and (max-width:1240px) and (max-aspect-ratio:1/1){main .first:has(>.film){grid-template-columns:1fr 480px}}
 /* in a making window: small, beside the closing button */
 .hw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:#eef4fb;color:var(--link);font-size:17px;font-weight:700;white-space:nowrap}.hw .i{width:24px;height:24px;flex:none}.hw:hover{background:#e0ebf7}
-.wz-hd:has(>.hw){padding-left:270px}.wz-hd>.hw{position:absolute;top:26px;left:88px;z-index:2}
+.wz-hd:has(>.hw){padding-inline-end:270px}.wz-hd>.hw{position:absolute;top:26px;inset-inline-end:88px;z-index:2}
 .hp-f{display:flex;width:100%;margin:0 0 14px;justify-content:center;min-height:52px;border-radius:20px}
 /* in an editor the row is full, so only the sign stays */
-.ed .wz-hd>.hw{top:24px;left:84px;width:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.ed .wz-hd>.hw span{display:none}.ed .wz-hd:has(>.hw){padding-left:150px}
+.ed .wz-hd>.hw{top:24px;inset-inline-end:84px;width:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.ed .wz-hd>.hw span{display:none}.ed .wz-hd:has(>.hw){padding-inline-end:150px}
 /* in the window where a board is made */
-#nb>.hw{position:absolute;top:22px;left:88px;z-index:3}#nb.wm>.hw{display:none}@media(max-width:640px){#nb>.hw{top:12px;left:64px;min-height:44px;font-size:16px;padding:0 12px 0 11px}}@media(max-height:500px){#nb>.hw{top:8px;left:62px;min-height:42px;font-size:16px;padding:0 12px}}
-@media(max-width:1180px){.wz-hd:has(>.hw){padding-left:246px}.wz-hd>.hw{top:22px;left:80px}}
+#nb>.hw{position:absolute;top:22px;inset-inline-end:88px;z-index:3}#nb.wm>.hw{display:none}@media(max-width:640px){#nb>.hw{top:12px;inset-inline-end:64px;min-height:44px;font-size:16px;padding:0 12px 0 11px}}@media(max-height:500px){#nb>.hw{top:8px;inset-inline-end:62px;min-height:42px;font-size:16px;padding:0 12px}}
+@media(max-width:1180px){.wz-hd:has(>.hw){padding-inline-end:246px}.wz-hd>.hw{top:22px;inset-inline-end:80px}}
 @media(max-width:1000px){main .first:has(>.film){grid-template-columns:1fr}main .first>.film{max-width:660px;margin:auto}}
-@media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;left:12px;width:44px;height:44px}main .first>.film{border-radius:28px}.wz-hd:has(>.hw){padding-left:220px}.wz-hd>.hw{top:11px;left:66px;min-height:44px;font-size:16px;padding:0 12px 0 11px}.ed .wz-hd>.hw{top:9px;left:62px;width:44px;min-height:44px}.ed .wz-hd:has(>.hw){padding-left:110px}}
+@media(max-width:640px){#hfm{padding:68px 6px 6px;border-radius:30px}#hfm .film{border-radius:24px}#hfm h2{display:block}#hfm .dx{top:12px;inset-inline-end:12px;width:44px;height:44px}main .first>.film{border-radius:28px}.wz-hd:has(>.hw){padding-inline-end:220px}.wz-hd>.hw{top:11px;inset-inline-end:66px;min-height:44px;font-size:16px;padding-block:0 0;padding-inline:12px 11px}.ed .wz-hd>.hw{top:9px;inset-inline-end:62px;width:44px;min-height:44px}.ed .wz-hd:has(>.hw){padding-inline-end:110px}}

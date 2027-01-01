@@ -21,3 +21,8 @@
 /* on the home page */
 .ax-contrast .quick .q i{outline:2.5px solid #000;outline-offset:-1px}.ax-links :is(.q i,.dial button){outline:4px solid #1268a0;outline-offset:3px}
 @media(max-width:640px){.ax-contrast .quick{box-shadow:none!important}}
+/* English and Russian read from left to right: the arrows turn around */
+html[dir=ltr] svg path:is([d^="M19 12H5"],[d^="M19.500 12H5"],[d^="M20 12H5"],[d^="M4 12h15"]){transform:scaleX(-1);transform-origin:12px 12px}
+@media(max-width:600px){html:not([lang=he]) .wz-hd>.hw span{display:none}html:not([lang=he]) .wz-hd>.hw{width:44px;padding:0;justify-content:center}html[lang=ru] .as2 [role=tab],html[lang=ru] .seg.as button{font-size:13px;letter-spacing:-.02em;padding-inline:2px}}
+html[dir=ltr] :is(.pop,#scan,.tmn,.tbig .tmc){direction:ltr}
+@media(max-width:600px){html:not([lang=he]) #nb>.hw{width:44px;padding:0;justify-content:center}html:not([lang=he]) #nb>.hw span{display:none}}

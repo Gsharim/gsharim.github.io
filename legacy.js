@@ -20512,7 +20512,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   let lastSpeechToast = 0, askedAt = 0;
   const CKEY = "AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M", CLOUD = /(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
-  const LANGS = { he: { n: "\u05E2\u05D1\u05E8\u05D9\u05EA", s: "\u05E2\u05D1", v: "he-IL", name: "he-IL-Wavenet-A" }, en: { n: "English", s: "EN", v: "en-US", name: "en-US-Wavenet-F" }, ru: { n: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", s: "RU", v: "ru-RU", name: "ru-RU-Wavenet-A" }, ar: { n: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", s: "AR", v: "ar-XA", name: "ar-XA-Wavenet-A" } }, VLANG = LANGS;
+  const LANGS = { he: { n: "\u05E2\u05D1\u05E8\u05D9\u05EA", s: "\u05E2\u05D1", v: "he-IL", name: "he-IL-Wavenet-A" }, en: { n: "English", s: "EN", v: "en-US", name: "en-US-Wavenet-F" }, ru: { n: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", s: "RU", v: "ru-RU", name: "ru-RU-Wavenet-A" }, ar: { n: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", s: "AR", v: "ar-XA", name: "ar-XA-Wavenet-D" } }, VLANG = LANGS;
   let SLANG = "he";
   try {
     SLANG = LANGS[localStorage.getItem("mk_slang")] ? localStorage.getItem("mk_slang") : "he";
@@ -20548,12 +20548,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return o;
     });
   }
-  const voiceKey = (t, lang, rt) => "https://tts.cache/" + encodeURIComponent(lang + "|" + rt + "|" + t);
+  const arEnd = (t) => {
+    const E2 = "(?=\\s*(?:[.,!?:;\u060C\u061B\u061F]|$))";
+    return t.replace(new RegExp("([\u0621\u0624\u0626\u0628\u062A-\u063A\u0641-\u0647])(\u0651?)" + E2, "g"), "$1$2\u0652").replace(new RegExp("\u0629" + E2, "g"), "\u0647\u0652");
+  };
+  const voiceKey = (t, lang, rt) => "https://tts.cache/" + encodeURIComponent((lang === "ar" ? "ar2" : lang) + "|" + rt + "|" + t);
   function voiceFetch(t, lang, rt) {
     return __async(this, null, function* () {
       if (window.Private && Private.named(t)) throw Error("name");
       const L2 = VLANG[lang];
-      const r = yield fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + CKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: { text: t }, voice: { languageCode: L2.v, name: L2.name }, audioConfig: { audioEncoding: "MP3", speakingRate: rt } }) });
+      const r = yield fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + CKEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input: { text: lang === "ar" ? arEnd(t) : t }, voice: { languageCode: L2.v, name: L2.name }, audioConfig: { audioEncoding: "MP3", speakingRate: rt } }) });
       if (!r.ok) throw new Error("tts " + r.status);
       const j = yield r.json();
       const bin = atob(j.audioContent), a = new Uint8Array(bin.length);
