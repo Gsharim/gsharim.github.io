@@ -24504,7 +24504,16 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
           }));
         } else if (g.type === "clock") cards = g.items.map((it) => ({ v: printClock2(it.time), t: it.text }));
         else cards = its.map((it) => ({ v: V(it, 1), t: it.type === "match" ? it.b.text : g.type === "match" ? it.b.text || it.text : it.text }));
-        if (g.type === "flash") cards = its.flatMap((it) => [{ v: V(it, 1), t: "" }, { v: "", t: hasVis(it) ? it.text : it.b.text || it.text }]);
+        if (g.type === "flash") cards = its.flatMap((it) => {
+          var _a;
+          const back = ((_a = it.b) == null ? void 0 : _a.text) || "";
+          return [{ v: V(it, 1), t: back ? it.text : "" }, { v: "", t: back || it.text }];
+        }).filter((c) => c.v || c.t);
+        if (g.type === "quiz") cards = its.map((q) => {
+          const o = (q.opts || [])[q.ans] || {};
+          return { v: V(q, 1) || V(o, 1), t: o.text || q.text };
+        }).filter((c) => c.v || c.t);
+        if (g.type === "count") cards = its.flatMap((r) => [{ v: `<div class="objs">${(safeSrc(r.img) ? `<img src="${r.img}">` : `<span class="e">${esc(r.emoji)}</span>`).repeat(r.n)}</div>`, t: "" }, { v: "", t: String(r.n) }]);
         if (!["puzzle", "match"].includes(g.type)) body = `<div class="cards" data-columns="${per}" style="--per:${per}">${cards.map((c) => `<div class="card">${c.v}${c.t && (!c.v || txt) ? `<b class="${c.v ? "" : "only"}">${esc(c.t)}</b>` : ""}</div>`).join("")}</div>`;
       } else {
         const T2 = g.type;
@@ -24595,7 +24604,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const printCSS = `
  html{background:#e8edf1}body{width:210mm;margin:0 auto;background:white;padding:0;font-family:ArialHe,Arial,"Segoe UI Emoji",sans-serif}
  .top{gap:12px}.top h1{overflow-wrap:anywhere;font-size:24px}.top .nm{flex-shrink:0}
- .card b{max-width:100%;overflow-wrap:anywhere}.card{min-width:0;overflow-wrap:anywhere}
+ .card b{max-width:100%;overflow-wrap:anywhere;text-align:center}.card{min-width:0;overflow-wrap:anywhere}
  .card .only{margin:0}.cards{display:block}
  .card-row{display:grid;grid-template-columns:repeat(${per},minmax(0,1fr));break-inside:avoid}
  .card{height:auto;min-height:${per === 2 ? "54mm" : per === 3 ? "43mm" : "34mm"}}
