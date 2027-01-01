@@ -1,7 +1,7 @@
 /* a time or a date: one button in the row, and the small window that changes it (pickers.js) */
 .tp-b{flex:none;min-width:84px;height:46px;padding:0 14px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px #ccd8e6;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);transition:background .15s}.tp-b:hover{background:#e3f0fb}
 .wz-ls:has(>.tp-r){container-type:inline-size}
-.wz-rw.tp-r{display:grid;grid-template:"p n n" auto "p t x" auto/auto minmax(0,1fr) auto;gap:8px 12px;padding-left:12px}.tp-r>.wz-pc{grid-area:p}.wz-rw.tp-r>.wz-in{grid-area:n;width:100%;min-width:0;height:52px;font-size:20px}.tp-t{grid-area:t;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tp-t .wz-o{min-height:46px}.tp-x{grid-area:x;display:flex;align-items:center;justify-content:flex-end}
+.wz-rw.tp-r{display:grid;grid-template:"p n n" auto "p t x" auto/auto minmax(0,1fr) auto;gap:8px 12px;padding-inline-end:12px}.tp-r>.wz-pc{grid-area:p}.wz-rw.tp-r>.wz-in{grid-area:n;width:100%;min-width:0;height:52px;font-size:20px}.tp-t{grid-area:t;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tp-t .wz-o{min-height:46px}.tp-x{grid-area:x;display:flex;align-items:center;justify-content:flex-end}
 /* with no time in the row, the name and the arrows fit in one line much sooner */
 .tp-t:empty{display:none}@container(min-width:400px){.wz-rw.tp-r:has(>.tp-t:empty){grid-template:"p n x" auto/auto minmax(0,1fr) auto}}
 /* a date has one more button beside it, so it needs more room */
@@ -12,7 +12,7 @@
 .tp-c input{width:100%;min-width:0;height:88px;padding:0;border:0;border-radius:26px;background:#eef4fb;font:800 54px/1 Heebo,ArialHe,Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:center;color:var(--ink)}.tp-c input:focus{outline:0;box-shadow:inset 0 0 0 3px var(--blue)}
 .tp-q{justify-content:center;flex-wrap:nowrap;margin-top:16px}#tpd .tp-q .wz-o{flex:1;min-width:0;padding:0;justify-content:center;font-variant-numeric:tabular-nums}
 .tp-m{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tp-m b{font-size:22px;font-weight:800}.tp-d{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.tp-d button{height:46px;border-radius:15px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.tp-d button:hover{background:#eef4fb}.tp-d button:disabled{visibility:hidden}.tp-d [aria-pressed=true],.tp-d [aria-pressed=true]:hover{background:#fff;box-shadow:inset 0 0 0 3px var(--blue);font-weight:800}
-@media(max-width:640px){#tpd{padding:24px 18px 20px;border-radius:32px}#tpd h2{font-size:27px}.wz-rw.tp-r{padding-right:10px;gap:8px 10px}}
+@media(max-width:640px){#tpd{padding:24px 18px 20px;border-radius:32px}#tpd h2{font-size:27px}.wz-rw.tp-r{padding-inline-start:10px;gap:8px 10px}}
 @media(max-height:560px){#tpd{padding:16px 24px;width:min(560px,calc(100*var(--vw)) - 28px)}#tpd h2{font-size:24px}#tpd>p{margin-top:2px}.tp-w{margin-top:4px}.tp-c{gap:2px}.tp-c button{height:44px}.tp-c input{height:58px;font-size:40px;border-radius:20px}.tp-q{margin-top:8px}#tpd .su-b{margin-top:12px}.tp-m{margin-top:4px}.tp-d{grid-template-columns:repeat(11,1fr);margin-top:2px}.tp-d button{height:44px}}
 /* a number: its small window, and its button on a card */
 .tp-b.nm{min-width:72px;padding:0 16px}.wz-cd .tp-b.nm{min-width:84px}.tp-n .tp-c{flex:0 1 150px}.tp-n>b{font-size:26px;padding:0}.tp-n .tp-c button:disabled{opacity:.3}

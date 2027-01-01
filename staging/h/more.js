@@ -55,6 +55,8 @@ const loop = (box, items, { axis = 'x', speed = 30, gap = 0, hold = box, drag = 
   return { set pos(p) { pos = p; place(); }, get pos() { return pos; }, get view() { return view; }, gap, measure };
 };
 
+/* the name of an area comes out of its sign, which stands where the line begins */
+const nmIn = () => [window.TG && !TG.rtl() ? { clipPath: 'inset(-9% 100% -20% 0)', transform: 'translateX(-12%)' } : { clipPath: 'inset(-9% 0 -20% 100%)', transform: 'translateX(12%)' }];
 /* games: the train brings the games to the big screen. The wagon under the screen plays; the pointer on a wagon stops the train and plays that one */
 const HUE = [['#ff5a4f', '#d93a31'], ['#1cb0f6', '#0a86c4'], ['#ffb400', '#dd8a00'], ['#58cc02', '#3f9c00'], ['#a65cf2', '#7f38cc']];
 const wheel = '<svg class="wh" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#232a45"/><circle cx="30" cy="30" r="21" fill="#4a5378"/><path d="M30 11v38M11 30h38M16.600 16.600l26.800 26.800M43.400 16.600 16.600 43.400" stroke="#232a45" stroke-width="4.500"/><circle cx="30" cy="30" r="21" fill="none" stroke="#8791b8" stroke-width="2.500"/><circle cx="30" cy="30" r="7" fill="#ffd23c"/></svg>';
@@ -154,13 +156,13 @@ const talk = t => speak(t, lang);
 $('.hours').innerHTML = HOURS.map((h, i) => `<button class="ho" data-h="${i}"><u style="${symAt(DAY.b[i][1][h.ic][1])}"></u><b>${h.n}</b></button>`).join('');
 $('.tlang').innerHTML = [['he', 'עברית'], ['en', 'English'], ['ru', 'Русский'], ['ar', 'العربية']].map(([k, n]) => `<button data-l="${k}" lang="${k}" aria-pressed="${k === lang}" translate="no">${n}</button>`).join('');
 $('.tplay').innerHTML = ICO.play; $('.tbin').innerHTML = ICO.bin;
-const tiles = () => { grid.dir = rtl() ? 'rtl' : 'ltr'; grid.lang = lang; grid.innerHTML = DAY.b[hour][1].map(([w, i], k) => `<button class="tl" data-w="${w}" data-i="${i}" style="--c:${TINT[[7, 4, 0, 5, 1, 8][k % 6]][0]}"><i><u style="${symAt(i)}"></u></i><b>${inLang(w)}</b></button>`).join(''); };
+const tiles = () => { grid.dir = rtl() ? 'rtl' : 'ltr'; grid.lang = lang; grid.dataset.nofit = ''; grid.innerHTML = DAY.b[hour][1].map(([w, i], k) => `<button class="tl" data-w="${w}" data-i="${i}" style="--c:${TINT[[7, 4, 0, 5, 1, 8][k % 6]][0]}"><i><u style="${symAt(i)}"></u></i><b>${inLang(w)}</b></button>`).join(''); };
 /* the bubble grows and shrinks around its words, and long sentences get smaller letters */
 const strip1 = fresh => { const was = bub.offsetWidth; bub.getAnimations().forEach(a => a.id !== 'open' && a.cancel()); chips.dir = rtl() ? 'rtl' : 'ltr'; chips.lang = lang; bub.classList.toggle('none', !said.length);
   chips.innerHTML = said.map(([w, i], x) => `<span${fresh && x === said.length - 1 ? ' class="in"' : ''}><u style="${symAt(i)}"></u><b>${inLang(w)}</b></span>`).join('') || '<em><i></i><i></i><i></i></em>';
   bub.style.setProperty('--s', 1); if (said.length && innerWidth > 1000) { let s = 1; while (s > .5 && chips.scrollWidth > chips.clientWidth + 1) bub.style.setProperty('--s', s -= .06); }
   bub.style.marginTop = ''; if (innerWidth <= 1000) { const m = parseFloat(getComputedStyle(bub).marginTop) || 0, room = 146; if (bub.offsetHeight < room) bub.style.marginTop = m + room - bub.offsetHeight + 'px'; }
-  const now = bub.offsetWidth; if (!still && was && now !== was && innerWidth > 1000) bub.animate([{ width: was + 'px' }, { width: now + 'px' }], { duration: 420, easing: 'cubic-bezier(.3,1.2,.4,1)' }); };
+  const now = bub.offsetWidth; if (!still && was && now !== was && innerWidth > 1000) bub.animate([{ width: was + 'px' }, { width: now + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
 /* a pressed card jumps up into the bubble */
 const add = (b, aloud) => { const w = b.dataset.w, i = +b.dataset.i; if (said.length > 2) { said = []; strip1(); } if (aloud) talk(forVoice(w));
   const put = () => { said.push([w, i]); strip1(true); }; if (still) return put();
@@ -192,7 +194,7 @@ if (!still) new IntersectionObserver(e => { dayOn = e[e.length - 1].isIntersecti
   if (!still && h.getBoundingClientRect().top > innerHeight) { P.forEach(e => { e.style.opacity = 0; });
     const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); P.forEach(x => { x.style.opacity = ''; }); if (h.getBoundingClientRect().top < 0) return;
       sg.animate([{ transform: 'scale(0) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.45) rotate(4deg)', opacity: 1, offset: .45, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,1,.4,1)' });
-      nm.animate([{ clipPath: 'inset(0 0 0 100%)', transform: 'translateX(12%)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 560, delay: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+      nm.animate([...nmIn(), { clipPath: 'inset(-9% 0 -20% 0)', transform: 'none' }], { duration: 560, delay: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
       sub.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
       bub.animate([{ opacity: 0, transform: 'translateY(40px) scale(.7)' }, { opacity: 1, transform: 'none' }], { id: 'open', duration: 700, delay: 980, easing: 'cubic-bezier(.2,1.25,.35,1)', fill: 'backwards' });
       tab.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }, { rootMargin: '0px 0px -14% 0px' }); io.observe(h); io.observe(day); } }
@@ -299,7 +301,7 @@ lesTo(0, 0, false);
   if (!still && h.getBoundingClientRect().top > innerHeight) { P.forEach(e => { e.style.opacity = 0; });
     const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); P.forEach(x => { x.style.opacity = ''; }); if (h.getBoundingClientRect().top < 0) return;
       const up = 'cubic-bezier(.2,.8,.2,1)'; sg.animate([{ transform: 'scale(0) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.45) rotate(4deg)', opacity: 1, offset: .45, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,1,.4,1)' });
-      nm.animate([{ clipPath: 'inset(0 0 0 100%)', transform: 'translateX(12%)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 560, delay: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+      nm.animate([...nmIn(), { clipPath: 'inset(-9% 0 -20% 0)', transform: 'none' }], { duration: 560, delay: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
       sub.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 600, easing: up, fill: 'backwards' });
       bd.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: 460, easing: up, fill: 'backwards' });
       $$('.dq', strip).forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 820 + i * 60, easing: up, fill: 'backwards' })); }, { rootMargin: '0px 0px -14% 0px' }); io.observe(h); io.observe(les); } }
