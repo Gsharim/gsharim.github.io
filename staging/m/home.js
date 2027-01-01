@@ -97,7 +97,7 @@
   /* one situation as an item of the game "as it should be, or not": 'loud', or the right way 'loud-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -126,7 +126,7 @@
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-home-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, lv, title, k, more) { return g(id, lv, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, situation, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { var k = x[1]; return { text: x[0], img: P(k + '-ask'), opts: [{ text: x[2], img: P(k + '-ok'), ok: 1 }, { text: x[3], img: P(k + '-ok') }, { text: x[4], img: P(k) }, { text: x[5], img: P(k + '-hit') }] }; }); };
@@ -150,12 +150,12 @@
     g('who', 'e', 'quiz', 'מי עושה כמו שצריך בבית?', 'לחצו על מי שעושה כמו שצריך', [['small', 0], ['couch', 1], ['bowl', 0], ['wall', 1], ['bags', 0], ['jump', 1]].map(function (x) { return qz('', 'מי עושה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('room1', 'e', 'quiz', 'איפה עושים את זה?', 'לחצו על החדר הנכון', [who('איפה ישנים?', 'r-bed r-kitchen', 0, '😴'), who('איפה מבשלים?', 'r-kitchen r-bath', 1, '🍳'), who('איפה מתרחצים?', 'r-bath r-living', 0, '🛁'), who('איפה מכבסים?', 'r-laundry r-bed', 1, '🧺'), who('איפה יושבים על ספה?', 'r-living r-toilet', 0, '🛋️')]),
     /* what we see happens: as it should be, or not */
-    judge('jbaby', 'em', 'עשו כמו שצריך? יש לנו תינוק', 'loud small-ok lift feed-ok small loud-ok feed lift-ok'),
-    judge('jsib', 'emh', 'עשו כמו שצריך? אחים ואחיות', 'take remote-ok scrib reach-ok candles take-ok remote scrib-ok reach candles-ok', { pick: 8 }),
-    judge('jguest', 'emh', 'עשו כמו שצריך? אורחים, סבא וסבתא', 'guest plate-ok nap couch-ok guest-ok plate nap-ok couch', { bgArt: 'party' }),
-    judge('jhelp', 'em', 'עשו כמו שצריך? עוזרים בבית', 'bags toys-ok bowl mop-ok bags-ok toys bowl-ok mop'),
-    judge('jliv', 'emh', 'עשו כמו שצריך? חיים יחד בבית', 'jump call-ok broke wall-ok out night-ok slam jump-ok call broke-ok wall out-ok night slam-ok', { pick: 8 }),
-    judge('all', 'emh', 'עשו כמו שצריך? בית ומשפחה', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('jbaby', 'em', 'זה בסדר? יש לנו תינוק', 'loud small-ok lift feed-ok small loud-ok feed lift-ok'),
+    judge('jsib', 'emh', 'זה בסדר? אחים ואחיות', 'take remote-ok scrib reach-ok candles take-ok remote scrib-ok reach candles-ok', { pick: 8 }),
+    judge('jguest', 'emh', 'זה בסדר? אורחים, סבא וסבתא', 'guest plate-ok nap couch-ok guest-ok plate nap-ok couch', { bgArt: 'party' }),
+    judge('jhelp', 'em', 'זה בסדר? עוזרים בבית', 'bags toys-ok bowl mop-ok bags-ok toys bowl-ok mop'),
+    judge('jliv', 'emh', 'זה בסדר? חיים יחד בבית', 'jump call-ok broke wall-ok out night-ok slam jump-ok call broke-ok wall out-ok night slam-ok', { pick: 8 }),
+    judge('all', 'emh', 'זה בסדר? בית ומשפחה', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     g('funny', 'em', 'tf', 'באמת או מצחיק? בבית', 'ככה זה באמת בבית?', [fun(FUN[0]), real(['a-cook', 'אבא מבשל במטבח']), fun(FUN[1]), fun(FUN[2]), real(['r-laundry', 'מכונת הכביסה מסתובבת']), fun(FUN[3]), fun(FUN[4]), real(['j-hang', 'תולים בגדים על חבל']), fun(FUN[5]), real(['a-water', 'משקים עציץ במרפסת'])], { tfView: 'scene', tfYes: 'באמת', tfNo: 'מצחיק', pick: 8, bgArt: 'party' }),
     g('true', 'mh', 'tf', 'נכון או לא? משפחות', 'קוראים או שומעים את המשפט, ומסתכלים על התמונה. זה נכון?', [['f-grand', 'הילד הזה גר עם סבא וסבתא', 1], ['f-mom', 'במשפחה הזאת יש חמישה ילדים', 0, 'יש כאן אמא וילדה אחת.'], ['f-pets', 'במשפחה הזאת יש כלב', 1], ['f-dads', 'במשפחה הזאת יש שני אבות', 1], ['f-pair', 'במשפחה הזאת יש תינוק', 0, 'יש כאן סבא וסבתא.'], ['f-two', 'לילדה הזאת יש שני בתים', 1], ['f-baby', 'במשפחה הזאת אין ילדים', 0, 'יש כאן ילדה, וגם תינוק.'], ['f-big', 'במשפחה הזאת יש הרבה ילדים', 1]].map(truth), { tfView: 'scene', tfYes: 'נכון', tfNo: 'לא נכון', bgArt: 'garden' }),
     /* step by step */
@@ -228,7 +228,7 @@
     g('fun', 'e', 'wheel', 'גלגל: מה עושים יחד?', 'סובבו את הגלגל, וספרו מתי עשיתם את זה', map('w-game w-movie w-picnic w-read w-dance w-album w-walk w-bake', all), { sticker: '', bgArt: 'rainbow' }),
     g('say', 'emh', 'quiz', 'מה אומרים בבית?', 'בחרו מה מתאים לומר', [qz('#gst2', 'סבא וסבתא הגיעו. מה אומרים?', ['ברוכים הבאים!', 'לילה טוב!']), qz('#gst5', 'האורחים הולכים. מה אומרים?', ['להתראות, היה כיף!', 'בוקר טוב!'], 1), qz('#take-ok', 'רוצים את הדובי של אחותי. מה אומרים?', ['אפשר לשחק בו?', 'זה שלי!']), qz('#broke-ok', 'משהו נשבר בטעות. מה אומרים?', ['סליחה, נשבר לי', 'זה הכלב!'], 1), qz('#nit2', 'הולכים לישון. מה אומרים?', ['לילה טוב', 'בתיאבון'])]),
     g('match', 'mh', 'match', 'ומה עושים במקום?', 'לכל תמונה, מצאו מה כדאי לעשות', [['take', 'קודם שואלים'], ['remote', 'בוחרים בתורות'], ['couch', 'עושים מקום'], ['out', 'אומרים לאבא'], ['loud', 'משחקים בשקט']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),
-    g('sort', 'emh', 'sort', 'כמו שצריך או לא? בבית', 'גררו כל תמונה למקום שלה', two([['toys-ok', 'מחזיר לארגז', 1], ['plate-ok', 'מציע עוגיות', 1], ['mop-ok', 'חולץ נעליים', 1], ['wall', 'מצייר על קיר', 2], ['jump', 'קופץ על ספה', 2], ['scrib', 'מקלקל ציור', 2]]), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'emh', 'sort', 'בסדר או לא? בבית', 'גררו כל תמונה למקום שלה', two([['toys-ok', 'מחזיר לארגז', 1], ['plate-ok', 'מציע עוגיות', 1], ['mop-ok', 'חולץ נעליים', 1], ['wall', 'מצייר על קיר', 2], ['jump', 'קופץ על ספה', 2], ['scrib', 'מקלקל ציור', 2]]), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('find', 'em', 'find', 'מצאו את מי שעוזר בבית', 'לחצו על כל מי שעוזר', map('j-dish bags bags-ok wall j-table toys bowl-ok jump', function (k) { return card({ ok: /^j-|-ok$/.test(k) ? 1 : 0 })(k); })),
     g('why', 'mh', 'quiz', 'למה כדאי?', 'הסתכלו על התמונה, ובחרו תשובה', [qz('#loud-ok', 'למה משחקים בשקט ליד התינוק?', ['כדי שימשיך לישון', 'כי קר', 'כי התוף כחול'], 1), qz('#toys-ok', 'למה מחזירים צעצועים לארגז?', ['כדי שיהיה קל למצוא', 'כדי שיגדלו', 'כי ירד גשם']), qz('#out-ok', 'למה אומרים לאבא לאן הולכים?', ['כדי שלא ידאג', 'כדי לאכול', 'כדי לישון'], 2), qz('#lift-ok', 'למה יושבים כשמחזיקים תינוק?', ['כדי שלא ייפול', 'כדי לקפוץ', 'כי הספה כחולה'], 1), qz('#remote-ok', 'למה בוחרים בתורות?', ['כדי שכל אחד יבחר', 'כדי לריב', 'כי כבר לילה'])]),
     /* light games */

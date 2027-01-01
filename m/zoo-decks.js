@@ -1,9 +1,9 @@
 /* בעלי חיים וטבע: the ready presentations, like m/safe-decks.js. See m/sets.js. The numbers 250 to 279 are kept for this topic */
 (() => {
-  const F = window.ZOO, P = k => '@zoo-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.ZOO, P = k => '@zoo-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'tail', or the right way 'tail-ok'. An animal that does what it does, or something funny: 'a-owl', 'x-fish' */
-  const J = (k, t) => { const j = F.J(k), f = F.X[k]; return { type: 'judge', title: t || j.text + (f ? '. זה אמיתי?' : '. כמו שצריך?'), emoji: P(k), opts: [out(f ? 'אמיתי' : YES, '👍', j.yes, j.ans), out(f ? 'מצחיק' : NO, f ? '😂' : '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k), f = F.X[k]; return { type: 'judge', title: t || j.text + (f ? '. זה אמיתי?' : '. זה בסדר?'), emoji: P(k), opts: [out(f ? 'אמיתי' : YES, '👍', j.yes, j.ans), out(f ? 'מצחיק' : NO, f ? '😂' : '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], ...(s[3] ? { simg: P(k + '-stop'), ssay: s[3] } : {}) }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   /* what does it eat, where does it live: the choice shows what comes out of it */
@@ -32,7 +32,7 @@
     { n: 'בפינת החי ובגן החיות', c: '#f0944a #ffe0c6', th: 'park', w: 'טיול קוף כלוב גדר ברווזים ארנב קן', p: [0, 1, 2, 4], s: [T('בפינת החי ובגן החיות', 'מסתכלים, נהנים, ולא מפחידים', '🐒'), Q('monkey', 'הקוף בכלוב. איפה עומדים?', ['🧍', 'מאחורי הגדר'], ['🐒', 'צמוד לכלוב']), J('monkey'), Q('chase', 'יש ברווזים ליד המים. מה עושים?', ['🤫', 'יושבים בשקט'], ['🏃', 'רצים אליהם'], 1), J('rabbit'), J('nest'), J('nest-ok'), HOW('איזו חיה הכי אהבתי? איך הרגשתי?', [['שמח', '😀'], ['מתרגש', '🤩'], ['קצת מפחד', '😟']]), M('אחרי שנוגעים בחיות, שוטפים ידיים', '🧼'), D('היה כיף עם החיות!')] },
     { n: 'אמיתי או מצחיק? חיות', c: '#a893f0 #e5dcff', th: 'sun', w: 'הומור אבסורד צוחקים פיל עף דג על העץ', p: [0, 1, 2, 5], s: [T('אמיתי או מצחיק?', 'מה קורה באמת, ומה רק בדמיון?', '😂'), J('x-elephant'), J('a-bird'), J('x-fish'), J('a-owl'), J('h-cow-no'), J('x-turtle'), J('a-monkey'), J('x-lion'), R('מה עוד יכול להיות מצחיק?', 'ממציאים ביחד! 🤪'), D('איזה צחוק!', '😂')] },
     { n: 'מי זה? חידות של חיות', c: '#7a86e8 #c3caff', th: 'night', w: 'חידה ניחוש ינשוף קיפוד דוב לילה', p: [0, 2, 4, 6], s: [T('מי זה? חידות של חיות', 'קוראים, מנחשים ומגלים', '🕵️'), R('ער בלילה, וישן ביום. מי זה?', 'ינשוף 🦉'), ST('הינשוף', [['a-owl', 'בלילה הוא ער'], ['a-owlday', 'ביום הוא ישן']]), R('יש לו קוצים, והוא נהיה כדור. מי זה?', 'קיפוד 🦔'), ONE('a-hedgehog', 'הקיפוד נהיה כדור'), R('קטן ואיטי, והבית שלו על הגב. מי זה?', 'חילזון 🐌'), ONE('a-snail', 'החילזון זוחל לאט'), R('גדול וחום, ובחורף הוא ישן הרבה. מי זה?', 'דוב 🐻'), ONE('a-bear', 'הדוב ישן במערה'), D('פתרנו את כל החידות!')] },
-    { n: 'עשו כמו שצריך? חיות וטבע', c: '#1cb0f6 #c4ebff', th: 'sky', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('water-ok'), J('tail'), J('nest-ok'), J('litter'), J('chase'), J('plant-ok'), J('choco'), J('ants-ok'), J('bee'), J('monkey-ok'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? חיות וטבע', c: '#1cb0f6 #c4ebff', th: 'sky', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('water-ok'), J('tail'), J('nest-ok'), J('litter'), J('chase'), J('plant-ok'), J('choco'), J('ants-ok'), J('bee'), J('monkey-ok'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 250 + i, g: 'zoo', ...d, w: d.w + ' חיות בעלי חיים טבע' }));
   F.jS = J; F.qS = Q;

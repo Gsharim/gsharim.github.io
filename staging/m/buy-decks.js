@@ -1,10 +1,10 @@
 /* קניות וכסף: the ready presentations, like m/safe-decks.js. See m/sets.js.
    BUY.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides */
 (() => {
-  const F = window.BUY, P = k => '@buy-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.BUY, P = k => '@buy-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'list', or the right way 'list-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? pic = what is seen while they think, a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, pic, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(pic), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -30,7 +30,7 @@
     { n: 'שומרים על הכסף', c: '#7fb8ff #dcecff', th: 'park', w: 'ארנק מטבע לאבד קוד סודי כרטיס', p: [0, 1, 3, 5], s: [T('שומרים על הכסף', 'ארנק, מטבע וקוד סודי', '👛'), J('coin'), J('coin-ok'), Q('wallet', 'קמנו מהספסל. מה עושים לפני שהולכים?', 'wallet-ask', ['👛', 'לוקחים את הארנק'], ['🚶', 'פשוט הולכים']), J('wallet'), J('code'), J('code-ok'), X('איפה שומרים כסף?', 1, '👛בארנק', '👟בנעל'), LN(['👛', 'כסף שמים בארנק'], ['👀', 'לפני שהולכים, בודקים'], ['🤫', 'הקוד סודי']), D('הכסף שלנו שמור!')] },
     { n: 'מצאתי ארנק. מה עושים?', c: '#f2a900 #ffe9b0', th: 'sky', w: 'יושר להחזיר אבידה מציאה', p: [0, 1, 2, 3], s: [T('מצאתי ארנק. מה עושים?', 'זה לא שלי, ואני יודע מה לעשות', '👛'), Q('found', 'איש הלך, וארנק על הרצפה. מה עושים?', 'found-ask', ['🤝', 'מחזירים לו'], ['👜', 'שומרים אותו']), J('found'), J('found-ok'), HOW('איך האיש מרגיש כשהארנק חוזר?'), X('לא יודעים של מי הארנק. למי נותנים אותו?', 0, '👩לעובדת בחנות', '🧸לדובי'), M('אומרים: "סליחה, זה שלך?"', '🗣️'), TF('אם מצאתי משהו, הוא שלי', 0), D('החזרנו, ועשינו מישהו שמח!', '💛')] },
     { n: 'בוחרים מוצר טוב', c: '#46c2a8 #c9f3e9', th: 'kitchen', w: 'תאריך טרי ביצים אבטיח לחמניות שקית לארוז נעליים מידה', p: [0, 1, 3, 5], s: [T('בוחרים מוצר טוב', 'תאריך, ידיים נקיות, ושקית מסודרת', '🥛'), J('date'), J('date-ok'), J('hands'), J('hands-ok'), Q('eggs', 'איך מסדרים אבטיח וביצים בשקית?', 'eggs-ask', ['🥚', 'הביצים למעלה'], ['🍉', 'האבטיח למעלה'], 1), J('try'), J('try-ok'), LN(['📅', 'בודקים תאריך'], ['🥚', 'מה שנשבר למעלה'], ['👟', 'מודדים לפני שקונים']), D('קנינו מוצרים טובים!')] },
-    { n: 'עשו כמו שצריך? קניות וכסף', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון טלפון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('cart-ok'), J('eggs'), J('line-ok'), J('tap'), J('tap-ok'), J('pay'), J('found-ok'), J('spend'), J('hands-ok'), J('wallet'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? קניות וכסף', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון טלפון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('cart-ok'), J('eggs'), J('line-ok'), J('tap'), J('tap-ok'), J('pay'), J('found-ok'), J('spend'), J('hands-ok'), J('wallet'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 130 + i, g: 'buy', ...d, w: d.w + ' קניות כסף חנות סופר צרכנות' }));
   F.jS = J; F.qS = Q;

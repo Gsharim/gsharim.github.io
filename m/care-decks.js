@@ -1,9 +1,9 @@
 /* היגיינה ועצמאות: the ready presentations. See m/sets.js. Built like m/safe-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.CARE, P = k => '@care-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.CARE, P = k => '@care-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'hands', or the right way 'hands-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -29,7 +29,7 @@
     { n: 'התיק שלי מוכן', c: '#ff7a59 #ffd6c9', th: 'class', w: 'ילקוט בית ספר ספר קלמר אוכל מים מחר', p: [0, 1, 2, 4], s: [T('התיק שלי מוכן', 'בודקים לפני שיוצאים', '🎒'), Q('bag', 'מחר יש בית ספר. מה עושים?', ['📚', 'מכינים את התיק'], ['🚪', 'יוצאים בלי לבדוק']), J('bag'), J('bag-ok'), SO('לתיק, או נשאר בבית?', 'לתיק', 'נשאר בבית', [['📚', 0], ['📺', 1], ['✏️', 0], ['🛏️', 1]]), X('מה שותים בבית הספר?', 0, '💧מים מהתיק', '🚿מים מהמקלחת'), R('מה עוד שמים בתיק?', 'אוכל ומים 🥪💧'), D('הכול בתיק!', '🎒')] },
     { n: 'עוזרים בבית', c: '#4fc08a #cdf2df', th: 'home', w: 'מטלות צלחת כביסה לנקות מקרר סדר ברז', p: [0, 1, 2, 5], s: [T('עוזרים בבית', 'דברים קטנים שעושים לבד', '🏠'), J('plate'), J('plate-ok'), J('laundry'), J('laundry-ok'), Q('spill', 'נשפך חלב. מה עושים?', ['🧹', 'מנקים'], ['🚶', 'הולכים משם']), J('fridge'), J('tap-ok'), X('לאן שמים גרב מלוכלכת?', 1, '🧺לסל הכביסה', '🛏️מתחת למיטה'), LN(['🍽️', 'מפנים את הצלחת'], ['🧺', 'שמים בגדים בסל'], ['🚰', 'סוגרים את הברז']), D('איזו עזרה גדולה!', '💪')] },
     { n: 'אפשר לבקש עזרה', c: '#c06bf0 #ecd3ff', th: 'class', w: 'קשה לי תעזרי לי תקשורת להצליח כעס תסכול', p: [0, 1, 2, 4], s: [T('אפשר לבקש עזרה', 'גם מי שעושה לבד מבקש לפעמים', '🙋'), Q('help', 'הבקבוק לא נפתח. מה עושים?', ['🙋', 'מבקשים עזרה'], ['😠', 'מושכים בכוח']), J('help'), J('help-ok'), M('אומרים: "תעזרי לי, בבקשה"', '🗣️'), X('מה אומרים אחרי שעזרו לנו?', 0, '💛תודה', '👋להתראות'), TF('רק קטנים מבקשים עזרה', 0), HOW('איך מרגישים כשמשהו קשה?', ['😤', 'כועס'], ['😟', 'מתוסכל'], ['🙂', 'מנסה שוב']), D('ביקשנו, והצלחנו!', '🤝')] },
-    { n: 'עשו כמו שצריך? נקיים ועצמאיים', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('hands-ok'), J('trash'), J('laces-ok'), J('tap'), J('sneeze'), J('plate-ok'), J('fridge-ok'), J('floorf'), J('trash-ok'), J('mud'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? נקיים ועצמאיים', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('hands-ok'), J('trash'), J('laces-ok'), J('tap'), J('sneeze'), J('plate-ok'), J('fridge-ok'), J('floorf'), J('trash-ok'), J('mud'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 160 + i, g: 'care', ...d, w: d.w + ' היגיינה ניקיון עצמאות לבד' }));
   F.jS = J; F.qS = Q;

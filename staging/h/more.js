@@ -424,7 +424,7 @@ near($('.talk'), on => { if (on) { vIndex(); vPack('b'); } }); near($('.lesson')
 
 /* the end of the page: the train comes over the bridge of the logo and stops, and every wagon is a way in */
 { const ride = $('.eride'), end = $('.endb');
-  ride.innerHTML = loco(0) + GB.AREAS.slice(0, 5).map(a => `<button class="ecar" data-open="${a.k}" style="--c:${a.d};--e:${a.e}"><span class="ebox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${GB.SIGN[a.k]}"/></svg><b>${a.n}</b></span><span class="ax" aria-hidden="true">${wheel}${wheel}</span></button>`).join('');
+  ride.innerHTML = loco(0) + [...GB.AREAS.slice(0, 3), { k: 'lessons', n: 'שיעורים', d: '#14b3a2', e: '#0c8f81' }, ...GB.AREAS.slice(3, 5)].map(a => `<button class="ecar" data-open="${a.k}" style="--c:${a.d};--e:${a.e}"><span class="ebox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${GB.SIGN[a.k]}"/></svg><b>${a.n}</b></span><span class="ax" aria-hidden="true">${wheel}${wheel}</span></button>`).join('');
   /* the hanging bridge: half its width, the towers, how high they stand, how low the cable hangs, the strings, thickness. The deck and the water are plain CSS, so they reach the edges of any screen */
   const hang = (name, C, T, up, dip, step, k) => { const R = up + 24, B = 124, y = x => { const a = Math.abs(x); return a <= T ? R - dip - (up - 10 - dip) * (a / T) ** 2 : R - (up - 10) * (1 - ((a - T) / (C - T)) ** .9); };
     let s = '', p = ''; for (let x = -Math.floor(C / step) * step; x <= C; x += step) if (Math.abs(Math.abs(x) - T) > 16 * k) s += `M${x} ${y(x).toFixed(1)}V${R}`; for (let x = -C; x <= C; x += 5) p += `${p ? 'L' : 'M'}${x} ${y(x).toFixed(1)}`;

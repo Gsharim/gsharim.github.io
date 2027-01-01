@@ -1,10 +1,10 @@
 /* The ready presentations about safety at home and outside, in one place, like m/road-decks.js: the deck engine (m/deck.html) and the pages (app.js) both read them here. Loaded after m/safe.js and m/road-decks.js, and ROAD.slides turns '@safe-x' into an address.
    SAFE.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides. A presentation is named after what the pupil learns to do */
 (() => {
-  const F = window.SAFE, P = k => '@safe-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.SAFE, P = k => '@safe-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'hot', or the right way 'hot-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? pic = what is seen while they think, a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, pic, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(pic), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -30,7 +30,7 @@
     { n: 'בטוחים בבריכה ובים', c: '#1cb0f6 #c4ebff', th: 'sky', w: 'מים מציל גלגל שחייה קיץ', p: [0, 1, 2, 4], s: [T('בטוחים בבריכה ובים', 'מבוגר, מציל וגלגל', '🏊'), J('poolin-ok'), J('poolin'), Q('poolrun', 'רוצים להגיע לצד השני של הבריכה. איך?', 'poolrun-ask', ['🚶', 'הולכים לאט'], ['🏃', 'רצים']), J('poolrun'), X('מי שומר עלינו בבריכה?', 1, '🛟מציל', '🧸דובי'), TF('נכנסים למים גם כשאין מבוגר', 0), LN(['👨', 'נכנסים רק עם מבוגר'], ['🚶', 'הולכים לאט'], ['🛟', 'רק כשיש מציל']), D('איזה כיף במים!', '💦')] },
     { n: 'כובע, מים וצל', c: '#ffc93c #fff0bf', th: 'sand', w: 'שמש קיץ חום ים קרם הגנה', p: [0, 1, 2, 3], s: [T('כובע, מים וצל', 'שומרים על עצמנו בשמש', '🧢'), J('sun'), J('sun-ok'), SO('לוקחים לים, או לא?', 'לוקחים', 'לא לוקחים', [['🧢', 0], ['🧤', 1], ['💧', 0], ['🧣', 1]]), X('חם לי. מה עושים?', 0, '💧שותים מים', '🧥לובשים מעיל'), R('מה שמים על הראש בשמש?', 'כובע 🧢'), D('מוכנים לקיץ!', '☀️')] },
     { n: 'נזהרים בגן המשחקים', c: '#4fc08a #cdf2df', th: 'park', w: 'נדנדה כלב פארק תור', p: [0, 1, 2, 4], s: [T('נזהרים בגן המשחקים', 'נדנדות, כלבים ואנשים זרים', '🛝'), J('swing'), J('swing-ok'), Q('dog', 'רוצים ללטף כלב. מה עושים?', 'dog-ask', ['❓', 'שואלים אם מותר'], ['✋', 'נוגעים מיד']), J('dog'), J('candy-ok'), TF('מותר לעמוד קרוב לנדנדה שזזה', 0), D('שיחקנו בכיף ובבטחה!')] },
-    { n: 'עשו כמו שצריך? בבית ובחוץ', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('toys-ok'), J('hot'), J('climb-ok'), J('plug'), J('poolrun'), J('swing-ok'), J('lost-ok'), J('fire'), J('dog-ok'), J('sun'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? בבית ובחוץ', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('toys-ok'), J('hot'), J('climb-ok'), J('plug'), J('poolrun'), J('swing-ok'), J('lost-ok'), J('fire'), J('dog-ok'), J('sun'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 65 + i, g: 'safe', ...d, w: d.w + ' בטיחות זהירות בבית ובחוץ סכנה' }));
   F.jS = J; F.qS = Q;

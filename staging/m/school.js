@@ -104,8 +104,8 @@
   /* one situation as an item of the game "as it should be, or not": 'hand', or the right way 'hand-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    if (A[k]) return { text: B[k], img: P(A[k][0]), ans: 1, yes: { text: A[k][1] }, no: { text: 'דווקא עשו כמו שצריך. ' + A[k][1] } };
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    if (A[k]) return { text: B[k], img: P(A[k][0]), ans: 1, yes: { text: A[k][1] }, no: { text: 'דווקא זה בסדר. ' + A[k][1] } };
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -128,7 +128,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-school-' + id, type: type, title: title, instr: instr, items: items, theme: 'sun', bgArt: 'classroom' }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1] + '-ask'), opts: [{ text: x[2], img: P(x[1] + '-ok'), ok: 1 }, { text: x[3], img: P(x[1] + '-ok') }, { text: x[4], img: P(x[1]) }, { text: x[5], img: P(x[1] + '-hit') }] }; }); };
@@ -149,14 +149,14 @@
     g('who', 'quiz', 'מי עשה כמו שצריך? בכיתה', 'לחצו על מי שעשה כמו שצריך', [['hand', 0], ['chairs', 1], ['desk', 1], ['puzzle', 0], ['door', 1], ['bagf', 0]].map(function (x) { return qz('', 'מי עשה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('pop', 'balloon', 'פוצצו את מה ששמים בקלמר', 'פוצצו רק בלונים של דברים לקלמר', es('✏️עיפרון 🖍️צבע ✂️מספריים 📏סרגל', { ok: 1 }).concat(es('🍕פיצה 🚗מכונית 🛏️מיטה')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
-    judge('class', 'עשו כמו שצריך? בשיעור', 'hand chairs-ok toy leave-ok desk hand-ok chairs toy-ok'),
-    judge('halls', 'עשו כמו שצריך? יוצאים ונכנסים', 'run bell-ok door b3-ok leave run-ok bell door-ok leave-ok'),
-    judge('break', 'עשו כמו שצריך? בהפסקה', 'sand food-ok fence drum-ok food sand-ok drum fence-ok', { bgArt: 'garden' }),
-    judge('ride', 'עשו כמו שצריך? בהסעה', 'bstand bnoise-ok bbag bstand-ok bnoise bbag-ok', { bgArt: 'city' }),
-    judge('help', 'עשו כמו שצריך? מבקשים עזרה', 'stuck pencil-ok find wait-ok pencil stuck-ok wait find-ok'),
-    judge('tidy', 'עשו כמו שצריך? מסדרים את הכיתה', 'puzzle caps-ok bagf books-ok caps puzzle-ok books bagf-ok'),
-    judge('turns', 'עשו כמו שצריך? מחכים לתור', 'board comp-ok door board-ok comp door-ok'),
-    judge('all', 'עשו כמו שצריך? בבית הספר', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' b3-ok', { pick: 8 }),
+    judge('class', 'זה בסדר? בשיעור', 'hand chairs-ok toy leave-ok desk hand-ok chairs toy-ok'),
+    judge('halls', 'זה בסדר? יוצאים ונכנסים', 'run bell-ok door b3-ok leave run-ok bell door-ok leave-ok'),
+    judge('break', 'זה בסדר? בהפסקה', 'sand food-ok fence drum-ok food sand-ok drum fence-ok', { bgArt: 'garden' }),
+    judge('ride', 'זה בסדר? בהסעה', 'bstand bnoise-ok bbag bstand-ok bnoise bbag-ok', { bgArt: 'city' }),
+    judge('help', 'זה בסדר? מבקשים עזרה', 'stuck pencil-ok find wait-ok pencil stuck-ok wait find-ok'),
+    judge('tidy', 'זה בסדר? מסדרים את הכיתה', 'puzzle caps-ok bagf books-ok caps puzzle-ok books bagf-ok'),
+    judge('turns', 'זה בסדר? מחכים לתור', 'board comp-ok door board-ok comp door-ok'),
+    judge('all', 'זה בסדר? בבית הספר', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' b3-ok', { pick: 8 }),
     /* step by step */
     steps('omorn', 'סדר פעולות: מגיעים לכיתה', 'morning'),
     steps('oride', 'סדר פעולות: נוסעים בהסעה', 'ride', { bgArt: 'city' }),
@@ -193,7 +193,7 @@
       ['גמרתי לקרוא.', 'books', 'מחזירים למדף', 'הספר נשמר', 'משאירים על הרצפה', 'דורכים עליו, והוא נקרע'],
       ['הזמן שלי במחשב נגמר.', 'comp', 'קמים, ונותנים תור', 'שנינו משחקים', 'ממשיכים לשחק', 'הוא לא מספיק לשחק']])),
     /* sorting, matching, finding */
-    g('sort', 'sort', 'כמו שצריך, או לא? בכיתה', 'גררו כל תמונה למקום שלה', map('hand-ok run-ok caps-ok', card({ col: 'c1' })).concat(map('chairs desk bagf', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? בכיתה', 'גררו כל תמונה למקום שלה', map('hand-ok run-ok caps-ok', card({ col: 'c1' })).concat(map('chairs desk bagf', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('voice', 'sort', 'קול שקט או קול חזק?', 'איפה מדברים בשקט, ואיפה מותר קול חזק? גררו', map('p-lib m4 bnoise-ok', function (k, i) { return { text: ['בספרייה', 'בשיעור', 'בהסעה'][i], img: P(k), col: 'c1' }; }).concat(map('p-yard p-gym b3', function (k, i) { return { text: ['במגלשה', 'באולם ספורט', 'במשחק כדור'][i], img: P(k), col: 'c2' }; })), { cols: [bin('c1', 'קול שקט', '🤫', BLUE), bin('c2', 'קול חזק', '🗣️', ORANGE)] }),
     g('where', 'sort', 'לאן זה חוזר? מסדרים את הכיתה', 'גררו כל דבר למקום שלו', es('📚ספר 📖סיפור 📓מחברת', { col: 'c1' }).concat(es('✏️עיפרון 🖍️צבע ✂️מספריים', { col: 'c2' }), es('🧩פאזל 🧸דובי ⚽כדור', { col: 'c3' })), { cols: [bin('c1', 'למדף', '📚', BLUE), bin('c2', 'לקלמר', '✏️', ORANGE), bin('c3', 'למשחקים', '🧸', GREEN)] }),
     g('when', 'sort', 'בשיעור או בהפסקה?', 'מתי עושים את זה? גררו', map('hand-ok toy-ok board-ok', card({ col: 'c1' })).concat(map('sand-ok b2 b3', card({ col: 'c2' }))), { cols: [bin('c1', 'בשיעור', '✏️', PURPLE), bin('c2', 'בהפסקה', '⚽', GREEN)] }),

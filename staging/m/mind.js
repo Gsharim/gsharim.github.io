@@ -72,7 +72,7 @@
   /* one situation as an item of the game "as it should be, or not": 'tv', or the right way 'tv-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), s = S[k.replace('-ok', '')];
-    return ok ? { text: B[k], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what will happen: [what we see, it will happen, what we saw, it will not] */
@@ -140,7 +140,7 @@
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-mind-' + id, type: type, title: title, instr: instr, bgArt: 'space', theme: 'sun', items: items }, more); };
   var tf = function (id, title, instr, items, y, n, more) { return g(id, 'tf', title, instr, items, mk({ tfView: 'scene', tfYes: y, tfNo: n }, more)); };
-  var judge = function (id, title, l, more) { return tf(id, title, 'עשו כמו שצריך?', map(l, J), 'כמו שצריך', 'לא כמו שצריך', more); };
+  var judge = function (id, title, l, more) { return tf(id, title, 'זה בסדר?', map(l, J), 'בסדר', 'לא בסדר', more); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה קרה קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, situation, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { var k = x[1]; return { text: x[0], img: P(k + '-ask'), opts: [{ text: x[2], img: P(k + '-ok'), ok: 1 }, { text: x[3], img: P(k + '-ok') }, { text: x[4], img: P(k) }, { text: x[5], img: P(k + '-hit') }] }; }); };
@@ -156,11 +156,11 @@
     g('mem3', 'memory', 'זיכרון קטן: שלושה זוגות', 'מצאו שתי תמונות אותו דבר', map('s-f4 s-b4 s-a4', card()), { memPair: 'same', bgArt: 'garden' }),
     g('who', 'quiz', 'מי חשב על זה קודם?', 'לחצו על מי שעושה כמו שצריך', [['tower', 0], ['box', 1], ['kite', 0], ['carry', 1], ['wind', 0], ['door', 1]].map(function (x) { return qz('', 'מי עושה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     /* what we see happens: as it should be, or not */
-    judge('focus', 'עשו כמו שצריך? שמים לב', 'tv look-ok pour rules-ok build tv-ok look pour-ok rules build-ok', { pick: 8 }),
-    judge('keep', 'עשו כמו שצריך? זוכרים איפה ומתי', 'key note-ok lost key-ok note lost-ok'),
-    judge('plan', 'עשו כמו שצריך? חושבים קודם', 'sand kite-ok carry paint-ok wind sand-ok kite carry-ok paint wind-ok', { pick: 8, bgArt: 'beach' }),
-    judge('solve', 'עשו כמו שצריך? פותרים בעיה', 'box sofa-ok plank door-ok tower box-ok sofa plank-ok door tower-ok', { pick: 8 }),
-    judge('all', 'עשו כמו שצריך? זיכרון וחשיבה', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('focus', 'זה בסדר? שמים לב', 'tv look-ok pour rules-ok build tv-ok look pour-ok rules build-ok', { pick: 8 }),
+    judge('keep', 'זה בסדר? זוכרים איפה ומתי', 'key note-ok lost key-ok note lost-ok'),
+    judge('plan', 'זה בסדר? חושבים קודם', 'sand kite-ok carry paint-ok wind sand-ok kite carry-ok paint wind-ok', { pick: 8, bgArt: 'beach' }),
+    judge('solve', 'זה בסדר? פותרים בעיה', 'box sofa-ok plank door-ok tower box-ok sofa plank-ok door tower-ok', { pick: 8 }),
+    judge('all', 'זה בסדר? זיכרון וחשיבה', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* it is seen, and then hidden */
     tf('cups', 'איפה זה מתחבא? שלוש כוסות', 'עקבו אחרי הכוס', map('1 2:no 3 4:no 5 6:no 1:no 4', CUJ), 'נכון', 'לא נכון', { bgArt: 'party', pick: 6 }),
     tf('house', 'מי נכנס לבית?', 'הסתכלו מי נכנס, ואז הדלת נסגרת', SEEN.map(see), 'נכון', 'לא נכון', { bgArt: 'garden' }),

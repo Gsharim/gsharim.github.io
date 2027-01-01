@@ -89,7 +89,7 @@
   /* one situation as an item of the game "as it should be, or not": 'soup', or the right way 'soup-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other. The same child does all of it, and an adult cuts and stands at the fire */
@@ -132,7 +132,7 @@
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-cook-' + id, type: type, title: title, instr: instr, bgArt: 'kitchen', theme: 'sun', items: items }, more); };
   var scene = function (id, title, instr, items, yes, no, more) { return g(id, 'tf', title, instr, items, mk({ tfView: 'scene', tfYes: yes, tfNo: no }, more)); };
-  var judge = function (id, title, l, more) { return scene(id, title, 'עשו כמו שצריך?', map(l, J), 'כמו שצריך', 'לא כמו שצריך', more); };
+  var judge = function (id, title, l, more) { return scene(id, title, 'זה בסדר?', map(l, J), 'בסדר', 'לא בסדר', more); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [{ text: x[2][0], img: P(x[2][1]), ok: 1 }, { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -154,13 +154,13 @@
     g('who', 'quiz', 'מי עשה כמו שצריך? סביב השולחן', 'לחצו על מי שעשה כמו שצריך', [['grab', 0], ['allp', 1], ['throw', 1], ['screen', 0], ['run', 1], ['reach', 0]].map(function (x) { return qz('', 'מי עשה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); }), { bgArt: 'home' }),
     g('pop', 'balloon', 'פוצצו את מה שאוכלים', 'פוצצו רק בלונים של אוכל', es('🍎תפוח 🍞לחם 🧀גבינה 🥕גזר 🥚ביצה', { ok: 1 }).concat(es('⚽כדור 🚗מכונית 👟נעל')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
-    judge('jsafe', 'עשו כמו שצריך? בטוחים במטבח', 'oven soup-ok mixer handle-ok burn oven-ok handle mixer-ok'),
-    judge('jcook', 'עשו כמו שצריך? מבשלים', 'flour wash-ok salt shell-ok wash flour-ok lick salt-ok'),
-    judge('jtable', 'עשו כמו שצריך? סביב השולחן', 'talk reach-ok throw grab-ok reach talk-ok grab throw-ok', { bgArt: 'home' }),
-    judge('jshare', 'עשו כמו שצריך? אוכלים יחד', 'allp yuck-ok screen allp-ok yuck screen-ok', { bgArt: 'home' }),
-    judge('jbody', 'עשו כמו שצריך? מה טוב לגוף', 'water bfast-ok candy water-ok old bfast candy-ok old-ok', { bgArt: 'garden' }),
-    judge('jbite', 'עשו כמו שצריך? אוכלים ובולעים', 'stuff run-ok soup stuff-ok run soup-ok', { bgArt: 'home' }),
-    judge('all', 'עשו כמו שצריך? מטבח ואוכל', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('jsafe', 'זה בסדר? בטוחים במטבח', 'oven soup-ok mixer handle-ok burn oven-ok handle mixer-ok'),
+    judge('jcook', 'זה בסדר? מבשלים', 'flour wash-ok salt shell-ok wash flour-ok lick salt-ok'),
+    judge('jtable', 'זה בסדר? סביב השולחן', 'talk reach-ok throw grab-ok reach talk-ok grab throw-ok', { bgArt: 'home' }),
+    judge('jshare', 'זה בסדר? אוכלים יחד', 'allp yuck-ok screen allp-ok yuck screen-ok', { bgArt: 'home' }),
+    judge('jbody', 'זה בסדר? מה טוב לגוף', 'water bfast-ok candy water-ok old bfast candy-ok old-ok', { bgArt: 'garden' }),
+    judge('jbite', 'זה בסדר? אוכלים ובולעים', 'stuff run-ok soup stuff-ok run soup-ok', { bgArt: 'home' }),
+    judge('all', 'זה בסדר? מטבח ואוכל', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* what does it become, and what do we eat it with */
     scene('become', 'מה יקרה לאוכל?', 'הסתכלו, ונחשו מה יקרה', map('corn egg:no toast ice:no melt juice', JX), 'כן', 'לא', { bgArt: 'home' }),
     scene('become2', 'מה יקרה לאוכל? עוד ניחושים', 'הסתכלו, ונחשו מה יקרה', map('rise:no choc fry pasta:no egg corn:no', JX), 'כן', 'לא', { bgArt: 'home' }),
@@ -180,7 +180,7 @@
     g('wtable', 'whatif', 'מה יקרה אם? אוכלים יחד', '', wk([['talk', 'הפה מלא, ורוצים לספר משהו.', 'קודם בולעים', 'מספרים מיד'], ['reach', 'הלחם רחוק מאוד.', 'מבקשים שיעבירו', 'נשענים על השולחן'], ['grab', 'הצלחת שלי ריקה.', 'לוקחים מהקערה של כולם', 'לוקחים מהצלחת שלה'], ['allp', 'הגיעה פיצה לכולם.', 'לוקחים משולש אחד', 'לוקחים הכול'], ['yuck', 'סבתא הכינה אוכל שאני לא אוהב.', 'אומרים "לא, תודה"', 'אומרים "איכס"']]), { bgArt: 'home' }),
     g('wbody', 'whatif', 'מה יקרה אם? הגוף שלי', '', wk([['water', 'רצנו הרבה, וחם בחוץ.', 'עוצרים ושותים', 'ממשיכים לרוץ'], ['bfast', 'בוקר. עוד לא אכלתי.', 'אוכלים משהו', 'יוצאים ככה'], ['candy', 'עוד מעט צהריים, ויש סוכריות.', 'קודם אוכלים צהריים', 'אוכלים הרבה סוכריות'], ['run', 'יש לי כריך, ורוצים לשחק.', 'יושבים ואוכלים', 'אוכלים ורצים'], ['nuts', 'לחבר אסור לאכול אגוזים.', 'נותנים לו תפוח', 'נותנים לו אגוזים']]), { bgArt: 'garden' }),
     /* sorting, matching, finding */
-    g('sort', 'sort', 'כמו שצריך, או לא? סביב השולחן', 'גררו כל תמונה למקום שלה', map('grab-ok stuff-ok reach-ok', card({ col: 'c1' })).concat(map('throw talk allp', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)], bgArt: 'home' }),
+    g('sort', 'sort', 'בסדר או לא? סביב השולחן', 'גררו כל תמונה למקום שלה', map('grab-ok stuff-ok reach-ok', card({ col: 'c1' })).concat(map('throw talk allp', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)], bgArt: 'home' }),
     g('mine', 'sort', 'אני עושה, או רק מבוגר?', 'מה אני יכול לעשות, ומה רק מבוגר עושה? גררו למקום', map('wash-ok flour-ok sa3 tb2', card({ col: 'c1' })).concat(map('oven-ok burn-ok sa2 om4', card({ col: 'c2' }))), { cols: [bin('c1', 'אני עושה', '🙋', GREEN), bin('c2', 'רק מבוגר', '🧑‍🍳', ORANGE)] }),
     g('temp', 'sort', 'חם או קר?', 'גררו כל אוכל למקום שלו', es('🍲מרק 🍕פיצה ☕תה 🍳ביצת_עין', { col: 'c1' }).concat(es('🍦גלידה 🧊קרח 🍉אבטיח 🥛חלב', { col: 'c2' })), { cols: [bin('c1', 'חם', '🔥', RED), bin('c2', 'קר', '❄️', BLUE)] }),
     g('store', 'sort', 'למקרר או לארון?', 'איפה שומרים את האוכל? גררו למקום', es('🥛חלב 🧀גבינה 🥚ביצים 🍦גלידה', { col: 'c1' }).concat(es('🍝פסטה 🍯דבש 🍪עוגיות 🧂מלח', { col: 'c2' })), { cols: [bin('c1', 'במקרר', '❄️', BLUE), bin('c2', 'בארון', '🚪', ORANGE)] }),

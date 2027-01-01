@@ -131,4 +131,4 @@ const DRF=k=>{const rd=q=>{try{return JSON.parse(localStorage.getItem(q))}catch{
  noRoom=go=>sure('לצאת בלי לשמור?','אין במכשיר הזה מקום לטיוטה, ומה שהכנתם יימחק.','לצאת',go);
 
 /* ---------- when something was saved, here or on another device: the lists that are on the screen follow ---------- */
-const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();QK.fresh()};
+const refill=()=>{STR.fill();BD.fill();DM.fill();window.reboard?.();window.rekid?.();window.redeck?.();window.recom?.();window.drawG?.();QK.fresh()};

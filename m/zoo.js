@@ -55,7 +55,7 @@
   var J = function (k) {
     if (X[k]) { var real = k[0] == 'a'; return { text: X[k][0], img: P(k), ans: real ? 1 : 0, yes: { text: X[k][1] }, no: { text: X[k][1] } }; }
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a], y;
-    if (ok) return { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } };
+    if (ok) return { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } };
     y = { img: P(k + '-hit'), text: s[2] }; if (s[3]) y.soft = { img: P(k + '-stop'), text: s[3] };
     return { text: B[k] || s[0], img: P(k), ans: 0, yes: y, no: { img: P(k + '-ok'), text: s[1] } };
   };
@@ -78,7 +78,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-zoo-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'garden', theme: 'forest', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'emh', 'order', title, 'מה היה קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1] + '-ask'), opts: [{ text: x[2], img: P(x[1] + '-ok'), ok: 1 }, { text: x[3], img: P(x[1] + '-ok') }, { text: x[4], img: P(x[1]) }, { text: x[5], img: P(x[1] + '-hit') }] }; }); };
@@ -93,10 +93,10 @@
     g('mem3', 'e', 'memory', 'זיכרון קטן: חיות', 'מצאו שתי תמונות אותו דבר', map('a-cow a-elephant a-fish', card()), { memPair: 'same', bgArt: 'garden' }),
     g('nice', 'e', 'quiz', 'מי נחמד לחיות?', 'לחצו על מי שנחמד לחיה', [['tail', 0], ['water', 1], ['rabbit', 0], ['nest', 1], ['sleep', 0], ['tank', 1]].map(function (x) { return qz('', 'מי נחמד לחיה?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     /* what we see happens: as it should be, or not */
-    judge('pets', 'emh', 'עשו כמו שצריך? חיות בבית', 'tail water-ok choco walk-ok tail-ok tank water choco-ok sleep walk tank-ok sleep-ok', { pick: 8, bgArt: 'home' }),
-    judge('wild', 'emh', 'עשו כמו שצריך? פוגשים חיות בחוץ', 'nest chase-ok bee snake-ok rabbit bee-ok chase monkey-ok snake nest-ok monkey rabbit-ok', { pick: 8, bgArt: 'sky' }),
-    judge('nature', 'emh', 'עשו כמו שצריך? שומרים על הטבע', 'litter flower-ok plant branch-ok ants litter-ok flower plant-ok branch ants-ok', { pick: 8, bgArt: 'garden' }),
-    judge('all', 'mh', 'עשו כמו שצריך? חיות וטבע', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('pets', 'emh', 'זה בסדר? חיות בבית', 'tail water-ok choco walk-ok tail-ok tank water choco-ok sleep walk tank-ok sleep-ok', { pick: 8, bgArt: 'home' }),
+    judge('wild', 'emh', 'זה בסדר? פוגשים חיות בחוץ', 'nest chase-ok bee snake-ok rabbit bee-ok chase monkey-ok snake nest-ok monkey rabbit-ok', { pick: 8, bgArt: 'sky' }),
+    judge('nature', 'emh', 'זה בסדר? שומרים על הטבע', 'litter flower-ok plant branch-ok ants litter-ok flower plant-ok branch ants-ok', { pick: 8, bgArt: 'garden' }),
+    judge('all', 'mh', 'זה בסדר? חיות וטבע', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     g('real', 'emh', 'tf', 'אמיתי או מצחיק? חיות', 'זה קורה באמת?', map('x-elephant a-fish x-dogegg a-owl h-cow-no a-turtle x-fish a-bird x-turtle a-monkey h-bird-no x-lion a-chicken h-fish-no', J), { tfView: 'scene', tfYes: 'אמיתי', tfNo: 'מצחיק', pick: 8, bgArt: 'rainbow' }),
     /* and what then */
     g('wcare', 'mh', 'whatif', 'מה יקרה אם? מטפלים בחיות', '', wi([

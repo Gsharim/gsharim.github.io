@@ -1,9 +1,9 @@
 /* מוזיקה וחושים: the ready presentations. See m/sets.js. Built like m/care-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.SENSE, P = k => '@sense-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.SENSE, P = k => '@sense-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'nap', or the right way 'nap-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -34,7 +34,7 @@
     { n: 'חבר שלא רואה', c: '#66b36b #d4efd6', th: 'home', w: 'עיוורון מקל נחייה כלב נחייה דרך פנויה כיסא עזרה', p: [0, 1, 2, 3], s: [T('חבר שלא רואה', 'הוא מרגיש את הדרך, ושומע אותנו', '🐕'), ONE('v-cane', 'המקל מרגיש את הדרך'), ONE('v-dog', 'כלב נחייה מוביל בבטחה'), Q('blind', 'יש כיסא באמצע הדרך של החבר. מה עושים?', ['👍', 'מחזירים למקום'], ['🚶', 'משאירים שם']), J('blind'), J('blind-ok'), TF('מלטפים כלב נחייה רק אם מרשים', 1), R('איך אומרים שלום לחבר שלא רואה?', 'אומרים את השם שלי: "שלום, זאת נועה"'), D('הדרך פנויה לכולם!', '💚')] },
     { n: 'רגעים שקטים', c: '#6fb7ff #d9ebff', th: 'night', w: 'שקט לילה תינוק ישן לחישה אור חושך להירגע שינה', p: [0, 1, 2, 5], s: [T('רגעים שקטים', 'לפעמים צריך קול חלש', '🌙'), Q('nap', 'התינוק ישן. איך שרים?', ['🤫', 'בלחש'], ['🎺', 'בחצוצרה']), J('nap'), J('nap-ok'), J('dark'), J('dark-ok'), J('torch'), J('torch-ok'), X('מה עוזר להירגע?', 1, '#k-breath:לנשום לאט', '#o-loud:לתופף חזק'), SO('שקט, או רועש?', 'שקט', 'רועש', [['📖', 0], ['🥁', 1], ['🛏️', 0], ['🎺', 1]]), D('לילה טוב', '🌙')] },
     { n: 'חידון צלילים: מה שמענו?', c: '#f0a040 #fde5c6', th: 'sun', w: 'חידון שמיעה חיות כלים בית רחוב לנחש מצחיק', p: [0, 1, 5, 8], s: [T('חידון צלילים', 'חושבים, לוחצים ושומעים', '👂'), X('מי עושה קוּקוּריקוּ?', 0, '#h-rooster', '#h-frog'), X('מי מזמזמת?', 1, '#h-bee', '#h-horse'), X('מה עושה תיק תק?', 0, '#h-clock', '#h-kettle'), X('מה שומעים אחרי הופעה?', 1, '#h-clap', '#h-snore'), X('מי נוחר?', 0, '#h-snore', '#h-sneeze'), ONE('x-cow', 'רגע, פרה מנגנת בחצוצרה?'), ONE('x-cat', 'וחתול בפסנתר?'), TF('פרה יודעת לנגן בחצוצרה', 0), D('שמענו הכול!', '🏆')] },
-    { n: 'עשו כמו שצריך? מוזיקה וחושים', c: '#8f7bff #ddd6ff', th: 'party', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('mic'), J('mic-ok'), J('share'), J('song-ok'), J('song'), J('view-ok'), J('soap'), J('ear'), J('burn-ok'), J('share-ok'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? מוזיקה וחושים', c: '#8f7bff #ddd6ff', th: 'party', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('mic'), J('mic-ok'), J('share'), J('song-ok'), J('song'), J('view-ok'), J('soap'), J('ear'), J('burn-ok'), J('share-ok'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 540 + i, g: 'sense', ...d, w: d.w + ' מוזיקה חושים' }));
   F.jS = J; F.qS = Q;

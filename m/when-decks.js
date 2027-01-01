@@ -1,9 +1,9 @@
 /* זמן ולוח שנה: the ready presentations, like m/safe-decks.js. See m/sets.js. A presentation is named after what the pupil learns */
 (() => {
-  const F = window.WHEN, P = k => '@when-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.WHEN, P = k => '@when-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '' });
   /* what we see: as it should be, or not? 'rain', or the right way 'rain-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[4] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -39,7 +39,7 @@
     { n: 'הזרע שלי גדל', c: '#86c95b #ddf3cb', th: 'forest', w: 'צמיחה השקיה סבלנות ימים פרח גינה', p: [0, 1, 2, 4], s: [T('הזרע שלי גדל', 'יום 1, יום 5, יום 12, יום 20', '🌱'), ONE('p1', 'יום 1: שמים זרע באדמה'), ONE('p2', 'יום 5: יצא עלה קטן'), ONE('p3', 'יום 12: הצמח גדל'), ONE('p4', 'יום 20: נפתח פרח'), Q('seed', 'עבר רק יום אחד. מה עושים?', ['💧', 'משקים ומחכים'], ['🕳️', 'חופרים לבדוק']), ST('הכול לפי הסדר', H.seed), TF('זרע נהיה פרח ביום אחד', 0), D('הפרח שלנו נפתח!', '🌸')] },
     { n: 'מתינוק לסבא', c: '#e0a96d #f8e6d0', th: 'home', w: 'גדילה גיל משפחה שנים', p: [0, 1, 2, 4], s: [T('מתינוק לסבא', 'כולנו גדלים, לאט לאט', '👶'), ONE('g1', 'תינוק זוחל'), ONE('g2', 'ילד משחק'), ONE('g3', 'איש מבוגר עובד'), ONE('g4', 'סבא קורא ספר'), ST('הכול לפי הסדר', H.grow), X('מי היה קטן קודם?', 0, '#g1:תינוק', '#g3:איש מבוגר'), R('בן כמה אתם?', 'סופרים על האצבעות 🖐️'), TF('גם סבא היה פעם תינוק', 1), D('גדלים ביחד!', '💛')] },
     { n: 'חודשי השנה', c: '#6ab7e0 #d5edf9', th: 'mint', w: 'ינואר ספטמבר תשרי לוח שנה חודש', p: [0, 1, 3, 4], s: [T('חודשי השנה', '12 חודשים בכל שנה', '🗓️'), W('ינואר, פברואר, מרץ', '🌧️'), W('אפריל, מאי, יוני', '🌸'), W('יולי, אוגוסט, ספטמבר', '☀️'), W('אוקטובר, נובמבר, דצמבר', '🍂'), { type: 'month', title: '', off: 0, events: [] }, X('כמה חודשים יש בשנה?', 1, '12', '7'), R('באיזה חודש נולדתם?', 'מוצאים בלוח השנה 🎂'), TF('אחרי דצמבר בא ינואר', 1), D('שנה שלמה!', '🗓️')] },
-    { n: 'עשו כמו שצריך? הכול בזמן שלו', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 4], s: [T('הכול בזמן שלו', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('alarm-ok'), J('late'), J('rain-ok'), J('ice'), J('bus'), J('cake-ok'), J('heat'), J('shabbat-ok'), J('sock'), J('seed-ok'), D('שמנו לב לזמן!', '🕐')] }
+    { n: 'זה בסדר? הכול בזמן שלו', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 4], s: [T('הכול בזמן שלו', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('alarm-ok'), J('late'), J('rain-ok'), J('ice'), J('bus'), J('cake-ok'), J('heat'), J('shabbat-ok'), J('sock'), J('seed-ok'), D('שמנו לב לזמן!', '🕐')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 220 + i, g: 'when', ...d, w: d.w + ' זמן לוח שנה' }));
   F.jS = J; F.qS = Q;

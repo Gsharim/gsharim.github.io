@@ -16,7 +16,8 @@ const moKs=(b,k)=>{const at=b.grp[0][1],mx=Math.max(...b.grp.map(g=>g[2]-g[1])),
 
 /* ---------- the choice above the boards ---------- */
 const MOI=['M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z','M5 4h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 16h-6l-4 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 4ZM9.900 8.300a2.200 2.200 0 1 1 3.200 2c-.7.400-1.100.700-1.100 1.300M12 13.700v.01','M14.500 4H20v16h-5.500ZM4 4h6.500v4H4ZM4 10h6.500v4H4ZM4 16h6.500v4H4Z'];
-const moSw=()=>`<div class="pf-sg mvw" role="tablist" aria-label="איך להציג את הלוחות?">${['לפי נושאים','שאלה אחרי שאלה','לפי מצבים'].map((n,i)=>`<button role="tab" data-mv="${i}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="bv${i}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${MOI[i]}"/></svg>${n}</button>`).join('')}</div>`;
+/* two tabs: by topic, and what happened. Inside the second the same situations are shown all together, or one question after another */
+const moSw=()=>`<div class="mvr"><div class="pf-sg mvw" role="tablist" aria-label="איך להציג את הלוחות?">${['לפי נושאים','מה קרה?'].map((n,i)=>`<button role="tab" data-mv="${i}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="bv${i?2:0}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${MOI[i]}"/></svg>${n}</button>`).join('')}</div><div class="mvs" role="group" aria-label="איך להציג את הלוחות?" hidden>${[[2,'הכול יחד'],[1,'שאלה אחרי שאלה']].map(([v,n])=>`<button data-ms="${v}" aria-pressed="false">${n}</button>`).join('')}</div></div>`;
 const moPage=()=>`<div id="bv1" hidden><div class="wha" id="mfl"></div></div><div id="bv2" hidden><div class="rwx">${RWB}<ul class="tps" role="tablist" aria-label="מה קרה?">${[{id:'',n:'הכול'},...MOG].map((g,i)=>`<li role="none"><button role="tab" data-mg="${g.id}" aria-selected="${!i}" tabindex="${i?-1:0}" aria-controls="mog"><i aria-hidden="true">${g.id?moSy(g.pic):tpi('🗂️')}</i>${g.n}</button></li>`).join('')}</ul></div><div class="bar"><h2 id="moh"></h2><p id="mon" role="status"></p></div><ul class="tg" id="mog"></ul><div class="mr0"><button class="go wt" id="mom">עוד מצבים</button>${lessB('moless')}</div></div>`;
 const moSy=p=>symI({from:[p]},0);
 
@@ -67,16 +68,16 @@ const MF={p:{g:null,m:null,a:[]},hosts:[],n:0,
    if(key&&!b.isConnected)MF.host().querySelector('.wha-c button,.wha-f .go')?.focus({preventScroll:true})})}};
 
 /* ---------- the page ---------- */
-const MOV={at:0,g:'',all:0,to(){},rest(){},full:m=>MF.full(m)};
-function startMoments(){const $=q=>document.querySelector(q),B=$('#boards'),sw=[...B.querySelectorAll('[data-mv]')],tb=[...B.querySelectorAll('[data-mg]')],G=$('#mog'),N=12;MF.hosts=[$('#mfl')];MF.w($('#mfl'));
+const MOV={at:0,in:2,g:'',all:0,to(){},rest(){},full:m=>MF.full(m)};
+function startMoments(){const $=q=>document.querySelector(q),B=$('#boards'),sw=[...B.querySelectorAll('[data-mv]')],ms=[...B.querySelectorAll('[data-ms]')],tb=[...B.querySelectorAll('[data-mg]')],G=$('#mog'),N=12;MF.hosts=[$('#mfl')];MF.w($('#mfl'));
  const list=()=>MOM.filter(m=>!MOV.g||m.g==MOV.g).map(m=>[BBY['m-'+m.id],null]);
  const draw=(mv=1)=>{const l=list(),all=MOV.all||MOV.g?l:l.slice(0,N);drop(G);G.innerHTML=all.map(x=>bcard(x)).join('');[...G.children].forEach(watch);peek(G,l.slice(all.length),bcard,$('#mom'));tb.forEach(b=>{const on=b.dataset.mg==MOV.g;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('#moh').textContent=MOV.g?MOG.find(g=>g.id==MOV.g).n:'כל המצבים';$('#mon').textContent=l.length==1?'מצב אחד':`${l.length} מצבים`;$('#mom').hidden=all.length>=l.length;$('#moless').hidden=!(MOV.all&&!MOV.g);
   if(mv&&!mstill())[...G.children].slice(0,12).forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:380,delay:n%4*40,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))};
  const keys=(l,k)=>l.forEach(b=>b.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const n=l[(l.indexOf(b)+d+l.length)%l.length];n.focus();n.click()}));keys(sw);keys(tb);
- const set=(i,mv=1)=>{const was=MOV.at;MOV.at=i;sw.forEach((b,j)=>{b.setAttribute('aria-selected',j==i);b.tabIndex=j==i?0:-1});[0,1,2].forEach(j=>$('#bv'+j).hidden=j!=i);$('#bvh').innerHTML=i?`מה ${pill('קרה?')}`:`מה רוצים ${pill('להגיד?')}`;$('#rb').classList.toggle('mv1',i==1);
+ const set=(i,mv=1)=>{const was=MOV.at;MOV.at=i;if(i)MOV.in=i;sw.forEach((b,j)=>{const on=!j==!i;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(j)b.setAttribute('aria-controls','bv'+(i||MOV.in))});ms.forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms==i));ms[0].parentNode.hidden=!i;[0,1,2].forEach(j=>$('#bv'+j).hidden=j!=i);$('#bvh').innerHTML=i?`מה ${pill('קרה?')}`:`מה רוצים ${pill('להגיד?')}`;$('#rb').classList.toggle('mv1',i==1);
   if(was==1&&i!=1)MF.hush();if(i==1){MF.draw();if(mv)setTimeout(MF.see,30)}if(i==2)draw(mv);if(mv&&was!=i&&!mstill())$('#bv'+i).animate([{opacity:0},{opacity:1}],{duration:240})};
  MOV.to=(i,mv)=>{if(MOV.at==i)return;if(mv)store2(i);set(i,mv)};const store2=i=>{try{localStorage.setItem('gs-bview',i)}catch{}};
- sw.forEach((b,i)=>b.onclick=()=>{if(MOV.at==i)return;MOV.to(i,1)});
+ sw.forEach((b,i)=>b.onclick=()=>{if(!MOV.at==!i)return;MOV.to(i?MOV.in:0,1)});ms.forEach(b=>b.onclick=()=>MOV.to(+b.dataset.ms,1));
  MOV.rest=()=>{MOV.g='';MOV.all=0;MF.zero(0);if(MOV.at==2)draw(0)};
  tb.forEach(b=>b.onclick=()=>{if(b.dataset.mg==MOV.g)return;MOV.g=b.dataset.mg;flow($('#bv2'),()=>draw());});
  $('#mom').onclick=()=>{MOV.all=1;const n=G.children.length;flow($('#bv2'),()=>draw(0));G.children[n]?.querySelector('button').focus({preventScroll:true})};$('#moless').onclick=()=>fold(G,N,$('#moh').parentNode,()=>{MOV.all=0;draw(0);$('#mom').focus({preventScroll:true})});

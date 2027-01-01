@@ -276,18 +276,20 @@ const PFIND=(()=>{
  const kin=q=>FOF.get(q)||FOF.get(forms.flat().find(w=>q.length>2&&fold(w)==fold(q)&&sub(w,q)))||[];
  /* what a thing is called: worked out once */
  const KN=new WeakMap,know=x=>{let k=KN.get(x);if(!k){const l=[x.w||x.c||'',...x.a||[]],r=[...new Set(l)].filter(y=>/[\u05d0-\u05ea]/.test(y));KN.set(x,k={n:l.map(norm),f:l.map(fold),r:new Set(r.map(root))});if(x.em&&x.c)k.n.push(norm(x.c))}return k};
- const near=(l,q,far,N)=>{let b=9;for(let i=0;i<l.length&&b;i++){const c=l[i];let r=c==q?0:c.startsWith(q)?1:9;if(far&&r<9&&!(r?has(N[i],far):sub(N[i],far)))r=9;if(r==9&&!far){const W=c.split(' ');r=W.includes(q)?1.5:W.some(y=>y.startsWith(q))?2:q.length>2&&W.some(y=>/^[הבלכו]/.test(y)&&y.slice(1).startsWith(q))?2.5:9}if(i&&r<9)r+=3;if(r<b)b=r}return b};
+ /* a word that was typed to its end (עץ, יום) is that word, and not the beginning of another: עץ does not bring עצירות */
+ let WH=0;const st=(y,q)=>WH?y==q||y==q+'ימ'||y==q+'ות'||y.startsWith(q+' '):y.startsWith(q);
+ const near=(l,q,far,N)=>{let b=9;for(let i=0;i<l.length&&b;i++){const c=l[i];let r=c==q?0:st(c,q)?1:9;if(far&&r<9&&!(r?has(N[i],far):sub(N[i],far)))r=9;if(r==9&&!far){const W=c.split(' ');r=W.includes(q)?1.5:W.some(y=>st(y,q))?2:q.length>2&&W.some(y=>/^[הבלכו]/.test(y)&&st(y.slice(1),q))?2.5:9}if(i&&r<9)r+=3;if(r<b)b=r}return b};
  const base=(x,q,fq,K)=>{const k=know(x),r=near(k.n,q),v=K.length?K.indexOf(k.n[0]):-1;if(v>=0&&r)return 1+v/1e4;if(K.length&&r%3>=2)return 9;if(r<9||fq.length<3||K.length)return r;const f=near(k.f,fq,q,k.n);return f==9||f%3==1&&fq.length<4?9:f+.6};
  const RT=new Map,rootT=a=>{let r=RT.get(a);if(r==null)RT.set(a,r=a.includes(' ')?'-':root(a));return r};
- const emo=t=>t.replace(/\ufe0f/g,''),tq=(t,q,fq)=>t.a.reduce((b,a)=>{const n=norm(a);return Math.min(b,n==q||fold(a)==fq&&fq.length>2&&sub(n,q)?0:q.length>2&&n.startsWith(q)?1:q.length>3&&fq&&rootT(a)==root(q)?1.5:9)},9);
+ const emo=t=>t.replace(/\ufe0f/g,''),tq=(t,q,fq)=>t.a.reduce((b,a)=>{const n=norm(a);return Math.min(b,n==q||fold(a)==fq&&fq.length>2&&sub(n,q)?0:q.length>2&&st(n,q)?1:q.length>3&&fq&&rootT(a)==root(q)?1.5:9)},9);
  const of=(t,list)=>{const out=[],on=new Set;if(!list.length)return out;if(list.some(x=>x.em)){const m=new Map;for(const x of list)if(x.em&&!m.has(emo(x.em)))m.set(emo(x.em),x);for(const e of t.e){const x=m.get(emo(e));if(x&&!on.has(x)){on.add(x);out.push(x)}}return out}
   for(const s of t.s){const n=norm(s),x=list.find(x=>know(x).n[0]==n)||list.find(x=>know(x).n.includes(n));if(x&&!on.has(x)){on.add(x);out.push(x)}}return out};
  const one=(lists,q)=>{const fq=fold(q),rq=root(q),K=kin(q),P=topics.map(t=>[K.length?Math.min(...[q,K[0],K[1]].map(w=>tq(t,w,'')))||0:tq(t,q,fq),t]).filter(x=>x[0]<(K.length?1:9)),lo=Math.min(...P.map(x=>x[0])),best=P.filter(x=>x[0]==lo||x[0]<1.5&&P.length<4).sort((a,b)=>a[0]-b[0]);
   return lists.map(l=>{const h=l.map(x=>[base(x,q,fq,K),x]).filter(x=>x[0]<9),got=new Set(h.map(x=>x[1]));let i=0;if(K.length)for(const x of l)if(!got.has(x)){const k=know(x).n,j=K.findIndex(w=>k.some(n=>n==w||(' '+n+' ').includes(' '+w+' ')));if(j>=0){got.add(x);h.push([6.8+(K.includes(k[0])?0:.1)+j/1e4,x])}}const at=new Map(h.map(x=>[x[1],x]));for(const[z,t]of best)for(const x of of(t,l)){const r=(z?7:.9)+(i++)/1e3,o=at.get(x);if(!o){got.add(x);h.push([r,x])}else if(o[0]>r)o[0]=r}/* the whole name of a topic: all of it comes before what only begins with these letters */
    if(h.length<(K.length?1:6)&&rq.length>1&&q.length>2&&/^[\u05d0-\u05ea]/.test(q))for(const x of l)if(!got.has(x)&&know(x).r.has(rq))h.push([8,x]);return h})};
  const SKIP=new Set('של על עמ את לא תמונה תמונות תמונת סמל סמלימ שיעור שיעורי חוג יומ חדר חג ערב בית כלי חומרי ילד ילדה ילדימ'.split(' '));
- const find=(lists,raw)=>{const q=norm(raw).toLowerCase();if(!q)return lists.map(()=>[]);let r=one(lists,q);const any=()=>r.some(l=>l.length);
+ const find=(lists,raw)=>{WH=/[ךםןףץ]$/.test(String(raw||'').replace(/[\u0591-\u05c7]/g,'').trim())?1:0;const q=norm(raw).toLowerCase();if(!q)return lists.map(()=>[]);let r=one(lists,q);const any=()=>r.some(l=>l.length);
   if(!any()&&/^[הבלמכוש]/.test(q)&&q.length>3)r=one(lists,q.slice(1));
   if(q.includes(' ')&&r[1].length+r[2].length<6){const W=q.split(' ').filter(w=>w.length>2&&!SKIP.has(w)),m=lists.map(()=>new Map);for(const w of W)for(const v of[w,/^[הבלמכוש]/.test(w)&&w.length>3?w.slice(1):'']){if(!v)continue;const R=one(lists,v);if(!R.some(l=>l.length))continue;R.forEach((l,i)=>l.forEach(([s,x])=>m[i].set(x,Math.min(m[i].get(x)??99,s)-(m[i].has(x)?1:0))));break}r=r.map((l,i)=>{const on=new Set(l.map(x=>x[1]));return[...l,...[...m[i]].filter(([x])=>!on.has(x)).map(([x,s])=>[s+10,x])]})}
   return r.map(l=>l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]))};
- return{scenes,topics,find,of,norm,fold,root}})();
+ return{scenes,topics,st,find,of,norm,fold,root,kin}})();

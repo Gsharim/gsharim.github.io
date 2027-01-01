@@ -1,5 +1,5 @@
 /* finding a word or a board: the topics as large tiles, the words that were found, the search and the letters over a board (boardfind.js, boardkeys.js) */
-.rb.fnd>:is(.mvw,#bv0,#bv1,#bv2){display:none}
+.rb.fnd>:is(.mvr,#bv0,#bv1,#bv2){display:none}
 .bfj{width:min(460px,100%);height:60px;margin:18px 0 0;font-size:19px;font-weight:500;text-align:start;box-shadow:inset 0 0 0 1.5px #d5deea,0 8px 24px #1b4d7a14}.bfj:hover{background:#f7fbff}.bfj .i{flex:none}
 .tpx{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:0;padding:0;list-style:none}
 .tpx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;min-height:168px;padding:16px 10px;border-radius:32px;background:var(--tc);box-shadow:0 4px 0 #1b2d5a1a;text-align:center;transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}

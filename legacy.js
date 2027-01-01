@@ -7876,9 +7876,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     let lv = g.levels ? LVLAST : g.lvFix || "full", who = S.student || "", mode = S.team && S.team.length > 1 ? "team" : "one", team = (S.team || []).filter((n) => studs.includes(n));
     const canTeam = studs.length > 1 && SCORED(g.type) && !["wheel", "flash"].includes(g.type);
     if (!canTeam) mode = "one";
+    const tv = first && hasVis(first) ? null : shuffle(topVis(g).slice()), two = insTwice(g);
     const draw = () => {
-      st.innerHTML = `<div class="start${g.levels && SCORED(g.type) ? " hl" : ""}">${["spot", "shop", "touch", "run"].includes(g.type) ? n4Mini2(g) : g.type === "draw" && !drawPic(g) ? `<div class="dw-startart">${DRAW_SCENE}</div>` : first && hasVis(first) ? `<div class="sf pc">${face({ img: first.img, emoji: first.emoji }, false)}</div>` : ART[g.type] ? `<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>` : ""}<h2>${esc(g.title || T[g.type].n)}</h2>
-  <div class="pin" style="padding:0"><button class="pb" data-si aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05D4\u05D5\u05E8\u05D0\u05D4">${ic("snd")}</button><span>${esc(g.instr)}</span></div>
+      st.innerHTML = `<div class="start${g.levels && SCORED(g.type) ? " hl" : ""}">${["spot", "shop", "touch", "run"].includes(g.type) ? n4Mini2(g) : g.type === "draw" && !drawPic(g) ? `<div class="dw-startart">${DRAW_SCENE}</div>` : first && hasVis(first) ? `<div class="sf pc">${face({ img: first.img, emoji: first.emoji }, false)}</div>` : tv && tv.length ? `<div class="st-3" aria-hidden="true">${tv.map((o) => `<div class="sf pc">${face({ img: o.img, emoji: o.emoji }, false)}</div>`).join("")}</div>` : ART[g.type] ? `<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>` : ""}<h2>${esc(g.title || T[g.type].n)}</h2>
+  <div class="pin" style="padding:0"><button class="pb" data-si aria-label="\u05D4\u05E9\u05DE\u05E2\u05EA \u05D4\u05D4\u05D5\u05E8\u05D0\u05D4">${ic("snd")}</button>${two && g.type !== "tf" ? "" : `<span>${esc(two ? "\u05DE\u05E1\u05EA\u05DB\u05DC\u05D9\u05DD \u05D5\u05DE\u05D7\u05DC\u05D9\u05D8\u05D9\u05DD" : g.instr)}</span>`}</div>
   ${studs.length ? `${canTeam ? `<div class="mmode"><button class="${mode === "one" ? "on" : ""}" data-mode="one">\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D7\u05D3</button><button class="${mode === "team" ? "on" : ""}" data-mode="team">\u05EA\u05D7\u05E8\u05D5\u05EA \u05D1\u05D9\u05DF \u05EA\u05DC\u05DE\u05D9\u05D3\u05D9\u05DD</button></div>` : ""}
    <h3>${mode === "team" ? "\u05DE\u05D9 \u05DE\u05E9\u05EA\u05EA\u05E3 \u05D1\u05EA\u05D7\u05E8\u05D5\u05EA? <small>(\u05D1\u05D5\u05D7\u05E8\u05D9\u05DD 2 \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8)</small>" : "\u05DE\u05D9 \u05DE\u05E9\u05D7\u05E7?"}</h3><div class="who whoav">${(mode === "team" ? studs : ["", ...studs]).map((s) => `<button class="pc ${mode === "team" ? team.includes(s) ? "on" : "" : who === s ? "on" : ""}" data-who="${esc(s)}">${s ? avatar2(s, "sav lg") : '<span class="sav lg guest">\u{1F642}</span>'}<b>${esc(s || "\u05D0\u05D5\u05E8\u05D7")}</b>${mode === "team" && team.includes(s) ? '<i class="tick">\u2713</i>' : ""}</button>`).join("")}</div>` : ""}
   ${g.levels && SCORED(g.type) ? `<h3>\u05D0\u05D9\u05D6\u05D5 \u05E8\u05DE\u05D4?</h3><div class="who lvs">${Object.entries(LV).map(([v, l]) => `<button class="pc ${lv === v ? "on" : ""}" data-lv="${v}">${l}</button>`).join("")}</div>` : ""}
@@ -8399,7 +8400,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const tx = g.items.filter((i) => i.text && !i.img && !i.emoji && !i.e).map((i) => i.text).join(" ");
       if (tx && g.items.every((i) => i.text)) setTimeout(() => say2(tx, true), 500);
     }
-    const n = g.starsByMist ? S.mist <= 1 ? 3 : S.mist <= 4 ? 2 : 1 : 3, like = window.AGAIN && AGAIN.like(S.base);
+    const n = g.starsByMist ? S.mist <= 1 ? 3 : S.mist <= 4 ? 2 : 1 : 3, like = S.nx = window.AGAIN && (AGAIN.like(S.base) || AGAIN.next(S.base));
     const secs = Math.round((Date.now() - S.t0) / 1e3);
     if (SCORED(g.type) || g.type === "flash") addLog2({ id: uid(), gid: S.base.id, title: g.title || T[g.type].n, type: g.type, student: S.student || "", level: S.base.levels ? S.level : "", mist: S.mist, secs, stars: SCORED(g.type) ? n : 0, date: Date.now() });
     setTimeout(() => {
@@ -8408,7 +8409,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       w.className = "win";
       const top = g.sticker ? `<div class="stk">${esc(g.sticker)}</div>` : `<div class="stars">${[0, 1, 2].map((i) => STAR.replace("<svg", `<svg class="${i < n ? "" : "dim"}"`)).join("")}</div>`;
       const rank = S.team ? S.team.map((n2) => [n2, S.pts[n2] || 0]).sort((a, b) => b[1] - a[1]) : null, best = rank && rank[0][1], wins = rank ? rank.filter((r) => r[1] === best).map((r) => r[0]) : [];
-      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button><button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button>${hardGame2() ? '<button class="btn w" data-hard>\u05E2\u05D5\u05D3 \u05E4\u05E2\u05DD \u05E8\u05E7 \u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05D9\u05D4 \u05E7\u05E9\u05D4</button>' : ""}${(META.students || []).length ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : S.base.levels && SCORED(g.type) ? '<button class="btn w" data-other>\u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05EA</button>' : like && !EMBED ? '<button class="btn w" data-like>\u05DE\u05E9\u05D7\u05E7 \u05D0\u05D7\u05E8 \u05DB\u05D6\u05D4</button>' : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}</div></div>`;
+      w.innerHTML = S.team ? `<div class="wc pc"><div class="stk">\u{1F3C6}</div><h2>${wins.length > 1 ? "\u05EA\u05D9\u05E7\u05D5! " + esc(wins.join(" \u05D5")) : esc(wins[0]) + " \u05E0\u05D9\u05E6\u05D7/\u05D4!"}</h2><div class="podium">${rank.map(([n2, p], i) => `<span class="${p === best ? "top" : ""}">${avatar2(n2, "sav lg")}<b>${esc(n2)}</b><i>${p} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</i></span>`).join("")}</div><p>${esc(g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3 \u05DC\u05DB\u05D5\u05DC\u05DD!")}</p><div class="row"><button class="btn g" data-again>${ic("rst")}\u05E2\u05D5\u05D3 \u05E1\u05D9\u05D1\u05D5\u05D1</button><button class="btn w" data-exit>\u05E1\u05D9\u05D5\u05DD</button><button class="btn w" data-other>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD</button></div></div>` : `<div class="wc pc">${top}<h2>${esc((S.student ? S.student + ", " : "") + (g.endMsg || "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3!"))}</h2>${extra ? `<p>${esc(extra)}</p>` : ""}<div class="row"><button class="btn g" data-again>${ic("rst")}\u05DC\u05E9\u05D7\u05E7 \u05E9\u05D5\u05D1</button><button class="btn w" data-exit>${EMBED ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05E6\u05D2\u05EA" : KIOSK ? "\u05DC\u05DE\u05E1\u05DA \u05D4\u05E4\u05EA\u05D9\u05D7\u05D4" : "\u05E1\u05D9\u05D5\u05DD"}</button>${hardGame2() ? '<button class="btn w" data-hard>\u05E2\u05D5\u05D3 \u05E4\u05E2\u05DD \u05E8\u05E7 \u05D0\u05EA \u05DE\u05D4 \u05E9\u05D4\u05D9\u05D4 \u05E7\u05E9\u05D4</button>' : ""}${(META.students || []).length ? '<button class="btn w" data-other>\u05EA\u05DC\u05DE\u05D9\u05D3 \u05D0\u05D5 \u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05D9\u05DD</button>' : S.base.levels && SCORED(g.type) ? '<button class="btn w" data-other>\u05E8\u05DE\u05D4 \u05D0\u05D7\u05E8\u05EA</button>' : ""}${like && !EMBED ? `<button class="btn w" data-like>${((v) => v ? `<span class="lk-p" aria-hidden="true">${face({ img: v.img, emoji: v.emoji }, false)}</span>` : "")(topVis(like)[0])}<span>\u05E2\u05D5\u05D3 \u05DE\u05E9\u05D7\u05E7 \u05DB\u05D6\u05D4</span></button>` : ""}${!KIOSK && canCreate2() && !S.base.shared ? `<button class="btn w" data-gset>${ic("palette")}\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D4\u05DE\u05E9\u05D7\u05E7</button>` : ""}</div></div>`;
       $("#play").append(w);
       embedTell("done");
       playFocus2(w.querySelector(".wc"));
@@ -16895,7 +16896,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     document.body.classList.add("wplay");
     let qi = 0, right = 0, run = 0;
     const CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>', XX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    const lab = [sjIcon(g.tfNo || "\u05DC\u05D0 \u05DB\u05DE\u05D5 \u05E9\u05E6\u05E8\u05D9\u05DA"), sjIcon(g.tfYes || "\u05DB\u05DE\u05D5 \u05E9\u05E6\u05E8\u05D9\u05DA")], what = (q, v) => {
+    const lab = [sjIcon(g.tfNo || "\u05DC\u05D0 \u05D1\u05E1\u05D3\u05E8"), sjIcon(g.tfYes || "\u05D1\u05E1\u05D3\u05E8")], what = (q, v) => {
       const o = (v ? q.yes : q.no) || {};
       return g.soft && o.soft ? o.soft : o;
     };
@@ -18632,6 +18633,11 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const g = getG(m[1]);
       if (g && EMBED) {
         KIOSK = norm2(clone(g));
+        play2(KIOSK, "kiosk");
+      } else if (g && !S.g && BUILT.includes(g)) {
+        KIOSK = norm2(clone(g));
+        document.body.classList.add("kiosk");
+        linkWin2();
         play2(KIOSK, "kiosk");
       } else if (g) {
         if (!S.g || S.base.id !== g.id) play2(g, "hash");
@@ -25500,6 +25506,16 @@ ${printCSS}</style>
   };
   new MutationObserver(optSpeakers2).observe($("#play"), { childList: true, subtree: true });
   const LEGAL_URL = "https://gsharim.github.io/" + (window.STAGING ? "staging/" : "") + "legal/";
+  const topVis = (g) => {
+    const i = g.items.find(hasVis);
+    if (i) return [i];
+    const q = g.items.find((x) => (x.opts || []).some(hasVis));
+    return q ? q.opts.filter(hasVis).slice(0, 3) : [];
+  };
+  const insTwice = (g) => {
+    const n = (s) => String(s || "").replace(/[^א-תa-z0-9 ]/gi, "").trim(), t = n(g.title || T[g.type].n), i = n(g.instr);
+    return !!i && (t === i || t.startsWith(i + " "));
+  };
   const PICB = { need: /* @__PURE__ */ new Set(), end: /* @__PURE__ */ new Set(), run: /* @__PURE__ */ new Set(), had: /* @__PURE__ */ new Set(), show: 0, t: 0, w: 0, q: 0, last: 0 };
   const picSrcs = (g, max) => {
     const out = /* @__PURE__ */ new Set(), walk = (o) => {
@@ -25660,7 +25676,7 @@ ${printCSS}</style>
       return startScreen2();
     }
     if (b.dataset.like != null) {
-      const n = AGAIN.like(S.base);
+      const n = S.nx;
       $(".win") && $(".win").remove();
       return n && launchGame2(n, S.from);
     }

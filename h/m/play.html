@@ -5542,6 +5542,8 @@ html body #pinw{transition:opacity .15s}html body #pinw.hush{opacity:0}
 html body #play .wc .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:18px auto 0}
 html body #play .wc .row .btn{width:100%;margin:0;min-width:0;justify-content:center;padding-inline:10px;min-height:60px}
 html body #play .wc .row [data-other],html body #play .wc .row [data-like],html body #play .wc .row [data-hard]{grid-column:1/-1}
+html body #play .wc .row [data-like]{display:flex;align-items:center;gap:14px;padding-block:8px}html body #play .wc .row .lk-p{display:flex;width:72px;height:52px;flex:none;border-radius:12px;overflow:hidden;background:#fff}html body #play .wc .row .lk-p .em{font-size:38px}
+html body #play .start .st-3{display:flex;justify-content:center;gap:12px}html body #play .start .st-3 .sf{width:min(calc(150px*var(--is)),27vw);height:min(calc(140px*var(--is)),22vh)}html body #play .start .st-3 .em{font-size:min(calc(84px*var(--is)),13vh)}
 html body #play .wc .row [data-gset]{grid-column:1/-1;justify-self:center;width:auto;min-height:44px;padding:0 14px;background:none;border:0;box-shadow:none;color:inherit;opacity:.75;font-size:15px}
 html body #play .wc .row [data-gset]:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 html body #play .win>.wc{position:relative;z-index:1}html body #play .win>.cf{z-index:0}
@@ -10841,15 +10843,20 @@ function launchGame(g,from){
 /* a game that went out as a link or a file carries its credits with it, on the first screen only */
 const LEGAL_URL='https://gsharim.github.io/'+(window.STAGING?'staging/':'')+'legal/';
 function creditsCard(){modal(`<h3>קרדיטים ופרטיות</h3><p>המשחק נבנה באתר <a href="https://gsharim.github.io/" target="_blank" rel="noopener">גשרים</a>.</p><p>לא צריך חשבון כדי לשחק, ולא מבקשים פרטים על מי שמשחק.</p><p><a href="${LEGAL_URL}#credits" target="_blank" rel="noopener">כל הקרדיטים</a> &nbsp; <a href="${LEGAL_URL}#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a></p>`)}
+/* what stands for the game on its first and last screens: its own picture. A question whose picture is only in the answers shows them all, mixed, so nothing is given away */
+const topVis=g=>{const i=g.items.find(hasVis);if(i)return[i];const q=g.items.find(x=>(x.opts||[]).some(hasVis));return q?q.opts.filter(hasVis).slice(0,3):[]};
+/* the name of the game is also what to do: it is written once, and the line under it says how */
+const insTwice=g=>{const n=s=>String(s||'').replace(/[^א-תa-z0-9 ]/gi,'').trim(),t=n(g.title||T[g.type].n),i=n(g.instr);return!!i&&(t===i||t.startsWith(i+' '))};
 function startScreen(){
  const g=S.base,st=$('#stage'),studs=[];S.world='';st.classList.remove('wfull','n4s');document.body.classList.remove('wplay');
  $('#pinw').hidden=true;S.drop=null;$('#play').classList.add('pre');
  const first=g.items.find(hasVis)||g.items.find(hasFace);
  let lv=g.levels?LVLAST:g.lvFix||'full',who=S.student||'',mode=S.team&&S.team.length>1?'team':'one',team=(S.team||[]).filter(n=>studs.includes(n));
  const canTeam=studs.length>1&&SCORED(g.type)&&!['wheel','flash'].includes(g.type);if(!canTeam)mode='one';
+ const tv=first&&hasVis(first)?null:shuffle(topVis(g).slice()),two=insTwice(g);
  const draw=()=>{
-  st.innerHTML=`<div class="start${g.levels&&SCORED(g.type)?' hl':''}">${['spot','shop','touch','run'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:ART[g.type]?`<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
-  <div class="pin" style="padding:0"><button class="pb" data-si aria-label="השמעת ההוראה">${ic('snd')}</button><span>${esc(g.instr)}</span></div>
+  st.innerHTML=`<div class="start${g.levels&&SCORED(g.type)?' hl':''}">${['spot','shop','touch','run'].includes(g.type)?n4Mini(g):g.type==='draw'&&!drawPic(g)?`<div class="dw-startart">${DRAW_SCENE}</div>`:first&&hasVis(first)?`<div class="sf pc">${face({img:first.img,emoji:first.emoji},false)}</div>`:tv&&tv.length?`<div class="st-3" aria-hidden="true">${tv.map(o=>`<div class="sf pc">${face({img:o.img,emoji:o.emoji},false)}</div>`).join('')}</div>`:ART[g.type]?`<div class="st-art" style="--c:${T[g.type].c}" aria-hidden="true">${ART[g.type]}</div>`:''}<h2>${esc(g.title||T[g.type].n)}</h2>
+  <div class="pin" style="padding:0"><button class="pb" data-si aria-label="השמעת ההוראה">${ic('snd')}</button>${two&&g.type!=='tf'?'':`<span>${esc(two?'מסתכלים ומחליטים':g.instr)}</span>`}</div>
   ${studs.length?`${canTeam?`<div class="mmode"><button class="${mode==='one'?'on':''}" data-mode="one">תלמיד אחד</button><button class="${mode==='team'?'on':''}" data-mode="team">תחרות בין תלמידים</button></div>`:''}
    <h3>${mode==='team'?'מי משתתף בתחרות? <small>(בוחרים 2 או יותר)</small>':'מי משחק?'}</h3><div class="who whoav">${(mode==='team'?studs:['',...studs]).map(s=>`<button class="pc ${mode==='team'?(team.includes(s)?'on':''):(who===s?'on':'')}" data-who="${esc(s)}">${s?avatar(s,'sav lg'):'<span class="sav lg guest">🙂</span>'}<b>${esc(s||'אורח')}</b>${mode==='team'&&team.includes(s)?'<i class="tick">✓</i>':''}</button>`).join('')}</div>`:''}
   ${g.levels&&SCORED(g.type)?`<h3>איזו רמה?</h3><div class="who lvs">${Object.entries(LV).map(([v,l])=>`<button class="pc ${lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>`:''}
@@ -11028,7 +11035,7 @@ $('#play').addEventListener('click',e=>{
  if(b.dataset.again!=null)return begin(S.level,S.student,S.team);
  if(b.dataset.hard!=null){S.only=hardGame();return begin(S.level,S.student,S.team)}
  if(b.dataset.other!=null){$('.win')&&$('.win').remove();return startScreen()}
- if(b.dataset.like!=null){const n=AGAIN.like(S.base);$('.win')&&$('.win').remove();return n&&launchGame(n,S.from)}
+ if(b.dataset.like!=null){const n=S.nx;$('.win')&&$('.win').remove();return n&&launchGame(n,S.from)}
  if(b.dataset.exit!=null)return exitPlay();
  if(b.dataset.gset!=null){const src=games.get(S.base.id)||S.base;SAVEASK=null;exitPlay();setTimeout(()=>edit(src),30);return}
 });
@@ -11038,7 +11045,7 @@ function win(extra=''){
  if(S.won)return;S.won=true;S.done=S.total;prog();
  const g=S.g;if(!okOnly(g))sfx('win');else if(!S.aided&&g.type!=='snakes'&&!(S.mist&&g.feedback==='check'&&['quiz','tf'].includes(g.type)))okPlay('win');
  if(A11Y.endRead&&g.type==='order'&&g.items.length>=3){const tx=g.items.filter(i=>i.text&&!i.img&&!i.emoji&&!i.e).map(i=>i.text).join(' ');if(tx&&g.items.every(i=>i.text))setTimeout(()=>say(tx,true),500)}
- const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3,like=window.AGAIN&&AGAIN.like(S.base);
+ const n=g.starsByMist?(S.mist<=1?3:S.mist<=4?2:1):3,like=S.nx=window.AGAIN&&(AGAIN.like(S.base)||AGAIN.next(S.base));
  const secs=Math.round((Date.now()-S.t0)/1000);
  if(SCORED(g.type)||g.type==='flash')addLog({id:uid(),gid:S.base.id,title:g.title||T[g.type].n,type:g.type,student:S.student||'',level:S.base.levels?S.level:'',mist:S.mist,secs,stars:SCORED(g.type)?n:0,date:Date.now()});
  setTimeout(()=>{
@@ -11046,7 +11053,7 @@ function win(extra=''){
   const w=document.createElement('div');w.className='win';
   const top=g.sticker?`<div class="stk">${esc(g.sticker)}</div>`:`<div class="stars">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'':'dim'}"`)).join('')}</div>`;
   const rank=S.team?S.team.map(n=>[n,S.pts[n]||0]).sort((a,b)=>b[1]-a[1]):null,best=rank&&rank[0][1],wins=rank?rank.filter(r=>r[1]===best).map(r=>r[0]):[];
-  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${hardGame()?'<button class="btn w" data-hard>עוד פעם רק את מה שהיה קשה</button>':''}${(META.students||[]).length?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':S.base.levels&&SCORED(g.type)?'<button class="btn w" data-other>רמה אחרת</button>':like&&!EMBED?'<button class="btn w" data-like>משחק אחר כזה</button>':''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
+  w.innerHTML=S.team?`<div class="wc pc"><div class="stk">🏆</div><h2>${wins.length>1?'תיקו! '+esc(wins.join(' ו')):esc(wins[0])+' ניצח/ה!'}</h2><div class="podium">${rank.map(([n,p],i)=>`<span class="${p===best?'top':''}">${avatar(n,'sav lg')}<b>${esc(n)}</b><i>${p} נקודות</i></span>`).join('')}</div><p>${esc(g.endMsg||'כל הכבוד לכולם!')}</p><div class="row"><button class="btn g" data-again>${ic('rst')}עוד סיבוב</button><button class="btn w" data-exit>סיום</button><button class="btn w" data-other>שחקנים אחרים</button></div></div>`:`<div class="wc pc">${top}<h2>${esc((S.student?S.student+', ':'')+(g.endMsg||'כל הכבוד!'))}</h2>${extra?`<p>${esc(extra)}</p>`:''}<div class="row"><button class="btn g" data-again>${ic('rst')}לשחק שוב</button><button class="btn w" data-exit>${EMBED?'חזרה למצגת':KIOSK?'למסך הפתיחה':'סיום'}</button>${hardGame()?'<button class="btn w" data-hard>עוד פעם רק את מה שהיה קשה</button>':''}${(META.students||[]).length?'<button class="btn w" data-other>תלמיד או רמה אחרים</button>':S.base.levels&&SCORED(g.type)?'<button class="btn w" data-other>רמה אחרת</button>':''}${like&&!EMBED?`<button class="btn w" data-like>${(v=>v?`<span class="lk-p" aria-hidden="true">${face({img:v.img,emoji:v.emoji},false)}</span>`:'')(topVis(like)[0])}<span>עוד משחק כזה</span></button>`:''}${!KIOSK&&canCreate()&&!S.base.shared?`<button class="btn w" data-gset>${ic('palette')}הגדרות המשחק</button>`:''}</div></div>`;
   $('#play').append(w);embedTell('done');playFocus(w.querySelector('.wc'));
   if(g.confetti&&g.theme!=='calm'&&!RM()){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=P[i%8];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';w.prepend(c);setTimeout(()=>c.remove(),4200)}}
   const wn=S.team?(wins.length>1?'':wins[0]):S.student,wt=S.team?(wn?' ניצח!':'תיקו!'):g.endMsg||'כל הכבוד!';if(!wn)say(wt);else if(S.g.speak)sayName(wn,S.team?wt:', '+wt);
@@ -13321,7 +13328,7 @@ function tfScene(g,st){
  S.total=qs.length;S.world='scene';st.classList.add('wfull');document.body.classList.add('wplay');
  let qi=0,right=0,run=0;
  const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',XX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
- const lab=[sjIcon(g.tfNo||'לא כמו שצריך'),sjIcon(g.tfYes||'כמו שצריך')],what=(q,v)=>{const o=(v?q.yes:q.no)||{};return g.soft&&o.soft?o.soft:o};
+ const lab=[sjIcon(g.tfNo||'לא בסדר'),sjIcon(g.tfYes||'בסדר')],what=(q,v)=>{const o=(v?q.yes:q.no)||{};return g.soft&&o.soft?o.soft:o};
  st.innerHTML='<div class="sj"><div class="sjv"><div class="sjp" aria-live="off"></div></div></div>';
  const root=st.firstElementChild,view=root.querySelector('.sjv'),box=root.querySelector('.sjp');let pan=null;
  const fit=()=>{if(!root.isConnected)return;const W=st.clientWidth,H=st.clientHeight;root.classList.toggle('sjlow',H<470&&W>H*1.25);root.classList.toggle('sjtall',H>W*1.05);const w=view.clientWidth,h=view.clientHeight,k=Math.min(w,h*1.6);if(k>40){box.style.width=Math.floor(k)+'px';box.style.height=Math.floor(k/1.6)+'px'}};

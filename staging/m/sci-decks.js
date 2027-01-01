@@ -1,9 +1,9 @@
 /* מדע וחלל: the ready presentations (660 to 682). See m/sets.js. Built like m/cook-decks.js: every slide of a guess or of a situation shows what comes out of it */
 (() => {
-  const F = window.SCI, P = k => '@sci-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.SCI, P = k => '@sci-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'sun', or the right way 'sun-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what will happen? 'f-ball', or a question that is not true 'f-ball:no' */
   const XX = k => { const j = F.JX(k); return { type: 'judge', title: j.text, emoji: j.img, opts: [out('כן', '👍', j.yes, j.ans), out('לא', '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
@@ -38,7 +38,7 @@
     { n: 'הירח משתנה', c: '#f2c94c #fff2c4', th: 'night', w: 'ירח מלא חצי דק חודש לילה טלסקופ', p: [0, 1, 3, 7], s: [T('הירח משתנה', 'דק, חצי, מלא', '🌙'), ST('מה קורה לירח?', A.moon), ONE('n1', 'הירח דק'), ONE('n3', 'הירח מלא'), X('איפה הירח מלא?', 0, '#n3', '#n1'), Q('sun', 'יש לי טלסקופ, והשמש בשמיים. מה עושים?', ['🌙', 'מחכים ללילה ולירח'], ['☀️', 'מסתכלים על השמש']), Q('queue', 'חברה מסתכלת בטלסקופ. מה עושים?', ['⏳', 'מחכים בתור'], ['✋', 'דוחפים'], 1), R('איזה ירח יהיה הלילה?', 'נסתכל מהחלון עם אבא או אמא 🌙'), D('לילה טוב, ירח!', '🌙')] },
     { n: 'יום ולילה', c: '#ff9f6b #cdd3f7', th: 'sky', w: 'כדור הארץ מסתובב שמש חושך כוכבים שקיעה', p: [0, 1, 2, 4], s: [T('יום ולילה', 'למה נהיה חושך?', '🌍'), XX('s-globe'), XX('s-day'), TF('כדור הארץ מסתובב', 1), SO('יום או לילה?', 'יום', 'לילה', [['☀️', 0], ['🌙', 1], ['🌈', 0], ['⭐', 1]]), HOW('מה אתם אוהבים לעשות בערב?', ['📖', 'סיפור'], ['🛁', 'אמבטיה'], ['🤗', 'חיבוק']), D('יום נעים!', '☀️')] },
     { n: 'כוכבי הלכת', c: '#8a63d8 #e3d7fb', th: 'space', w: 'שבתאי מאדים צדק כדור הארץ נוגה חמה נפטון אורנוס שמש', p: [0, 1, 5, 7], s: [T('כוכבי הלכת', 'השכנים שלנו בחלל', '🌟'), ST('סביב השמש', [['p-sun', 'השמש'], ['p-mercury', 'חמה'], ['p-venus', 'נוגה'], ['p-earth', 'כדור הארץ'], ['p-mars', 'מאדים']]), ST('ועוד יותר רחוק', [['p-jupiter', 'צדק'], ['p-saturn', 'שבתאי'], ['p-uranus', 'אורנוס'], ['p-neptune', 'נפטון']]), ONE('p-earth', 'כאן אנחנו גרים'), ONE('p-mars', 'מאדים הוא אדום'), ONE('p-saturn', 'לשבתאי יש טבעת'), ONE('p-jupiter', 'צדק הוא הכי גדול'), X('למי יש טבעת?', 0, '#p-saturn', '#p-mars'), X('מי אדום?', 1, '#p-mars', '#p-neptune'), TF('אנחנו גרים על השמש', 0), D('שלום, שכנים!', '👋')] },
-    { n: 'עשו כמו שצריך? מדע וחלל', c: '#f28c6a #ffd9c9', th: 'class', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('gog-ok'), J('taste'), J('near-ok'), J('grab'), J('belt'), J('fail-ok'), J('sun'), J('suit-ok'), J('spill'), J('queue-ok'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? מדע וחלל', c: '#f28c6a #ffd9c9', th: 'class', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 8], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('gog-ok'), J('taste'), J('near-ok'), J('grab'), J('belt'), J('fail-ok'), J('sun'), J('suit-ok'), J('spill'), J('queue-ok'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 660 + i, g: 'sci', ...d, w: d.w + ' מדע חלל ניסוי' }));
   F.jS = J; F.qS = Q;

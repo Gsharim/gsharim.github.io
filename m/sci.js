@@ -64,7 +64,7 @@
   /* one situation as an item of the game "as it should be, or not": 'sun', or the right way 'sun-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* one step after the other */
@@ -149,7 +149,7 @@
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-sci-' + id, type: type, title: title, instr: instr, bgArt: 'classroom', theme: 'sun', items: items }, more); };
   var scene = function (id, title, instr, items, yes, no, more) { return g(id, 'tf', title, instr, items, mk({ tfView: 'scene', tfYes: yes, tfNo: no }, more)); };
-  var judge = function (id, title, l, more) { return scene(id, title, 'עשו כמו שצריך?', map(l, J), 'כמו שצריך', 'לא כמו שצריך', more); };
+  var judge = function (id, title, l, more) { return scene(id, title, 'זה בסדר?', map(l, J), 'בסדר', 'לא בסדר', more); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [{ text: x[2][0], img: P(x[2][1]), ok: 1 }, { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -191,11 +191,11 @@
     guess('space2', 'יום, לילה וכוכבים: מה יקרה?', 's-day s-globe s-feather s-jump:no s-day:no s-print:no', OUT),
     guess('mixall', 'מנחשים ורואים: הכול ביחד', 'f-boat m-nail l-near h-fog e-volcano s-apple f-stone:no m-block e-bubble:no h-dry s-launch e-hair', { pick: 8 }),
     /* what we see happens: as it should be, or not */
-    judge('jlab', 'עשו כמו שצריך? בטוחים במעבדה', 'taste gog-ok mix taste-ok magm gog mix-ok magm-ok'),
-    judge('jcare', 'עשו כמו שצריך? מנסים ומסדרים', 'spill hands-ok fail spill-ok hands fail-ok'),
-    judge('jfriend', 'עשו כמו שצריך? חוקרים יחד', 'torch grab-ok queue torch-ok loud grab queue-ok loud-ok'),
-    judge('jspace', 'עשו כמו שצריך? אל החלל', 'suit belt-ok sun near-ok belt suit-ok near sun-ok', OUT),
-    judge('all', 'עשו כמו שצריך? מדע וחלל', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('jlab', 'זה בסדר? בטוחים במעבדה', 'taste gog-ok mix taste-ok magm gog mix-ok magm-ok'),
+    judge('jcare', 'זה בסדר? מנסים ומסדרים', 'spill hands-ok fail spill-ok hands fail-ok'),
+    judge('jfriend', 'זה בסדר? חוקרים יחד', 'torch grab-ok queue torch-ok loud grab queue-ok loud-ok'),
+    judge('jspace', 'זה בסדר? אל החלל', 'suit belt-ok sun near-ok belt suit-ok near sun-ok', OUT),
+    judge('all', 'זה בסדר? מדע וחלל', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('orocket', 'סדר פעולות: טסים לירח', 'rocket', OUT),
     steps('ovolcano', 'סדר פעולות: בונים הר געש', 'volcano'),
@@ -214,7 +214,7 @@
     g('slight', 'sort', 'מה מאיר?', 'מה נותן אור, ומה לא? גררו למקום', es('☀️שמש 🔦פנס 💡מנורה 🔥אש', { col: 'c1' }).concat(es('📕ספר 🧦גרב ⚽כדור 🪑כיסא', { col: 'c2' })), { cols: [bin('c1', 'מאיר', '💡', YEL), bin('c2', 'לא מאיר', '🌑', PURPLE)], bgArt: 'home' }),
     g('sday', 'sort', 'יום או לילה?', 'מתי זה קורה? גררו למקום', es('☀️שמש 🏫בית_ספר 🌈קשת', { col: 'c1' }).concat(es('🌙ירח ⭐כוכבים 😴ישנים', { col: 'c2' })), { cols: [bin('c1', 'יום', '☀️', YEL), bin('c2', 'לילה', '🌙', PURPLE)], bgArt: 'sky' }),
     g('sspace', 'sort', 'בחלל או על כדור הארץ?', 'גררו כל תמונה למקום שלה', es('🚀טיל 🌙ירח 👩‍🚀אסטרונאוטית', { col: 'c1' }).concat(es('🌳עץ 🚌אוטובוס 🐟דג', { col: 'c2' })), { cols: [bin('c1', 'בחלל', '🚀', PURPLE), bin('c2', 'על כדור הארץ', '🌍', GREEN)], bgArt: 'space' }),
-    g('sort', 'sort', 'כמו שצריך, או לא? במעבדה', 'גררו כל תמונה למקום שלה', map('gog-ok hands-ok spill-ok', card({ col: 'c1' })).concat(map('taste magm torch', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? במעבדה', 'גררו כל תמונה למקום שלה', map('gog-ok hands-ok spill-ok', card({ col: 'c1' })).concat(map('taste magm torch', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('mplanet', 'match', 'איך קוראים לי? כוכבי לכת', 'חברו כל תמונה לשם שלה', map('p-earth p-mars p-saturn p-jupiter p-neptune', hearN), OUT),
     g('mtool', 'match', 'במה משתמש המדען?', 'חברו כל כלי למה שעושים איתו', [['🔭', 'טלסקופ', '⭐', 'רואים כוכבים'], ['🔬', 'מיקרוסקופ', '🦠', 'רואים דברים קטנים'], ['🧲', 'מגנט', '🔩', 'מושכים ברזל'], ['🔦', 'פנס', '🌑', 'מאירים בחושך'], ['🌡️', 'מדחום', '🤒', 'מודדים חום']].map(function (x) { return { emoji: x[0], text: x[1], b: { emoji: x[2], text: x[3] } }; })),
     g('match', 'match', 'ומה עושים במקום? במעבדה', 'לכל תמונה, מצאו מה כדאי לעשות', [['taste', 'רק מסתכלים'], ['spill', 'מנגבים'], ['torch', 'מאירים על הקיר'], ['fail', 'מנסים שוב'], ['queue', 'מחכים בתור']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),

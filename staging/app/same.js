@@ -7,8 +7,8 @@ const SAME=[],SAMEOF={};
 const sm=(n,q,o)=>{o=o.map(([l,i])=>[l,'b-'+i]).filter(([,i])=>TBY[i]&&!SAMEOF[i]);if(o.length<2)return;const k=TBY[o[0][1]].k;o=o.filter(([,i])=>TBY[i].k==k);const G={n,k,ids:o.map(x=>x[1]),d:[{q,o}],from:id=>[id],of:([id])=>({id})};SAME.push(G);G.ids.forEach(i=>SAMEOF[i]=G);return G};
 /* "was it done right?" and "what happens if?": one card for every topic, and inside it the situations */
 {const J={rd:'בדרך',sf:'בבית ובחוץ',feel:'רגשות וחברים',buy:'קניות וכסף',care:'נקיים ועצמאיים',when:'הכול בזמן שלו',zoo:'חיות וטבע',hue:'צבעים וצורות',cook:'מטבח ואוכל',fest:'חגים ועונות',town:'אנשים ומקומות',body:'שומרים על הגוף',school:'בבית הספר',mind:'זיכרון וחשיבה',sense:'מוזיקה וחושים',home:'בית ומשפחה',trip:'טיולים ונסיעות',net:'מסכים ואינטרנט',sci:'מדע וחלל'},OLD={sf:'wi-safe',feel:'wi-friends',school:'wi-class'},tail=t=>t.n.replace(/^[^?]*\?\s*/,'');
- for(const p in J){const all=TPL.filter(t=>t.id.startsWith(`b-${p}-`)),j=all.filter(t=>t.k=='tf'&&/^עשו כמו שצריך\?/.test(t.n)),big=j.find(t=>t.id==`b-${p}-all`||t.id=='b-fest-all-ok'),w=all.filter(t=>t.k=='whatif'&&/^מה יקרה אם\?/.test(t.n)),o=t=>[tail(t),t.id.slice(2)];
-  if(big)sm('עשו כמו שצריך? '+J[p],'באיזה נושא?',[['הכול ביחד',big.id.slice(2)],...j.filter(t=>t!=big).map(o)]);
+ for(const p in J){const all=TPL.filter(t=>t.id.startsWith(`b-${p}-`)),j=all.filter(t=>t.k=='tf'&&/^זה בסדר\?/.test(t.n)),big=j.find(t=>t.id==`b-${p}-all`||t.id=='b-fest-all-ok'),w=all.filter(t=>t.k=='whatif'&&/^מה יקרה אם\?/.test(t.n)),o=t=>[tail(t),t.id.slice(2)];
+  if(big)sm('זה בסדר? '+J[p],'באיזה נושא?',[['הכול ביחד',big.id.slice(2)],...j.filter(t=>t!=big).map(o)]);
   sm('מה יקרה אם? '+J[p],'באיזה נושא?',[...w.map(o),...(OLD[p]&&TBY['b-'+OLD[p]]?[[tail(TBY['b-'+OLD[p]])+', עם סמלים',OLD[p]]]:[])])}}
 /* a small memory game beside the same game in full */
 for(const[p,b]of[['lg','memv'],...'sf feel buy care zoo hue cook town body school mind sense home trip net sci'.split(' ').map(p=>[p,'mem']),['fest-all','mem']]){const t=TBY[`b-${p}-${b}`];if(t)sm(t.n,'איזה זיכרון?',[['תמונה ומילה',`${p}-${b}`],['קטן, 3 זוגות של תמונות',`${p}-mem3`]])}
@@ -74,7 +74,7 @@ fam('מי עושה כמו שצריך?','באיזה נושא?','sf-who נזהרי
 fam('חידון חגים','איזה חג?','fest-rosh-quiz ראש השנה|fest-tubishvat-quiz ט״ו בשבט|fest-pesach-quiz פסח|fest-lag-quiz ל״ג בעומר|fest-shavuot-quiz שבועות');
 fam('מה עושים אחר כך?','באיזה נושא?','when-next ביום שלי|school-next בבית הספר|net-next ליד המסך|mind-next חושבים קדימה');
 fam('איך זה מרגיש?','מה בודקים?','body-feel רך, קר או דוקר|sense-qtouch רך, דביק או דוקר|sense-qtaste טעמים');
-fam('כמו שצריך, או לא?','באיזה נושא?','rd-sort בדרך|sf-sort בבית ובחוץ|feel-sortgood עם חברים|buy-sort בקניות|care-sort נקיים|zoo-good טוב לטבע|cook-sort סביב השולחן|town-sort בעיר|body-sgood זזים ומשחקים|school-sort בכיתה|mind-sort חושבים קודם|home-sort בבית|trip-sort בטיול|net-sort מסכים|sci-sort במעבדה');
+fam('בסדר או לא?','באיזה נושא?','rd-sort בדרך|sf-sort בבית ובחוץ|feel-sortgood עם חברים|buy-sort בקניות|care-sort נקיים|zoo-good טוב לטבע|cook-sort סביב השולחן|town-sort בעיר|body-sgood זזים ומשחקים|school-sort בכיתה|mind-sort חושבים קודם|home-sort בבית|trip-sort בטיול|net-sort מסכים|sci-sort במעבדה');
 fam('יום או לילה?','מה ממיינים?','when-dn מה עושים ביום ובלילה|care-daynight בבוקר או בערב|when-me הבוקר והערב שלי|sci-sday מה רואים בשמיים');
 fam('לאן זה הולך?','מה מסדרים?','care-tidy את החדר|school-where את הכיתה|buy-fridge את הקניות|cook-store מקרר או ארון|care-where אמבטיה או מטבח|home-rsort עוד אמבטיה ומטבח');
 fam('ביבשה, בים או באוויר?','איזה משחק?','trans כלי תחבורה|trip-ground עוד כלי תחבורה');

@@ -92,7 +92,7 @@
   /* one situation as an item of the game "as it should be, or not": 'nap', or the right way 'nap-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* a sentence about the picture: true, or not. 'i-drum' says what is there, 'i-drum:i-flut' says something else, and then we see what that something looks like */
@@ -121,7 +121,7 @@
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-sense-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'music', theme: 'space', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var truth = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'קוראים או שומעים את המשפט, ומסתכלים על התמונה. זה נכון?', map(l, TR), mk({ tfView: 'scene', tfYes: 'נכון', tfNo: 'לא נכון' }, more)); };
   var steps = function (id, lv, title, k, more) { return g(id, lv, 'order', title, 'מה קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, the situation, the right choice, what comes out of it, the other choice, what comes out of it] */
@@ -159,12 +159,12 @@
     truth('tfeel', 'em', 'נכון או לא? איך זה מרגיש', 't-soft t-prickly:t-fluffy t-cold t-hard:t-soft t-sticky t-smooth:t-rough t-wet t-warm:t-cold', { bgArt: 'garden' }),
     truth('ttaste', 'em', 'נכון או לא? טעם וריח', 'y-sweet y-sour:y-sweet m-orange y-salty m-sock:m-cake y-bitter:y-salty m-soap', { bgArt: 'kitchen' }),
     /* what we see happens: as it should be, or not */
-    judge('jears', 'emh', 'עשו כמו שצריך? שומרים על האוזניים', 'nap noisy-ok ear nap-ok hpull ear-ok noisy hpull-ok', { bgArt: 'home' }),
-    judge('jshow', 'emh', 'עשו כמו שצריך? בהופעה ובתזמורת', 'mic show-ok cond view-ok show mic-ok view cond-ok'),
-    judge('jkind', 'emh', 'עשו כמו שצריך? שלכולם יהיה נעים', 'paint tick-ok perf paint-ok tick song-ok song perf-ok', { bgArt: 'home' }),
-    judge('jeyes', 'emh', 'עשו כמו שצריך? רואים ועוזרים', 'torch dark-ok blind glass-ok deaf torch-ok dark blind-ok glass deaf-ok', { bgArt: 'classroom' }),
-    judge('jthing', 'emh', 'עשו כמו שצריך? מריחים, טועמים ומנגנים', 'soap burn-ok care share-ok burn soap-ok share care-ok', { bgArt: 'kitchen' }),
-    judge('all', 'mh', 'עשו כמו שצריך? מוזיקה וחושים', OKS, { pick: 8 }),
+    judge('jears', 'emh', 'זה בסדר? שומרים על האוזניים', 'nap noisy-ok ear nap-ok hpull ear-ok noisy hpull-ok', { bgArt: 'home' }),
+    judge('jshow', 'emh', 'זה בסדר? בהופעה ובתזמורת', 'mic show-ok cond view-ok show mic-ok view cond-ok'),
+    judge('jkind', 'emh', 'זה בסדר? שלכולם יהיה נעים', 'paint tick-ok perf paint-ok tick song-ok song perf-ok', { bgArt: 'home' }),
+    judge('jeyes', 'emh', 'זה בסדר? רואים ועוזרים', 'torch dark-ok blind glass-ok deaf torch-ok dark blind-ok glass deaf-ok', { bgArt: 'classroom' }),
+    judge('jthing', 'emh', 'זה בסדר? מריחים, טועמים ומנגנים', 'soap burn-ok care share-ok burn soap-ok share care-ok', { bgArt: 'kitchen' }),
+    judge('all', 'mh', 'זה בסדר? מוזיקה וחושים', OKS, { pick: 8 }),
     /* what if */
     g('wears', 'emh', 'whatif', 'מה יקרה אם? רעש ושקט', 'בחרו מה לעשות, וראו מה קורה', wi([['התינוק ישן, ולנועה יש חצוצרה. מה היא עושה?', 'nap', 'שרה בלחש', 'התינוק ממשיך לישון.', 'מנגנת בחצוצרה', 'התינוק התעורר, והוא בוכה.'], ['הרעש של התוף חזק לטל. מה הוא עושה?', 'noisy', 'שם אוזניות', 'עכשיו נעים לו, וליה ממשיכה לתופף.', 'מפיל את התוף', 'ליה נעצבה, וגם לטל לא נעים.'], ['לעומר יש רמקול של צעקות. לאן הוא קורא?', 'ear', 'לצד השני, רחוק', 'שומעים אותו, ולאף אחד לא כואב.', 'ליד האוזן של נועה', 'האוזן של נועה כואבת.'], ['למאיה יש אוזניות, כי רועש לה. מה אדם עושה?', 'hpull', 'מחכה שהיא תוריד לבד', 'מאיה הורידה אותן כשהיה לה נעים.', 'מוריד לה אותן', 'הרעש היה חזק מדי, ומאיה בוכה.']]), { bgArt: 'home' }),
     g('wshow', 'emh', 'whatif', 'מה יקרה אם? על הבמה', 'בחרו מה לעשות, וראו מה קורה', wi([['ליה שרה במיקרופון. גם טל רוצה. מה הוא עושה?', 'mic', 'מחכה לתור', 'ליה סיימה, ועכשיו התור של טל.', 'מושך את המיקרופון', 'המיקרופון נפל, והשיר נגמר.'], ['המורה מראה עצור. מה עומר עושה?', 'cond', 'עוצר לתופף', 'כולם עצרו יחד.', 'ממשיך לתופף', 'רק התוף נשמע, והשיר התבלבל.'], ['אדם רוצה לראות את ההופעה. איפה הוא עומד?', 'view', 'מאחורי איתי', 'גם אדם רואה, וגם איתי.', 'לפני איתי', 'איתי לא רואה כלום.'], ['נועה מצאה תוף. מה היא עושה?', 'care', 'מתופפת בידיים', 'יש מוזיקה, והתוף שלם.', 'קופצת עליו', 'התוף נקרע.']])),
