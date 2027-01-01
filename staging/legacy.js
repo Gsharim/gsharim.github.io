@@ -13178,10 +13178,13 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       }
       pick2(e.target.closest(".bdopt"));
     };
+    let pid = null;
     bowls.addEventListener("pointerdown", (e) => {
       const b = e.target.closest(".bdopt");
+      if (pid !== null) return;
       skip = false;
       if (!b || e.button > 0 || s.busy || flying || b.classList.contains("off") || st.classList.contains("waiting")) return;
+      pid = e.pointerId;
       const el = b.querySelector(".bdb"), r = rectOf(b), sx = e.clientX, sy0 = e.clientY;
       let gh = null;
       const near = (ev) => {
@@ -13191,6 +13194,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       };
       const mv3 = (ev) => {
         var _a;
+        if (ev.pointerId !== pid) return;
         const dx = ev.clientX - sx, dy = ev.clientY - sy0;
         if (!gh && Math.hypot(dx, dy) > 8) {
           if (s.busy || flying) return;
@@ -13209,6 +13213,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       };
       const up = (ev) => {
         var _a;
+        if (ev.pointerId !== pid) return;
+        pid = null;
         window.removeEventListener("pointermove", mv3);
         window.removeEventListener("pointerup", up);
         window.removeEventListener("pointercancel", up);
@@ -15808,10 +15814,10 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       if (E2.length < 2 || !last) return;
       let f = parseFloat(root.style.getPropertyValue("--pf"));
       const f0 = f, kp = keep(last.r);
-      for (let z = 0; z < 5; z++) {
+      for (let z = 0; z < 7; z++) {
         const B = E2.map((e) => {
-          const l = e.querySelector(".pcl");
-          return { e, p: [parseFloat(e.style.left), parseFloat(e.style.top)], w: Math.max(f * 0.8, l ? l.offsetWidth : 0) / D * 50 + 0.6, h: f / D * 50 };
+          const l = e.querySelector(".pcl"), t = e.querySelector(".pcw");
+          return { e, p: [parseFloat(e.style.left), parseFloat(e.style.top)], w: (t ? t.offsetWidth + 6 : Math.max(f * 0.8, l ? l.offsetWidth : 0)) / D * 50 + 0.6, h: (t ? t.offsetHeight + 6 : f) / D * 50 };
         });
         let bad = 1;
         for (let k = 0; k < 160 && bad; k++) {
@@ -15825,9 +15831,9 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
               b.p[q] += s * m;
             }
           }
-          B.forEach((o) => kp(o.p, Math.max(o.w, o.h)));
+          B.forEach((o) => kp(o.p, Math.max(o.e.matches(".wd") ? o.w * 0.8 : o.w, o.h)));
         }
-        if (!bad || z === 4) {
+        if (!bad || z === 6) {
           B.forEach((o) => {
             o.e.style.left = o.p[0].toFixed(1) + "%";
             o.e.style.top = o.p[1].toFixed(1) + "%";
@@ -15838,7 +15844,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         root.style.setProperty("--pf", f.toFixed(1) + "px");
         $("#play").style.setProperty("--pf", f.toFixed(1) + "px");
         E2.forEach((e) => {
-          const l = e.querySelector(".pcl");
+          const l = e.querySelector(".pcl,.pcw");
           l && (l.style.fontSize = Math.max(12, parseFloat(l.style.fontSize) * 0.96) + "px");
         });
       }
@@ -17800,7 +17806,15 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     }).join("")}</div>`).join("")}</div>`;
     const scene = (cls, bg, body, k) => {
       st.innerHTML = `<div class="sw sw-${place} ${cls}" style="--a:${col};--w:${look.w};--in:${look.in}"><div class="sw-bg" aria-hidden="true">${bg}</div>${body}${steps(k)}</div>`;
-      const e = st.firstElementChild, put = () => e.style.setProperty("--top", Math.max(0, Math.round(e.getBoundingClientRect().top / (+getComputedStyle(document.body).zoom || 1))) + "px");
+      const e = st.firstElementChild, put = () => {
+        e.style.setProperty("--top", Math.max(0, Math.round(e.getBoundingClientRect().top / (+getComputedStyle(document.body).zoom || 1))) + "px");
+        const n = e.querySelector(".sw-nm"), h = n && e.querySelector(".sw-shop").offsetHeight;
+        if (h) {
+          n.removeAttribute("transform");
+          const k2 = Math.min(1, (e.clientWidth / h * 600 - 44) / n.getBBox().width);
+          if (k2 < 1) n.setAttribute("transform", `translate(${(500 * (1 - k2)).toFixed(1)} ${(130 * (1 - k2)).toFixed(1)}) scale(${k2.toFixed(3)})`);
+        }
+      };
       put();
       if (S.sro) S.sro.disconnect();
       S.sro = new ResizeObserver(() => e.isConnected ? put() : S.sro.disconnect());
@@ -27151,7 +27165,9 @@ ${printCSS}</style>
       show3();
     },
     snakes(g, st) {
+      var _a;
       if (isWorld(g)) return snakesWorld2(g, st);
+      (_a = $("#play .qov")) == null ? void 0 : _a.remove();
       const N = +g.board || 30, cols = N === 20 ? 5 : N === 30 ? 6 : 8, rows = Math.ceil(N / cols);
       const PC = ["#1cb0f6", "#ff4b4b", "#58cc02", "#ffc800"], PN = ["\u05DB\u05D7\u05D5\u05DC", "\u05D0\u05D3\u05D5\u05DD", "\u05D9\u05E8\u05D5\u05E7", "\u05E6\u05D4\u05D5\u05D1"];
       const names = String(g.pnames || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
@@ -27264,7 +27280,7 @@ ${printCSS}</style>
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const stepTo = (i, to) => __async(null, null, function* () {
         const p = pl[i];
-        while (p.pos !== to) {
+        while (p.pos !== to && S.g === g) {
           p.pos += to > p.pos ? 1 : -1;
           place(i);
           sfx2("tick");
@@ -27327,13 +27343,17 @@ ${printCSS}</style>
           bubble2(up ? "\u05E1\u05D5\u05DC\u05DD! \u05E2\u05D5\u05DC\u05D9\u05DD \u05DC\u05DE\u05E2\u05DC\u05D4" : "\u05E0\u05D7\u05E9! \u05DE\u05D7\u05DC\u05D9\u05E7\u05D9\u05DD \u05DC\u05DE\u05D8\u05D4", up);
           sfx2(up ? "ok" : "no");
           yield wait(700);
+          if (S.g !== g) return;
           p.pos = to;
           place(cur);
           yield wait(600);
+          if (S.g !== g) return;
         }
         if (qset.has(p.pos) && qs.length) {
           const ok = yield ask3(qs[qi++ % qs.length]);
+          if (S.g !== g) return;
           if (ok) yield stepTo(cur, Math.min(N, p.pos + 2));
+          if (S.g !== g) return;
         }
         if (p.pos >= N) {
           S.done = S.total;
@@ -28069,12 +28089,31 @@ ${printCSS}</style>
     const show3 = () => {
       const q = S.cur = qs[qi], seen = /* @__PURE__ */ new Set(), ps = wiPairs(q).map((p, i) => ({ a: p[0], b: p[1], i }));
       if (g.shuffle) shuffle(ps);
+      const fit = () => {
+        const w = st.querySelector(".wi");
+        if (!w) return;
+        w.style.zoom = "";
+        w.classList.add("whole");
+        const cut = () => [...w.querySelectorAll(".opt .tx")].some((t) => t.scrollWidth > t.clientWidth + 1), big = () => st.scrollHeight > st.clientHeight + 1;
+        for (let z = 0.96; z >= 0.72 && (big() || cut()); z -= 0.04) w.style.zoom = z.toFixed(2);
+        if (cut()) w.classList.remove("whole");
+        if (big()) {
+          const k = +getComputedStyle(document.body).zoom || 1;
+          w.style.zoom = k > 1 ? Math.max(0.7, 1 / k).toFixed(2) : "";
+        }
+      };
+      if (window.ResizeObserver) {
+        if (S.ro) S.ro.disconnect();
+        S.ro = new ResizeObserver(fit);
+        S.ro.observe(st);
+      }
       const choose = (again) => {
         $("#pinw").classList.remove("in-game");
         $("#pin").textContent = again ? "\u05DE\u05D4 \u05E2\u05D5\u05D3 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E9\u05D5\u05EA?" : g.instr;
         st.innerHTML = `<div class="wi"><div class="wi-s pc">${pic(q)}${q.text ? `<p>${esc(q.text)}</p>` : ""}</div><div class="opts">${ps.map((p, k) => {
           return `<button class="opt pc ${seen.has(p.i) ? "seen" : ""}" data-i="${p.i}">${face(p.a)}</button>`;
         }).join("")}</div></div>`;
+        fit();
         st.scrollTop = 0;
         if (g.speak && (qi > 0 || again)) say2(again ? "\u05DE\u05D4 \u05E2\u05D5\u05D3 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E9\u05D5\u05EA?" : q.text);
         st.querySelector(".opts").onclick = (e) => {
@@ -28091,6 +28130,7 @@ ${printCSS}</style>
         $("#pinw").classList.add("in-game");
         st.innerHTML = `<div class="wi"><div class="wi-then"><div class="wi-c a pc">${pic(p.a)}${p.a.text ? `<span>${esc(p.a.text)}</span>` : ""}</div><svg class="wi-ar n4-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${N4_ARROW}"/></svg><div class="wi-c r ${yes ? "yes" : "no"} pc">${pic(p.b)}${p.b.text ? `<span>${esc(p.b.text)}</span>` : ""}</div></div>
    <div class="wi-go">${yes ? `<button class="btn g" data-wn>${qi + 1 < qs.length ? "\u05DC\u05E1\u05D9\u05E4\u05D5\u05E8 \u05D4\u05D1\u05D0" : "\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9"}</button>${ps.some((x) => !seen.has(x.i)) ? '<button class="btn w wi-alt" data-wb>\u05D5\u05DE\u05D4 \u05D0\u05DD \u05E2\u05D5\u05E9\u05D9\u05DD \u05D0\u05D7\u05E8\u05EA?</button>' : ""}` : '<button class="btn g" data-wb>\u05DC\u05E0\u05E1\u05D5\u05EA \u05D3\u05E8\u05DA \u05D0\u05D7\u05E8\u05EA</button>'}<button class="btn w wi-snd" data-ws aria-label="\u05DC\u05E9\u05DE\u05D5\u05E2 \u05E9\u05D5\u05D1" title="\u05DC\u05E9\u05DE\u05D5\u05E2 \u05E9\u05D5\u05D1">${ic("snd")}</button></div></div>`;
+        fit();
         st.scrollTop = 0;
         const tell = (f) => say2([p.a.text, p.b.text].filter(Boolean).join(". "), f);
         if (g.speak) tell();
@@ -28133,7 +28173,7 @@ ${printCSS}</style>
  ${win3(86, W.slice(0, 6))}${win3(634, [...W.slice(3, 6), ...W.slice(0, 3)])}${box(92)}${box(638)}
  <path d="M70 262h860v14H70z" fill="#000" opacity=".1"/>${aw}<path d="M112 186h776v12H112z" fill="#000" opacity=".12"/>
  ${[340, 500, 660].map((x) => `<path d="M${x} 72v-6q0-14 14-14" fill="none" stroke="#33454f" stroke-width="5"/><path d="M${x - 22} 88q22-32 44 0Z" fill="#33454f"/><ellipse cx="${x}" cy="90" rx="17" ry="5" fill="#ffe68a"/>`).join("")}
- <rect x="${500 - Math.max(150, n.length * 20 + 34)}" y="96" width="${2 * Math.max(150, n.length * 20 + 34)}" height="80" rx="22" fill="#000" opacity=".14"/><rect x="${500 - Math.max(150, n.length * 20 + 34)}" y="90" width="${2 * Math.max(150, n.length * 20 + 34)}" height="80" rx="22" fill="#fff"/><rect x="${507 - Math.max(150, n.length * 20 + 34)}" y="97" width="${2 * Math.max(150, n.length * 20 + 34) - 14}" height="66" rx="16" fill="none" stroke="${c}" stroke-width="5"/><text x="500" y="149" font-size="52" font-weight="800" text-anchor="middle" fill="${c}" font-family="Rubik,sans-serif">${n}</text>
+ <g class="sw-nm"><rect x="${500 - Math.max(150, n.length * 20 + 34)}" y="96" width="${2 * Math.max(150, n.length * 20 + 34)}" height="80" rx="22" fill="#000" opacity=".14"/><rect x="${500 - Math.max(150, n.length * 20 + 34)}" y="90" width="${2 * Math.max(150, n.length * 20 + 34)}" height="80" rx="22" fill="#fff"/><rect x="${507 - Math.max(150, n.length * 20 + 34)}" y="97" width="${2 * Math.max(150, n.length * 20 + 34) - 14}" height="66" rx="16" fill="none" stroke="${c}" stroke-width="5"/><text x="500" y="149" font-size="52" font-weight="800" text-anchor="middle" fill="${c}" font-family="Rubik,sans-serif">${n}</text></g>
  <rect x="395" y="592" width="210" height="8" rx="3" fill="${c}"/></svg>`;
   };
   const SW_CART = `<svg class="sw-cb" viewBox="0 0 240 200" aria-hidden="true"><ellipse cx="116" cy="188" rx="92" ry="8" fill="#000" opacity=".16"/><path d="M18 56 200 42l-28 90H42Z" fill="#b9cbd6"/><path d="M30 64 188 52l-22 70H48Z" fill="#8ea5b3"/></svg><div class="sw-in"></div><svg class="sw-cf" viewBox="0 0 240 200" aria-hidden="true"><path d="M172 132l20 32H56" fill="none" stroke="#6d8492" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 132l-6 30" stroke="#6d8492" stroke-width="7" stroke-linecap="round"/><path d="M16 74 194 62l-22 70H42Z" fill="#dce8ef" opacity=".62"/><path d="M52 72l12 60M82 70l8 62M112 68l3 64M142 66l-4 66M170 64l-12 68M26 96l162-10M34 115l148-8" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M16 74 194 62l-22 70H42Z" fill="none" stroke="#7e96a5" stroke-width="6" stroke-linejoin="round"/><path d="M194 62l24-32" stroke="#6d8492" stroke-width="8" stroke-linecap="round"/><path d="M203 27h32" stroke="var(--a)" stroke-width="15" stroke-linecap="round"/><path d="M203 23h32" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/><rect x="78" y="78" width="66" height="34" rx="8" fill="var(--a)"/><path d="M94 88h34M100 98h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${[66, 180].map((x) => `<g class="sw-wh" style="transform-origin:${x}px 175px"><circle cx="${x}" cy="175" r="14" fill="#33454f"/><circle cx="${x}" cy="175" r="6" fill="#c9d8e0"/><path d="M${x} 163v24" stroke="#5d7482" stroke-width="3"/></g>`).join("")}</svg>`;
