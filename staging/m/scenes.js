@@ -26,7 +26,7 @@
   document.head.appendChild(css);
   var WORDS = false, NOPIC = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 5h9a2 2 0 012 2v9M17 19H5a2 2 0 01-2-2V7a2 2 0 012-2M3 17l5-5 4 4"/></svg>';
   var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
-  var CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>', XX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   /* the picture's place. put() lays the new picture over the old one, so nothing blinks */
   var stage = function (w, x) {
     var box = document.createElement('div'), run = 0; box.className = 'scp'; box.style.width = w + 'px'; box.style.height = Math.round(w / 1.6) + 'px';
