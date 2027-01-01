@@ -58,7 +58,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 addEventListener('resize',again);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'faf16cde',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'fb3bb092',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
@@ -7564,7 +7564,7 @@ sm('גלגל תנועה','איך זזים?',[['בעמידה','body-wheel'],['ב�
   of:([o,m])=>({id:'b-'+(M[o+m]||(m=='20'?'num-both20':o=='both'?'math':M[o+'10'])),set:{op:o,max:+m,levels:false,title:`${W[o]} עד ${m}`}})})}
 {const P={park:'run',sea:'run-sea',water:'run-water',farm:'run-farm',candy:'run-candy',snow:'run-snow',dino:'run-dino',desert:'run-desert',castle:'run-castle',fair:'run-fair',night:'run-night',space:'run-space'},N={park:'בפארק',sea:'על החוף',water:'מתחת למים',farm:'בחווה',candy:'בארץ הממתקים',snow:'בשלג',dino:'עם הדינוזאורים',desert:'במדבר',castle:'בארמון',fair:'בלונה פארק',night:'ביער בלילה',space:'בחלל'},
  H={slow:{runSpd:'slow',runPace:'same',runMode:'wait'},mid:{runSpd:'mid',runPace:'same',runMode:'go'},fast:{runSpd:'fast',runPace:'same',runMode:'go'},hard:{runSpd:'mid',runPace:'up',runMode:'hard'}},L={snow:'slow',farm:'slow',dino:'fast',candy:'hard',desert:'hard'},G=sm('רצים וקופצים','',Object.values(P).map(i=>['',i]));
- if(G)Object.assign(G,{d:[{q:'איפה רצים?',o:Object.entries(N).map(([k,n])=>[n,k])},{q:'איך רצים?',o:[['לאט, ומחכים לקפיצה','slow'],['בקצב רגיל','mid'],['מהר','fast'],['אתגר, 3 לבבות','hard']]}],from:id=>{const k=Object.keys(P).find(k=>'b-'+P[k]==id)||'park';return[k,L[k]||'mid']},
+ if(G)Object.assign(G,{say:'12 מקומות',d:[{q:'איפה רצים?',o:Object.entries(N).map(([k,n])=>[n,k])},{q:'איך רצים?',o:[['לאט, ומחכים לקפיצה','slow'],['בקצב רגיל','mid'],['מהר','fast'],['אתגר, 3 לבבות','hard']]}],from:id=>{const k=Object.keys(P).find(k=>'b-'+P[k]==id)||'park';return[k,L[k]||'mid']},
   /* as the ready game is, when nothing was changed in how they run */
   of:([p,h],keep)=>({id:'b-'+P[p],set:keep&&h==(L[p]||'mid')?null:{...H[h],title:'רצים '+N[p]}})})}
 /* the same way to play on another subject (the owner, Jan 1 2027: "if there are more like these, join them"). fam(name, question, "id label|id label|...") */
@@ -7633,8 +7633,30 @@ fam('צלחת וארוחה בריאה','איזו ארוחה?','plate צלחת ב
 /* the cards of the lists. CARD[id] is the card where a ready game is found, CARDS are all of them */
 const CARD={},CARDS=[];
 for(const t of TPL){const G=SAMEOF[t.id];if(!G){CARDS.push(CARD[t.id]=t);continue}if(!G.card){const l=G.ids.map(i=>TBY[i]);G.card={...TBY[G.ids[0]],n:G.n,lv:[...new Set(l.flatMap(x=>[...x.lv]))].join(''),G};CARDS.push(G.card)}CARD[t.id]=G.card}
-/* the cards of a list of ids, each one once. In a topic that has only some of the games of a card, it opens on one that belongs there */
-const cardsOf=(ids,here)=>{const o=[],was=new Set;for(const i of ids){const c=CARD[i];if(!c||was.has(c))continue;was.add(c);if(!c.G||!here){o.push(c);continue}const H=c.G.here??={},one=c.G.ids.filter(x=>here.includes(x)).length==1;if(!one&&here.includes(c.id)){o.push(c);continue}/* the only one of its card in this topic: its own name says more */o.push(H[i+one]??={...TBY[i],n:one?TBY[i].n:c.n,lv:c.lv,G:c.G})}return o};
+/* the cards of a list of ids, each one once. here = the games of the topic that was chosen: the card shows only its games from there (mem), and opens on one of them.
+   A card that has just one game there carries the name of that game */
+const HC=new WeakMap,cardsOf=(ids,here)=>{const o=[],was=new Set;let H=here&&HC.get(here);if(here&&!H)HC.set(here,H=new Map);for(const i of ids){const c=CARD[i];if(!c||was.has(c))continue;was.add(c);if(!c.G||!here){o.push(c);continue}if(!H.has(c)){const mem=c.G.ids.filter(x=>here.includes(x)),id=mem.includes(c.id)?c.id:mem[0]||i,one=mem.length<2;H.set(c,{...TBY[id],one,mem,n:one?TBY[id].n:c.n,lv:c.lv,G:c.G})}o.push(H.get(c))}return o};
+/* what the card says from outside (the owner, Jan 1 2027: "how clear is it that there are several topics?"): edges of more cards behind the picture, and how many there are inside.
+   A card that carries the name of one game (a topic that has only it, a search) does not say it */
+const smMem=g=>g.mem||g.G.ids,smN=g=>{const G=g.G,all=smMem(g).length==G.ids.length;return all&&G.say||(all?G.d.reduce((n,d)=>n*d.o.length,1):smMem(g).length)+' '+(/נושא|על מה/.test(G.d[0].q)?'נושאים':/מצב/.test(G.d[0].q)?'מצבים':'אפשרויות')},
+ smIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4.500-8 4.500-8-4.500ZM4.500 12.500 12 16.700l7.500-4.200M4.500 16.300 12 20.500l7.500-4.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+ smL=i=>{const G=SAMEOF[i],v=G.from(i)[0];return G.d[0].o.find(x=>x[1]==v)[0]},smMany=g=>!!g.G&&!g.one,
+ smSay=g=>smMany(g)?`<small class="sms">${smIc}<span>${smN(g)}</span></small><i class="smt" aria-hidden="true">${smL(g.id)}</i>`:'',smAt=g=>smMany(g)?` data-mem="${smMem(g).join(' ')}"`:'';
+/* the picture of such a card goes through its topics, with the name of each (his idea, same day). One card at a time, the one that waited longest; after a few topics it rests on the first.
+   Under the pointer it goes faster. A press opens the topic that is seen. With motion turned off nothing moves. Only what is on the screen (seen, page.js) */
+const SMT={step:1800,max:7,at:0,
+ async swap(c,to){const s=c.querySelector('.sn'),t=TBY[to];if(!s||!t||c._sw)return;c._sw=1;const d=document.createElement('div');d.innerHTML=tworld(t);const n=d.firstElementChild;
+  await Promise.race([Promise.all([...n.querySelectorAll('img,image')].map(x=>{const i=new Image;i.src=x.currentSrc||x.src||x.getAttribute('href')||x.getAttribute('xlink:href')||'';return i.decode().catch(()=>0)})),new Promise(r=>setTimeout(r,2500))]);
+  c._sw=0;if(!s.isConnected||s!=c.querySelector('.sn'))return;const on=s._on;io.unobserve(s);seen.delete(s);(s._p||[]).forEach(a=>a.cancel());if(solo==s)solo=null;s._on=false;n._done=s._done;n._on=on;
+  const w=s.cloneNode(true);w.removeAttribute('data-w');w.classList.add('smo');w.setAttribute('aria-hidden','true');s.replaceWith(n);n.after(w);c.dataset.tpl=to;const l=c.querySelector('.smt');l.textContent=smL(to);
+  n.animate([{opacity:0,transform:'translateY(-16px) scale(.95)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>0).then(()=>{w.remove();if(n.isConnected)io.observe(n)});
+  l.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});if(on)play(n)},
+ tick(){if(document.hidden||mstill()||document.querySelector('dialog[open]'))return;const now=Date.now(),l=[...seen].filter(s=>s.isConnected).map(s=>s.closest('.card[data-mem]')).filter(c=>c&&!c._sw);
+  for(const c of SMT.was||[])if(!l.includes(c)&&!c._sw&&!c.querySelector('.smo'))c._n=0;SMT.was=new Set(l);
+  const go=c=>{const m=c.dataset.mem.split(' '),i=m.indexOf(c.dataset.tpl);c._t=now;c._n=(c._n||0)+1;SMT.swap(c,c._n>=Math.min(SMT.max,m.length)?m[0]:m[(i+1)%m.length])};
+  const h=l.find(c=>c.querySelector('.sn')._on);if(h){if(h._n>=SMT.max)h._n=0;if(now-(h._t||0)>1500)go(h);return}
+  const c=l.filter(c=>(c._n||0)<Math.min(SMT.max,c.dataset.mem.split(' ').length)&&!c.querySelector('.sn')._p).sort((a,b)=>(a._t||0)-(b._t||0)||(a.compareDocumentPosition(b)&4?-1:1))[0];if(c&&now-(c._t||0)>3600)go(c)}};
+setInterval(()=>SMT.tick(),SMT.step/2|0);
 /* rows of choices. v = what is chosen, a = the attribute of their buttons, ed = the choices that the teacher changed (they carry a pencil).
    A long row shows what is chosen, what is close to it (the same topic) and the first ones, and "עוד" opens all of it */
 const SMX=new Set,smPen='<svg class="smp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/></svg><span class="vh">, ערכתם כאן</span>';
@@ -7765,10 +7787,10 @@ const loose=(l,hay,s)=>{const q=clean(s).split(/\s+/).filter(Boolean).flatMap(w=
 const inLang=n=>TG.l=='he'?'':' '+clean(TG.t(n)).toLowerCase();
 const tplQ=(l,s)=>{const q=clean(s).toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return l;const fit=(g,f)=>q.every(w=>f(g).includes(w)),nm=g=>clean(g.n).toLowerCase()+inLang(g.n),
  /* a card of several games: the one whose name has the words is what is shown and opened. All of them have it, or only the card itself: the card */
- hit=c=>{if(!c.G||fit(c,nm))return c;const m=c.G.ids.map(i=>TBY[i]),a=m.filter(x=>fit(x,nm)),b=a.length?a:m.filter(x=>fit(x,x=>HAY[x.id]));return b.length==m.length||!b.length?c:a.length==1||!a.length?a[0]||{...c,id:b[0].id}:{...c,id:a[0].id}},
+ hit=c=>{if(!c.G||fit(c,nm))return c;const m=c.G.ids.map(i=>TBY[i]),a=m.filter(x=>fit(x,nm)),b=a.length?a:m.filter(x=>fit(x,x=>HAY[x.id]));return b.length==m.length||!b.length?c:a.length==1?a[0]:{...c,id:b[0].id,mem:b.map(x=>x.id),one:b.length<2}},
  r=l.filter(g=>g.G?fit(g,nm)||g.G.ids.some(i=>fit(TBY[i],x=>HAY[x.id]+inLang(x.n))):fit(g,x=>HAY[x.id]+inLang(x.n))).map(hit);return(r.length?r:loose(l,g=>g.G?[clean(g.n),...g.G.ids.map(i=>HAY[i])].join(' '):HAY[g.id],s)).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))};
 const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?cardsOf(T.t,T.t):mix;if(st.t=='holiday')l=[...l].sort((a,b)=>soon(a)-soon(b));l=tplQ(l,st.q);return l.filter(g=>(!st.k||g.k==st.k)&&(!st.l||g.lv.includes(st.l)))};
-const tcard=(g,w)=>`<li><button class="card" data-tpl="${g.id}">${w||tworld(g)}<b>${g.n}</b></button></li>`,rcard=g=>`<li class="is-r"><button class="card" data-tpl="${g.id}" aria-label="מומלץ: ${g.n}">${tworld(g)}<b>${g.n}</b>${starI}</button></li>`;
+const tcard=(g,w)=>`<li><button class="card${smMany(g)?' mny':''}" data-tpl="${g.id}"${smAt(g)}>${w||tworld(g)}<b>${g.n}</b>${smSay(g)}</button></li>`,rcard=g=>`<li class="is-r"><button class="card${smMany(g)?' mny':''}" data-tpl="${g.id}"${smAt(g)} aria-label="מומלץ: ${g.n}">${tworld(g)}<b>${g.n}</b>${smSay(g)}${starI}</button></li>`;
 /* what is inside a ready game that has no pictures to show: its words, or what happens in it */
 const tplIn=t=>{const g={...GED0,...(WG[t.id]||{})},L=(g.items||[]).map(x=>x.time?x.time.replace(/^0/,''):x.text).filter(Boolean),V={'+':'חיבור','-':'חיסור','*':'כפל','/':'חילוק'},joy=JOYS.flatMap(j=>j[1]).find(j=>j[0]==g.act),
  say={touch:()=>(joy||WD.AC.find(a=>a[0]==g.act)||[])[2]||'',run:()=>'הילד רץ, וכל נגיעה במסך היא קפיצה. אוספים כוכבים בדרך',draw:()=>g.paper=='grid'?'מציירים באצבע או בעכבר, על דף משבצות':g.items?.length?'מציירים באצבע או בעכבר, ומשלימים את הציור':'מציירים באצבע או בעכבר, מה שרוצים',math:()=>`${g.rounds} תרגילי ${V[g.op]||'חשבון'}, עד ${g.max}, עם ציור שאפשר לספור`,more:()=>`שתי קבוצות של חפצים, עד ${g.max}. לוחצים על זאת שיש בה ${g.cmode=='less'?'פחות':'יותר'}`,snakes:()=>`מטילים קובייה ומתקדמים על לוח של ${g.board} משבצות${g.ladders=='ladders'?'. יש סולמות, ואין נחשים':', עם סולמות ונחשים'}`}[t.k];
