@@ -143,8 +143,10 @@ h1{font-size:54px;gap:12px}.sg{width:54px;height:54px;border-radius:17px}.sg svg
 /* area titles are longer in the other languages: they may take two lines */
 @media(min-width:1001px){html:not([lang=he]) main h1{font-size:52px!important;line-height:1.12}}
 @media(max-width:1000px){html:not([lang=he]) main h1{font-size:34px!important;line-height:1.15}}
-.tps .ti{width:30px;height:30px;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tps [aria-selected=true] .ti,.tps [aria-pressed=true] .ti{color:#fff}
+/* the topic icons (topicons.js), also in the narrow line that stays while scrolling (.fbr, rows.js) */
+.tpc{flex:none;width:30px;height:30px;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fbr .tpc{display:block;width:24px;height:24px;stroke-width:2}
+.tps [aria-selected=true] .tpc,.tps [aria-pressed=true] .tpc{color:#fff}
 #bv2 .tps [aria-selected=true] i{background:#ffd23c;box-shadow:0 4px 0 #f0b400}
 
 /* the choice inside a card of several ready games (same.js): in its window, in the maker and in the editor */

@@ -6011,13 +6011,15 @@ const RWB=[[-1,'m10 6 6 6-6 6'],[1,'m14 6-6 6 6 6']].map(([d,p])=>`<button class
 /* the wheel moves the row only when it began over the row, and only while there is more on that side. A page that is being scrolled goes on */
 let rwT=0,rwS=null;addEventListener('wheel',e=>{const s=e.target.closest?.('.rwx')||null;if(e.timeStamp-rwT>260)rwS=s;rwT=e.timeStamp},{passive:true,capture:true});
 const rwUp=s=>{let tm=0;s._rw=1;s.classList.add('edg');
- const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};
+ /* ml, mr = more on the left, on the right. English and Russian begin at the left, so there it is the other way round */
+ const ltr=()=>getComputedStyle(s).direction=='ltr';
+ const f=()=>{const x=Math.abs(s.scrollLeft),on=x+s.clientWidth<s.scrollWidth-4,back=x>4,l=ltr();s.classList.toggle('ml',l?back:on);s.classList.toggle('mr',l?on:back)};
  const mid=jump=>{const a=s.querySelector('[aria-selected=true],[aria-pressed=true],[aria-current=true]');if(!a||!s.clientWidth||s.scrollWidth<=s.clientWidth+4)return;const A=a.box(),B=s.box();if(jump&&A.left>=B.left+50&&A.right<=B.right-50)return;s.scrollBy({left:A.left+A.width/2-B.left-B.width/2,behavior:jump||mstill()?'instant':'smooth'});clearTimeout(tm);if(!jump)tm=setTimeout(()=>mid(1),700)};
  /* whoever moves the row by hand is not pulled back */
  for(const t of['wheel','pointerdown','touchstart'])s.parentNode.addEventListener(t,()=>clearTimeout(tm),{passive:true,capture:true});
  s.addEventListener('scroll',f,{passive:true});let w=0;new ResizeObserver(()=>{f();if(s.clientWidth!=w){w=s.clientWidth;mid(1)}}).observe(s);
  new MutationObserver(l=>{f();if(l.some(m=>m.type=='attributes'&&m.target.getAttribute(m.attributeName)=='true'))mid()}).observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','aria-current']});
- s.addEventListener('wheel',e=>{if(rwS!=s.parentNode||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const x=Math.abs(s.scrollLeft),m=s.scrollWidth-s.clientWidth;if(m<5||(e.deltaY>0?x>=m-2:x<=2))return;e.preventDefault();s.scrollLeft-=e.deltaY*(e.deltaMode==1?30:1)},{passive:false});
+ s.addEventListener('wheel',e=>{if(rwS!=s.parentNode||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const x=Math.abs(s.scrollLeft),m=s.scrollWidth-s.clientWidth;if(m<5||(e.deltaY>0?x>=m-2:x<=2))return;e.preventDefault();s.scrollLeft+=(ltr()?1:-1)*e.deltaY*(e.deltaMode==1?30:1)},{passive:false});
  f();mid(1)};
 {const all=r=>r.querySelectorAll('.rwx>:last-child').forEach(s=>s._rw||rwUp(s));
  new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType==1){const p=n.parentNode;if(p&&p.matches?.('.rwx')&&n==p.lastElementChild&&!n._rw)rwUp(n);else if(n.matches('.rwx')||n.firstElementChild)all(n.parentNode||n)}}).observe(document.documentElement,{childList:true,subtree:true});
@@ -6080,7 +6082,7 @@ function tpi(e){const P=tpi.p||(tpi.p={
 '🗂️':'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
 '📎':'<path d="M19 11.500l-7 7a4.500 4.500 0 0 1-6.400-6.400l7.5-7.500a3 3 0 0 1 4.300 4.300l-7.400 7.400a1.500 1.500 0 0 1-2.100-2.100l6.6-6.6"/>',
 '⭐':'<path d="M12 3.800l2.5 5.1 5.600.8-4 4 .9 5.600-5-2.600-5 2.600.9-5.600-4-4 5.600-.8z"/>'});
-const s=P[e];return s?`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`:e}
+const s=P[e];return s?`<svg class="tpc" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`:e}
 /* worlds */
 /* The small worlds of the games. Every game is a place of its own; what they share: 320x200, floor at 150, one hero, big flat shapes, light from above.
    W[k] = the drawing at rest. M[k] = its preview: [part, keyframes]. Every preview starts and ends at rest, so nothing jumps. */
@@ -8694,7 +8696,7 @@ function startNew(redraw){const $=q=>document.querySelector(q),nb=$('#nb'),X=$('
  addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lx,e.clientY-ly)>8)lpX()});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{lpX();if(held){held=0;setTimeout(()=>was=0,350)}});
  X.addEventListener('contextmenu',e=>{if(e.pointerType=='touch'||lp||held)e.preventDefault()});
  /* a soft edge wherever there is more to see. The strip of the scroll bar itself stays sharp */
- const fade=s=>{const f=()=>{const x=Math.abs(s.scrollLeft),y=s.scrollTop;s.classList.toggle('mb',y+s.clientHeight<s.scrollHeight-6);s.classList.toggle('mt',s==C&&y>6);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-6);s.classList.toggle('mr',x>6)};if(!s.fd){s.fd=f;s.classList.add('fdd');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s)}f()};
+ const fade=s=>{const f=()=>{const x=Math.abs(s.scrollLeft),y=s.scrollTop;s.classList.toggle('mb',y+s.clientHeight<s.scrollHeight-6);s.classList.toggle('mt',s==C&&y>6);const l=getComputedStyle(s).direction=='ltr',a=x+s.clientWidth<s.scrollWidth-6,b=x>6;s.classList.toggle('ml',l?b:a);s.classList.toggle('mr',l?a:b)};if(!s.fd){s.fd=f;s.classList.add('fdd');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s)}f()};
  const mark=(p=pane.find(x=>!x.hidden))=>p.querySelectorAll('[data-n]').forEach(b=>{const v=String(cards.some(c=>same(c,T[b.dataset.n])));if(b.getAttribute('aria-pressed')!=v)b.setAttribute('aria-pressed',v);b.parentNode.classList.toggle('fv',isFav(T[b.dataset.n]))});
  const show=i=>{const was=pane.findIndex(p=>!p.hidden);if(was==i)return;pane.forEach((p,j)=>p.hidden=j!=i);mark(pane[i]);if(!calm.matches)pane[i].animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})};
  /* one search for all three (picfind.js): the open tab's results come first, and the others follow under their names */
@@ -8846,7 +8848,7 @@ const THL=['calm','hc','grape','rose','paper','sky','class','mint','sun','party'
 /* the groups of the backgrounds, and one background as a tile (thB) or as a circle (thS) */
 const THG=[['place','מקומות וחוגים'],['n','צבעים ונוף']],thY=k=>Math.max(0,THM.findIndex(t=>t[0]==k))*100/(THM.length-1),thB=k=>`background:url(m/tha.webp) 0 ${thY(k)}%/100% auto`,thS=k=>`background:url(m/tha.webp) ${THL.includes(k)?0:100}% ${thY(k)}%/178% auto`;
 /* a row that goes on past its edge fades there, and turns with the wheel of a mouse */
-const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
+const edge=s=>{const f=()=>{const x=Math.abs(s.scrollLeft);const l=getComputedStyle(s).direction=='ltr',a=x+s.clientWidth<s.scrollWidth-4,b=x>4;s.classList.toggle('ml',l?b:a);s.classList.toggle('mr',l?a:b)};if(!s._e){s._e=1;s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);new MutationObserver(f).observe(s,{childList:true});s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})}f()};
 /* my presentations: a ready one that was kept, or a new one that was built here */
 const MYD=[],keepD=()=>DM.keep();
 /* every presentation of mine has a colour of its own behind its slides, so that they are told apart at a glance: neighbours never have the same one. One of the community keeps the colour of its name */
@@ -10017,7 +10019,7 @@ function startWizard(){const $=q=>document.querySelector(q),wz=$('#wz'),bd=wz.qu
   wz.classList.toggle('w0',k=='k0');wz.dataset.k=S.ed?'ge':k;if(S.ed&&dir)ED.tab(k);{const H=S.ed?ED.P[k](g):PG[k]();dir===0?morph(bd,H):bd.innerHTML=H}bd.scrollTop=dir===0?y:0;/* the chosen touch game is far down the list */if(!hadA&&isJoy(g?.act))requestAnimationFrame(()=>{const q=bd.querySelector('[data-z=act][aria-pressed=true]');if(q)bd.scrollTop+=q.getBoundingClientRect().top-bd.getBoundingClientRect().top-60});const t=bd.querySelector('.wz-tp');if(t&&tp!=null)t.scrollLeft=tp;
   if(g&&!fr.classList.contains('wz-on')&&ph.dataset.k!=g.type){ph.dataset.k=g.type;ph.innerHTML=world(g.type)}bar();map();watch(bd);
   if(dir&&!still())bd.animate([{opacity:0,transform:`translateX(${-dir*34}px)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'});push(dir)};
- const edgeX=s=>{if(s._ex)return s._ex();const f=()=>{const x=Math.abs(s.scrollLeft);s.classList.toggle('ml',x+s.clientWidth<s.scrollWidth-4);s.classList.toggle('mr',x>4)};s._ex=()=>requestAnimationFrame(f);s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});requestAnimationFrame(f);s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})};
+ const edgeX=s=>{if(s._ex)return s._ex();const f=()=>{const x=Math.abs(s.scrollLeft);const l=getComputedStyle(s).direction=='ltr',a=x+s.clientWidth<s.scrollWidth-4,b=x>4;s.classList.toggle('ml',l?b:a);s.classList.toggle('mr',l?a:b)};s._ex=()=>requestAnimationFrame(f);s.classList.add('edg');s.addEventListener('scroll',f,{passive:true});requestAnimationFrame(f);s.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth+4){e.preventDefault();s.scrollLeft-=e.deltaY}},{passive:false})};
  const go=n=>{const l=steps();n=Math.max(0,Math.min(l.length-1,n));if(n==S.at)return;const d=n>S.at?1:-1;S.at=n;S.open=0;draw(d);$('#wzt').focus({preventScroll:true})};
  const touch=()=>{S.dirty=true;bar();push();if(S.ed)ED.changed(S.typing)};
  const reload=(g,top)=>{const o=S.g;S.g=g;S.top=top;if(o&&o.nm){g.title=o.title;g.nm=1}};
