@@ -2225,6 +2225,7 @@ body:has(#play:not([hidden])) #stg-ribbon{display:none}
 .wi .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .wi .opt{min-height:calc(150px*var(--fs))}.wi .opt .fc{flex-direction:column}.wi .opt .fc img{max-height:calc(clamp(90px,18vh,160px)*var(--is))}.wi .opt .fc .em{font-size:calc(clamp(64px,13vh,110px)*var(--is))}
 .wi .opt.seen .fc{opacity:.45}
+html body #play .wi.whole .opt .tx{overflow-wrap:normal;word-break:normal;min-width:0}
 .wi-then{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);align-items:center;gap:16px}
 .wi-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;font-weight:800;font-size:1.25em;line-height:1.35}
 .wi-c .wi-v{display:grid;place-items:center;height:calc(clamp(110px,28vh,230px)*var(--is));width:100%}.wi-c .wi-v img{height:100%;object-fit:contain}.wi-c .wi-v .em{font-size:calc(clamp(80px,20vh,160px)*var(--is))}
@@ -9356,12 +9357,13 @@ function patternWorld(g,st){
  /* a picture that cannot be loaded gives way to its word */
  root.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const b=i.closest('.bdb'),k=b.closest('.bdc'),q=k?seq[+k.dataset.i]:sy.find(x=>safeSrc(x.img)===i.getAttribute('src')),t=(q&&q.text)||'🖼️',n=document.createElement('b');n.className='bdt';n.dataset.t=n.textContent=t;b.classList.remove('pic');i.replaceWith(n);fit()},true);
  bowls.onclick=e=>{if(skip){skip=false;return}pick(e.target.closest('.bdopt'))};
- bowls.addEventListener('pointerdown',e=>{const b=e.target.closest('.bdopt');skip=false;if(!b||e.button>0||s.busy||flying||b.classList.contains('off')||st.classList.contains('waiting'))return;
-  const el=b.querySelector('.bdb'),r=rectOf(b),sx=e.clientX,sy0=e.clientY;let gh=null;
+ let pid=null;/* one finger holds a bead. a second finger, or a palm, does nothing */
+ bowls.addEventListener('pointerdown',e=>{const b=e.target.closest('.bdopt');if(pid!==null)return;skip=false;if(!b||e.button>0||s.busy||flying||b.classList.contains('off')||st.classList.contains('waiting'))return;
+  pid=e.pointerId;const el=b.querySelector('.bdb'),r=rectOf(b),sx=e.clientX,sy0=e.clientY;let gh=null;
   const near=ev=>{const q=gapEl()?.getBoundingClientRect();return q&&Math.abs(ev.clientX-q.left-q.width/2)<Math.max(56,q.width*1.15)&&Math.abs(ev.clientY-q.top-q.height/2)<Math.max(64,q.height*1.2)};
-  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy0;if(!gh&&Math.hypot(dx,dy)>8){if(s.busy||flying)return;gh=el.cloneNode(true);gh.classList.add('ghost','wghost');const u=page(r);Object.assign(gh.style,{left:u.left+'px',top:u.top+'px',width:u.width+'px',height:u.height+'px'});$('#play').append(gh);el.style.visibility='hidden';wfx('pick')}
+  const mv=ev=>{if(ev.pointerId!==pid)return;const dx=ev.clientX-sx,dy=ev.clientY-sy0;if(!gh&&Math.hypot(dx,dy)>8){if(s.busy||flying)return;gh=el.cloneNode(true);gh.classList.add('ghost','wghost');const u=page(r);Object.assign(gh.style,{left:u.left+'px',top:u.top+'px',width:u.width+'px',height:u.height+'px'});$('#play').append(gh);el.style.visibility='hidden';wfx('pick')}
    if(gh){gh.style.transform=`translate(${dx/pz()}px,${dy/pz()}px) scale(1.12)`;gapEl()?.classList.toggle('near',!!near(ev))}};
-  const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(!gh)return;
+  const up=ev=>{if(ev.pointerId!==pid)return;pid=null;window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(!gh)return;
    skip=true;setTimeout(()=>{skip=false},60);const q=gh.getBoundingClientRect();gh.remove();if(S.g!==g||!b.isConnected)return;gapEl()?.classList.remove('near');
    if(ev.type!=='pointercancel'&&near(ev)&&!s.busy&&!flying)return pick(b,q);
    const back=()=>{if(!s.busy||b.dataset.k!==String(ans.id))el.style.visibility=''};still()?back():warc(el,q,r,{ms:300,up:16},back)};
@@ -11115,7 +11117,7 @@ ENG.whatif=(g,st)=>{
  const show=()=>{
   const q=S.cur=qs[qi],seen=new Set(),ps=wiPairs(q).map((p,i)=>({a:p[0],b:p[1],i}));if(g.shuffle)shuffle(ps);
   /* a low screen (a laptop with the browser's bars): all of it gets a little smaller, so the buttons are never under the edge. When that is not enough it scrolls, in full size */
-  const fit=()=>{const w=st.querySelector('.wi');if(!w)return;w.style.zoom='';for(let z=.96;z>=.72&&st.scrollHeight>st.clientHeight+1;z-=.04)w.style.zoom=z.toFixed(2);if(st.scrollHeight>st.clientHeight+1)w.style.zoom=''};
+  const fit=()=>{const w=st.querySelector('.wi');if(!w)return;w.style.zoom='';w.classList.add('whole');const cut=()=>[...w.querySelectorAll('.opt .tx')].some(t=>t.scrollWidth>t.clientWidth+1),big=()=>st.scrollHeight>st.clientHeight+1;for(let z=.96;z>=.72&&(big()||cut());z-=.04)w.style.zoom=z.toFixed(2);if(cut())w.classList.remove('whole');if(big()){/* an enlarged display that still does not fit: the usual size, so words are not cut in the middle */const k=+getComputedStyle(document.body).zoom||1;w.style.zoom=k>1?(Math.max(.7,1/k)).toFixed(2):''}};
   if(window.ResizeObserver){if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(fit);S.ro.observe(st)}
   const choose=again=>{
    $('#pinw').classList.remove('in-game');$('#pin').textContent=again?'מה עוד אפשר לעשות?':g.instr;
@@ -15131,6 +15133,8 @@ html body #play .start h2{font-size:44px}html body #play .start .pin{font-size:2
 html body #play .start>:is(.sf,.n4-mini,.dw-startart,.st-art):first-child{grid-column:1;grid-row:1/9;margin:0}html body #play .start>*{grid-column:2}
 html body #play .start .sf{width:170px;height:150px}html body #play .start .sf .fc .em{font-size:92px}html body #play .start .n4-mini{width:210px}html body #play .start .dw-startart{width:170px;height:118px}html body #play .start .st-art{width:170px;height:112px}html body #play .start .st-art svg{height:88px}
 html body #play .start h2{font-size:26px}html body #play .start h3{display:none}html body #play .start .btn.go{min-height:52px}html body #play.pre .pfocus{padding-block:5px;margin-block:2px}}
+/* a low computer screen: a smaller picture, so "start" is seen without scrolling */
+@media (min-width:720px) and (min-height:521px) and (max-height:699px){html body #play.pre #stage .start{gap:9px;padding-block:14px 16px}html body #play .start .n4-mini{width:230px;margin-bottom:2px}html body #play .start .sf{width:calc(170px*var(--is,1));height:calc(138px*var(--is,1))}html body #play .start .sf .fc .em{font-size:calc(92px*var(--is,1))}html body #play .start .pin .pb{width:48px;height:48px}}
 /* games page: the open window shows the game; on touch the card keeps its whole picture, and "play" sits beside the name */
 html body #modal .cpv{pointer-events:none;box-shadow:none;border-radius:18px;margin:6px 0 0}html body #modal .cpv .gv{aspect-ratio:16/7.4!important}
 html body #home .empty .btn{margin-top:14px}
