@@ -3,7 +3,7 @@
    len: the length that is written on the picture, at: step of the making window -> the number of the scene in tools/film/<area>/tl.js that explains it ('ed' = the editor, '*' = every other step).
    filmB(area) = the film inside a page, in place of a card. howB(area) = the small button that opens the same film in a window, from any place.
    Both give nothing while an area has no line here, so they can already wait in the pages */
-const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:6,len:'2:46',at:{k0:7,m:10,g:12,l:13,f:14,ed:18,'*':8}},
+const HOWF={games:{n:'איך עובד אזור המשחקים',f:'games',v:6,len:'2:46',at:{k0:7,m:10,g:12,l:13,v:12,f:14,ed:18,'*':8}},
  boards:{n:'איך עובד אזור הלוחות',f:'boards',v:6,len:'2:41',at:{'*':10}},
  slides:{n:'איך עובד אזור המצגות',f:'slides',v:4,len:'2:46',at:{k0:10,b:11,s:12,p:14,f:15,ed:22,'*':10}},
  timer:{n:'איך עובד הטיימר',f:'timer',v:6,len:'2:20'},
