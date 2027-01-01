@@ -95,9 +95,10 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
   tcL=g=>isJoy(val('act'))?`<div class="ge-no"><p>למשחק הזה יש מקום וצבעים משלו.<br>אפשר להחליף משחק ב״תוכן״.</p></div>`:`${rows(row('tcDay','הרקע',[[0,'כהה'],[1,'בהיר']],0,'על כהה רואים טוב יותר את המגע'))}<h3 class="ge-t">הצבע</h3><div class="wz-gs">${o('tcCol','','מתחלף בכל פעם')}</div><div class="wz-cl ge-pl">${GEP0.map((c,i)=>`<button data-y="set" data-k="tcCol" data-v="${c}" style="--k:${c}" aria-label="${GEPN[i]}" title="${GEPN[i]}" aria-pressed="${val('tcCol')==c}"></button>`).join('')}</div>${val('act')=='fire'?`<h3 class="ge-t">איך נראה הזיקוק</h3><div class="ge-v5">${[['','מתחלף','✨'],['heart','לב','❤️'],['star','כוכב','⭐'],['flower','פרח','🌸'],['ball','עיגול','⚪']].map(([k,n,e])=>`<button class="wz-o" data-y="set" data-k="tcShape" data-v="${k}" aria-pressed="${val('tcShape')==k}"><span aria-hidden="true">${e}</span>${n}</button>`).join('')}</div>`:''}`;
  const STK=['⭐','🏆','🦁','🐶','🦄','🚀','🌈','🎉','👑','💎','🍭','🐬'];
  /* a game that came from a card with a choice inside (same.js): the other ready games of that card, at the top of the content. Nothing else that was set here changes */
- const smIs=(g,i)=>i&&SAMEOF[i]&&WG[i]?.type==g.type,smId=g=>g.sm===''?'':[g.sm,g.src,g.bank].find(i=>smIs(g,i))||Object.keys(SAMEOF).find(i=>smIs(g,i)&&g.items?.length&&smKey(WG[i])==smKey(g)),smR=g=>{const i=smId(g),G=SAMEOF[i];return i&&!G.of(G.from(i)).set?sameRows(G,G.from(i),'data-y="sam"'):''};
- const smKey=g=>JSON.stringify((g.items||[]).map(i=>[i.text||'',i.b?.text||'',(i.opts||[]).map(o=>o.text||'')]));
- const smTo=id=>{const g=S.g,was=smId(g),n=gnew(g.type,id),o=gnew(g.type,was);for(const k of['items','cols','src','bank','sm','tfYes','tfNo','instr','coins','pick'])if(n[k]!==undefined)g[k]=n[k];else delete g[k];if(g.title==o.title||g.title.startsWith(o.title+', '))g.title=n.title;hd.querySelector('input').value=g.title;S.open=0;S.sc=0;S.mod=0;redo();bd.querySelector(`[data-y=sam][data-v="${id}"]`)?.focus({preventScroll:true})};
+ const smR=g=>{const i=smId(g);return i?smRow(g,i,'y'):''};
+ const smTo=(id,fresh)=>{const g=S.g;smTake(g,smId(g),id,fresh);if(fresh)S.g.sm=id;hd.querySelector('input').value=g.title;S.open=0;S.sc=0;S.mod=0;redo();bd.querySelector(`[data-y=sam][data-v="${id}"]`)?.focus({preventScroll:true})};
+ /* while typing the room is not drawn again, only the pencil on the choice */
+ const smUp=()=>{const o=bd.querySelector('.smr:has([data-y=sam])');if(!o||o.contains(document.activeElement))return;const h=smR(S.g);if(h&&h!=o._h){const d=document.createElement('div');d.innerHTML=h;d.firstElementChild._h=h;o.replaceWith(d.firstElementChild)}};
  const P={
   e:g=>smR(g)+(C[g.type]||C.spell)(g),r:R,
   b:g=>{if(g.type=='touch')return tcL(g);if(g.type=='shop'&&!shopC(g))return`${dsg(g)}<p class="wz-hn ge-hn">לחנות יש מראה משלה. בתצוגה הפשוטה בוחרים גם רקע, גודל וצבעים.</p>`;const free=GEFREE.includes(g.type)||g.type=='spot',t=[['bg','רקע'],['text','כתב וגודל'],['col','צבעים'],!isW()&&!free&&['shape','צורה']].filter(Boolean);if(!t.some(x=>x[0]==X.b))X.b='bg';return`<div class="pf-sg ge-sg" role="tablist" aria-label="מה משנים">${t.map(([k,n])=>`<button role="tab" data-y="lt" data-v="${k}" aria-selected="${k==X.b}" tabindex="${k==X.b?0:-1}">${n}</button>`).join('')}</div>${X.b=='bg'&&g.type=='shop'?dsg(g):''}${L[X.b](g)}${X.b=='bg'?`<button class="lk ge-ln" data-y="def">${ic('ge_b')}לפתוח ככה כל משחק שאיצור</button>`:''}`},
@@ -119,7 +120,7 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
  const mark1=()=>{if(!last||same(last,S.g))return;hist.push(last);if(hist.length>60)hist.shift();fut=[];last=cl(S.g);urs()};
  const keep=()=>{clearTimeout(st);stat('שומר…');st=setTimeout(()=>{if(S.ed&&S.g){save(1);stat('נשמר')}},500)};
  /* typing is one step back, not a step for every letter */
- const changed=typing=>{clearTimeout(ht);if(typing)ht=setTimeout(mark1,700);else mark1();keep()};
+ const changed=typing=>{clearTimeout(ht);if(typing)ht=setTimeout(()=>{mark1();smUp()},700);else mark1();keep()};
  const step=(a,b)=>{clearTimeout(ht);mark1();const p=a.pop();if(!p)return;b.push(last);S.g=cl(p);last=p;urs();S.open=Math.min(S.open,(S.g.items||[]).length-1);if(S.g.cols)S.sc=Math.min(S.sc||0,S.g.cols.length-1);hd.querySelector('input').value=S.g.title;keep();draw(0);push(1)};
  let ED0;const ED1=()=>ED0;
  const shutM=()=>{M.hidden=true;document.body.append(M)};
@@ -146,7 +147,7 @@ function gameEditor(S,H){const {wz,bd,fr,PG,opt,num,pbtn,inp,rm,spW,touch,draw,p
   if(y=='sw'){g[k]=!val(k);see(k=='startScreen'?g[k]?'start':'game':SEE[k]);done=1}
   if(y=='pair'){g.memPair=v;done=1}if(y=='ok'){it[i].ok=+it[i].ok?0:1;done=1}
   if(y=='pz'){g.pzSide=v=='side'?1:0;g.ghost=v=='always';g.pzPeek=v=='peek'?(+g.pzPeek||4):0;done=1}
-  if(y=='sam'){if(smId(g)==v)return;return smKey(g)==smKey(gnew(g.type,smId(g)))?smTo(v):sure('להחליף את התוכן?','מה ששיניתם בתוכן יוחלף. אפשר לחזור בכפתור הביטול.','להחליף',()=>smTo(v))}
+  if(y=='sam')return smId(g)==v?0:smTo(v);if(y=='smo')return sure('להחזיר את התוכן המקורי?','מה ששיניתם באפשרות הזאת יוחלף. אפשר לחזור בכפתור הביטול.','להחזיר',()=>smTo(smId(g),1));
   if(y=='pk'){let l=g.pkinds||['AB','AAB','ABC'];l=l.includes(v)?l.filter(x=>x!=v):[...l,v];g.pkinds=l.length?l:[v];done=1}
   if(y=='coin'){const c=g.coins||[1,2,5,10],n=+v;g.coins=c.includes(n)?(c.length>1?c.filter(x=>x!=n):c):[...c,n].sort((a,b)=>a-b);done=1}
   if(y=='my')return pickOne('התמונה שסופרים',null,async n=>{const p={id:nid(),text:'',...(n.img?{img:n.img}:{emoji:n.emoji}),...(n.sy?{sy:n.sy}:{})};if(!p.img&&!p.emoji)return;if(g.type=='math'){if(p.img){g.items=[p];g.mathEmoji='@'}else{g.mathEmoji=p.emoji;g.items=[]}}else if(!(g.items??=[]).some(x=>p.emoji&&x.emoji==p.emoji))g.items.push(p);redo()});if(y=='myx'){if(g.type=='math'){g.mathEmoji='🍎';g.items=[]}else it.splice(i,1);done=1}
