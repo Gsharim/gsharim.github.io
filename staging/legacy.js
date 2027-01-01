@@ -2664,12 +2664,12 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     clearTimeout(c._t);
     c._t = setTimeout(() => c.classList.remove("on"), 3e3);
   }, contentLanguage2 = function(text) {
-    return /[\u0590-\u05ff]/.test(text) ? "he" : /[\u0400-\u04ff]/.test(text) ? "ru" : /[a-z]/i.test(text) ? "en" : null;
+    return /[\u0590-\u05ff]/.test(text) ? "he" : /[\u0400-\u04ff]/.test(text) ? "ru" : /[\u0620-\u06d3]/.test(text) ? "ar" : /[a-z]/i.test(text) ? "en" : null;
   }, knownTranslation2 = function(text, language) {
     var _a;
     const source = contentLanguage2(text);
     if (!source || source === language) return text;
-    return (source === "he" && language !== "he" ? (_a = AAC_TRANSLATIONS[text] || CATEGORY_TRANSLATIONS[text]) == null ? void 0 : _a[language === "en" ? 0 : 1] : null) || TRC[language + "|" + text];
+    return (source === "he" && language !== "he" ? (_a = AAC_TRANSLATIONS[text] || CATEGORY_TRANSLATIONS[text]) == null ? void 0 : _a[{ en: 0, ru: 1 }[language]] : null) || TRC[language + "|" + text];
   }, translateContent2 = function(text, language) {
     text = String(text || "");
     if (!text.trim()) return Promise.resolve(text);
@@ -2677,7 +2677,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     if (known) return Promise.resolve(known);
     const key = language + "|" + text;
     if (!languageRequests.has(key)) {
-      const request = trText(text, language).finally(() => languageRequests.delete(key));
+      const request = arWord(text, language).then((w) => w || trText(text, language)).finally(() => languageRequests.delete(key));
       languageRequests.set(key, request);
     }
     return languageRequests.get(key);
@@ -20512,8 +20512,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
   }
   let lastSpeechToast = 0, askedAt = 0;
   const CKEY = "AIzaSyAdBGB91WEXIc2u6uepDV2Gdf3IulO8_8M", CLOUD = /(^|\.)(gesher-ronaramon|gsharim)\.github\.io$/.test(location.hostname);
-  const LANGS = { he: { n: "\u05E2\u05D1\u05E8\u05D9\u05EA", s: "\u05E2\u05D1", v: "he-IL", name: "he-IL-Wavenet-A" }, en: { n: "English", s: "EN", v: "en-US", name: "en-US-Wavenet-F" }, ru: { n: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", s: "RU", v: "ru-RU", name: "ru-RU-Wavenet-A" } };
-  const VLANG = __spreadProps(__spreadValues({}, LANGS), { ar: { v: "ar-XA", name: "ar-XA-Wavenet-A" } });
+  const LANGS = { he: { n: "\u05E2\u05D1\u05E8\u05D9\u05EA", s: "\u05E2\u05D1", v: "he-IL", name: "he-IL-Wavenet-A" }, en: { n: "English", s: "EN", v: "en-US", name: "en-US-Wavenet-F" }, ru: { n: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", s: "RU", v: "ru-RU", name: "ru-RU-Wavenet-A" }, ar: { n: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", s: "AR", v: "ar-XA", name: "ar-XA-Wavenet-A" } }, VLANG = LANGS;
   let SLANG = "he";
   try {
     SLANG = LANGS[localStorage.getItem("mk_slang")] ? localStorage.getItem("mk_slang") : "he";
@@ -21554,6 +21553,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     "\u05DC\u05D0\u05DF \u05D4\u05D5\u05DC\u05DB\u05D9\u05DD": ["Places", "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u043C"],
     "\u05DC\u05D5\u05D7 \u05EA\u05E7\u05E9\u05D5\u05E8\u05EA": ["Communication board", "\u041A\u043E\u043C\u043C\u0443\u043D\u0438\u043A\u0430\u0446\u0438\u043E\u043D\u043D\u0430\u044F \u0434\u043E\u0441\u043A\u0430"]
   };
+  let ARJ = null;
+  const arWord = (t, l) => __async(null, null, function* () {
+    var _a;
+    if (l !== "ar") return "";
+    try {
+      const j = yield ARJ = ARJ || fetch("m/tr.json").then((r) => r.json());
+      return (((_a = j[t]) == null ? void 0 : _a[2]) || "").replace(/[\u064c-\u0652\u0670]/g, "");
+    } catch (e) {
+      ARJ = null;
+      return "";
+    }
+  });
   let boardTranslationVersion = 0;
   function refreshBoardLanguage() {
     return __async(this, null, function* () {
@@ -21570,7 +21581,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const translated = labels.get(node.dataset.boardSource);
         if (translated === void 0) continue;
         node.textContent = translated;
-        node.dir = language === "he" ? "rtl" : "ltr";
+        node.dir = language === "he" || language === "ar" ? "rtl" : "ltr";
         const button = node.closest("[data-phrase],[data-aac-category]");
         if (button && !aacEditing) {
           button.setAttribute("aria-label", translated);
@@ -29834,13 +29845,13 @@ ${printCSS}</style>
       /* ----- voice ----- */
       voice(t, lang = "he", rt = 0.95) {
         return __async(this, null, function* () {
-          if (lang === "he" && META.says) {
-            const r = yield CORE.recOf(t);
+          if (META.says) {
+            const r = yield CORE.recOf(t, lang);
             if (r) return r;
           }
           if (!CLOUD || navigator.onLine === false || Private.named(t)) return "";
           try {
-            return yield cloudAudio2(lang === "he" ? yield heSay(t) : t, lang, rt);
+            return yield cloudAudio2(yield CORE.points(t, lang), lang, rt);
           } catch (e) {
             return "";
           }
@@ -29864,16 +29875,35 @@ ${printCSS}</style>
           metaPut2();
         };
       },
-      points: (t) => heSay(t),
-      pointsRaw: (t) => NIKUD.load().then(() => NIKUD.raw(sndTxt(t), heFix2)),
+      /* the other languages: "s:ar|text" and "w:ar|word". Written without the marks that only the voice needs (Arabic vowels, Russian stress) */
+      bareOf: (t, l = "he") => l === "he" ? NIKUD.bare(t) : String(t).replace(l === "ar" ? /[\u064b-\u0652\u0670\u0640]/g : /\u0301/g, "").toLowerCase(),
+      wordRe: (l) => l === "he" ? /[\u05d0-\u05ea][\u05b0-\u05bd\u05bf-\u05c7\u05d0-\u05ea\u05f3'"\u05f4]*/g : l === "ar" ? /[\u0620-\u065f\u0670-\u06d3]+/g : l === "ru" ? /[\u0400-\u04ff][\u0400-\u04ff\u0301]*/g : /[A-Za-z\u00c0-\u024f][A-Za-z\u00c0-\u024f'\u2019]*/g,
+      wordKey: (w, l = "he") => "w:" + (l === "he" ? "" : l + "|") + CORE.bareOf(w, l),
+      fixed(t, l = "he") {
+        const m = META.says;
+        if (!m || !Object.keys(m).length) return false;
+        return !!m[CORE.sayKey(t, l)] || (String(t).match(CORE.wordRe(l)) || []).some((w) => m[CORE.wordKey(w, l)]);
+      },
+      points(t, l = "he") {
+        var _a;
+        if (l === "he") return heSay(t);
+        const m = META.says;
+        if (!m) return t;
+        const p = (_a = m[CORE.sayKey(t, l)]) == null ? void 0 : _a.p;
+        return p || String(t).replace(CORE.wordRe(l), (w) => {
+          var _a2;
+          return ((_a2 = m[CORE.wordKey(w, l)]) == null ? void 0 : _a2.p) || w;
+        });
+      },
+      pointsRaw: (t, l = "he") => l !== "he" ? Promise.resolve(t) : NIKUD.load().then(() => NIKUD.raw(sndTxt(t), heFix2)),
       readings: (w) => NIKUD.load().then(() => NIKUD.readings(w)),
-      sayKey: (t) => "s:" + NIKUD.bare(NIKUD.core(sndTxt(t))),
+      sayKey: (t, l = "he") => "s:" + (l === "he" ? "" : l + "|") + CORE.bareOf(NIKUD.core(sndTxt(t)), l).replace(/[؟،]+$/, ""),
       /* one way to say it, exactly as written. A name of a pupil never goes to the cloud */
-      sayAs(p, rt = 0.95) {
+      sayAs(p, l = "he", rt = 0.95) {
         return __async(this, null, function* () {
-          if (!CLOUD || navigator.onLine === false || Private.named(NIKUD.bare(p))) return "";
+          if (!CLOUD || navigator.onLine === false || Private.named(CORE.bareOf(p, l))) return "";
           try {
-            return yield cloudAudio2(p, "he", rt);
+            return yield cloudAudio2(p, l, rt);
           } catch (e) {
             return "";
           }
@@ -29898,9 +29928,9 @@ ${printCSS}</style>
         });
       },
       /* what she recorded for this text, or for the name of this pupil */
-      recOf(t) {
+      recOf(t, l) {
         var _a, _b;
-        const a = (_b = (_a = META.says) == null ? void 0 : _a[CORE.sayKey(t)]) == null ? void 0 : _b.a;
+        const a = (_b = (_a = META.says) == null ? void 0 : _a[CORE.sayKey(t, l)]) == null ? void 0 : _b.a;
         return a ? CORE.recUrl(a) : Promise.resolve("");
       },
       isName: (t) => (META.students || []).includes(sndTxt(t)),
