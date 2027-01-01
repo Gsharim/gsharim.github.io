@@ -7,14 +7,14 @@
 (function () {
   var A = window.AGAIN = { P: {}, C: {} }, SEEN = {}, TURN = {}, MADE = {}, IDX = null, LOOSE = false, BUILT = [], norm, clone, hasFace, symURL;
   /* what the engine lends: its ready games and its small helpers */
-  A.init = function (e) { BUILT = e.BUILT; norm = e.norm; clone = e.clone; hasFace = e.hasFace; symURL = e.symURL || function (n) { return '@' + n; } /* how the pages write a symbol */; BUILT.forEach(function (g) { if (SYM[g.id] && g.type !== 'spell') g.items.forEach(function (i) { wear(i, i.b && i.b.text); }); }); };
+  A.init = function (e) { BUILT = e.BUILT; TOP = e.topics || TOP; norm = e.norm; clone = e.clone; hasFace = e.hasFace; symURL = e.symURL || function (n) { return '@' + n; } /* how the pages write a symbol */; BUILT.forEach(function (g) { if (SYM[g.id] && g.type !== 'spell') g.items.forEach(function (i) { wear(i, i.b && i.b.text); }); }); };
   A.add = function (o) { for (var k in o) A.P[k] = o[k]; };
   A.cat = function (o) { for (var k in o) A.C[k] = o[k]; };
 
   /* food games that show our own symbols and not emoji (Dec 31 2026): a drawing of ours is a file, so it looks the same on every device. The emoji stays on the thing, for the case that the drawing does not load.
      A whole game at a time, never a mix: every thing of the game itself must have a symbol of exactly its word, and what comes from the pool without one is left out. tools/pics-test/sym.js checks it */
-  var SYM = {}, WORD = null, MORE = {
-    '🍪עוגייה': 2402, '🍒דובדבנים': 8303, '🫒זיתים': 8317, '👟נעל': 2621, '🧦גרב': 2298, '🍓תותים': 2400, '📚ספרים': 25191, '🥤משקה מתוק': 4732, '🍬ממתק': 22182, '🍬סוכרייה': 22182, '🍭סוכרייה': 2832, '🥚ביצה קשה': 2428, '🍿פופקורן מתוק': 5534, '🎮משחק': 10162, '🏠בית': 6964 };
+  var TOP = function () { return []; }, SYM = {}, WORD = null, MORE = {
+    '🍪עוגייה': 2402, '🍧ברד': 'food-slush', '🍒דובדבנים': 8303, '🫒זיתים': 8317, '👟נעל': 2621, '🧦גרב': 2298, '🍓תותים': 2400, '📚ספרים': 25191, '🥤משקה מתוק': 4732, '🍬ממתק': 22182, '🍬סוכרייה': 22182, '🍭סוכרייה': 2832, '🥚ביצה קשה': 2428, '🍿פופקורן מתוק': 5534, '🎮משחק': 10162, '🏠בית': 6964 };
   'mem find money veg listen odd nmem nlisten shop-super shop-veg lg-wear buy-one buy-first buy-where buy-fridge buy-odd buy-cake buy-words cook-pop cook-fruit cook-rainbow cook-from cook-fsalad hol-shavuot-find sort nodd nballoon plate plate2 plate3 meal meal2 nfind buy-need'.split(' ').forEach(function (k) { SYM['b-' + k] = 1; });
   function wear(i, also) {
     if (!WORD) { WORD = {}; (window.OWN ? OWN.list : []).forEach(function (o) { o.w.forEach(function (x) { if (!WORD[x]) WORD[x] = o.id; }); }); }
@@ -254,10 +254,15 @@
   A.like = function (g) {
     return LEV.indexOf(g.type) >= 0 && !still(g) ? null : A.next(g);
   };
-  /* the next game of the same kind, from the same world when there is one: offered at the end of a ready game */
+  /* the next game, always about the same thing (the owner, Jan 1 2027): first the same kind of game in the same world, then another kind of game there. A game of a holiday goes on only to the same holiday.
+     The oldest games have no world in their name: their neighbours are the games of the same topic (the engine's TOPICS). With nothing about the same thing there is no next game, and the button does not show */
   A.next = function (g) {
     if (!(g.builtin || g.kind === 'template') || FREE.indexOf(g.type) >= 0 || g.type === 'touch' || g.type === 'run') return null;
-    var p = function (id) { return id.split('-').slice(0, 2).join('-'); }, l = BUILT.filter(function (x) { return x.type === g.type; }), n = l.filter(function (x) { return p(x.id) === p(g.id); }); if (n.length > 1) l = n; if (l.length < 2) return null;
-    var i = 0; l.forEach(function (x, k) { if (x.id === g.id) i = k; }); return l[(i + 1) % l.length];
+    var t = g.id.split('-'), h = t[1] === 'fest' || t[1] === 'hol', l = [], top = TOP().filter(function (x) { return x.t && x.t.indexOf(g.id) >= 0; }).sort(function (a, b) { return (a.id === 'sense') - (b.id === 'sense'); })[0];
+    if (t.length > 2 && ['wi', 'spot', 'shop', 'touch'].indexOf(t[1]) < 0) l = BUILT.filter(function (x) { var y = x.id.split('-'); return h ? (y[1] === 'fest' || y[1] === 'hol') && y[2] === t[2] : y[1] === t[1] && y.length > 2; });
+    else if (top) l = BUILT.filter(function (x) { return top.t.indexOf(x.id) >= 0; });
+    l = l.filter(function (x) { return x.id === g.id || FREE.indexOf(x.type) < 0 && x.type !== 'touch' && x.type !== 'run'; });
+    var k = l.filter(function (x) { return x.type === g.type; }); if (k.length > 1) l = k; if (l.length < 2) return null;
+    var i = -1; l.forEach(function (x, n) { if (x.id === g.id) i = n; }); return i < 0 ? null : l[(i + 1) % l.length];
   };
 })();
