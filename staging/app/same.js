@@ -128,11 +128,12 @@ const smMem=g=>g.mem||g.G.ids,smN=g=>{const G=g.G,all=smMem(g).length==G.ids.len
 const SMT={step:1800,max:7,at:0,
  async swap(c,to){const s=c.querySelector('.sn'),t=TBY[to];if(!s||!t||c._sw)return;c._sw=1;const d=document.createElement('div');d.innerHTML=tworld(t);const n=d.firstElementChild;
   await Promise.race([Promise.all([...n.querySelectorAll('img,image')].map(x=>{const i=new Image;i.src=x.currentSrc||x.src||x.getAttribute('href')||x.getAttribute('xlink:href')||'';return i.decode().catch(()=>0)})),new Promise(r=>setTimeout(r,2500))]);
-  c._sw=0;if(!s.isConnected||s!=c.querySelector('.sn'))return;const on=s._on;io.unobserve(s);seen.delete(s);(s._p||[]).forEach(a=>a.cancel());if(solo==s)solo=null;n._done=s._done;
+  c._sw=0;if(!s.isConnected||s!=c.querySelector('.sn'))return;const on=s._on;io.unobserve(s);seen.delete(s);n._done=s._done;
   /* the card turns over: the old picture closes, and only then the new one opens. Never two pictures one over the other (he saw the old one half clear on the new, Jan 1 2027) */
   const l=c.querySelector('.smt'),T=(e,a,b,o)=>e.animate([{transform:`perspective(900px) rotateY(${a}deg)`},{transform:`perspective(900px) rotateY(${b}deg)`}],o).finished.catch(()=>0);c._sw=1;
   l.animate([{opacity:1},{opacity:0}],{duration:170,fill:'forwards'});await T(s,0,90,{duration:210,easing:'ease-in',fill:'forwards'});c._sw=0;l.getAnimations().forEach(a=>a.cancel());if(!s.isConnected)return;
-  s.replaceWith(n);c.dataset.tpl=to;l.textContent=smL(to);l.animate([{opacity:0},{opacity:1}],{duration:260});T(n,-90,0,{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'}).then(()=>n.isConnected&&io.observe(n));n._on=s._on||on;s._on=false;if(n._on)play(n)},
+  /* what moved in the old picture goes on moving until it is closed: stopping it earlier made it jump */
+  s.replaceWith(n);(s._p||[]).forEach(a=>a.cancel());if(solo==s)solo=null;c.dataset.tpl=to;l.textContent=smL(to);l.animate([{opacity:0},{opacity:1}],{duration:260});T(n,-90,0,{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'}).then(()=>{if(!n.isConnected)return;io.observe(n);if(n._on&&!n._p)play(n)});n._on=s._on||on;s._on=false},
  tick(){if(document.hidden||mstill()||document.querySelector('dialog[open]'))return;const now=Date.now(),l=[...seen].filter(s=>s.isConnected).map(s=>s.closest('.card[data-mem]')).filter(c=>c&&!c._sw);
   for(const c of SMT.was||[])if(!l.includes(c)&&!c._sw)c._n=0;SMT.was=new Set(l);
   const go=c=>{const m=c.dataset.mem.split(' '),i=m.indexOf(c.dataset.tpl);c._t=now;c._n=(c._n||0)+1;SMT.swap(c,c._n>=Math.min(SMT.max,m.length)?m[0]:m[(i+1)%m.length])};
