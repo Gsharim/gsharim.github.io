@@ -197,7 +197,8 @@ const step=j=>{if(j<0||j>=dk.k)return;blank(false);endG();dk.at=j;dayLand(dk);sE
   const to=e.target.closest('[data-tok]');if(to){const T2=$('#tk');T2.innerHTML=KIDS.map((o,i)=>o.key==BBY[to.dataset.tok]?.sc?'':`<button role="menuitem" data-ki="${i}"><img src="${facePic(o)}" alt="">${o.n}</button>`).join('')+`<button role="menuitem" data-kadd>${addIc}תלמיד חדש</button>`;T2._id=to.dataset.tok;from=to;F.append(T2);T2.showPopover();return}
   const ki=e.target.closest('[data-ki]');if(ki){const o=KIDS[ki.dataset.ki],b=BBY[$('#tk')._id];shut();if(!b||!mayMake())return;if(BD.has(o.key,b))return say(`הלוח כבר אצל ${o.n}`);const back=BD.give(b,o.key);rekid();undoT(`${o.n} קיבל עותק של הלוח`,()=>{back();rekid()})}
   const kd=e.target.closest('[data-kid]');if(kd)SITE.kid(KIDS[kd.dataset.kid])});
- setTimeout(wake,6000);
+ /* the player is made ready in advance, but not while the home page is open: it is a heavy page, and its opening stops the movement there. Going to another page is the sign */
+ const early=()=>{if(cur()=='home')addEventListener('hashchange',()=>setTimeout(early,1500),{once:true});else wake()};setTimeout(early,6000);
  /* what is new gets a red dot until the page is opened */
  const dot=()=>document.querySelectorAll('.bl').forEach(b=>b.classList.toggle('new',load('gs-seen','')!=UPD[0][0]+UPD.length));dot();SITE.seen=()=>{store('gs-seen',UPD[0][0]+UPD.length);dot()};
  acc();axDraw();A.apply()}

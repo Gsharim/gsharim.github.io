@@ -49,7 +49,8 @@ const loop = (box, items, { axis = 'x', speed = 30, gap = 0, hold = box, drag = 
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   }
   items.forEach(e => { e.style.position = 'absolute'; if (X) e.style.left = 0; else e.style.top = 0; });
-  measure(); new ResizeObserver(measure).observe(box); document.fonts.ready.then(measure);
+  /* what is further down is measured with the first drawing of the page. Measuring it here too made the page be laid out again and again before it was seen */
+  if (onmove) measure(); new ResizeObserver(measure).observe(box); document.fonts.ready.then(measure);
   if (still) { turnedOff = true; v = 0; }
   near(box, run);
   return { set pos(p) { pos = p; place(); }, get pos() { return pos; }, get view() { return view; }, gap, measure };
@@ -410,10 +411,12 @@ const inner = (e, d) => { for (; e && e !== document.body && e.nodeType === 1; e
 if (!still) addEventListener('wheel', e => { if (e.ctrlKey || e.shiftKey || e.defaultPrevented || e.deltaX) return; const d = e.deltaMode === 1 ? e.deltaY * 36 : e.deltaMode === 2 ? e.deltaY * innerHeight * .9 : e.deltaY; if (Math.abs(d) < 50 || inner(e.target)) return; e.preventDefault(); roll(d); }, { passive: false });
 ['pointerdown', 'keydown', 'touchstart'].forEach(k => addEventListener(k, () => { gliding && cancelAnimationFrame(gliding); gliding = 0; }, { passive: true }));
 /* everything further down is fetched quietly, in the order it is met, once the first screen is up. A few at a time, so scrolling stays free */
-{ const calm1 = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200)), keep = []; let moved = 0; addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+{ const calm1 = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200)), keep = []; let moved = 0, off; const begun = new Promise(r => { off = r; }); addEventListener('scroll', () => { moved = performance.now(); off(); }, { passive: true });
+  /* a live game or presentation is a heavy page of its own, and opening one is felt in the movement of the first screen. So they open after somebody began to go down the page, in a moment of rest, one at a time. near() still opens one that is reached earlier */
+  let line = begun; const rest = f => line = line.then(async () => { do await new Promise(r => setTimeout(r, 300)); while (performance.now() - moved < 900); f(); await new Promise(r => setTimeout(r, 900)); });
   const img = u => new Promise(r => { const i = new Image(); keep.push(i); i.decoding = 'async'; i.fetchPriority = 'low'; i.onload = i.onerror = r; i.src = u; });
-  const jobs = [...['wagons', 'cargo', 'grounds', 'grounds2', 'day', 'ink', 'symbols'].map(n => () => img(`m/${n}.webp`)), ...GAMES.map(g => () => img(`m/p-${g[0]}.webp`)), async () => { while (performance.now() - moved < 900) await new Promise(r => setTimeout(r, 300)); wake(); new IntersectionObserver(e => { eng.style.display = !real || e[e.length - 1].isIntersecting ? '' : 'none'; }, { rootMargin: '500px' }).observe(glass); },
-    ...['deck0', 'decks', 'pale'].map(n => () => img(`m/${n}.webp`)), async () => { while (performance.now() - moved < 900) await new Promise(r => setTimeout(r, 300)); deckWake(); }, () => img('board.jpg'), () => img('m/b37.webp'), () => img('m/ax0.webp'), async () => { while (performance.now() - moved < 900) await new Promise(r => setTimeout(r, 300)); axWake(); }];
+  const jobs = [...['wagons', 'cargo', 'grounds', 'grounds2', 'day', 'ink', 'symbols'].map(n => () => img(`m/${n}.webp`)), ...GAMES.map(g => () => img(`m/p-${g[0]}.webp`)), async () => { rest(() => { wake(); new IntersectionObserver(e => { eng.style.display = !real || e[e.length - 1].isIntersecting ? '' : 'none'; }, { rootMargin: '500px' }).observe(glass); }); },
+    ...['deck0', 'decks', 'pale'].map(n => () => img(`m/${n}.webp`)), async () => { rest(deckWake); }, () => img('board.jpg'), () => img('m/b37.webp'), () => img('m/ax0.webp'), async () => { rest(axWake); }];
   /* the recordings (5.5MB) come only when their part of the page is near, or when something is pressed */
 near($('.talk'), on => { if (on) { vIndex(); vPack('b'); } }); near($('.lesson'), on => { if (on) { vIndex(); vPack('d'); } }); near($('.looks'), on => { if (on) { vIndex(); vPack('b'); vPack('g'); vPack('d'); } }); near(lab, on => { if (on) { vIndex(); vPack('g'); } });
   const work = async () => { while (jobs.length) { const f = jobs.shift(); await new Promise(r => calm1(r)); try { await f(); } catch {} } };
