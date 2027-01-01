@@ -51,7 +51,7 @@ const roll=(g,w)=>{const m=g.firstChild,over=Math.ceil(g.scrollWidth-w);if(over<
  m.animate([{offset:0,transform:'none'},{offset:a,transform:'none'},{offset:b,transform:`translateX(${k*over}px)`},{offset:1,transform:`translateX(${k*over}px)`}],opt);
  g.animate([at(0,'0px',f),at(a,'0px',f),at(Math.min(a+300/t,b),f,f),at(Math.max(b-300/t,a),f,f),at(b,f,'0px'),at(1,f,'0px')].sort((x,y)=>x.offset-y.offset),opt)};
 const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
- for(const b of D.querySelectorAll(BOX)){const r=b.getBoundingClientRect();if(r.width<20||r.bottom<-100||r.top>innerHeight+400||!b.checkVisibility?.())continue;
+ for(const b of D.querySelectorAll(BOX)){/* what the browser did not draw yet (content-visibility, the picture window) is not measured: measuring would make it lay out thousands of buttons */if(b.checkVisibility&&!b.checkVisibility({contentVisibilityAuto:true}))continue;const r=b.getBoundingClientRect();if(r.width<20||r.bottom<-100||r.top>innerHeight+400||!b.checkVisibility?.())continue;
   const w=D.createTreeWalker(b,4);let n;while(n=w.nextNode()){const p=n.parentElement;if(!n.data.trim()||n.data.trim().length<3||p.closest('gs-fit,[translate=no],[aria-hidden=true],[data-nofit],.vh,svg,textarea,select,[contenteditable]')||p.closest(BOX)!=b)continue;
    const g=D.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width<2||getComputedStyle(p).position=='absolute'&&p.offsetWidth<3)continue;
    let out=q.left<r.left-1.5||q.right>r.right+1.5;for(let e=p;!out&&e&&e!=D.body;e=e.parentElement){const c=getComputedStyle(e);if(/auto|scroll/.test(c.overflowX))break;if(c.overflowX!='visible'){const k=e.getBoundingClientRect();if(r.left>=k.left-1.5&&r.right<=k.right+1.5)out=q.left<k.left-1.5||q.right>k.right+1.5}}
@@ -66,7 +66,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 let ww=innerWidth;addEventListener('resize',()=>{/* the address bar of a phone or an iPad comes and goes: that is not a new width */if(innerWidth!=ww){ww=innerWidth;again()}});D.addEventListener('beforetoggle',e=>{if(e.newState=='open'&&l!='he')requestAnimationFrame(fit)},true);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'a07cebe1',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'9b7d23d6',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   later(60);after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
