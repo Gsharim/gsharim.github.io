@@ -28,7 +28,7 @@ html[dir=ltr] :is(.pop,#scan,.tmn,.tbig .tmc){direction:ltr}
 @media(max-width:600px){html:not([lang=he]) #nb>.hw{width:44px;padding:0;justify-content:center}html:not([lang=he]) #nb>.hw span{display:none}}
 .if-tr{font-size:16px;font-weight:700;opacity:.7;margin:0 0 12px}html[lang=he] .if-tr{display:none}
 @media(max-width:600px){html[lang=ru] .lg .chip{display:none}}
-html:not([lang=he]) div.bt{flex-wrap:wrap;justify-content:center}
 html:not([lang=he]) :has(>.ln-mb){flex-wrap:wrap}html:not([lang=he]) :has(>.ln-mb)>label{min-width:min(100%,240px)}
 @media(max-width:600px){html:not([lang=he]) .lg .chip{display:none}}
 @media(max-width:1100px){html:not([lang=he]) .tw span{display:none}html:not([lang=he]) .tw{width:44px;padding:0}html:not([lang=he]) .wz-hd>.hw span,html:not([lang=he]) #nb>.hw span{display:none}html:not([lang=he]) .wz-hd>.hw,html:not([lang=he]) #nb>.hw{width:44px;padding:0;justify-content:center}}
+@media(max-width:600px){html:not([lang=he]) .mq{flex-wrap:wrap;gap:4px;padding-inline:6px}html:not([lang=he]) .mq>b{flex:0 0 100%;text-align:center}html:not([lang=he]) .mq button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;height:58px;padding:0 4px;font-size:13px}}

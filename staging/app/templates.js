@@ -24,7 +24,9 @@ const near1=(a,b)=>{if(a==b)return true;if(Math.abs(a.length-b.length)>1)return 
 const loose=(l,hay,s)=>{const q=clean(s).split(/\s+/).filter(Boolean).flatMap(w=>(SYN[w]||w).split(' '));if(!q.length)return[];
  const pass=far=>l.filter(x=>{const t=hay(x).split(/\s+/).filter(Boolean);return q.every(w=>{const a=lz(w);return t.some(y=>[y,/^[הובלמ]/.test(y)&&y.length>3?y.slice(1):''].some(z=>{if(!z)return false;const b=lz(z);return b==a||a.length>2&&b.length-a.length<3&&b.startsWith(a)||far&&a.length>4&&a[0]==b[0]&&near1(a,b)}))})});
  const r=pass(0);return r.length?r:pass(1)};/* one wrong letter counts only when the spelling forms find nothing */
-const tplQ=(l,s)=>{const q=clean(s).split(/\s+/).filter(Boolean);if(!q.length)return l;const r=l.filter(g=>q.every(w=>HAY[g.id].includes(w)));return(r.length?r:loose(l,g=>HAY[g.id],s)).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))};
+/* the name as the teacher reads it in the chosen language is searched too */
+const inLang=n=>TG.l=='he'?'':' '+clean(TG.t(n)).toLowerCase();
+const tplQ=(l,s)=>{const q=clean(s).toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return l;const r=l.filter(g=>{const h=HAY[g.id]+inLang(g.n);return q.every(w=>h.includes(w))});return(r.length?r:loose(l,g=>HAY[g.id],s)).sort((a,b)=>clean(b.n).includes(q[0])-clean(a.n).includes(q[0]))};
 const listOf=()=>{const T=TOPIC.find(t=>t.id==st.t);let l=T?T.t.map(i=>TBY[i]):mix;if(st.t=='holiday')l=[...l].sort((a,b)=>soon(a)-soon(b));l=tplQ(l,st.q);return l.filter(g=>(!st.k||g.k==st.k)&&(!st.l||g.lv.includes(st.l)))};
 const tcard=(g,w)=>`<li><button class="card" data-tpl="${g.id}">${w||tworld(g)}<b>${g.n}</b></button></li>`,rcard=g=>`<li class="is-r"><button class="card" data-tpl="${g.id}" aria-label="מומלץ: ${g.n}">${tworld(g)}<b>${g.n}</b>${starI}</button></li>`;
 /* what is inside a ready game that has no pictures to show: its words, or what happens in it */
