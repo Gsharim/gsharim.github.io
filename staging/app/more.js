@@ -9,7 +9,7 @@ document.addEventListener('keydown',e=>{const b=e.target.closest?.('#mo [role=ta
 const CONV=['memory','match','quiz','flash','listen','shadow','spell','sort','find','odd','balloon','vanish','count','puzzle','wheel'],mixA=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const baseOfG=g=>{const f=o=>({emoji:o?.emoji||'',img:o?.img||'',text:(o?.text||'').trim()}),has=o=>o.emoji||o.img||o.text;let l=(g.items||[]);
  if(g.type=='match')l=l.map(i=>({...f(i),text:(i.b?.text||i.text||'').trim()}));else if(['quiz','find2'].includes(g.type))l=l.map(i=>{const a=i.opts?.[i.ans]||{};return{emoji:i.emoji||a.emoji||'',img:i.img||a.img||'',text:(a.text||'').trim()}});
- else if(g.type=='sort')l=l.filter(i=>i.col).map(i=>({...f(i),grp:i.col==g.cols?.[0]?.id?0:1}));else if(['find','odd','balloon'].includes(g.type))l=l.map(i=>({...f(i),grp:+i.ok?0:1}));else l=l.map(f);const seen=new Set;return l.filter(o=>has(o)&&!seen.has(o.text+o.emoji+o.img)&&seen.add(o.text+o.emoji+o.img))};
+ else if(g.type=='memory'&&g.memPair=='custom')l=l.map(i=>{const a=f(i),c=f(i.b),p=a.emoji||a.img?a:c;return{emoji:p.emoji,img:p.img,text:a.text||c.text}});else if(g.type=='sort')l=l.filter(i=>i.col).map(i=>({...f(i),grp:i.col==g.cols?.[0]?.id?0:1}));else if(['find','odd','balloon'].includes(g.type))l=l.map(i=>({...f(i),grp:+i.ok?0:1}));else l=l.map(f);const seen=new Set;return l.filter(o=>has(o)&&!seen.has(o.text+o.emoji+o.img)&&seen.add(o.text+o.emoji+o.img))};
 const convG=(t,b,g)=>{const face=b.filter(o=>o.emoji||o.img),both=face.filter(o=>o.text),A=b.filter(o=>o.grp===0),B=b.filter(o=>o.grp===1),x=({grp,...o})=>({...o}),n=gnew(t);n.title=`${g.title||NAME[g.type]}, ${NAME[t]}`;const put=l=>{n.items=l.map(o=>({id:nid(),...o}));return n};
  if(t=='memory')return face.length>=2&&put(face.slice(0,10).map(x));if(['flash','wheel'].includes(t))return b.length>=3&&put(b.map(x));if(['shadow','vanish','puzzle'].includes(t))return face.length>=(t=='puzzle'?1:3)&&put(face.map(x));
  if(t=='match')return both.length>=2&&put(both.slice(0,8).map(o=>({emoji:o.emoji,img:o.img,text:'',b:{text:o.text}})));if(t=='listen')return both.length>=3&&put(both.map(x));
@@ -19,7 +19,8 @@ const convG=(t,b,g)=>{const face=b.filter(o=>o.emoji||o.img),both=face.filter(o=
  if(A.length<2||B.length<1)return null;const na=g.cols?.[0]?.title,nb=g.cols?.[1]?.title;
  if(t=='sort'){n.cols=[{id:'c1',title:na||'מתאים',emoji:A[0].emoji,color:g.cols?.[0]?.color||'#58cc02'},{id:'c2',title:nb||'לא מתאים',emoji:B[0].emoji,color:g.cols?.[1]?.color||'#1cb0f6'}];return put(mixA([...A.map(o=>({...x(o),col:'c1'})),...B.map(o=>({...x(o),col:'c2'}))]))}
  if(t=='find'||t=='balloon')n.instr=na?`${t=='find'?'לחצו על':'פוצצו'} כל מה ששייך ל${na}`:g.instr||n.instr;return put(mixA([...A.map(o=>({...x(o),ok:1})),...B.map(x)]))};
-const openConv=k=>{const g=gameOf(k),b=baseOfG(g),L=CONV.filter(t=>t!=g.type).map(t=>[t,convG(t,b,g)]).filter(x=>x[1]);
+const convL=g=>{const b=baseOfG(g);return CONV.filter(t=>t!=g.type).map(t=>[t,convG(t,b,g)]).filter(x=>x[1])};
+const openConv=k=>{const g=gameOf(k),L=convL(g);
  openM('mcv',L.length?`<h2 id="mot">אותו תוכן, ${pill('משחק אחר')}</h2><p class="mo-p">התמונות והמילים של ״${escW(g.title)}״ עוברות למשחק חדש. המשחק הזה נשאר.</p><div class="mo-s"><ul class="g4">${L.map(([t])=>`<li><button class="card" data-m="cv" data-v="${t}">${world(t)}<b>${NAME[t]}</b></button></li>`).join('')}</ul></div>`:`<h2 id="mot">אותו תוכן, ${pill('משחק אחר')}</h2><p class="mo-p">במשחק הזה אין מספיק תמונות ומילים כדי להפוך אותן למשחק אחר.</p><button class="go wt" data-mx>הבנתי</button>`,(m,v)=>{const ng=L.find(x=>x[0]==v)[1],key=addG(ng,ng.title);moEl().close();setTimeout(()=>{openWz({my:key});moSay('נוצר משחק חדש. אפשר לשנות, או לשחק')},140)});const s=document.querySelector('#mo .mo-s');s&&fadeV(s)};
 /* soft edges where something goes on below */
 const fadeV=s=>{const f=()=>{s.classList.toggle('mt',s.scrollTop>6);s.classList.toggle('mb',s.scrollTop+s.clientHeight<s.scrollHeight-6)};s.classList.add('mfv');s.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(s);if(s.firstElementChild)new ResizeObserver(f).observe(s.firstElementChild);f()};
@@ -78,7 +79,7 @@ const openSend=k=>{const g=gameOf(k);let L=RC.link(k)||{},pics=!!L.pics,busy=0;c
   if(m=='off'){if(await wait(b,'מפסיקים…',async()=>{L=await RC.closeLink(k);pics=false},'זה לא הצליח. בודקים את החיבור ומנסים שוב')){draw(1);moSay('הקישור כבר לא פעיל')}}
   if(m=='dl'){if(await wait(b,'מכינים…',async()=>{const f=await RC.gameFile(outPic(gout(g)));RC.save(f.name,f.html)},'הקובץ לא נוצר. אולי התמונות לא נטענו'))moEl().close()}});lively()};
 window.moreG=(k,id)=>({t:openConv,p:openPrG,l:openSend})[k]?.(id);
-window.canPrT=t=>!NOPRINT.includes(t);window.canPr=k=>!NOPRINT.includes(gameOf(k).type);window.canCv=k=>!['draw','touch','run','spot','whatif'].includes(gameOf(k).type);
+window.canPrT=t=>!NOPRINT.includes(t);window.canPr=k=>!NOPRINT.includes(gameOf(k).type);/* only where there is something to turn it into */window.canCv=k=>{const g=gameOf(k);return!['draw','touch','run','spot','whatif'].includes(g.type)&&!!convL(g).length};
 
 /* ---------- a board: printing, and use without internet ---------- */
 /* a board of a situation keeps its questions on paper too */
