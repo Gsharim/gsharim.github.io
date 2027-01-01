@@ -91,7 +91,7 @@ function joyCard(sn,k,done){const run=sn.dataset.run?JSON.parse(sn.dataset.run):
 function play(sn,done){ if(sn._p)return; if(calm.matches){done&&done();return}
   if(sn.dataset.w=='type')return playType(sn,done);
   {const q=TBY[sn.dataset.t]?.o,j=sn.dataset.joy||q?.joy||(q?.run?'run':'');if(j)return joyCard(sn,j,done)}
-  if(sn.dataset.sc){const i=sn.querySelector('image'),u=i.getAttribute('href');if(!u.endsWith('#still')){done&&done();return}let t;const end=()=>{if(!t)return;clearTimeout(t);t=0;i.setAttribute('href',u);sn._p=null;done&&done()};i.setAttribute('href',u.slice(0,-6));sn._p=[{cancel:end}];t=setTimeout(end,6000);return}
+  if(sn.dataset.sc&&sn.dataset.w!='puzzle'){const i=sn.querySelector('image'),u=i.getAttribute('href');if(!u.endsWith('#still')){done&&done();return}/* the moving scene lies over the still one, and only once it has arrived: the picture is never empty for a moment */let t;const m=i.cloneNode();m.style.opacity=0;const end=()=>{if(!t)return;clearTimeout(t);t=0;m.remove();sn._p=null;done&&done()};m.addEventListener('load',()=>m.style.opacity=1);m.setAttribute('href',u.slice(0,-6));i.after(m);sn._p=[{cancel:end}];t=setTimeout(()=>m.animate({opacity:[1,0]},{duration:260,fill:'forwards'}).finished.then(end,end),6000);return}
   const k=sn.dataset.w,D=LONG[k]||4000,an=(motion(sn)||[]).flatMap(([q,kf])=>[...sn.querySelectorAll(q)].map(e=>e.animate(kf,{duration:D,fill:'none'})));
   if(!an.length){done&&done();return}
   sn._p=an;Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(()=>{sn._p=null;if(sn._on&&sn.isConnected)play(sn);else done&&done()}) }
