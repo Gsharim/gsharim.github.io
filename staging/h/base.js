@@ -66,7 +66,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 let ww=innerWidth;addEventListener('resize',()=>{/* the address bar of a phone or an iPad comes and goes: that is not a new width */if(innerWidth!=ww){ww=innerWidth;again()}});D.addEventListener('beforetoggle',e=>{if(e.newState=='open'&&l!='he')requestAnimationFrame(fit)},true);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'48e844a6',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'60228c7a',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   later(60);after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
