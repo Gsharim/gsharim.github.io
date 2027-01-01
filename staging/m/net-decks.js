@@ -1,9 +1,9 @@
 /* מסכים ואינטרנט: the ready presentations. See m/sets.js. Built like m/school-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.NETW, P = k => '@net-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.NETW, P = k => '@net-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'msg', or the right way 'msg-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -35,7 +35,7 @@
     { n: 'הטלפון מצלצל. מי זה?', c: '#66b36b #d4efd6', th: 'home', w: 'שיחה לא מוכרת זר לענות מבוגר סימנים', p: [0, 1, 2, 4], s: [T('הטלפון מצלצל. מי זה?', 'לא מכירים? קוראים למבוגר', '📞'), J('unk'), J('unk-ok'), Q('unk', 'מתקשר מישהו שאני לא מכיר. מה עושים?', ['🙋', 'קוראים לאבא'], ['📞', 'מדברים איתו'], 1), ONE('i-call', 'ירוק: עונים'), ONE('i-hang', 'אדום: מנתקים'), X('על מה לוחצים כדי לנתק?', 0, '#i-hang', '#i-call'), TF('לא אומרים לזר מי נמצא בבית', 1), D('יש מבוגר שעוזר לי', '💛')] },
     { n: 'הסימנים על המסך', c: '#3fbf9f #c9f2e7', th: 'mint', w: 'אייקון כפתור לכבות לשלוח סוללה אינטרנט להשתיק', p: [0, 1, 2, 5], s: [T('הסימנים על המסך', 'מה כל סימן אומר?', '👆'), ...EACH([['i-cam', 'מצלמים'], ['i-video', 'שיחת וידאו'], ['i-send', 'שולחים'], ['i-trash', 'מוחקים'], ['i-off', 'מכבים'], ['i-low', 'הסוללה חלשה'], ['i-full', 'הסוללה מלאה'], ['i-mute', 'בלי קול']]), X('על מה לוחצים כדי לצלם?', 0, '#i-cam', '#i-trash'), X('הסוללה חלשה. מה צריך?', 1, '#d-plug', '#d-remote'), D('אני מכיר את הסימנים!', '👏')] },
     { n: 'לילה טוב, טלפון', c: '#5b6fae #cdd6f5', th: 'night', w: 'שינה לילה מטען שגרת ערב מיטה שלבים', p: [0, 1, 3, 5], s: [T('לילה טוב, טלפון', 'גם הטלפון נח בלילה', '🌙'), ST('ארבעה צעדים', A.sleep), ...EACH(A.sleep), J('floor-ok'), X('איפה הטלפון ישן?', 0, '#g3:על המדף', '🛏️במיטה שלי'), R('למה הטלפון לא ישן איתי במיטה?', 'כדי שהעיניים והראש ינוחו'), HOW('מה עוזר לי להירדם?', ['📖', 'סיפור'], ['🧸', 'דובי'], ['🎵', 'שיר שקט']), D('לילה טוב!', '🌙')] },
-    { n: 'עשו כמו שצריך? מסכים ואינטרנט', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון כללים', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('loud'), J('time-ok'), J('msg'), J('photo-ok'), J('win'), J('friend-ok'), J('mean'), J('know-ok'), J('scary-ok'), J('floor'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? מסכים ואינטרנט', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון כללים', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('loud'), J('time-ok'), J('msg'), J('photo-ok'), J('win'), J('friend-ok'), J('mean'), J('know-ok'), J('scary-ok'), J('floor'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 630 + i, g: 'net', ...d, w: d.w + ' מסכים אינטרנט טלפון טאבלט' }));
   F.jS = J; F.qS = Q;

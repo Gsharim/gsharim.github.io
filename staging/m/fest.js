@@ -43,7 +43,7 @@
   /* one situation as an item of the game "as it should be, or not": 'honey', or the right way 'honey-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[4] } }
+    return ok ? { text: s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא זה בסדר. ' + s[4] } }
       : { text: s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2] }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* does it make sense, or is it funny? [what we see, 1 = makes sense, why] */
@@ -81,7 +81,7 @@
   };
   /* lv: the levels it suits, e very easy, m, h */
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-fest-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, lv, title, instr, k, more) { return g(id, lv, 'order', title, instr, ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   var words = function (l) { return l.split(' ').map(function (x) { return { emoji: '', text: x.replace(/_/g, ' ') }; }); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
@@ -95,16 +95,16 @@
   var PARTY = { bgArt: 'party' }, NATURE = { bgArt: 'garden' };
   var G = [
     /* ---- ראש השנה ---- */
-    judge('rosh-ok', 'emh', 'עשו כמו שצריך? ראש השנה', 'honey-ok shofar honey shofar-ok', {}),
+    judge('rosh-ok', 'emh', 'זה בסדר? ראש השנה', 'honey-ok shofar honey shofar-ok', {}),
     pz('rosh-pz', 'פאזל: ראש השנה', [['v-rosh', '#ffe9c7'], ['o-honey', '#ffe0a3'], ['o-pome', '#ffd0cc']]),
     g('rosh-quiz', 'emh', 'quiz', 'חידון ראש השנה', 'הסתכלו, ובחרו', [qz('', 'במה טובלים תפוח בראש השנה?', ['🍯בדבש', '🧂במלח']), qz('#o-shof', 'מה עושים עם זה?', ['תוקעים', 'אוכלים'], 1), qz('', 'איזה פרי מלא גרעינים אדומים?', ['#o-pome!', '#o-etr!']), qz('', 'מה מברכים?', ['שנה טובה!', 'לילה טוב!'], 1), qz('', 'מה שולחים לסבתא?', ['#o-card!', '#o-gro!'])]),
     /* ---- סוכות ---- */
-    judge('sukkot-ok', 'emh', 'עשו כמו שצריך? בסוכה', 'hang pull-ok etrog hang-ok pull etrog-ok', NATURE),
+    judge('sukkot-ok', 'emh', 'זה בסדר? בסוכה', 'hang pull-ok etrog hang-ok pull etrog-ok', NATURE),
     steps('sukkot-build', 'em', 'סדר פעולות: בונים סוכה', 'מה עושים קודם, ומה אחר כך?', 'suk', NATURE),
     spot('sukkot-spot', 'emh', 'מה יש בסוכה?', 'v-sukkot', [['איפה הסכך?', 50, 6, 13, 'הסכך עשוי מענפים'], ['איפה שרשרת הנייר?', 19, 18, 10, 'שרשרת נייר מקשטת את הסוכה'], ['איפה הרימון שתלוי?', 41.5, 24, 6, 'רימון תלוי בסוכה'], ['איפה האתרוג?', 21, 69, 6, 'אתרוג צהוב'], ['איפה החלה?', 46.6, 68, 8, 'חלה לארוחת החג'], ['איפה הגביע?', 32.7, 56, 6, 'גביע לקידוש']], NATURE),
     g('sukkot-patt', 'em', 'pattern', 'שרשרת לסוכה: מה בא אחר כך?', '', es('🔴אדום 🟡צהוב 🔵כחול'), { pkinds: ['AB', 'ABC'], rounds: 5, bgArt: 'garden' }),
     /* ---- חנוכה ---- */
-    judge('hanukkah-ok', 'emh', 'עשו כמו שצריך? חנוכה', 'candle donut-ok dreidel candle-ok donut dreidel-ok'),
+    judge('hanukkah-ok', 'emh', 'זה בסדר? חנוכה', 'candle donut-ok dreidel candle-ok donut dreidel-ok'),
     steps('hanukkah-light', 'em', 'סדר פעולות: מדליקים נרות חנוכה', 'מה עושים קודם, ומה אחר כך?', 'lit'),
     steps('hanukkah-donut', 'emh', 'סדר פעולות: מכינים סופגניות', 'מה עושים קודם, ומה אחר כך?', 'don', { bgArt: 'kitchen' }),
     g('hanukkah-night', 'mh', 'quiz', 'איזה ערב של חנוכה היום?', 'סופרים את הנרות הצבעוניים, בלי השמש', [qz('#h1', 'כמה נרות? איזה ערב היום?', ['1', '3']), qz('#h3', 'כמה נרות? איזה ערב היום?', ['3', '2', '6'], 1), qz('#h2', 'כמה נרות? איזה ערב היום?', ['2', '5'], 1), qz('#h5', 'כמה נרות? איזה ערב היום?', ['5', '4', '8'], 2), qz('#h4', 'כמה נרות? איזה ערב היום?', ['4', '7', '1']), qz('#h8', 'כמה נרות? איזה ערב היום?', ['8', '6', '5'], 1)]),
@@ -112,11 +112,11 @@
     g('hanukkah-mem', 'mh', 'memory', 'זיכרון: חנוכייה ומספר', 'מצאו לכל חנוכייה כמה נרות יש בה', [['h1', '1'], ['h3', '3'], ['h5', '5'], ['h8', '8']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; }), { memPair: 'custom' }),
     g('hanukkah-count', 'em', 'count', 'סופרים בחנוכה', 'ספרו, ואז בחרו מספר', [{ emoji: '🕯️', text: 'כמה נרות?', n: 3 }, { emoji: '🍩', text: 'כמה סופגניות?', n: 2 }, { emoji: '🎁', text: 'כמה מתנות?', n: 4 }, { emoji: '🕯️', text: 'כמה נרות?', n: 6 }, { emoji: '🍩', text: 'כמה סופגניות?', n: 5 }]),
     /* ---- ט״ו בשבט ---- */
-    judge('tubishvat-ok', 'emh', 'עשו כמו שצריך? ט״ו בשבט ובטבע', 'sapling-ok leaves kite-ok sapling leaves-ok kite', NATURE),
+    judge('tubishvat-ok', 'emh', 'זה בסדר? ט״ו בשבט ובטבע', 'sapling-ok leaves kite-ok sapling leaves-ok kite', NATURE),
     steps('tubishvat-plant', 'em', 'סדר פעולות: שותלים עץ בט״ו בשבט', 'מה עושים קודם, ומה אחר כך?', 'pla', NATURE),
     g('tubishvat-quiz', 'emh', 'quiz', 'חידון ט״ו בשבט', 'הסתכלו, ובחרו', [qz('', 'מה שותלים בט״ו בשבט?', ['#o-sap!', '#o-can!']), qz('', 'מה פורח בט״ו בשבט?', ['#o-alm!', '#o-lea!'], 1), qz('', 'מה אוכלים בט״ו בשבט?', ['#o-dry!', '#o-lat!']), qz('#o-sap', 'מה השתיל צריך?', ['💧מים', '🍬סוכריות'], 1), qz('#g-pla1', 'חפרנו בור. ומה אחר כך?', ['מכניסים את השתיל', 'הולכים הביתה'])], NATURE),
     /* ---- פורים ---- */
-    judge('purim-ok', 'emh', 'עשו כמו שצריך? פורים', 'mask noise-ok loud basket-ok noise mask-ok basket loud-ok', PARTY),
+    judge('purim-ok', 'emh', 'זה בסדר? פורים', 'mask noise-ok loud basket-ok noise mask-ok basket loud-ok', PARTY),
     steps('purim-basket', 'em', 'סדר פעולות: מכינים משלוח מנות לפורים', 'מה עושים קודם, ומה אחר כך?', 'mis', PARTY),
     steps('purim-dress', 'em', 'מתחפשים לפורים, צעד אחר צעד', 'מה לובשים קודם, ומה אחר כך?', 'cos', PARTY),
     g('purim-what', 'mh', 'whatif', 'מה יקרה אם? פורים', '', wi([
@@ -126,19 +126,19 @@
       ask('loud', 'החבר לא אוהב רעש.', ['מניחים את הרעשן', 'נעים לכולם'], ['מרעישים לידו', 'כואב לו באוזניים'])]), PARTY),
     spot('purim-spot', 'emh', 'מי התחפש למה? פורים', 'v-purim', [['איפה הכתר של המלכה?', 19.6, 38.7, 9, 'מלכה עם כתר'], ['איפה הרעשן?', 35.5, 44, 7.5, 'רעשן עושה רעש'], ['איפה המסכה של גיבור־העל?', 50, 47, 7, 'מסכה אדומה'], ['איפה הכוכב על החולצה?', 50, 71, 6, 'כוכב של גיבור־על'], ['איפה הפאה של הליצן?', 79.8, 40, 7.5, 'פאה צבעונית'], ['איפה האף של הליצן?', 79.6, 54, 4.5, 'אף אדום']], PARTY),
     /* ---- פסח ---- */
-    judge('pesach-ok', 'emh', 'עשו כמו שצריך? פסח', 'crumbs afik-ok crumbs-ok afik'),
+    judge('pesach-ok', 'emh', 'זה בסדר? פסח', 'crumbs afik-ok crumbs-ok afik'),
     steps('pesach-seder', 'emh', 'ליל הסדר בפסח, לפי הסדר', 'מה עושים קודם, ומה אחר כך?', 'sed'),
     spot('pesach-spot', 'emh', 'מה יש על שולחן הסדר? פסח', 'v-pesach', [['איפה המצה?', 27.5, 69, 7, 'מצה אוכלים בפסח'], ['איפה ההגדה?', 41, 65, 7, 'קוראים ושרים מההגדה'], ['איפה קערת הסדר?', 54, 69, 9, 'בקערה יש מאכלים מיוחדים'], ['איפה אבא מחזיק גביע?', 84.5, 57, 6, 'גביע לקידוש'], ['איפה רואים שלילה?', 13.6, 23, 9, 'בחלון יש ירח וכוכבים']]),
     g('pesach-quiz', 'emh', 'quiz', 'חידון פסח', 'הסתכלו, ובחרו', [qz('', 'מה אוכלים בפסח במקום לחם?', ['#o-mat!', '#o-cha!']), qz('', 'מאיזה ספר קוראים בליל הסדר?', ['#o-hag!', '#o-meg!'], 1), qz('', 'מה מחפשים הילדים?', ['את האפיקומן', 'את הסביבון']), qz('', 'מה עושים לפני פסח?', ['🧹מנקים_את_הבית', '⛄בונים_איש_שלג'], 1), qz('#o-sed', 'איך קוראים לזה?', ['קערת הסדר', 'צלחת עוגה', 'סל פירות'])]),
     /* ---- יום העצמאות ---- */
-    judge('independence-ok', 'emh', 'עשו כמו שצריך? יום העצמאות', 'crowd-ok flag foam crowd flag-ok foam-ok', PARTY),
+    judge('independence-ok', 'emh', 'זה בסדר? יום העצמאות', 'crowd-ok flag foam crowd flag-ok foam-ok', PARTY),
     g('independence-what', 'mh', 'whatif', 'מה יקרה אם? יום העצמאות', '', wi([
       ask('crowd', 'הרחוב מלא אנשים, ורואים בלון.', ['מחזיקים יד, והולכים ביחד', 'יש בלון, ואנחנו ביחד'], ['רצים לבד', 'לא מוצאים את אבא']),
       ask('foam', 'יש לנו ספריי קצף.', ['מתיזים על הרצפה', 'כולם נהנים'], ['מתיזים על הפנים', 'הקצף שורף בעיניים']),
       ask('flag', 'יש לנו דגל, ועל הדשא יש בוץ.', ['מרימים את הדגל גבוה', 'הדגל נקי ויפה'], ['גוררים את הדגל', 'הדגל התלכלך'])]), PARTY),
     pz('independence-pz', 'פאזל: יום העצמאות', [['v-indep', '#cfeaff'], ['o-fw', '#c9d0f5'], ['o-flag', '#dbe8ff']], PARTY),
     /* ---- ל״ג בעומר ---- */
-    judge('lag-ok', 'emh', 'עשו כמו שצריך? שומרים מהאש בל״ג בעומר', 'bonfire candle-ok bonfire-ok heater candle heater-ok', { bgArt: 'space' }),
+    judge('lag-ok', 'emh', 'זה בסדר? שומרים מהאש בל״ג בעומר', 'bonfire candle-ok bonfire-ok heater candle heater-ok', { bgArt: 'space' }),
     steps('lag-fire', 'emh', 'סדר פעולות: מדורה בל״ג בעומר', 'מה עושים קודם, ומה אחר כך?', 'fir', { bgArt: 'space' }),
     g('lag-quiz', 'emh', 'quiz', 'חידון ל״ג בעומר', 'הסתכלו, ובחרו', [qz('', 'מה מדליקים בל״ג בעומר?', ['#o-fire!', '#o-men!']), qz('', 'מי מדליק את המדורה?', ['רק מבוגר', 'ילדים לבד'], 1), qz('', 'איפה יושבים?', ['#bonfire-ok:רחוק מהאש', '#bonfire:קרוב לאש']), qz('#g-fir4', 'איך מכבים את המדורה?', ['💧שופכים_מים', '🌬️נושפים'], 1), qz('', 'במה משחקים בל״ג בעומר?', ['#o-bow!', '#o-dre!'])], { bgArt: 'space' }),
     /* ---- שבועות ---- */
@@ -149,7 +149,7 @@
     steps('shabbat-eve', 'em', 'ערב שבת, לפי הסדר', 'מה עושים קודם, ומה אחר כך?', 'sha'),
     spot('shabbat-spot', 'emh', 'מה יש על שולחן השבת?', 'v-shab', [['איפה הנרות?', 29.7, 61, 7, 'נרות שבת'], ['איפה החלה?', 51.6, 68, 8, 'חלה לשבת'], ['איפה הגביע?', 73, 54, 6, 'גביע לקידוש'], ['איפה רואים שהשמש שוקעת?', 13.6, 23, 9, 'השבת נכנסת בערב']]),
     /* ---- winter, spring, summer, autumn ---- */
-    judge('winter-ok', 'emh', 'עשו כמו שצריך? בחורף', 'puddle storm-ok heater puddle-ok storm heater-ok', { bgArt: 'sky' }),
+    judge('winter-ok', 'emh', 'זה בסדר? בחורף', 'puddle storm-ok heater puddle-ok storm heater-ok', { bgArt: 'sky' }),
     steps('winter-dress', 'em', 'מתלבשים ליום של חורף', 'מה לובשים קודם, ומה אחר כך?', 'win'),
     steps('winter-rain', 'em', 'מה קרה קודם? יום של גשם בחורף', 'סדרו מה קרה, לפי הסדר', 'rai', { bgArt: 'sky' }),
     g('winter-what', 'mh', 'whatif', 'מה יקרה אם? בחורף', '', wi([
@@ -157,7 +157,7 @@
       ask('storm', 'התחילה סערה, ויש רוח חזקה.', ['נכנסים הביתה', 'בבית יבש ובטוח'], ['עומדים מתחת לעץ', 'ענף נשבר ונפל']),
       ask('heater', 'המעיל נרטב בגשם.', ['תולים אותו על מתלה', 'המעיל מתייבש'], ['שמים אותו על התנור', 'המעיל נשרף'])]), { bgArt: 'sky' }),
     g('summer-bag', 'emh', 'find', 'מה לוקחים לים בקיץ?', 'לחצו על כל מה שמתאים לים', map('o-spa o-hat o-mel o-ice', card({ ok: 1 })).concat(map('o-coat o-umb o-boo o-snow', card({ ok: 0 }))), { bgArt: 'beach' }),
-    judge('all-seas', 'emh', 'עשו כמו שצריך? בכל עונות השנה', 'puddle-ok sand kite leaves-ok sand-ok puddle leaves kite-ok', NATURE),
+    judge('all-seas', 'emh', 'זה בסדר? בכל עונות השנה', 'puddle-ok sand kite leaves-ok sand-ok puddle leaves kite-ok', NATURE),
     g('all-four', 'mh', 'sort', 'מה עושים בכל עונה?', 'גררו כל תמונה לעונה שלה', map('puddle-ok s-soup', card({ col: 'c1' })).concat(map('kite-ok s-picnic', card({ col: 'c2' })), map('sand-ok s-melon', card({ col: 'c3' })), map('leaves-ok s-birds', card({ col: 'c4' }))), { cols: [bin('c1', 'חורף', '🌧️', BLUE), bin('c2', 'אביב', '🌸', PINK), bin('c3', 'קיץ', '☀️', ORANGE), bin('c4', 'סתיו', '🍂', '#c8772e')], bgArt: 'garden' }),
     g('all-two', 'em', 'sort', 'לחורף או לקיץ?', 'גררו כל דבר לעונה שלו', map('o-coat o-umb o-boo o-sou', card({ col: 'c1' })).concat(map('o-hat o-ice o-mel o-spa', card({ col: 'c2' }))), { cols: [bin('c1', 'חורף', '🌧️', BLUE), bin('c2', 'קיץ', '☀️', ORANGE)], bgArt: 'sky' }),
     g('all-slis', 'em', 'listen', 'שומעים ומוצאים: דברים של עונות', 'הקשיבו, ולחצו על התמונה', map('o-umb o-mel o-lea o-ane o-snow o-kit o-squ o-ice', card()), NATURE),
@@ -173,9 +173,9 @@
     g('all-sort2', 'mh', 'sort', 'ראש השנה, סוכות או פסח?', 'גררו כל דבר לחג שלו', map('o-honey o-shof o-card', card({ col: 'c1' })).concat(map('o-etr o-lul o-cha0', card({ col: 'c2' })), map('o-mat o-hag o-sed', card({ col: 'c3' }))), { cols: [bin('c1', 'ראש השנה', '🍯', ORANGE), bin('c2', 'סוכות', '🌿', GREEN), bin('c3', 'פסח', '🫓', NIGHT)] }),
     steps('all-year1', 'mh', 'חגי השנה לפי הסדר: מראש השנה', 'השנה מתחילה בראש השנה. מה אחר כך?', 'year1', PARTY),
     steps('all-year2', 'h', 'חגי השנה לפי הסדר: מפורים', 'איזה חג בא קודם, ואיזה אחר כך?', 'year2', PARTY),
-    judge('all-safe', 'emh', 'עשו כמו שצריך? חוגגים ושומרים על עצמנו', 'hang candle-ok bonfire crowd-ok foam hang-ok crowd bonfire-ok', PARTY),
-    judge('all-share', 'emh', 'עשו כמו שצריך? מחכים ומתחלקים בחג', 'donut dreidel-ok basket challah loud-ok donut-ok challah-ok dreidel', PARTY),
-    judge('all-ok', 'mh', 'עשו כמו שצריך? כל החגים והעונות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8, bgArt: 'party' }),
+    judge('all-safe', 'emh', 'זה בסדר? חוגגים ושומרים על עצמנו', 'hang candle-ok bonfire crowd-ok foam hang-ok crowd bonfire-ok', PARTY),
+    judge('all-share', 'emh', 'זה בסדר? מחכים ומתחלקים בחג', 'donut dreidel-ok basket challah loud-ok donut-ok challah-ok dreidel', PARTY),
+    judge('all-ok', 'mh', 'זה בסדר? כל החגים והעונות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8, bgArt: 'party' }),
     g('all-funny', 'emh', 'tf', 'הגיוני או מצחיק? חגים ועונות', 'זה הגיוני, או מצחיק?', map('x-snow v-sukkot x-carrot s-soup x-sock x-dtree v-hanuk x-coat x-gir v-purim x-pil s-melon x-boot v-lag', XJ), { tfView: 'scene', tfYes: 'הגיוני', tfNo: 'מצחיק', pick: 8, bgArt: 'rainbow' }),
     g('all-what', 'mh', 'whatif', 'מה יקרה אם? חוגגים ביחד', '', wi([
       ask('hang', 'צריך לתלות קישוט גבוה בסוכה.', ['מבקשים מאבא', 'אבא תולה, ואנחנו עוזרים'], ['מטפסים לבד', 'הכיסא התהפך']),

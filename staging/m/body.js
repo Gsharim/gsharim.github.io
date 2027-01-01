@@ -49,7 +49,7 @@
   /* one situation as an item of the game "as it should be, or not": 'warm', or the right way 'warm-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* a sentence about the picture: true, or not. 'm-jump' says what is there, 'm-jump:m-run' says something else, and then we see what that something looks like */
@@ -82,7 +82,7 @@
   };
   /* lv: for whom, on the templates page (e very easy, m, h) */
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-body-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'garden', theme: 'sky', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var truth = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'קוראים או שומעים את המשפט, ומסתכלים על התמונה. זה נכון?', map(l, TR), mk({ tfView: 'scene', tfYes: 'נכון', tfNo: 'לא נכון' }, more)); };
   var steps = function (id, lv, title, k, more) { return g(id, lv, 'order', title, 'מה קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
@@ -108,11 +108,11 @@
     truth('tpart', 'em', 'נכון או לא? איפה הם נוגעים', 'b-nose b-ears:b-belly b-knee b-shoulder:b-foot b-elbow b-mouth:b-eyes b-head b-foot:b-ears', { bgArt: 'classroom' }),
     truth('tsense', 'em', 'נכון או לא? רואים, שומעים ומריחים', 'n-smell-flower n-hear-dog:n-taste-ice n-see-rain n-touch-bunny:n-hear-drum n-taste-lemon n-touch-ice:n-smell-trash'),
     /* what we see happens: as it should be, or not */
-    judge('jsafe', 'emh', 'עשו כמו שצריך? זזים בלי להיפגע', 'warm shoes-ok mat lift-ok warm-ok lift mat-ok shoes', { bgArt: 'home' }),
-    judge('jtog', 'emh', 'עשו כמו שצריך? זזים עם חברים', 'pass friend-ok space tramp-ok friend pass-ok tramp space-ok'),
-    judge('jyard', 'emh', 'עשו כמו שצריך? בחצר ובמגרש', 'stop drink-ok pain ball-ok drink stop-ok ball pain-ok'),
-    judge('jcare', 'emh', 'עשו כמו שצריך? עיניים, אוזניים וגב', 'loud near-ok sunlook sit-ok near loud-ok sit sunlook-ok', { bgArt: 'home' }),
-    judge('all', 'mh', 'עשו כמו שצריך? שומרים על הגוף', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('jsafe', 'emh', 'זה בסדר? זזים בלי להיפגע', 'warm shoes-ok mat lift-ok warm-ok lift mat-ok shoes', { bgArt: 'home' }),
+    judge('jtog', 'emh', 'זה בסדר? זזים עם חברים', 'pass friend-ok space tramp-ok friend pass-ok tramp space-ok'),
+    judge('jyard', 'emh', 'זה בסדר? בחצר ובמגרש', 'stop drink-ok pain ball-ok drink stop-ok ball pain-ok'),
+    judge('jcare', 'emh', 'זה בסדר? עיניים, אוזניים וגב', 'loud near-ok sunlook sit-ok near loud-ok sit sunlook-ok', { bgArt: 'home' }),
+    judge('all', 'mh', 'זה בסדר? שומרים על הגוף', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('owarm', 'emh', 'סדר פעולות: מחממים את הגוף', 'warmup'),
     steps('ocalm', 'em', 'סדר פעולות: נרגעים אחרי ספורט', 'calm'),
@@ -137,7 +137,7 @@
     /* sorting, matching, finding */
     g('ssit', 'em', 'sort', 'יושבים או עומדים?', 'הסתכלו על הילד, וגררו למקום', map('s-clap s-legs s-fly s-punch', card({ col: 'c1' })).concat(map('m-clap m-onefoot m-up m-toes', card({ col: 'c2' }))), { cols: [bin('c1', 'יושבים', '🪑', BLUE), bin('c2', 'עומדים', '🧍', ORANGE)] }),
     g('sfast', 'em', 'sort', 'מהר או לאט?', 'איך זזים? גררו למקום', map('o-fast p-bike m-run', card({ col: 'c1' })).concat(map('o-slow c2', card({ col: 'c2' })), es('🐇ארנבת 🚀חללית', { col: 'c1' }), es('🐢צב 🐌חילזון', { col: 'c2' })), { cols: [bin('c1', 'מהר', '⚡', ORANGE), bin('c2', 'לאט', '🐢', GREEN)] }),
-    g('sgood', 'emh', 'sort', 'כמו שצריך, או לא? זזים ומשחקים', 'גררו כל תמונה למקום שלה', map('drink-ok lift-ok pass-ok near-ok', card({ col: 'c1' })).concat(map('shoes ball sit loud', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sgood', 'emh', 'sort', 'בסדר או לא? זזים ומשחקים', 'גררו כל תמונה למקום שלה', map('drink-ok lift-ok pass-ok near-ok', card({ col: 'c1' })).concat(map('shoes ball sit loud', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('sface', 'em', 'sort', 'על הפנים, או לא?', 'איפה נמצא חלק הגוף? גררו למקום', map('b-nose b-mouth b-eyes b-cheek', card({ col: 'c1' })).concat(map('b-knee b-foot b-belly b-elbow', card({ col: 'c2' }))), { cols: [bin('c1', 'על הפנים', '🙂', BLUE), bin('c2', 'לא על הפנים', '👕', PURPLE)], bgArt: 'classroom' }),
     g('ssense', 'mh', 'sort', 'רואים, שומעים או מריחים?', 'באיזה חוש מרגישים את זה? גררו למקום', es('🌈קשת 🌙ירח 🖼️תמונה', { col: 'c1' }).concat(es('🥁תוף 🔔פעמון 🎵מוזיקה', { col: 'c2' }), es('🌸ריח_של_פרח 🧴בושם 🍞לחם_חם', { col: 'c3' })), { cols: [bin('c1', 'רואים', '👀', BLUE), bin('c2', 'שומעים', '👂', PURPLE), bin('c3', 'מריחים', '👃', GREEN)] }),
     g('mopp', 'mh', 'match', 'תנועות הפוכות', 'חברו כל תנועה להפך שלה', [['o-fast', 'מהר', 'לאט'], ['o-up', 'למעלה', 'למטה'], ['o-big', 'גדול', 'קטן'], ['s-open', 'פתוח', 'סגור'], ['o-move', 'זזה', 'עומדת']].map(function (x) { return { text: x[1], img: P(x[0]), b: { text: x[2] } }; })),

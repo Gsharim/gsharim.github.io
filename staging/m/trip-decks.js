@@ -1,10 +1,10 @@
 /* טיולים ונסיעות: the ready presentations, like m/town-decks.js. See m/sets.js.
    TRIP.DK: id, n name, g topic, c ground of the card, w words for the search, th background, p the four slides on the card, s the slides */
 (() => {
-  const F = window.TRIP, P = k => '@trip-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.TRIP, P = k => '@trip-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'belt', or the right way 'belt-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: P(k), opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? pic = what is seen while they think, a = the right choice, b = the other one, both of situation k. at = 1 puts the right one second */
   const Q = (k, t, pic, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(pic), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -34,7 +34,7 @@
     { n: 'ישנים אצל סבתא', c: '#5a4bb5 #d9d3f7', th: 'sky', w: 'לילה געגועים להירדם מנורה דובי בית אחר', p: [0, 1, 3, 4], s: [T('ישנים אצל סבתא', 'מה יקרה, צעד אחרי צעד', '👵'), ST('חמישה חלקים בערב', F.ST.g), Q('night', 'אני לא נרדם. מה עושים?', 'night-ask', ['👵', 'קוראים לסבתא'], ['😭', 'בוכים לבד']), J('night'), J('night-ok'), HOW('איך אני מרגיש בבית אחר?'), X('מה עוזר להירדם?', 1, '🧸דובי ואור קטן', '🥁תוף'), TF('מותר להתגעגע הביתה', 1), D('בוקר טוב, סבתא!', '🌞')] },
     { n: 'ישנים במלון', c: '#ff94b8 #ffe1ec', th: 'sand', w: 'חופשה מיטה לקפוץ מנורה נופש', p: [0, 1, 2, 3], s: [T('ישנים במלון', 'חדר חדש ומיטה חדשה', P('b-hotel')), Q('jump', 'במלון יש מיטה רכה. מה עושים עליה?', 'jump-ask', ['📖', 'יושבים וקוראים'], ['🤸', 'קופצים']), J('jump'), J('jump-ok'), X('איפה מותר לקפוץ?', 0, '🌳בחוץ על הדשא', '🛏️על המיטה'), SO('מה יש במלון?', 'יש', 'אין', [['🛏️', 0], ['🐘', 1], ['🚿', 0], ['🚀', 1]]), M('במלון הכי אהבתי...', '💭'), D('חופשה נעימה!', '🏨')] },
     { n: 'אוי, התוכנית השתנתה', c: '#8d98b8 #dfe4f0', th: 'mint', w: 'שינוי גשם ביטול איחור סגור אכזבה גמישות', p: [0, 1, 3, 5], s: [T('אוי, התוכנית השתנתה', 'מותר להתאכזב, ואז מחפשים רעיון אחר', '🌧️'), Q('rain', 'יורד גשם, והטיול בוטל. מה עושים?', 'rain-ask', ['🏕️', 'עושים פיקניק בפנים'], ['🎒', 'זורקים את התיק']), J('rain'), J('rain-ok'), Q('late', 'הרכבת מאחרת. מה עושים?', 'late-ask', ['🃏', 'משחקים ומחכים'], ['😡', 'רוקעים ברגליים'], 1), J('late-ok'), Q('shut', 'גן החיות סגור. מה עושים?', 'shut-ask', ['🍦', 'בוחרים מקום אחר'], ['🔒', 'מנערים את השער']), J('shut-ok'), HOW('איך אני מרגיש כשהתוכנית משתנה?'), M('כשמשהו מתבטל, אפשר...', '💡'), D('מצאנו רעיון אחר!', '💡')] },
-    { n: 'עשו כמו שצריך? טיולים ונסיעות', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('vest-ok'), J('wrap'), J('path-ok'), J('close'), J('fasten-ok'), J('tide'), J('pack-ok'), J('jump'), J('late-ok'), J('sea'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? טיולים ונסיעות', c: '#ffd23f #fff0b8', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('vest-ok'), J('wrap'), J('path-ok'), J('close'), J('fasten-ok'), J('tide'), J('pack-ok'), J('jump'), J('late-ok'), J('sea'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 600 + i, g: 'trip', ...d, w: d.w + ' טיול נסיעה טיולים ונסיעות דרך' }));
   F.jS = J; F.qS = Q;

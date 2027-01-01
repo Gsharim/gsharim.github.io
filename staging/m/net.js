@@ -101,8 +101,8 @@
   /* one situation as an item of the game "as it should be, or not": 'msg', or the right way 'msg-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    if (A[k]) return { text: B[k], img: P(A[k][0]), ans: 1, yes: { text: A[k][1] }, no: { text: 'דווקא עשו כמו שצריך. ' + A[k][1] } };
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    if (A[k]) return { text: B[k], img: P(A[k][0]), ans: 1, yes: { text: A[k][1] }, no: { text: 'דווקא זה בסדר. ' + A[k][1] } };
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -124,7 +124,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-net-' + id, type: type, title: title, instr: instr, items: items, theme: 'sun', bgArt: 'home' }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1] + '-ask'), opts: [{ text: x[2], img: P(x[1] + '-ok'), ok: 1 }, { text: x[3], img: P(x[1] + '-ok') }, { text: x[4], img: P(x[1]) }, { text: x[5], img: P(x[1] + '-hit') }] }; }); };
@@ -146,13 +146,13 @@
     g('who', 'quiz', 'מי עשה כמו שצריך? ליד המסך', 'לחצו על מי שעשה כמו שצריך', [['over', 0], ['friend', 1], ['drink', 1], ['loud', 0], ['floor', 1], ['gran', 0]].map(function (x) { return qz('', 'מי עשה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     g('pop', 'balloon', 'פוצצו את מה שיש לו מסך', 'פוצצו רק בלונים של דברים עם מסך', es('📱טלפון 💻מחשב 📺טלוויזיה ⌚שעון_חכם', { ok: 1 }).concat(es('🍎תפוח ⚽כדור 🧦גרב')), { bgArt: 'sky' }),
     /* what we see happens: as it should be, or not */
-    judge('jtime', 'עשו כמו שצריך? זמן מסך', 'over time-ok grab friend-ok look over-ok friend grab-ok'),
-    judge('jcare', 'עשו כמו שצריך? שומרים על המכשירים', 'drink floor-ok moms drink-ok floor moms-ok'),
-    judge('jwho', 'עשו כמו שצריך? מי כתב לי?', 'msg know-ok pic msg-ok addr secret-ok meet addr-ok'),
-    judge('jfriend', 'עשו כמו שצריך? תמונות והודעות לחברים', 'snap mean-ok share photo-ok mean kind-ok many snap-ok'),
-    judge('jcall', 'עשו כמו שצריך? שיחות', 'gran unk-ok unk gran-ok loud look-ok'),
-    judge('jpop', 'עשו כמו שצריך? משהו קפץ על המסך', 'win scary-ok pass win-ok scary pass-ok'),
-    judge('all', 'עשו כמו שצריך? מסכים ואינטרנט', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' know-ok time-ok photo-ok', { pick: 8 }),
+    judge('jtime', 'זה בסדר? זמן מסך', 'over time-ok grab friend-ok look over-ok friend grab-ok'),
+    judge('jcare', 'זה בסדר? שומרים על המכשירים', 'drink floor-ok moms drink-ok floor moms-ok'),
+    judge('jwho', 'זה בסדר? מי כתב לי?', 'msg know-ok pic msg-ok addr secret-ok meet addr-ok'),
+    judge('jfriend', 'זה בסדר? תמונות והודעות לחברים', 'snap mean-ok share photo-ok mean kind-ok many snap-ok'),
+    judge('jcall', 'זה בסדר? שיחות', 'gran unk-ok unk gran-ok loud look-ok'),
+    judge('jpop', 'זה בסדר? משהו קפץ על המסך', 'win scary-ok pass win-ok scary pass-ok'),
+    judge('all', 'זה בסדר? מסכים ואינטרנט', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' know-ok time-ok photo-ok', { pick: 8 }),
     /* step by step */
     steps('otime', 'סדר פעולות: זמן הטאבלט נגמר', 'time'),
     steps('ocall', 'סדר פעולות: שיחת וידאו עם סבתא', 'call'),
@@ -190,7 +190,7 @@
     /* sorting, matching, finding */
     g('known', 'sort', 'מכיר או לא מכיר? מי כתב לי', 'למי מותר לענות, ואת מה מראים למבוגר? גררו', map('q-gran q-friend q-teacher', card({ col: 'c1' })).concat(map('q-hi q-house q-gift', card({ col: 'c2' }))), { cols: [bin('c1', 'אני מכיר, ועונה', '👋', GREEN), bin('c2', 'מראה למבוגר', '🙋', ORANGE)] }),
     g('keep', 'sort', 'מספרים לכולם, או שומרים?', 'מה מותר לספר במשחק, ומה שומרים בבית? גררו', es('🎨צבע_אהוב ⚽משחק_אהוב 🍕אוכל_אהוב', { col: 'c1' }).concat(es('🔑הסיסמה_שלי 🏠הכתובת_שלי 📷תמונה_שלי', { col: 'c2' })), { cols: [bin('c1', 'מותר לספר', '💬', BLUE), bin('c2', 'שומרים בבית', '🔒', PURPLE)] }),
-    g('sort', 'sort', 'כמו שצריך, או לא? מסכים', 'גררו כל תמונה למקום שלה', map('friend-ok loud-ok floor-ok', card({ col: 'c1' })).concat(map('grab drink snap', card({ col: 'c2' }))), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? מסכים', 'גררו כל תמונה למקום שלה', map('friend-ok loud-ok floor-ok', card({ col: 'c1' })).concat(map('grab drink snap', card({ col: 'c2' }))), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('instead', 'sort', 'עם מסך או בלי מסך?', 'גררו כל דבר למקום שלו', map('d-tv d-tablet d-comp', card({ col: 'c1' })).concat(map('a-ball a-draw a-read', card({ col: 'c2' }))), { cols: [bin('c1', 'עם מסך', '📺', BLUE), bin('c2', 'בלי מסך', '⚽', GREEN)] }),
     g('nice', 'sort', 'מילים שעושות נעים', 'איזו הודעה עושה נעים, ואיזו פוגעת? גררו', es('💛איזה_יופי 🤗תרגישי_טוב 🎉מזל_טוב', { col: 'c1' }).concat(es('😠את_לא_חברה_שלי 👎זה_מכוער 🙄די_כבר', { col: 'c2' })), { cols: [bin('c1', 'עושה נעים', '😊', GREEN), bin('c2', 'פוגעת', '😢', ORANGE)] }),
     g('match', 'match', 'ומה עושים במקום? מסכים', 'לכל תמונה, מצאו מה כדאי לעשות', [['loud', 'שמים אוזניות'], ['floor', 'שמים על המדף'], ['snap', 'שואלים קודם'], ['msg', 'מראים למבוגר'], ['mean', 'כותבים מילה טובה']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),

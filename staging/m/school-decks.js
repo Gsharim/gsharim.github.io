@@ -1,9 +1,9 @@
 /* בית ספר וכיתה: the ready presentations. See m/sets.js. Built like m/care-decks.js: every slide of a situation shows what comes out of the choice */
 (() => {
-  const F = window.SCHOOL, P = k => '@school-' + k, S = F.S, N = F.N, YES = 'כמו שצריך', NO = 'לא כמו שצריך';
+  const F = window.SCHOOL, P = k => '@school-' + k, S = F.S, N = F.N, YES = 'בסדר', NO = 'לא בסדר';
   const out = (t, e, o, ok) => ({ t, e, ...(ok ? { ok: true } : {}), ...(o.img ? { img: o.img } : {}), say: o.text || '', ...(o.soft ? { simg: o.soft.img, ssay: o.soft.text } : {}) });
   /* what we see: as it should be, or not? 'hand', or the right way 'hand-ok' */
-  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. כמו שצריך?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
+  const J = (k, t) => { const j = F.J(k); return { type: 'judge', title: t || j.text + '. זה בסדר?', emoji: j.img, opts: [out(YES, '👍', j.yes, j.ans), out(NO, '👎', j.no, !j.ans)] }; };
   /* what do we do now? a = the right choice, b = the other one, both of situation k, over the picture <k>-ask. at = 1 puts the right one second */
   const Q = (k, t, [ea, a], [eb, b], at) => { const s = S[k], o = [{ t: a, e: ea, ok: true, img: P(k + '-ok'), say: s[5] }, { t: b, e: eb, img: P(k + '-hit'), say: s[2], simg: P(k + '-stop'), ssay: s[3] }]; return { type: 'judge', title: t, emoji: P(k + '-ask'), opts: at ? o.reverse() : o }; };
   const T = (title, sub, emoji) => ({ type: 'title', title, sub, emoji }), D = (title, emoji = '🎉') => ({ type: 'done', title, emoji });
@@ -33,7 +33,7 @@
     { n: 'מי עובד בבית הספר?', c: '#5d8df0 #d5e2ff', th: 'class', w: 'מורה סייעת שומר נהג מלווה מנהל אב בית אנשים תפקידים', p: [0, 1, 3, 5], s: [T('מי עובד בבית הספר?', 'אנשים שעוזרים לנו כל יום', '👩‍🏫'), ...EACH([['w-teacher', 'המורה מלמדת'], ['w-aide', 'הסייעת עוזרת'], ['w-guard', 'השומר שומר בשער'], ['w-driver', 'הנהג מסיע אותנו'], ['w-fixer', 'אב הבית מתקן']]), X('מי עוזר לחגור בהסעה?', 0, '#w-escort', '#w-guard'), X('הכיסא נשבר. מי מתקן?', 1, '#w-fixer', '#w-driver'), M('אומרים להם תודה', '💛'), D('יש מי שעוזר לי!', '🤝')] },
     { n: 'מקומות בבית הספר', c: '#3fbf9f #c9f2e7', th: 'class', w: 'ספרייה חצר אולם ספורט מוזיקה אומנות מזכירות סיור התמצאות', p: [0, 1, 2, 4], s: [T('מקומות בבית הספר', 'יוצאים לסיור', '🏫'), ...EACH([['p-lib', 'בספרייה קוראים'], ['p-gym', 'באולם קופצים'], ['p-music', 'בחדר המוזיקה מנגנים'], ['p-art', 'בחדר האומנות מציירים'], ['p-eat', 'בחדר האוכל אוכלים']]), X('איפה קוראים ספרים?', 0, '#p-lib', '#p-gym'), X('איפה מקבלים פתק?', 1, '#p-office', '#p-eat'), HOW('איזה מקום הכי נעים לי?', ['📖', 'ספרייה'], ['⚽', 'חצר'], ['🎨', 'אומנות']), D('עכשיו אני יודע איפה הכול!', '🏫')] },
     { n: 'סוף היום: הולכים הביתה', c: '#f58a5c #ffdccb', th: 'class', w: 'סיום יום תיק כיסא להתראות שגרה מעבר שלבים', p: [0, 1, 2, 5], s: [T('סוף היום: הולכים הביתה', 'ארבעה צעדים, ולהתראות', '👋'), ST('ארבעה צעדים', A.end), ...EACH(A.end), X('מה עושים לפני שיוצאים?', 0, '#e2', '⚽מתחילים משחק'), J('bbag-ok'), HOW('איך היה היום?', ['😀', 'כיף'], ['😐', 'ככה ככה'], ['😢', 'קשה']), M('מחר ניפגש שוב', '👋'), D('להתראות!', '👋')] },
-    { n: 'עשו כמו שצריך? בבית הספר', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון כללים', p: [0, 1, 2, 7], s: [T('עשו כמו שצריך?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('run'), J('b3-ok'), J('caps'), J('wait-ok'), J('bell'), J('comp-ok'), J('food'), J('leave'), J('stuck-ok'), J('bstand'), D('שמנו לב לכול!')] }
+    { n: 'זה בסדר? בבית הספר', c: '#7a86e8 #c3caff', th: 'sun', w: 'נכון לא נכון שיפוט מצבים חידון כללים', p: [0, 1, 2, 7], s: [T('זה בסדר?', 'מסתכלים, מחליטים, ורואים מה קורה', '🤔'), J('run'), J('b3-ok'), J('caps'), J('wait-ok'), J('bell'), J('comp-ok'), J('food'), J('leave'), J('stuck-ok'), J('bstand'), D('שמנו לב לכול!')] }
   ];
   F.DK = DK.map((d, i) => ({ id: 480 + i, g: 'school', ...d, w: d.w + ' בית ספר כיתה' }));
   F.jS = J; F.qS = Q;

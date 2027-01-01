@@ -26,7 +26,7 @@ const lnGame=(T,W,lv,t)=>{const key=JSON.stringify([T.id,T.n,W,lv,t]);if(lnGames
   else if(t=='quiz'&&T.st){if(W.length>2){g=gnew('quiz');g.items=W.slice(0,-1).map((w,i)=>{const o=lnMix([W[i+1],lnMix(W.filter((x,n)=>n!=i&&n!=i+1),T.n+i)[0]],T.n+'q'+i);return{id:nid(),...f(w),text:`${w[1]}. ומה אחר כך?`,opts:o.map(x=>f(x)),ans:o.indexOf(W[i+1])}})}}
   else if(['sort','find','odd','balloon'].includes(t)){if(B&&!(t=='sort'&&T.st))g=convG(t,[...A.map(w=>({...f(w),grp:0})),...B.map(w=>({...f(w),grp:1}))],fake);if(g&&T.st)g.instr='לחצו על מה ששייך'}
   else{const l=t=='match'&&!lv?few.slice(0,3):t=='puzzle'?few.slice(0,3):few;g=convG(t,l.map(f),fake)}}catch(e){g=null}
- if(g){g.title=t=='tf'&&/מתאים|הבינו/.test(g.tfYes)?(g.tfYes=='הבינו'?'הבינו אותם? ':'מתאים או לא? ')+T.n:t=='tf'?((g.tfYes.includes('חוצים')?'לחצות עכשיו? ':'עשו כמו שצריך? ')+(T.id=='rightway'?'':T.n)).trim():`${NAME[t]}: ${T.n}`;delete g.src}lnGames.set(key,g||null);return g?cp(g):null};
+ if(g){g.title=t=='tf'&&/מתאים|הבינו/.test(g.tfYes)?(g.tfYes=='הבינו'?'הבינו אותם? ':'מתאים או לא? ')+T.n:t=='tf'?((g.tfYes.includes('חוצים')?'לחצות עכשיו? ':'זה בסדר? ')+(T.id=='rightway'?'':T.n)).trim():`${NAME[t]}: ${T.n}`;delete g.src}lnGames.set(key,g||null);return g?cp(g):null};
 /* everything this topic can give, each with a name of its own */
 const lnPool=(S)=>{const M=S.T,lv=S.lv,ps=lnPs(M),mix=ps.length>1,P=new Map,TS=new Set,put=(k,p,m,s,q=0)=>{if(mix&&s&&/^(question|truefalse|sentence|quiet)$/.test(s.type)){if(TS.has(s.title))return;TS.add(s.title)}P.set(k,{k,p,m,s,q})},em=(T,W)=>lnU(T.ei||T.e)||lnU(W[0]?.[0])||'⭐';
  put('title',0,1,smp('title',{title:M.n,sub:'',emoji:em(M,S.W)}));put('plan',0,1,null);put('kids',0,2,smp('kidsin'));put('song',0,3,smp('music'));

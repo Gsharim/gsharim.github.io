@@ -252,7 +252,11 @@
   };
   /* a story or a game with one right order cannot change. Another one like it can come instead */
   A.like = function (g) {
-    if (!(g.builtin || g.kind === 'template') || LEV.indexOf(g.type) >= 0 && !still(g) || FREE.indexOf(g.type) >= 0 || g.type === 'touch' || g.type === 'run') return null;
+    return LEV.indexOf(g.type) >= 0 && !still(g) ? null : A.next(g);
+  };
+  /* the next game of the same kind, from the same world when there is one: offered at the end of a ready game */
+  A.next = function (g) {
+    if (!(g.builtin || g.kind === 'template') || FREE.indexOf(g.type) >= 0 || g.type === 'touch' || g.type === 'run') return null;
     var p = function (id) { return id.split('-').slice(0, 2).join('-'); }, l = BUILT.filter(function (x) { return x.type === g.type; }), n = l.filter(function (x) { return p(x.id) === p(g.id); }); if (n.length > 1) l = n; if (l.length < 2) return null;
     var i = 0; l.forEach(function (x, k) { if (x.id === g.id) i = k; }); return l[(i + 1) % l.length];
   };

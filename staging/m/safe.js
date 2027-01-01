@@ -80,7 +80,7 @@
   /* one situation as an item of the game "as it should be, or not": 'hot', or the right way 'hot-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a] || ['', '', '', ''].concat(A[a]);
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -100,7 +100,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-sf-' + id, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { return { text: x[0], img: P(x[1]), opts: [mk({ text: x[2][0], img: P(x[2][1]) }, { ok: 1 }), { text: x[3][0], img: P(x[3][1]) }, { text: x[4][0], img: P(x[4][1]) }, { text: x[5][0], img: P(x[5][1]) }] }; }); };
@@ -113,13 +113,13 @@
     g('mem3', 'memory', 'זיכרון קטן: נזהרים', 'מצאו שתי תמונות אותו דבר', map('sun-ok toys-ok poolin-ok', card()), { memPair: 'same', bgArt: 'spring' }),
     g('who', 'quiz', 'מי נזהר?', 'לחצו על מי שנזהר', [['sun', 0], ['toys', 1], ['hot', 1], ['wet', 0], ['swing', 1], ['poolin', 0]].map(function (x) { return qz('', 'מי נזהר?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); }), { bgArt: 'park' }),
     /* what we see happens: as it should be, or not */
-    judge('kitchen', 'עשו כמו שצריך? במטבח', 'hot knife-ok tea hot-ok knife tea-ok clean clean-ok', { bgArt: 'kitchen' }),
-    judge('home', 'עשו כמו שצריך? בבית', 'plug toys-ok climb pills glass-ok wet climb-ok plug-ok pills-ok toys glass wet-ok window window-ok', { pick: 8 }),
-    judge('fire', 'עשו כמו שצריך? נזהרים מאש', 'fire fire-ok hide hot-ok hide-ok hot'),
-    judge('people', 'עשו כמו שצריך? עם אנשים שלא מכירים', 'door door-ok candy lost gran-ok lost-ok treat-ok candy-ok', { bgArt: 'park' }),
-    judge('water', 'עשו כמו שצריך? בבריכה ובים', 'poolrun poolin-ok sun poolin poolrun-ok sun-ok', { bgArt: 'beach' }),
-    judge('park', 'עשו כמו שצריך? בגן המשחקים', 'swing swing-ok dog candy-ok dog-ok candy', { bgArt: 'park' }),
-    judge('all', 'עשו כמו שצריך? בבית ובחוץ', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' gran-ok treat-ok', { pick: 8 }),
+    judge('kitchen', 'זה בסדר? במטבח', 'hot knife-ok tea hot-ok knife tea-ok clean clean-ok', { bgArt: 'kitchen' }),
+    judge('home', 'זה בסדר? בבית', 'plug toys-ok climb pills glass-ok wet climb-ok plug-ok pills-ok toys glass wet-ok window window-ok', { pick: 8 }),
+    judge('fire', 'זה בסדר? נזהרים מאש', 'fire fire-ok hide hot-ok hide-ok hot'),
+    judge('people', 'זה בסדר? עם אנשים שלא מכירים', 'door door-ok candy lost gran-ok lost-ok treat-ok candy-ok', { bgArt: 'park' }),
+    judge('water', 'זה בסדר? בבריכה ובים', 'poolrun poolin-ok sun poolin poolrun-ok sun-ok', { bgArt: 'beach' }),
+    judge('park', 'זה בסדר? בגן המשחקים', 'swing swing-ok dog candy-ok dog-ok candy', { bgArt: 'park' }),
+    judge('all', 'זה בסדר? בבית ובחוץ', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' ') + ' gran-ok treat-ok', { pick: 8 }),
     /* step by step */
     steps('ofire', 'סדר פעולות: יש אש בבית', 'fire'),
     steps('oburn', 'סדר פעולות: נכוויתי ביד', 'burn', { bgArt: 'kitchen' }),

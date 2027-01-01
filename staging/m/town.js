@@ -86,7 +86,7 @@
   /* one situation as an item of the game "as it should be, or not": 'lib', or the right way 'lib-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -110,7 +110,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-town-' + id, type: type, title: title, instr: instr, bgArt: 'city', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, situation, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { var k = x[1]; return { text: x[0], img: P(k + '-ask'), opts: [{ text: x[2], img: P(k + '-ok'), ok: 1 }, { text: x[3], img: P(k + '-ok') }, { text: x[4], img: P(k) }, { text: x[5], img: P(k + '-hit') }] }; }); };
@@ -130,12 +130,12 @@
     g('mem3', 'memory', 'זיכרון קטן: מי עובד כאן?', 'מצאו שתי תמונות אותו דבר', map('p-doc p-fire p-chef', card()), { memPair: 'same', bgArt: 'garden' }),
     g('who', 'quiz', 'מי עושה כמו שצריך?', 'לחצו על מי שעושה כמו שצריך', [['give', 0], ['lib', 1], ['hold', 0], ['run', 1], ['guard', 0], ['feet', 1]].map(function (x) { return qz('', 'מי עושה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     /* what we see happens: as it should be, or not */
-    judge('clinic', 'עשו כמו שצריך? רופאה, שיניים ותספורת', 'doc pain-ok wait teeth-ok hair doc-ok pain wait-ok teeth hair-ok', { pick: 8 }),
-    judge('bus', 'עשו כמו שצריך? באוטובוס', 'hold give-ok ring feet hold-ok give ring-ok feet-ok'),
-    judge('books', 'עשו כמו שצריך? ספרייה ודואר', 'lib draw-ok back mail lib-ok draw back-ok mail-ok', { bgArt: 'classroom' }),
-    judge('out', 'עשו כמו שצריך? מסעדה וקולנוע', 'run dish-ok cine run-ok dish cine-ok', { bgArt: 'party' }),
-    judge('build', 'עשו כמו שצריך? בבניין וברחוב', 'lift door-ok mop guard guide-ok fire-ok lift-ok door mop-ok guard-ok guide fire', { pick: 8 }),
-    judge('all', 'עשו כמו שצריך? אנשים ומקומות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('clinic', 'זה בסדר? רופאה, שיניים ותספורת', 'doc pain-ok wait teeth-ok hair doc-ok pain wait-ok teeth hair-ok', { pick: 8 }),
+    judge('bus', 'זה בסדר? באוטובוס', 'hold give-ok ring feet hold-ok give ring-ok feet-ok'),
+    judge('books', 'זה בסדר? ספרייה ודואר', 'lib draw-ok back mail lib-ok draw back-ok mail-ok', { bgArt: 'classroom' }),
+    judge('out', 'זה בסדר? מסעדה וקולנוע', 'run dish-ok cine run-ok dish cine-ok', { bgArt: 'party' }),
+    judge('build', 'זה בסדר? בבניין וברחוב', 'lift door-ok mop guard guide-ok fire-ok lift-ok door mop-ok guard-ok guide fire', { pick: 8 }),
+    judge('all', 'זה בסדר? אנשים ומקומות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     g('funny', 'tf', 'באמת או מצחיק?', 'ככה באמת עובדים?', FUN.slice(0, 4).map(fun).concat(map('doc baker', real)).concat(FUN.slice(4).map(fun)).concat(map('gard build', real)), { tfView: 'scene', tfYes: 'באמת', tfNo: 'מצחיק', pick: 8, bgArt: 'party' }),
     /* step by step */
     steps('odoc', 'סדר פעולות: הולכים לרופאה', 'doc'),
@@ -187,7 +187,7 @@
     g('quiet', 'sort', 'איפה בשקט, ואיפה אפשר ברעש?', 'גררו כל מקום לצד הנכון', two([['b-lib', 'ספרייה', 1], ['b-cine', 'קולנוע', 1], ['b-doc', 'מרפאה', 1]]).concat(es('⚽מגרש 🛝גינה 🎉מסיבה', { col: 'c2' })), { cols: [bin('c1', 'בשקט', '🤫', BLUE), bin('c2', 'אפשר ברעש', '📢', ORANGE)], bgArt: 'garden' }),
     g('dctool', 'sort', 'רופאה או טבח?', 'של מי כל דבר?', es('🩺סטטוסקופ 🌡️מדחום 💉מזרק 🩹פלסטר', { col: 'c1' }).concat(es('🍳מחבת 🥄כף 🧂מלח 🥕גזר', { col: 'c2' })), { cols: [{ id: 'c1', title: 'רופאה', img: P('p-doc'), color: BLUE }, { id: 'c2', title: 'טבח', img: P('p-chef'), color: ORANGE }] }),
     g('call', 'sort', 'מתקשרים לעזרה, או לא?', 'מתי באמת מתקשרים למשטרה, לאמבולנס או לכבאים?', es('🔥שריפה 🤕מישהו_נפצע 🚗תאונה', { col: 'c1' }).concat(es('🥱משעמם_לי 😂סתם_בצחוק 🍕בא_לי_פיצה', { col: 'c2' })), { cols: [bin('c1', 'מתקשרים', '📞', GREEN), bin('c2', 'לא מתקשרים', '🙅', ORANGE)] }),
-    g('sort', 'sort', 'כמו שצריך או לא? בעיר', 'גררו כל תמונה למקום שלה', two([['lib-ok', 'לוחשת', 1], ['hold-ok', 'מחזיק', 1], ['door-ok', 'מחזיקה דלת', 1], ['run', 'רץ במסעדה', 2], ['feet', 'מלכלך מושב', 2], ['draw', 'מצייר בספר', 2]]), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? בעיר', 'גררו כל תמונה למקום שלה', two([['lib-ok', 'לוחשת', 1], ['hold-ok', 'מחזיק', 1], ['door-ok', 'מחזיקה דלת', 1], ['run', 'רץ במסעדה', 2], ['feet', 'מלכלך מושב', 2], ['draw', 'מצייר בספר', 2]]), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('match', 'match', 'ומה עושים במקום?', 'לכל תמונה, מצאו מה כדאי לעשות', [['lib', 'מדברים בלחש'], ['give', 'קמים ונותנים לשבת'], ['mail', 'כותבים כתובת'], ['cine', 'מכבים את הטלפון'], ['lift', 'קודם נותנים לצאת']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),
     g('find', 'find', 'מצאו את מי שעושה כמו שצריך', 'לחצו על כל מי שעושה כמו שצריך', map('teeth-ok hair hold-ok feet lib-ok draw guard-ok mop', function (k) { return card({ ok: /-ok$/.test(k) ? 1 : 0 })(k); })),
     g('eat', 'find', 'מה יש במסעדה?', 'לחצו על כל מה שמוצאים במסעדה', es('🍽️צלחת 🍕פיצה 🥤שתייה 🍴מזלג 🧾חשבון', { ok: 1 }).concat(es('🛏️מיטה 🪥מברשת_שיניים 🚿מקלחת 🐘פיל', { ok: 0 })), { bgArt: 'party' }),

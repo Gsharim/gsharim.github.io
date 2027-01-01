@@ -45,7 +45,7 @@
   /* one situation as an item of the game "as it should be, or not": 'rain', or the right way 'rain-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[4] } }
+    return ok ? { text: B[k] || s[3], img: P(k), ans: 1, yes: { text: s[4] }, no: { text: 'דווקא זה בסדר. ' + s[4] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2] }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* one step after the other */
@@ -74,7 +74,7 @@
   };
   /* lv: the levels it suits, e very easy, m, h */
   var g = function (id, lv, type, title, instr, items, more) { return mk({ id: 'b-when-' + id, lv: lv, type: type, title: title, instr: instr, bgArt: 'home', theme: 'sun', items: items }, more); };
-  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, lv, title, l, more) { return g(id, lv, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, lv, title, instr, k, more) { return g(id, lv, 'order', title, instr, ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   var words = function (l) { return l.split(' ').map(function (x) { return { emoji: '', text: x.replace(/_/g, ' ') }; }); };
   /* what if: [what happened, its picture, the right choice, what comes out of it, the other choice, what comes out of it] */
@@ -91,10 +91,10 @@
     g('sun1', 'e', 'balloon', 'פוצצו בלונים: מה יש ביום?', 'פוצצו רק מה שרואים ביום', es('☀️שמש 🦋פרפר 🌈קשת 🐦ציפור', { ok: 1 }).concat(es('🌙ירח ⭐כוכב 🦉ינשוף')), { bgArt: 'garden' }),
     g('pz', 'e', 'puzzle', 'פאזל: בוקר, צהריים ולילה', 'גררו כל חלק למקום שלו', [['t-morn', '#ffe3c4'], ['t-noon', '#cfeaff'], ['t-night', '#c9d0f5']].map(function (x) { return { text: N[x[0]], img: P(x[0]), color: x[1] }; }), { pieces: 4, ghost: true }),
     /* what we see happens: as it should be, or not */
-    judge('wear', 'emh', 'עשו כמו שצריך? מה לובשים היום', 'rain rain-ok heat cold-ok pj heat-ok cold pj-ok', { bgArt: 'sky' }),
-    judge('ontime', 'emh', 'עשו כמו שצריך? מגיעים בזמן', 'alarm-ok bus late late-ok alarm bus-ok'),
-    judge('wait', 'emh', 'עשו כמו שצריך? לומדים לחכות', 'cake seed-ok ice cake-ok seed ice-ok', { bgArt: 'kitchen' }),
-    judge('all', 'mh', 'עשו כמו שצריך? הכול בזמן שלו', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('wear', 'emh', 'זה בסדר? מה לובשים היום', 'rain rain-ok heat cold-ok pj heat-ok cold pj-ok', { bgArt: 'sky' }),
+    judge('ontime', 'emh', 'זה בסדר? מגיעים בזמן', 'alarm-ok bus late late-ok alarm bus-ok'),
+    judge('wait', 'emh', 'זה בסדר? לומדים לחכות', 'cake seed-ok ice cake-ok seed ice-ok', { bgArt: 'kitchen' }),
+    judge('all', 'mh', 'זה בסדר? הכול בזמן שלו', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* what comes first */
     steps('osock', 'e', 'מה קודם? גרב ונעל', 'מה קודם, ומה אחר כך?', 'sock'),
     steps('oparts', 'em', 'סדר היום: מבוקר עד לילה', 'סדרו מהבוקר עד הלילה', 'parts', { bgArt: 'garden' }),

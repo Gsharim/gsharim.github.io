@@ -104,7 +104,7 @@
   /* one situation as an item of the game "as it should be, or not": 'belt', or the right way 'belt-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -128,7 +128,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-trip-' + id, type: type, title: title, instr: instr, bgArt: 'sky', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, situation, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { var k = x[1]; return { text: x[0], img: P(k + '-ask'), opts: [{ text: x[2], img: P(k + '-ok'), ok: 1 }, { text: x[3], img: P(k + '-ok') }, { text: x[4], img: P(k) }, { text: x[5], img: P(k + '-hit') }] }; }); };
@@ -152,14 +152,14 @@
     g('mem3', 'memory', 'זיכרון קטן: רכב, רכבת ומטוס', 'מצאו שתי תמונות אותו דבר', same('v-car v-train v-plane'), { memPair: 'same' }),
     g('who', 'quiz', 'מי עושה כמו שצריך?', 'לחצו על מי שעושה כמו שצריך', [['wrap', 0], ['line', 1], ['vest', 0], ['fasten', 1], ['jelly', 0], ['loud', 1]].map(function (x) { return qz('', 'מי עושה כמו שצריך?', ['#' + x[0] + '-ok', '#' + x[0]], x[1]); })),
     /* what we see happens: as it should be, or not */
-    judge('jcar', 'עשו כמו שצריך? ברכב', 'sick yell-ok pee bored-ok wrap sick-ok yell pee-ok bored wrap-ok', { pick: 8, bgArt: 'city' }),
-    judge('jtrain', 'עשו כמו שצריך? ברכבת', 'line close-ok loud late line-ok close loud-ok late-ok', { bgArt: 'city' }),
-    judge('jair', 'עשו כמו שצריך? בשדה התעופה ובמטוס', 'belt scan-ok fasten kick-ok ears tag-ok belt-ok scan fasten-ok kick ears-ok tag', { pick: 8 }),
-    judge('jsea', 'עשו כמו שצריך? בים ובסירה', 'vest rail-ok sea jelly-ok tide vest-ok rail sea-ok jelly tide-ok', { pick: 8, bgArt: 'sea' }),
-    judge('jhike', 'עשו כמו שצריך? בטיול של הכיתה', 'group path-ok rocks group-ok path rocks-ok', { bgArt: 'farm' }),
-    judge('jsleep', 'עשו כמו שצריך? לישון מחוץ לבית', 'pack night-ok jump tag-ok pack-ok night jump-ok tag', { bgArt: 'home' }),
-    judge('jplan', 'עשו כמו שצריך? כשהתוכנית משתנה', 'rain late-ok shut rain-ok late shut-ok', { bgArt: 'home' }),
-    judge('all', 'עשו כמו שצריך? טיולים ונסיעות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('jcar', 'זה בסדר? ברכב', 'sick yell-ok pee bored-ok wrap sick-ok yell pee-ok bored wrap-ok', { pick: 8, bgArt: 'city' }),
+    judge('jtrain', 'זה בסדר? ברכבת', 'line close-ok loud late line-ok close loud-ok late-ok', { bgArt: 'city' }),
+    judge('jair', 'זה בסדר? בשדה התעופה ובמטוס', 'belt scan-ok fasten kick-ok ears tag-ok belt-ok scan fasten-ok kick ears-ok tag', { pick: 8 }),
+    judge('jsea', 'זה בסדר? בים ובסירה', 'vest rail-ok sea jelly-ok tide vest-ok rail sea-ok jelly tide-ok', { pick: 8, bgArt: 'sea' }),
+    judge('jhike', 'זה בסדר? בטיול של הכיתה', 'group path-ok rocks group-ok path rocks-ok', { bgArt: 'farm' }),
+    judge('jsleep', 'זה בסדר? לישון מחוץ לבית', 'pack night-ok jump tag-ok pack-ok night jump-ok tag', { bgArt: 'home' }),
+    judge('jplan', 'זה בסדר? כשהתוכנית משתנה', 'rain late-ok shut rain-ok late shut-ok', { bgArt: 'home' }),
+    judge('all', 'זה בסדר? טיולים ונסיעות', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     g('funny', 'tf', 'באמת או מצחיק? כלי תחבורה', 'יכול להיות דבר כזה?', FUN.slice(0, 4).map(fun).concat(map('plane train', real)).concat(FUN.slice(4).map(fun)).concat(map('ship moto', real)), { tfView: 'scene', tfYes: 'באמת', tfNo: 'מצחיק', pick: 8, bgArt: 'party' }),
     /* step by step */
     steps('otrain', 'סדר פעולות: נוסעים ברכבת', 't', { bgArt: 'city' }),
@@ -222,7 +222,7 @@
     g('fast', 'sort', 'כמה גלגלים?', 'שני גלגלים, או יותר?', two([['v-bike', 'אופניים', 1], ['v-moto', 'אופנוע', 1], ['v-car', 'רכב', 2], ['v-bus', 'אוטובוס', 2], ['v-train', 'רכבת', 2], ['v-taxi', 'מונית', 2]]), { cols: [bin('c1', 'שני גלגלים', '🚲', BLUE), bin('c2', 'יותר משניים', '🚌', ORANGE)], bgArt: 'city' }),
     g('packs', 'sort', 'מה שמים במזוודה?', 'מה לוקחים, ומה נשאר בבית?', es('👕חולצה 👖מכנסיים 🧦גרביים 🧸דובי 📖ספר', { col: 'c1' }).concat(es('🛋️ספה 📺טלוויזיה 🐘פיל 🚲אופניים', { col: 'c2' })), { cols: [bin('c1', 'במזוודה', '🧳', PURPLE), bin('c2', 'נשאר', '🏠', ORANGE)], bgArt: 'home' }),
     g('seahill', 'sort', 'לים או לטיול בהר?', 'לאן כל דבר מתאים יותר?', es('🏐כדור_ים 🐚צדף 🕶️משקפי_שמש 🏖️שמשייה', { col: 'c1' }).concat(es('🥾נעלי_הליכה 🗺️מפה 🎒תיק_גב 🌲עצים', { col: 'c2' })), { cols: [bin('c1', 'לים', '🌊', BLUE), bin('c2', 'להר', '⛰️', GREEN)], bgArt: 'beach' }),
-    g('sort', 'sort', 'כמו שצריך או לא? בטיול', 'גררו כל תמונה למקום שלה', two([['vest-ok', 'עם חגורת הצלה', 1], ['fasten-ok', 'חגור', 1], ['wrap-ok', 'עטיפה בפח', 1], ['rocks', 'זורק אבנים', 2], ['jump', 'קופצת במיטה', 2], ['line', 'עוברת את הקו', 2]]), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? בטיול', 'גררו כל תמונה למקום שלה', two([['vest-ok', 'עם חגורת הצלה', 1], ['fasten-ok', 'חגור', 1], ['wrap-ok', 'עטיפה בפח', 1], ['rocks', 'זורק אבנים', 2], ['jump', 'קופצת במיטה', 2], ['line', 'עוברת את הקו', 2]]), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('match', 'match', 'ומה עושים במקום?', 'לכל תמונה, מצאו מה כדאי לעשות', [['loud', 'שמים אוזניות'], ['line', 'עומדים מאחורי הקו'], ['wrap', 'שמים בפח'], ['pack', 'אורזים לפי רשימה'], ['jelly', 'מתרחקים, וקוראים למבוגר']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),
     g('find', 'find', 'מצאו את מי שעושה כמו שצריך', 'לחצו על כל מי שעושה כמו שצריך', map('vest-ok belt line-ok kick group-ok rocks night-ok shut', function (k) { return card({ ok: /-ok$/.test(k) ? 1 : 0 })(k); })),
     g('fly', 'find', 'מי עף בשמיים?', 'לחצו על כל מי שעף', same('v-plane v-heli v-airb', { ok: 1 }).concat(same('v-ship v-bus v-bike v-train', { ok: 0 }))),

@@ -57,7 +57,7 @@
   /* one situation as an item of the game "as it should be, or not": 'list', or the right way 'list-ok' */
   var J = function (k) {
     var ok = /-ok$/.test(k), a = k.replace('-ok', ''), s = S[a];
-    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא עשו כמו שצריך. ' + s[5] } }
+    return ok ? { text: B[k] || s[4], img: P(k), ans: 1, yes: { text: s[5] }, no: { text: 'דווקא זה בסדר. ' + s[5] } }
       : { text: B[k] || s[0], img: P(k), ans: 0, yes: { img: P(k + '-hit'), text: s[2], soft: { img: P(k + '-stop'), text: s[3] } }, no: { img: P(k + '-ok'), text: s[1] } };
   };
   /* what to do, one step after the other */
@@ -81,7 +81,7 @@
     return mk(pic ? pic[0] == '#' ? { img: P(pic.slice(1)) } : { emoji: pic } : {}, { text: text, opts: o, ans: at || 0 });
   };
   var g = function (id, type, title, instr, items, more) { return mk({ id: 'b-buy-' + id, type: type, title: title, instr: instr, bgArt: 'city', theme: 'sun', items: items }, more); };
-  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'עשו כמו שצריך?', map(l, J), mk({ tfView: 'scene', tfYes: 'כמו שצריך', tfNo: 'לא כמו שצריך' }, more)); };
+  var judge = function (id, title, l, more) { return g(id, 'tf', title, 'זה בסדר?', map(l, J), mk({ tfView: 'scene', tfYes: 'בסדר', tfNo: 'לא בסדר' }, more)); };
   var steps = function (id, title, k, more) { return g(id, 'order', title, 'מה עושים קודם, ומה אחר כך?', ST[k].map(function (x) { return { text: x[1], img: P(x[0]) }; }), more); };
   /* what if: [what happened, situation, the right choice, what comes out of it, the other choice, what comes out of it] */
   var wi = function (l) { return l.map(function (x) { var k = x[1]; return { text: x[0], img: P(k + '-ask'), opts: [{ text: x[2], img: P(k + '-ok'), ok: 1 }, { text: x[3], img: P(k + '-ok') }, { text: x[4], img: P(k) }, { text: x[5], img: P(k + '-hit') }] }; }); };
@@ -97,11 +97,11 @@
     g('first', 'shop', 'הקנייה הראשונה שלי', '', pr('🍞לחם=1 🥛חלב=1 🍎תפוח=1 🍌בננה=1'), { place: 'super', listN: 1, shopPay: 0 }),
     g('ones', 'money', 'משלמים במטבעות של שקל', 'לחצו על המטבע, ושלמו', pr('🍬סוכרייה=1 🎈בלון=2 🍪עוגייה=3 ✏️עיפרון=2'), { coins: [1] }),
     /* what we see happens: as it should be, or not */
-    judge('super', 'עשו כמו שצריך? בסופר', 'list cart-ok date eggs-ok cart list-ok open eggs toy-ok date-ok toy open-ok', { pick: 8 }),
-    judge('till', 'עשו כמו שצריך? בקופה', 'line pay-ok change enough-ok pay line-ok code change-ok code-ok enough', { pick: 8 }),
-    judge('shops', 'עשו כמו שצריך? בחנויות', 'try hands-ok price try-ok hands price-ok spend spend-ok'),
-    judge('mine', 'עשו כמו שצריך? עם כסף', 'coin wallet-ok found coin-ok wallet found-ok code-ok tap', { bgArt: 'garden' }),
-    judge('all', 'עשו כמו שצריך? קניות וכסף', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
+    judge('super', 'זה בסדר? בסופר', 'list cart-ok date eggs-ok cart list-ok open eggs toy-ok date-ok toy open-ok', { pick: 8 }),
+    judge('till', 'זה בסדר? בקופה', 'line pay-ok change enough-ok pay line-ok code change-ok code-ok enough', { pick: 8 }),
+    judge('shops', 'זה בסדר? בחנויות', 'try hands-ok price try-ok hands price-ok spend spend-ok'),
+    judge('mine', 'זה בסדר? עם כסף', 'coin wallet-ok found coin-ok wallet found-ok code-ok tap', { bgArt: 'garden' }),
+    judge('all', 'זה בסדר? קניות וכסף', Object.keys(S).map(function (k) { return k + ' ' + k + '-ok'; }).join(' '), { pick: 8 }),
     /* step by step */
     steps('oshop', 'סדר פעולות: הולכים לקניות', 'shop'),
     steps('opay', 'סדר פעולות: משלמים בקופה', 'pay'),
@@ -136,7 +136,7 @@
     g('where', 'sort', 'ירקן או חנות בגדים?', 'איפה קונים כל דבר?', es('🥕גזר 🍅עגבנייה 🥒מלפפון 🍌בננה', { col: 'c1' }).concat(es('👕חולצה 👖מכנסיים 🧦גרביים 🧢כובע', { col: 'c2' })), { cols: [bin('c1', 'ירקן', '🥕', GREEN), bin('c2', 'חנות בגדים', '👕', BLUE)] }),
     g('fridge', 'sort', 'חזרנו מהקניות: איפה שמים?', 'מה במקרר, ומה בארון?', es('🥛חלב 🧀גבינה 🥚ביצים 🍗עוף', { col: 'c1' }).concat(es('🍝פסטה 🍚אורז 🍪עוגיות 🍯דבש', { col: 'c2' })), { cols: [bin('c1', 'במקרר', '🧊', BLUE), bin('c2', 'בארון', '🚪', ORANGE)], bgArt: 'kitchen' }),
     g('heavy', 'sort', 'מה למטה בשקית, ומה למעלה?', 'דברים כבדים למטה, ומה שנשבר או נמעך למעלה', es('🍉אבטיח 🥔תפוחי_אדמה 🥫שימורים', { col: 'c1' }).concat(es('🥚ביצים 🍓תותים 🍞לחם', { col: 'c2' })), { cols: [bin('c1', 'למטה', '⬇️', ORANGE), bin('c2', 'למעלה', '⬆️', GREEN)] }),
-    g('sort', 'sort', 'כמו שצריך או לא? בקניות', 'גררו כל תמונה למקום שלה', [['list-ok', 'לפי רשימה', 1], ['line-ok', 'מחכה בתור', 1], ['pay-ok', 'משלמת', 1], ['cart', 'רצה', 2], ['open', 'אוכל מוקדם', 2], ['wallet', 'שכח ארנק', 2]].map(function (x) { return { text: x[1], img: P(x[0]), col: 'c' + x[2] }; }), { cols: [bin('c1', 'כמו שצריך', '👍', GREEN), bin('c2', 'לא כמו שצריך', '👎', ORANGE)] }),
+    g('sort', 'sort', 'בסדר או לא? בקניות', 'גררו כל תמונה למקום שלה', [['list-ok', 'לפי רשימה', 1], ['line-ok', 'מחכה בתור', 1], ['pay-ok', 'משלמת', 1], ['cart', 'רצה', 2], ['open', 'אוכל מוקדם', 2], ['wallet', 'שכח ארנק', 2]].map(function (x) { return { text: x[1], img: P(x[0]), col: 'c' + x[2] }; }), { cols: [bin('c1', 'בסדר', '👍', GREEN), bin('c2', 'לא בסדר', '👎', ORANGE)] }),
     g('match', 'match', 'ומה עושים במקום? בחנות', 'לכל תמונה, מצאו מה כדאי לעשות', [['cart', 'הולכים לאט'], ['line', 'עומדים בסוף התור'], ['try', 'מודדים לפני שקונים'], ['change', 'לוקחים את העודף'], ['hands', 'לוקחים עם מלקחיים']].map(function (x) { return { text: '', img: P(x[0]), b: { text: x[1] } }; })),
     g('shopm', 'match', 'איפה קונים את זה?', 'לכל דבר, מצאו את החנות שלו', [['🍞', 'לחם', 'מאפייה'], ['🥕', 'גזר', 'ירקן'], ['👟', 'נעליים', 'חנות נעליים'], ['💊', 'תרופה', 'בית מרקחת'], ['📚', 'ספר', 'חנות ספרים']].map(function (x) { return { emoji: x[0], text: x[1], b: { text: x[2] } }; })),
     g('find', 'find', 'מצאו את מי שקונה כמו שצריך', 'לחצו על כל מי שעושה כמו שצריך', map('list-ok open pay-ok eggs line-ok hands try-ok wallet', function (k) { return card({ ok: /-ok$/.test(k) ? 1 : 0 })(k); })),
