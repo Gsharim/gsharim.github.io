@@ -402,7 +402,7 @@
     'home-mem3': '#home-p- !home-p-me', 'home-mem': '#home-p- !home-p-me', 'home-listen': '@home-p-brother @home-p-cous @home-p-cat @home-p-lils',
     'home-listen2': '@home-f-dadבמשפחה_הזאת_יש_אבא_ושני_ילדים @home-f-dadsבמשפחה_הזאת_יש_שני_אבות_וילדה @home-f-babyבמשפחה_הזאת_נולד_תינוק @home-f-bothבמשפחה_הזאת_יש_אמא,_אבא,_ילדה_וילד',
     'home-famm': '@home-f-moms=שתי_אימהות_וילד @home-f-dad=אבא_ושני_ילדים @home-f-baby=משפחה_עם_תינוק @home-f-big=משפחה_גדולה @home-f-pair=סבא_וסבתא',
-    'home-bmatch': '@home-b-wetרטוב=$22017חיתול @home-b-hungryרעב=🥣דייסה @home-b-coldקר_לו=🧥מעיל', 'home-bsafe': '🐰ארנב_מבד>1 $17196רעשן>1 🧢כובע>1 🔘כפתורים>2 🔪סכין>2 ☕קפה_חם>2 🔌שקע>2 🥜בוטנים>2',
+    'home-bmatch': '@home-b-wetרטוב=$22017חיתול @home-b-hungryרעב=🥣דייסה @home-b-coldקר_לו=🧥מעיל', 'home-bsafe': '🐰ארנב_מבד>1 🦆ברווז_גומי>1 🧢כובע>1 🔘כפתורים>2 🔪סכין>2 ☕קפה_חם>2 🔌שקע>2 🥜בוטנים>2',
     'home-bhelp': '@home-loud-okמשחק_בשקט_ליד_תינוק @home-feed-ok -@home-feed', 'home-roomm': '@home-r-balconyמרפסת=@home-a-waterמשקים_עציצים @home-r-hallכניסה_לבית=@home-a-coatתולים_כובע',
     'home-rsort': '🍴מזלג>1 🥣קערה>1 🫖קומקום>1 🍲סיר>1 🪥מברשת_שיניים>2 🚽אסלה>2 🪒סכין_גילוח>2 🧻נייר_טואלט>2',
     'home-odd': '🪑כיסא 📺טלוויזיה 🛁אמבטיה 🚽אסלה 🪞מראה -✈️מטוס -🦁אריה -🎡גלגל_ענק -🐘פיל -🚒כבאית -⛵סירה', 'home-memr': '#home-r-', 'home-memj': '#home-j- !home-j-sing',
