@@ -28,7 +28,10 @@ const att=e=>{for(const a of ATW)if(e.hasAttribute(a)&&says(e,a))put(e,a,()=>e.g
 const pillOf=e=>{for(const c of e.children)if(c.classList.contains('pill'))return c},HD=new WeakMap();
 const head=e=>{const p=pillOf(e);if(!p||e.closest(NO))return;const side=(from,step,make)=>{let n=from[step];if(!n||n.nodeType!=3){n=D.createTextNode('');make(n)}return n},b=side(p,'previousSibling',n=>p.before(n)),a=side(p,'nextSibling',n=>p.after(n));
  const w=D.createTreeWalker(p,4),m=w.nextNode();if(!m)return;const now=[b.data,m.data,a.data],R=HD.get(e),he=R&&R.out.every((v,i)=>v===now[i])?R.he:now;if(!he.some(v=>HE.test(v)))return;
- let out=he;if(l!='he'){const key=(he[0].trim()+' ['+he[1].trim()+'] '+he[2].trim()).trim(),x=t(key),q=x!==key&&/^([^]*?)\[([^]*?)\]([^]*)$/.exec(x);if(q)out=[q[1].trim()?q[1].trim()+' ':'',q[2].trim(),q[3].trim()?' '+q[3].trim():''];else if(he===now)return}
+ let out=he;if(l!='he'){const key=(he[0].trim()+' ['+he[1].trim()+'] '+he[2].trim()).trim(),k=he.map(v=>v.trim()).filter(Boolean).join(' '),own=s=>Object.hasOwn(W[l]||{},s);
+  /* the same words are known without a sticker (the name of a kind of slide): the last word gets the sticker */
+  const whole=()=>{const y=t(k),q=y!==k&&y.split(' '),z=q&&q.pop();if(z)out=[q.length?q.join(' ')+' ':'',z,''];return !!z};
+  if(own(key)||!own(k)||!whole()){const x=t(key),q=x!==key&&/^([^]*?)\[([^]*?)\]([^]*)$/.exec(x);if(q)out=[q[1].trim()?q[1].trim()+' ':'',q[2].trim(),q[3].trim()?' '+q[3].trim():''];else if(!whole()&&he===now)return}}
  HD.set(e,{he,out});[b,m,a].forEach((n,i)=>{if(n.data!==out[i])n.data=out[i]})};
 const walk=n=>{if(n.nodeType==3){if(!off(n.parentElement))txt(n);return}if(n.nodeType!=1||n.closest('[translate=no]'))return;if(off(n)){att(n);return}
  att(n);head(n);const w=D.createTreeWalker(n,5,{acceptNode:e=>e.nodeType==1&&e.matches(NO)?2:1});let x;while(x=w.nextNode())if(x.nodeType==3){/* what was typed is never translated */if(!/^(textarea|noscript)$/.test(x.parentNode.localName))txt(x)}else{att(x);head(x)}};
@@ -66,7 +69,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 let ww=innerWidth;addEventListener('resize',()=>{/* the address bar of a phone or an iPad comes and goes: that is not a new width */if(innerWidth!=ww){ww=innerWidth;again()}});D.addEventListener('beforetoggle',e=>{if(e.newState=='open'&&l!='he')requestAnimationFrame(fit)},true);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'9b7d23d6',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'2411a323',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   later(60);after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};

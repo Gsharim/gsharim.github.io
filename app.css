@@ -575,6 +575,10 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 @media(max-height:560px){.dw-ty{min-height:54px;padding:2px 8px}.dw-ty:not(.has){margin-bottom:10px}.dw-ty button{width:72px}}
 .dw-st li:has(>[data-n]){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.dw-st .dw-hd{position:absolute!important;opacity:0;pointer-events:none}
 .dw-st .dw-ld{z-index:4}
+/* no line with one word alone; on a phone the "?" stands in the corner, so the number of pages moves beside it */
+#mo.msd .mo-p,#mo.mrm li{text-wrap:balance}@media(max-width:640px){#dp footer p{padding-inline-start:54px}}
+/* on a phone one option was left alone in a second line, and two of the four buttons of the slide broke into two lines */
+@media(max-width:640px){#dw .wz-rw0>.wz-gs{gap:5px}#dw .wz-rw0>.wz-gs .wz-o{padding:0 10px;font-size:15px}#dw:not(.ed) .dw-tl .i{display:none}#dw:not(.ed) .dw-tl{gap:5px}#dw:not(.ed) .dw-tl button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}#dw.ed .wz-v .de-cx button[data-y]:has(span){flex:1 1 auto!important}}
 /* changing a presentation: rooms on the right, choices in the middle, the real slide on the left. It stands on gamedit.css */
 #dw:not(.ed) :is(.ge-hd,.ge-n,.de-tp,.de-cx){display:none}#dw.ed .dw-tl,#dw.ed .dw-no{display:none}
 #dw.ed{width:min(1640px,calc(100*var(--vw)) - 28px);height:min(980px,calc(100*var(--vh)) - 28px)}
@@ -983,6 +987,9 @@ html[dir=ltr] :is(input:not([type=number],[type=search],[inputmode]),textarea){u
 html:not([lang=he]) .wz-mo{white-space:normal;text-align:start;height:auto;min-height:44px}html[lang=en] .pf-go .pf-sg button{padding:0 13px;font-size:17px}html[lang=ru] .pf-go .pf-sg button{padding:0 11px;font-size:16px}html[lang=ru] #ln .dw-tl .i{display:none}
 @media(max-width:1240px){html:not([lang=he]) .pf-go .pf-sg button{padding:0 6px;font-size:14.500px}}@media(max-width:640px){html:not([lang=he]) .pf-go .pf-sg button{padding:0 3px;font-size:15px}html[lang=ru] #ln .dw-tl button{font-size:11.500px;padding:0 1px;letter-spacing:-.03em}}
 @media(max-width:1240px){html:not([lang=he]) #dw.ed .de-ad button{gap:5px;padding-inline:9px;font-size:13.500px}}
+/* the two arrows beside the small slides, in a language that is written from left to right */
+html[dir=ltr] .stp .ar[data-st] svg{transform:scaleX(-1)}
+@media(max-width:640px){html[lang]:not([lang=he]) #dp .dp-n{gap:6px}html[lang]:not([lang=he]) #dp .dp-n .wz-o{padding:0 6px;font-size:14px}}
 /* messages: the window, the slim line at the head, the page that is not there, and a page of all of them */
 #stw{width:min(500px,calc(100*var(--vw)) - 28px);padding:16px 16px 26px;text-align:center}
 #stw .sn{border-radius:30px;box-shadow:none;aspect-ratio:16/8.4}

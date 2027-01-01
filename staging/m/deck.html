@@ -2781,7 +2781,7 @@ function runAction(el, wrap, test){
     const g = el.go || 'next';
     if (g === 'next') goSlide(present && !test ? pStep(1) : (present ? pIdx : cur) + 1, test);
     else if (g === 'prev') { if (present && !test && pHist.length) { const i = pHist.pop(); pBack = true; pDir = i > pIdx ? 'next' : 'prev'; pIdx = i; drawPresent(); } else goSlide(present && !test ? pStep(-1) : (present ? pIdx : cur) - 1, test); }
-    else { const i = slideById(g); if (i < 0) { if (test) toast('השקופית שבחרתם כבר לא קיימת'); return; } goSlide(i, test); }
+    else { const i = slideById(g); if (i < 0) { if (test) toast('השקופית שבחרתם כבר לא קיימת'); else if (present) goSlide(pStep(1)); return; }   /* the slide was deleted: the button still goes on */ goSlide(i, test); }
   }
   else if (a === 'star') toast('⭐ כוכב נוסף');
   else if (a === 'party') { burst(); chime(); }
