@@ -24,10 +24,12 @@
     var list = function (s) { var l = []; s.split(' ').forEach(function (r) { var a = r.split('-'), z = parseInt(a[1] || a[0], 16); for (var c = parseInt(a[0], 16); c <= z; c++) l.push(String.fromCodePoint(c)); }); return l; };
     /* all = every old emoji too. Otherwise only one of every 40 of them, a quick look that finds a device without them */
     var paper = function (w, h) { var c = d.createElement('canvas'); c.width = w; c.height = h; return c; };
-    var find = function (all, paper) {
+    var find = function (all, paper, part) {
       var few = function (c, i) { return all || i % 40 === 0; };
       var one = list(ONE), seq = SEQ.split(' '), old = list(OLD).filter(few), vs = list(VS).filter(few).map(function (c) { return c + '\ufe0f'; }), L = ['\ud83d\ude00'].concat(one, seq, old, vs), i;
       /* all of them on one canvas, in a green that no picture has: what comes out only green, or empty, is not a picture */
+      /* part 1 to 20: one slice of the long look. Only the first one has the new emoji */
+      if (part) { var mine = function (c, i) { return i % 20 === part - 1; }; if (part > 1) { one = []; seq = []; } old = old.filter(mine); vs = vs.filter(mine); L = [L[0]].concat(one, seq, old, vs); }
       var B = 20, N = 40, cv = paper(B * N, B * Math.ceil((L.length + 1) / N));
       var x = cv.getContext('2d', { willReadFrequently: true }); x.font = '14px sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
       /* a square of our own at the end: when it is not read back, the browser hides what is on a canvas, and nothing can be learned */
@@ -60,7 +62,7 @@
     var away = function () {
       if (!w.Worker || !w.OffscreenCanvas || !w.Blob) return null;
       return new Promise(function (ok, no) {
-        var src = 'var ONE=' + JSON.stringify(ONE) + ',SEQ=' + JSON.stringify(SEQ) + ',OLD=' + JSON.stringify(OLD) + ',VS=' + JSON.stringify(VS) + ',list=' + list + ',find=' + find + ',paper=function(w,h){return new OffscreenCanvas(w,h)};onmessage=function(e){var r=null;try{r={off:find(e.data.all,paper)}}catch(x){r={bad:1}}postMessage(r)}';
+        var src = 'var ONE=' + JSON.stringify(ONE) + ',SEQ=' + JSON.stringify(SEQ) + ',OLD=' + JSON.stringify(OLD) + ',VS=' + JSON.stringify(VS) + ',list=' + list + ',find=' + find + ',paper=function(w,h){return new OffscreenCanvas(w,h)};onmessage=function(e){if(!e.data.all){var r=null;try{r={off:find(false,paper)}}catch(x){r={bad:1}}return postMessage(r)}var k=1,got=[];(function next(){try{var o=find(true,paper,k);if(!o)return postMessage({off:null});got=got.concat(o)}catch(x){return postMessage({bad:1})}if(++k>20)return postMessage({off:got});setTimeout(next,40)})()}';
         var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), wk = new Worker(url), all = false, done = false;
         var end = function () { wk.terminate(); URL.revokeObjectURL(url); }, fail = function () { end(); if (!done) no(); };
         wk.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); fail(); };
