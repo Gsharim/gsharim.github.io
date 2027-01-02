@@ -20,6 +20,16 @@ const GUARD=(()=>{
   t1=e=>{if(e.cancelable&&e.touches.length==1&&!e.target.closest?.('input,textarea')&&!room(e.target,tx-e.touches[0].clientX,ty-e.touches[0].clientY))e.preventDefault()},
   KD={PageDown:1,End:1,ArrowDown:1,' ':1,PageUp:-1,Home:-1,ArrowUp:-1},key=e=>{const d=KD[e.key];if(!d||e.defaultPrevented||e.target.closest?.('input,textarea,select,[contenteditable=true]')||e.key==' '&&e.target.closest?.('button,a,[role=button],summary'))return;if(!room(e.target,0,d))e.preventDefault()};
  let on=false;const front=()=>{for(let i=open.length;i--;)if(!open[i].open||!open[i].isConnected)open.splice(i,1);return open.at(-1)||null};const lock=()=>{told();const l=[...document.querySelectorAll('dialog[open]')],o=!!l.length||!!document.querySelector('.pop:popover-open');document.documentElement.classList.toggle('glock',l.some(d=>d.id=='fs'));if(o==on)return;on=o;const f=o?addEventListener:removeEventListener;f('wheel',wheel,{passive:false});f('touchstart',t0,{passive:true});f('touchmove',t1,{passive:false});f('keydown',key)};
- const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const i=open.indexOf(this);if(i>=0)open.splice(i,1);open.push(this);lock()};addEventListener('close',()=>{told();setTimeout(lock)},true);
+ const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const i=open.indexOf(this);if(i>=0)open.splice(i,1);open.push(this);lock();BACK.on()};addEventListener('close',()=>{told();setTimeout(lock)},true);
  /* front: the window on top. busy: a small menu is open. tell: who wants to know when any of this changes */
  return{page,lay,wake,lock,front,busy:()=>menus.size>0,tell:f=>told=f}})();
+/* The button that goes back, of the browser, of the phone or a swipe from the side: with a window open it closes that window, as Escape does, and stays in the same area.
+   One step is kept in the history for as long as any window is open. The editors take their own step back (studio.js), so they say here when they are the ones open */
+const BACK=(()=>{let at='',going=false,wait=[],t=0;const own=[],st=()=>!!history.state?.st,any=()=>!!document.querySelector('dialog[open]');
+ const on=()=>{if(going||st())return;at=location.hash;history.pushState({st:1},'')};
+ const done=()=>{if(!going)return;going=false;clearTimeout(t);if(any())on();const l=wait;wait=[];l.forEach(f=>f())};
+ const off=()=>{if(going||any()||!st())return;going=true;history.back();t=setTimeout(done,900)};
+ addEventListener('close',()=>setTimeout(off,260),true);
+ addEventListener('popstate',()=>{if(going)return done();if(st()||location.hash!=at||!any()||own.some(f=>f()))return;
+  const d=GUARD.front();if(d&&d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();if(any())on()});
+ return{on,own:f=>own.push(f),/* going to another area waits for the step back to end, or it would be taken back too */then:f=>going?wait.push(f):f(),st}})();

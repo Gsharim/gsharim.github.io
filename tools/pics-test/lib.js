@@ -24,7 +24,7 @@ exports.device=async(S,D,o={})=>{br=br||await(process.env.BROWSER=='webkit'?webk
  await c.exposeBinding('__db',(s,op,p,v)=>{D.log.push(op+' '+p);if(D.fail(op,p,(v||'').length))return'!';if(op=='set'||op=='fset')D.set(p,v);else if(op=='merge')D.set(p,JSON.stringify(deep(JSON.parse(D.get(p)||'{}'),JSON.parse(v))));else if(op=='del'||op=='fdel')D.delete(p);else if(op=='get'||op=='fget')return D.get(p)??null;else if(op=='list')return JSON.stringify([...D].filter(([k])=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(([k,x])=>[k.slice(p.length+1),JSON.parse(x)]));return null});
  const d={c,errs:[],said:[]};d.W=ms=>new Promise(r=>setTimeout(r,ms));
  d.open=async()=>{const p=d.p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>d.errs.push(e.message.slice(0,200)));await p.goto(S.url+'#slides',{timeout:60000});await p.waitForFunction(()=>window.APP_UP,null,{timeout:40000});
-  await p.waitForFunction(()=>window.RC&&RC.me().can,null,{timeout:20000}).catch(()=>{});await d.W(700);if(await p.$('#mo .oath')){await p.click('#mo .oath');await p.click('#mo [data-m=y]');await d.W(700)}return p};
+  await p.waitForFunction(()=>typeof RC!='undefined'&&(RC.me().can||document.querySelector('#mo .oath')),null,{timeout:20000,polling:100}).catch(()=>{});await d.W(700);if(await p.$('#mo .oath')){await p.click('#mo .oath');await p.click('#mo [data-m=y]');await d.W(700)}return p};
  d.close=async()=>{await d.p.close({runBeforeUnload:false})};
  d.ev=(f,a)=>d.p.evaluate(f,a);
  d.synced=(ms=30000)=>d.p.waitForFunction(()=>{const w=document.getElementById('core').contentWindow;return w.Sync&&Sync_ok(w);function Sync_ok(w){return !w.Sync.waiting()}},null,{timeout:ms,polling:200}).then(()=>true,()=>false);

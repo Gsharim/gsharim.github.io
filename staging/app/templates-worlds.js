@@ -80,7 +80,7 @@ const scCard=(o,k,at,c='')=>{const w=t=>Math.min(146,38+t.length*9),pill=(x,t,a,
 /* a ready game whose picture is a drawn scene still shows what KIND of game it is: the scene stands inside the world of its type (the owner, Jan 1 2027: "גם כשמשתנה הנושא, זה עדיין צריך להיראות כמו פאזל").
    SCW[kind](game) = the drawing; with the pieces of the type's own world, so its preview (MV, M) works too. SCO = what lies over the whole scene, for the kinds where the scene itself is the game.
    A kind with nothing here (true or false, touch, run) says it in another way */
-const swP=g=>g.i.map(x=>x[0]).filter(x=>/^m\//.test(x)),swW=(g,h)=>(g.i.find(x=>x[0]==h)||[])[1]||'',swI=h=>h?h.startsWith('@')?'m/p/'+h.slice(1)+'.svg#still':h:'',swF=(g,n)=>{const l=[g.o.sc,...swP(g).filter(x=>x!=g.o.sc)];return Array.from({length:n},(_,i)=>l[i%l.length])},
+const swP=g=>g.i.map(x=>x[0]).filter(x=>/^m\//.test(x)),swW=(g,h)=>(g.i.find(x=>x[0]==h)||[])[1]||'',swI=h=>h?h.startsWith('@')?'m/p/'+(OWN.id(h.slice(1))||h.slice(1))+'.svg#still':h:'',swF=(g,n)=>{const l=[g.o.sc,...swP(g).filter(x=>x!=g.o.sc)];return Array.from({length:n},(_,i)=>l[i%l.length])},
  swT=(w,x,y,s,max,c)=>w&&w.length*s*.5<=max*1.35?fit(w,x,y,s,max,c):'';
 /* what if: the situation on top, two ways it can go below */
 const WIF=(h,a)=>bg('w22','#8fa8d8','#cfdcf5')+C(40,30,60,'#fff','opacity=".22"')+C(290,60,44,'#fff','opacity=".22"')+P('M0 160Q160 146 320 160V200H0Z','#6cc53a')+LN('M160 90V112M160 112H78V124M160 112H242V124','#fff',6)+Z('top',crd(88,8,144,94,16)+shot(h,94,14,132,82,11))+[[242,1],[78,2]].map(([x,n],i)=>Z('c c'+n,crd(x-54,120,108,72,15)+(n==1?Z('ok',R(x-54,120,108,72,15,'#58cc02')):'')+a[i](x))).join('');

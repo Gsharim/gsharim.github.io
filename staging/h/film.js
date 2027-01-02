@@ -61,7 +61,8 @@ box.addEventListener('keydown', e => { if (e.target.closest('.f-menu')) { const 
   if (!on || e.ctrlKey || e.metaKey || e.altKey) return; const rg = e.target.matches('input'), k = e.key; const go = { ArrowRight: () => V.currentTime = Math.min(V.duration || 1e9, V.currentTime + 5), ArrowLeft: () => V.currentTime = Math.max(0, V.currentTime - 5), ArrowUp: () => setVol(S.v + .1), ArrowDown: () => setVol(S.v - .1), ' ': e.target.matches('button') ? null : flip }[k]; if (go && !(rg && k.startsWith('Arrow'))) { e.preventDefault(); wake(); go(); setTimeout(draw, 60); } });
 document.addEventListener('fullscreenchange', () => { box.classList.toggle('f-fs', document.fullscreenElement === box); draw(); });
 /* it never goes on talking where nobody sees it */
-new IntersectionObserver(([e]) => { if (!e.isIntersecting && V && !V.paused && !document.fullscreenElement) stop(); }, { threshold: .1 }).observe(box);
+/* hidden while it fills the screen (the back button closed its window): it has to leave the full screen, or an invisible film swallows every press on the page */
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && document.fullscreenElement === box && !box.offsetWidth) document.exitFullscreen().catch(() => {}); if (!e.isIntersecting && V && !V.paused && !document.fullscreenElement) stop(); }, { threshold: .1 }).observe(box);
 for (const k of ['pointerenter', 'touchstart', 'focusin']) box.addEventListener(k, warm, { once: true, passive: true });
 /* iPhone and iPad leave the volume to the buttons on their side */
 { const v = document.createElement('video'); v.volume = .5; if (v.volume !== .5) box.classList.add('f-nov'); }
