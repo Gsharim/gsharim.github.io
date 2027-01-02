@@ -6,7 +6,7 @@
 @media(hover:hover){.card:hover .ln-w .c0{transform:translateY(-4cqh) scale(1.04)}.card:hover .ln-w .c1{transform:translateX(9cqh) rotate(12deg)}.card:hover .ln-w .c2{transform:translateX(-9cqh) rotate(-12deg)}}.ax-still .ln-w i{transition:none}
 .ln-ts{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 20px;list-style:none;margin:0 auto;padding:4px;width:clamp(660px,(calc(100*var(--vh)) - 500px)*2.900,1160px)}.ln-ts .sn{border-radius:24px;aspect-ratio:16/10}.ln-ts .card b{margin-top:9px;font-size:19px;text-align:center}
 .ln-own{width:min(640px,100%);margin:10px auto 0;text-align:start}.ln-own .wz-in{text-align:center}.ln-own .wz-ch{margin-top:22px}
-.sn.ln-my{display:grid;place-items:center;background:none;border:3px dashed #9fc3e2;color:var(--link)}.ln-my .i{width:34px;height:34px}.card:hover .ln-my{background:#eef7ff}
+.sn.ln-my{display:grid;place-items:center;background:#e4effa;box-shadow:none;color:var(--link)}.ln-my .i{width:34px;height:34px}.card:hover .ln-my{background:#dbeafa}
 /* answers as pictures */
 .ln-th0{background:#eaf4fd;display:grid;place-items:center;container-type:size}#ln .ln-th0>svg{height:80%;width:auto}#ln .wz-ch .wz-o[aria-pressed=true]{background:#fff}.ln-t+.wz-rw0{margin-top:18px}.ln-t .wz-th{aspect-ratio:16/8.500}.ln-t .wz-o,.ln-g .wz-o{font-weight:700}
 .ln-v{grid-template-columns:1fr!important}.ln-v .wz-ti{display:grid;grid-template-columns:auto 1fr;justify-items:start;align-content:center;text-align:start;gap:0 20px;padding:9px;background:#f1f7fd;font-size:20px;font-weight:700}.ln-v .wz-th{width:190px;aspect-ratio:16/9.500;grid-row:span 2;background:linear-gradient(#cfeaff,#eaf5ff)}.ln-v .wz-ti small{align-self:start;font-size:16px}.ln-v .wz-ti{grid-template-rows:1fr 1fr}.ln-v .wz-ti{line-height:1.3}
