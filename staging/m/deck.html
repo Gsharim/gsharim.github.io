@@ -2652,10 +2652,21 @@ function vidHTML(el){ const y = ytId(el.url), w = el.w || 420;
 function vidPlay(d, el){
   if (isOff()) return toast('כדי לנגן סרטון צריך אינטרנט');
   const y = ytId(el.url), box = d.querySelector('.evid'); if (!box) return;
-  if (y) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + y + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1" title="' + esc(el.text || 'סרטון') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  if (y) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + y + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1' + vcut(el) + '" title="' + esc(el.text || 'סרטון') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   else if (/^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(el.url || '')) box.innerHTML = '<video src="' + el.url.replace(/"/g, '%22') + '" controls autoplay playsinline></video>';
   else toast('הקישור לסרטון לא תקין');
-  box.classList.add('on');
+  box.classList.add('on'); vcEnd(box, el, () => { const n = document.createElement('div'); n.innerHTML = vidHTML(el); box.replaceWith(n.firstChild); });
+}
+/* only a part of it (app/deckmore.js, openVC): it begins at vs, and at ve it stops and goes back to its picture, before the suggestions of YouTube */
+const vcut = o => (o.vs ? '&start=' + o.vs : '') + (o.ve ? '&end=' + o.ve : '');
+function vcEnd(box, o, end){
+  if (!o.vs && !o.ve) return; const f = box.querySelector('iframe'), v = box.querySelector('video'); let was = false;
+  const at = t => { if (!was && (!o.ve || t < o.ve - .5)) was = true; if (was && o.ve && t >= o.ve - .15) fin(); };
+  const fin = () => { clearInterval(k); removeEventListener('message', on); if (box.isConnected) end(); };
+  const on = e => { if (!box.isConnected) return fin(); if (!f || e.source !== f.contentWindow) return; let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch(x){ return; } const i = m && m.info; if (!i || typeof i !== 'object') return; if (i.playerState === 0 && was) return fin(); if (typeof i.currentTime === 'number') at(i.currentTime); };
+  let k = 0;
+  if (f) { addEventListener('message', on); k = setInterval(() => box.isConnected ? f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'vc', channel:'widget' }), '*') : fin(), 700); }
+  else if (v) { v.addEventListener('loadedmetadata', () => { if (o.vs) v.currentTime = o.vs; }); v.addEventListener('timeupdate', () => at(v.currentTime)); v.addEventListener('ended', fin); }
 }
 function askVideo(old, done){
   const scrim = document.createElement('div'); scrim.className = 'scrim'; const m = document.createElement('div'); m.className = 'ask vidask'; scrim.appendChild(m); document.body.appendChild(scrim);
@@ -2733,7 +2744,7 @@ function renderEl(s, el, mode){
   if (mode === 'edit') {
     d.onpointerdown = e => { if (d.querySelector('[contenteditable]:not([contenteditable=false])')) return; if (el.kind === 'part' && partDown(e, s, el, d)) return; startDrag(e, s, el, d); };
     d.onclick = e => { e.stopPropagation(); if (d.querySelector('[contenteditable]:not([contenteditable=false])')) return; if (el.kind === 'part' && partTap(e, s, el, d)) return; sel = el.id; draw(); };
-    if (el.kind === 'video') { d.ondblclick = e => { e.stopPropagation(); askVideo(el, v => { el.url = v.url; el.text = v.text; save(); draw(); }); }; d.title = 'לחיצה כפולה משנה את הקישור'; }
+    if (el.kind === 'video') { d.ondblclick = e => { e.stopPropagation(); askVideo(el, v => { if (el.url !== v.url) { delete el.vs; delete el.ve; } el.url = v.url; el.text = v.text; save(); draw(); }); }; d.title = 'לחיצה כפולה משנה את הקישור'; }
     if (el.kind === 'text' || el.kind === 'button' || bubble(el)) { d.ondblclick = e => { e.stopPropagation(); editElText(el, d); }; d.title = d.title || 'לחיצה כפולה משנה את מה שכתוב'; }
     if (el.hidden) { d.classList.add('ehid'); d.title = 'מוסתר עד שלוחצים על מה שמגלה אותו'; }
   }
@@ -7076,11 +7087,11 @@ function playSong(wrap, song, from){
   if (!id) { window.open(song.url, '_blank', 'noopener'); return; }
   wrap.querySelectorAll('.ytbox').forEach(n => n.remove());
   const box = document.createElement('div'); box.className = 'ytbox';
-  box.innerHTML = '<div class="ytin"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1" title="' + esc(song.t || 'שיר') +
+  box.innerHTML = '<div class="ytin"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&autoplay=1&rel=0&modestbranding=1' + vcut(song) + '" title="' + esc(song.t || 'שיר') +
     '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="ytx" aria-label="סגירת השיר">' + ic('close') + '</button></div>';
   box.querySelector('.ytx').onclick = e => { e.stopPropagation(); box.classList.add('out'); setTimeout(() => box.remove(), 220); };
   box.onclick = e => { if (e.target === box) box.querySelector('.ytx').click(); };
-  wrap.appendChild(box);
+  wrap.appendChild(box); vcEnd(box, song, () => box.querySelector('.ytx').click());
 }
 function renderMusic(C, s, th, live, wrap){
   const songs = (s.songs && s.songs.length) ? s.songs : (s.url ? [{ e:'🎵', t:'', url:s.url }] : []);
