@@ -9626,7 +9626,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       return [z.left + z.width / 2, z.bottom - h * 0.4];
     });
   }, matchWorld2 = function(g, st) {
-    const its = g.items.filter(pairable), n = its.length, calm = g.theme === "calm", check = g.feedback === "check", word = (it) => (it.b.text || it.text).trim();
+    const its = g.items.filter(pairable), n = its.length, calm = g.theme === "calm", check = g.feedback === "check", word = (it) => (it.b.text || it.text).trim(), scn = its.every((it) => sceneOwn(it.img) && !(it.b.text && it.text));
     S.total = n;
     S.world = "match";
     st.classList.add("wfull");
@@ -9660,7 +9660,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const small = W < 640, low = H2 < 430, scale = (+S.g.imgScale || 1) * ([1, 0.86, 1, 1.18][+S.g.size || 2] || 1), long = its.some((i) => word(i).length > 9), wl = Math.max(...its.map((i) => Math.max(...word(i).split(/\s+/).map((x) => x.length)))), room = Math.min(W, W >= 1600 ? 1700 : 1280);
       const maxS = Math.min(small ? 180 : W >= 1600 ? 330 : 250, H2 * (low ? 0.42 : 0.36)) * scale, minS = low ? n > 8 ? 46 : 58 : small ? n > 8 ? 68 : 88 : n > 8 ? 86 : 108, chkH = check ? 60 : 0, side = small ? 24 : 124, vpad = low ? 5 : 16;
       const geo = (s, r) => {
-        const c = Math.ceil(n / r), p = Math.max(4, s * 0.055), nh = Math.max(low ? 34 : 54, Math.min(s * (long ? 0.42 : 0.38), 92)), fh = s * (low ? 0.66 : 0.82), pw = s + p * 2, ph = p * 2 + fh + nh + 6, gap = Math.max(10, s * 0.09), nw = Math.max(s, Math.min(nh * 0.29 * wl + 16, small ? 106 : 170)), nf = Math.max(13, Math.min(46, nh * 0.5, (nw - 10) / (wl * 0.56))), ns = Math.max(12, Math.min(nf, (s - 8) / (wl * 0.56))), tc = Math.max(1, Math.floor((room - side + 10) / (nw + 10))), all = Math.ceil(n / tc), tr = Math.min(H2 > 560 ? 3 : 2, all), pfH = tr * nh + (tr - 1) * 12 + vpad * 2 + (all > tr ? 16 : 0);
+        const c = Math.ceil(n / r), p = Math.max(4, s * 0.055), nh = Math.max(low ? 34 : 54, Math.min(s * (long ? 0.42 : 0.38), 92)), fh = s * (low || scn ? 0.66 : 0.82), pw = s + p * 2, ph = p * 2 + fh + nh + 6, gap = Math.max(10, s * 0.09), nw = Math.max(s, Math.min(nh * 0.29 * wl + 16, small ? 106 : 170)), nf = Math.max(13, Math.min(46, nh * 0.5, (nw - 10) / (wl * 0.56))), ns = Math.max(12, Math.min(nf, (s - 8) / (wl * 0.56))), tc = Math.max(1, Math.floor((room - side + 10) / (nw + 10))), all = Math.ceil(n / tc), tr = Math.min(H2 > 560 ? 3 : 2, all), pfH = tr * nh + (tr - 1) * 12 + vpad * 2 + (all > tr ? 16 : 0);
         return { c, p, nh, fh, pw, gap, all, tr, nw, nf, ns, pfH, rowW: c * pw + (c - 1) * gap, need: r * (ph + gap) + pfH + chkH + (low ? 24 : 52) };
       };
       let best = null;
@@ -10093,7 +10093,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const W = st.clientWidth, H2 = st.clientHeight;
       if (W < 50 || H2 < 50) return;
       const tall = H2 > W * 0.82, low = H2 < 360, k = (+S.g.imgScale || 1) * ([1, 0.8, 0.92, 1.06][+S.g.size || 2] || 1), cs = getComputedStyle(ans), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), o = ans.children.length || 3;
-      const gap = W < 640 ? 8 : 18, ah = Math.max(low ? 46 : 56, Math.min(H2 * (low ? 0.2 : 0.15), 108)), aw = Math.max(40, Math.min((W - pad - gap * (o - 1)) / o, ah * 1.45));
+      const gap = W < 640 ? 8 : 18, ah = Math.max(low ? 52 : 64, Math.min(H2 * (low ? 0.24 : 0.19), 124)), aw = Math.max(40, Math.min((W - pad - gap * (o - 1)) / o, ah * 1.45));
       root.classList.toggle("tall", tall);
       root.classList.toggle("low", low);
       for (const [a, b] of [["--ah", ah], ["--aw", aw], ["--ag", gap]]) root.style.setProperty(a, b.toFixed(0) + "px");
@@ -11569,6 +11569,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const c = colr(g, q.it, g.items.indexOf(q.it));
       return `<button type="button" class="fcbc" data-i="${i}" style="--c:${esc(c || "#c9b48a")}"><span class="fcbin"><span class="fcbf fcb1">${q.vis ? `<span class="fcbpic">${face({ img: q.it.img, emoji: q.it.emoji }, false)}</span>` : `<span class="fcbt"><b dir="auto">${esc(q.it.text)}</b></span>`}${turns(q) ? TURN : ""}</span>${turns(q) ? `<span class="fcbf fcb2"><span class="fcbt">${q.word ? `<b dir="auto">${esc(q.word)}</b>` : ""}${q.sub ? `<small dir="auto">${esc(q.sub)}</small>` : ""}</span>${TURN}</span>` : ""}</span></button>`;
     }).join("")}</div><div class="fcbbox"><button type="button" class="fcbb" data-prev>\u05D4\u05E7\u05D5\u05D3\u05DD</button><span class="fcbn" aria-live="polite"></span><button type="button" class="fcbb fcb-go" data-next></button></div></div>`;
+    const scn = info.every((q) => q.vis && sceneOwn(q.it.img));
+    st.firstElementChild.classList.toggle("fcb-sc", scn);
     const root = st.firstElementChild, deck = root.querySelector(".fcbdeck"), els = [...deck.children], prev = root.querySelector("[data-prev]"), next = root.querySelector("[data-next]"), cnt = root.querySelector(".fcbn");
     let cur = 0, ended = false, turned = 0, demoT = 0, hand = null, touched = false, runs = [], peek = 10, cw = 300, slim = false, sayT = 0;
     const seen = /* @__PURE__ */ new Set();
@@ -11614,8 +11616,8 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       let foot = low ? 8 : small ? document.getElementById("qwfab") ? 60 : 16 : 30;
       const stack = peek * Math.min(3, n - 1), ah = H2 - foot - boxH + sink - stack - (low ? 8 : 18);
       let ch = Math.min(ah, 640 * k);
-      cw = Math.min(W - (small ? 34 : 120), ch * (low ? 1.75 : 1.4), 800 * k);
-      ch = Math.min(ch, cw * 1.2);
+      cw = Math.min(W - (small ? 34 : 120), scn ? (ch - sink - 34) * 1.5 + 36 : ch * (low ? 1.75 : 1.4), 800 * k);
+      ch = Math.min(ch, scn ? (cw - 36) / 1.34 + sink + 34 : cw * 1.2);
       const rest = Math.max(0, ah - ch);
       foot += rest * 0.42;
       const pic = Math.min(cw * 0.86, ch - sink - 34), v = { "--cw": cw, "--ch": ch, "--sink": sink, "--boxh": boxH, "--foot": foot, "--pk": peek, "--boxw": Math.min(W - 14, Math.max(cw + (small ? 20 : 56), small ? 0 : 420)), "--pic": pic, "--em": pic * 0.8 * Math.min(1.12, Math.max(0.6, k)), "--tmax": Math.min(ch * 0.3, cw * 0.2) * ((+S.g.scale || [1, 1, 1.22, 1.5][+S.g.size] || 1.22) / 1.22) };
@@ -16205,15 +16207,20 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       root.style.setProperty("--wt", wt.toFixed(2));
       brd.querySelectorAll(".kft").forEach((e) => pmText2(e, Math.max(16, Math.min(32, F * 0.3)) * wt, 11));
       root.querySelectorAll(".kfw").forEach((e) => pmText2(e, Math.max(14, Math.min(30, F * 0.26)) * wt, 10));
-      secs.forEach((s) => {
-        pmText2(s.querySelector(".kcl"), Math.max(12, Math.min(28, D * 0.05)) * wt, 9);
-        pile(s, true);
-      });
+      secs.forEach((s) => pile(s, true));
       worldSettle2(brd);
       $("#play").style.setProperty("--bubt", Math.round((b.side ? st.getBoundingClientRect().bottom - 32 * pmZoom() : brd.getBoundingClientRect().top) / pmZoom() - 34) + "px");
     };
+    const sign_ = (s, full) => {
+      const wt = (S.g.scale || [1, 1, 1.22, 1.5][+S.g.size] || 1.22) / 1.22, key = full + "|" + D + "|" + wt;
+      if (s._sg === key) return;
+      s._sg = key;
+      s.classList.toggle("kcf", full);
+      pmText2(s.querySelector(".kcl"), Math.max(12, Math.min(full ? 28 : 40, D * (full ? 0.05 : 0.062))) * wt, 9);
+    };
     const pile = (s, now) => {
       const box = s.querySelector(".kcd"), els = [...box.querySelectorAll(".dr")], m = els.length;
+      sign_(s, !!m);
       if (!m) return;
       const w = box.clientWidth, h = box.clientHeight, l = s.querySelector(".kcl"), lh = l.offsetHeight + 3, kind = KIND[secs.indexOf(s)], up = kind[0] === "t", full = kind === "f";
       const R = full ? w / 2 : h, cx = full || kind.length === 1 ? w / 2 : kind[1] === "l" ? w : 0, cy = full ? h / 2 : up ? h : 0, y0 = up || full ? 0 : lh, y1 = up || full ? h - lh - (full ? h * 0.12 : 0) : h, key = m + "|" + w + "|" + h + "|" + lh;
@@ -16749,7 +16756,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
       const words = panels().every((p) => !p.querySelector(".em,img")), wide = panels().every((p) => {
         var _a;
         return !p.querySelector(".tx,.em") && sceneOwn(((_a = p.querySelector("img")) == null ? void 0 : _a.src) || "");
-      }), q = box.querySelector(".qstx"), len = q ? q.textContent.length : 0, pic = !!box.querySelector(".qspic"), ql = len > 150 ? 0.62 : len > 90 ? 0.74 : len > 50 ? 0.87 : 1;
+      }), q = box.querySelector(".qstx"), len = q ? q.textContent.length : 0, pic = !!box.querySelector(".qspic"), tiny = words && panels().every((p) => p.textContent.trim().length < 5), ql = len > 150 ? 0.62 : len > 90 ? 0.74 : len > 50 ? 0.87 : 1;
       const cols = [...new Set(n === 3 ? [3, 1] : n === 5 ? [5, 3, 2, 1] : n === 4 ? [4, 2, 1] : [n, Math.ceil(n / 2), 2, 1])].filter((c) => c <= n), tries = [];
       box.classList.toggle("qswide", wide);
       if (wide && tall) cols.splice(0, cols.length - 1);
@@ -16765,7 +16772,7 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
         const gap = Math.max(8, (low ? 12 : 22) * u * Math.max(0.6, k)), area = t.s ? room * 0.52 : room, bar = t.c === 1 && n > 1 && (t.s || area < 700 * u), pw = Math.min((area - gap * (t.c - 1)) / t.c, bar ? 620 * u : n === 2 ? 430 * u : 360 * u) * (wide ? k : 1);
         box.classList.toggle("qsspl", !!t.s);
         box.classList.toggle("qsrow", bar);
-        const v = { "--gap": gap.toFixed(1) + "px", "--pw": Math.floor(pw) + "px", "--aw": Math.ceil(t.c * Math.floor(pw) + (t.c - 1) * gap + 1) + "px", "--qf": Math.max(14, (pic ? 31 : 38) * ql * u * k * wt).toFixed(1) + "px", "--qi": ((low ? 150 : 200) * u * k * im).toFixed(1) + "px", "--af": Math.max(13.5, (words ? 29 : 25) * u * k * wt).toFixed(1) + "px", "--ai": (wide ? pw * 0.47 * Math.min(1, im) : (bar ? 64 : 96) * u * k * im * M).toFixed(1) + "px", "--pad": (17 * u * k).toFixed(1) + "px", "--lp": Math.max(15, 25 * u * Math.max(0.6, k)).toFixed(1) + "px" };
+        const v = { "--gap": gap.toFixed(1) + "px", "--pw": Math.floor(pw) + "px", "--aw": Math.ceil(t.c * Math.floor(pw) + (t.c - 1) * gap + 1) + "px", "--qf": Math.max(14, (pic ? 31 : tiny ? 46 : 40) * ql * u * k * wt).toFixed(1) + "px", "--qi": ((low ? 150 : 200) * u * k * im).toFixed(1) + "px", "--af": Math.max(13.5, (tiny ? 52 : words ? 29 : 25) * u * k * wt).toFixed(1) + "px", "--ai": (wide ? pw * 0.47 * Math.min(1, im) : (bar ? 64 : 96) * u * k * im * M).toFixed(1) + "px", "--pad": (17 * u * k).toFixed(1) + "px", "--lp": Math.max(15, 25 * u * Math.max(0.6, k)).toFixed(1) + "px" };
         for (const x in v) box.style.setProperty(x, v[x]);
       };
       const over = () => {
@@ -17486,9 +17493,18 @@ ${kind} \u05E9\u05DB\u05EA\u05D1\u05EA \u05D8\u05D5\u05E4\u05DC\u05D4, \u05D5\u0
     };
     const words_ = () => {
       wfit2(root, ".wwd b");
-      root.querySelectorAll(".sgn .tx").forEach((t) => {
+      root.querySelectorAll(".sgn").forEach((s) => {
+        var _a;
+        const t = s.querySelector(".tx"), h = ((_a = s.closest(".bk")) == null ? void 0 : _a.offsetHeight) * 0.46;
+        s.style.fontSize = "";
+        if (!t) return;
         t.style.fontSize = "";
         noBreak2(t, 10);
+        for (let z = parseFloat(getComputedStyle(s).fontSize); z > 15 && s.offsetHeight > h; ) {
+          s.style.fontSize = --z + "px";
+          t.style.fontSize = "";
+          noBreak2(t, 10);
+        }
       });
       root.querySelectorAll(".shr").forEach((r) => {
         const l = [...r.querySelectorAll(".wl2")], x = (e) => {
