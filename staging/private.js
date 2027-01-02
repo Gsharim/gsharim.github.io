@@ -132,7 +132,7 @@
   function drawn(d, f) { all(d).forEach(function (s) { if (s) (s.items || []).concat(s.els || []).forEach(function (x) { if (x && x.sc) (x.sc.o || []).forEach(function (o) { if (o && o.k === 'kid') f(o); }); }); }); }
 
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
-  var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
+  var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1, pick: 1, vote: 1 };
   function deck(d, share) {
     var H = share ? function (v, l) { return l; } : hide, kid = 0, staff = 0, day = 0, row = 0;
     d = JSON.parse(JSON.stringify(d));

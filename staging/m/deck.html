@@ -1258,7 +1258,7 @@ img.pic{height:1em;width:auto;max-width:1.6em;object-fit:contain;vertical-align:
 <body>
 <div class="app" id="app"></div>
 
-<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="readalong.js"></script><script src="scenes.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="sounds.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="cook.js"></script><script src="cook-decks.js"></script><script src="fest.js"></script><script src="fest-decks.js"></script><script src="town.js"></script><script src="town-decks.js"></script><script src="body.js"></script><script src="body-decks.js"></script><script src="school.js"></script><script src="school-decks.js"></script><script src="mind.js"></script><script src="mind-decks.js"></script><script src="sense.js"></script><script src="sense-decks.js"></script><script src="home.js"></script><script src="home-decks.js"></script><script src="trip.js"></script><script src="trip-decks.js"></script><script src="net.js"></script><script src="net-decks.js"></script><script src="sci.js"></script><script src="sci-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
+<script src="puppet-art.js"></script><script src="puppet.js"></script><script src="puppet-moves.js"></script><script src="puppet-close.js"></script><script src="readalong.js"></script><script src="scenes.js"></script><script src="doing.js"></script><script src="road.js"></script><script src="road-decks.js"></script><script src="lang.js"></script><script src="lang-decks.js"></script><script src="safe.js"></script><script src="safe-decks.js"></script><script src="sets.js"></script><script src="sounds.js"></script><script src="feel.js"></script><script src="feel-decks.js"></script><script src="buy.js"></script><script src="buy-decks.js"></script><script src="care.js"></script><script src="care-decks.js"></script><script src="num.js"></script><script src="num-decks.js"></script><script src="when.js"></script><script src="when-decks.js"></script><script src="zoo.js"></script><script src="zoo-decks.js"></script><script src="hue.js"></script><script src="hue-decks.js"></script><script src="cook.js"></script><script src="cook-decks.js"></script><script src="fest.js"></script><script src="fest-decks.js"></script><script src="town.js"></script><script src="town-decks.js"></script><script src="body.js"></script><script src="body-decks.js"></script><script src="school.js"></script><script src="school-decks.js"></script><script src="mind.js"></script><script src="mind-decks.js"></script><script src="sense.js"></script><script src="sense-decks.js"></script><script src="home.js"></script><script src="home-decks.js"></script><script src="trip.js"></script><script src="trip-decks.js"></script><script src="net.js"></script><script src="net-decks.js"></script><script src="sci.js"></script><script src="sci-decks.js"></script><script src="tales.js"></script><script>/* Accessibility for the whole site: one set of settings, one window, one behaviour.
    Shared by index.html, presentations/index.html and timer/index.html. A page only tells the kit what it knows better (A11yKit.host).
    Plain ES5 on purpose: old iPads load this file as is. */
 (function () {
@@ -1690,6 +1690,11 @@ const TYPES = {
   question:{n:'שאלה ובחירה', c:'ask', i:'help', d:'שתיים עד ארבע תשובות'},
   truefalse:{n:'נכון או לא נכון', c:'ask', i:'check', d:'שני כפתורים גדולים'},
   judge:{n:'מה יקרה?', c:'ask', i:'eye', d:'בוחרים מה לעשות, ורואים מה קורה'},
+  pick:{n:'מה בוחרים?', c:'ask', i:'smile', d:'כל בחירה טובה, והנבחר גדל'},
+  vote:{n:'מצביעים', c:'ask', i:'person', d:'כל ילד שם את הפנים שלו בעמודה'},
+  gap:{n:'משלימים משפט', c:'ask', i:'text', d:'גוררים את המילה שחסרה'},
+  spots:{n:'מה יש בתמונה?', c:'show', i:'image', d:'נוגעים במקום ושומעים מה זה'},
+  trace:{n:'כותבים אות', c:'show', i:'text', d:'עוברים על האות עם האצבע'},
   story:{n:'ככה עושים', c:'order', i:'steps', d:'צעד אחרי צעד, עם תמונה גדולה שזזה'},
   reveal:{n:'חשיפת תשובה', c:'ask', i:'eye', d:'מוסתר עד שלוחצים'},
   sort:{n:'מיון לשתי קבוצות', c:'game', i:'sort', d:'גוררים כל פריט לסל'},
@@ -1983,6 +1988,9 @@ function renderSlide(s, mode, thKey, stArg){
   }
   else if (s.type === 'judge' || s.type === 'story') {
     SCN[s.type](s, C, { live, esc, say, burst, isPic, pic:v => picHTML(v), face:avPic, calm:calmNow, hush:() => hushSay(), url:v => isPic(v) ? picBase(v) : '', from:live && window.PUP && PUP.from });
+  }
+  else if (window.DOI && DOI.is(s.type)) {
+    DOI[s.type](s, C, { live, esc, say:t => say(t), burst, isPic, pic:v => picHTML(v), face:avPic, own:v => OWN.pic(v), url:v => isPic(v) ? picBase(v) : '', still:v => SCN.still(v) });
   }
   else if (s.type === 'reveal') {
     C.innerHTML = '<div class="card" style="padding:20px 40px;font-size:40px">'+esc(T)+'</div>';
@@ -2317,7 +2325,7 @@ function ptApply(wrap, s0, mode){
 const pDec = n => { if (n.matches('.card')) return true; const c = getComputedStyle(n); return c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor) || c.boxShadow !== 'none' || c.borderTopStyle !== 'none' && parseFloat(c.borderTopWidth) > 0; };
 const pOne = p => p.childElementCount === 1 && ![...p.childNodes].some(x => x.nodeType === 3 && x.nodeValue.trim());
 /* things that are one thing, although they are drawn from several */
-const PATOM = '.dieb,.wheelb,.tring,.wdots,.ytplay,.playw,.ytbar,.sgplay,.mk,.epup';
+const PATOM = '.dgi,.dgu,.dgh,.dgb,.dieb,.wheelb,.tring,.wdots,.ytplay,.playw,.ytbar,.sgplay,.mk,.epup';
 function pieceAt(t, root){
   if (t === root || !root.contains(t)) return root;
   const al = t.closest('.albc'); if (al && root.contains(al)) return t.closest('.albcap,.albpill') || al;
@@ -2699,8 +2707,21 @@ function renderEl(s, el, mode){
     if (el.kind !== 'button' && el.action) { d.classList.add('acts'); d.setAttribute('role', 'button'); d.tabIndex = 0;
       d.onclick = e => { e.stopPropagation(); runAction(el, d.closest('.slide')); };
       d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; }
+    if (el.action === 'drag') elMove(d, el);
   }
   return d;
+}
+
+/* "לגרור": the children move it on the board. It stays where it was left until the slide is shown again, and the arrows of the keyboard move it too. A short press reads what is written on it */
+function elMove(d, el){
+  d.classList.add('mvs'); d.style.touchAction = 'none'; let x = 0, y = 0, eat = 0;
+  const put = (a, b) => { const w = d.offsetWidth, h = d.offsetHeight; x = Math.max(-el.x - w / 2, Math.min(SW - el.x - w / 2, a)); y = Math.max(-el.y - h / 2, Math.min(SH - el.y - h / 2, b)); d.style.translate = Math.round(x) + 'px ' + Math.round(y) + 'px'; };
+  d.addEventListener('click', e => { if (eat) { eat = 0; e.stopImmediatePropagation(); e.stopPropagation(); } }, true);
+  d.addEventListener('keydown', e => { const k = { ArrowLeft:[-24, 0], ArrowRight:[24, 0], ArrowUp:[0, -24], ArrowDown:[0, 24] }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); put(x + k[0], y + k[1]); } });
+  d.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); eat = 0; const k = d.closest('.slide').getBoundingClientRect().width / SW, x0 = x, y0 = y, id = e.pointerId; let on = 0;
+    const mv = v => { if (v.pointerId !== id) return; const a = v.clientX - e.clientX, b = v.clientY - e.clientY; if (!on && Math.hypot(a, b) < 8) return; if (!on) { on = 1; d.classList.add('mvg'); d.parentNode.querySelectorAll(':scope>.mvs').forEach(n => { n.style.zIndex = n === d ? 9 : ''; }); } put(x0 + a / k, y0 + b / k); };
+    const up = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); d.classList.remove('mvg'); if (on) { eat = 1; setTimeout(() => { eat = 0; }, 60); } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
 }
 
 /* the look of the words on a text or a button that was added. A text has a white box behind it unless another colour, or none, was chosen */
@@ -2767,7 +2788,8 @@ function showMsg(wrap, el){
 }
 function runAction(el, wrap, test){
   const a = el.action || 'say';
-  if (a === 'say') say(el.sayT || el.text || elName(el), true);
+  if (a === 'drag') { if (/^(text|button)$/.test(el.kind) && el.text) say(el.text, true); }
+  else if (a === 'say') say(el.sayT || el.text || elName(el), true);
   else if (a === 'msg') showMsg(wrap, el);
   else if (a === 'reveal') {
     const t = wrap && el.target && wrap.querySelector('.el[data-id="' + el.target + '"]');
@@ -5822,7 +5844,7 @@ function presentFit(p){
 }
 /* marks that were made on a slide (who came, the weather, stars) stay while the show is open, also after leaving the slide and coming back.
    Games on a slide, sound and moving things start again. KEEPS is on only while presenting (the site asks for it) */
-let KEEPS = null; const KEEPNO = /^(question|truefalse|reveal|sort|judge|dice|timer|quiet|done|outside|story|music|sgame|game)$/;
+let KEEPS = null; const KEEPNO = /^(question|truefalse|reveal|sort|judge|gap|trace|pick|dice|timer|quiet|done|outside|story|music|sgame|game)$/;
 /* the name of a slide is taken when it is first shown: a mark may be written into the slide itself, and its id may be new every time */
 const KEEPK = new WeakMap(), keepKey = s => { if (!KEEPK.has(s)) KEEPK.set(s, pIdx + JSON.stringify(s, (k, v) => k === 'id' ? undefined : v)); return KEEPK.get(s); };
 const keepPut = p => { const h = p._holder; if (!KEEPS || !h || !h._hit || KEEPNO.test(p._s.type) || h._node.querySelector('iframe,video,audio')) return; KEEPS.set(h._key, h._node); };
@@ -5831,13 +5853,13 @@ const pressable = n => /^(BUTTON|A|INPUT|TEXTAREA|SELECT|IFRAME|VIDEO|AUDIO|LABE
 const presentGo = d => { const n = pStep(d); if (n === pIdx) return; pDir = d > 0 ? 'next' : 'prev'; pIdx = n; drawPresent(); };
 /* a long press on a picture fills the board with it, for whoever sits far away or sees less. One more press brings the slide back.
    A short press does what it always did. Only while really presenting, and not where pictures are dragged */
-const BIGNO = /^(sort|album|timer|quiet|dice|wheel|story|sgame|month|season|weather)$/, EMO1 = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s){1,12}$/u;
+const BIGNO = /^(sort|vote|gap|spots|trace|album|timer|quiet|dice|wheel|story|sgame|month|season|weather)$/, EMO1 = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s){1,12}$/u;
 function bigOf(t, root){ const own = n => n.matches('img,.pcut,.scp,.pup') || !n.children.length && EMO1.test(n.textContent) && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(n.textContent);
   for (let n = t; n && n !== root; n = n.parentElement) if (own(n)) return n.closest('.pcut') || n;
   const c = t.closest && t.closest('.card'); if (!c || !root.contains(c)) return null; const l = [...c.querySelectorAll('*')].filter(n => own(n) && !n.parentElement.closest('.pcut,.scp,.pup')); return l.length === 1 ? l[0] : null; }
 function picBig(holder, s){ if (!KEEPS || BIGNO.test(s.type)) return; let t = 0, at = null, eat = 0, held = false;
   const off = () => { clearTimeout(t); t = 0; };
-  holder.addEventListener('pointerdown', e => { off(); if (holder.querySelector(':scope > .pbig')) return; const n = e.button ? null : bigOf(e.target, holder); if (!n) return; at = [e.clientX, e.clientY];
+  holder.addEventListener('pointerdown', e => { off(); if (holder.querySelector(':scope > .pbig')) return; const n = e.button || e.target.closest('.mvs') ? null : bigOf(e.target, holder); if (!n) return; at = [e.clientX, e.clientY];
     t = setTimeout(() => { t = 0; held = true; eat = Date.now(); hushSay(); const c = n.closest('.card,.pers,.wpick'), w = c && c.innerText ? c.innerText.replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f]/gu, m => /[0-9]/.test(m) ? m : '').trim() : '', b = document.createElement('button'), box = document.createElement('span'); b.type = 'button'; b.className = 'pbig'; b.setAttribute('aria-label', 'להחזיר את השקופית');
       const r = n.getBoundingClientRect(), H = holder.clientHeight, W = holder.clientWidth, room = H * (w && w.length < 40 ? .62 : .8), g = n.cloneNode(true); box.className = 'pbigp';
       if (n.tagName === 'IMG') { g.removeAttribute('style'); g.style.cssText = 'width:' + Math.min(room, W * .8) + 'px;height:' + room + 'px;object-fit:contain'; box.append(g); }
@@ -8608,7 +8630,7 @@ button[aria-label="סגירה"]:hover .ic,.wz-x:hover .ic{stroke:#d64538;color:#
 #canvasWrap .el.ehid:after{content:"מוסתר";position:absolute;top:-30px;right:0;background:#7b4fd6;color:#fff;font-size:15px;font-weight:800;border-radius:8px;padding:2px 9px}
 .slide .el.hid{opacity:0;transform:scale(.6);pointer-events:none}
 .slide .el.shown{opacity:1;transform:none;pointer-events:auto;transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1)}
-.slide .el.acts{cursor:pointer}
+.slide .el.acts{cursor:pointer}.slide .el.mvs{cursor:grab;user-select:none;-webkit-user-select:none}.slide .el.mvg{cursor:grabbing;filter:drop-shadow(0 12px 10px rgba(20,40,60,.3))}
 /* messages */
 .slide .amsg{position:absolute;z-index:20;background:#fff;color:#22323c;border-radius:26px;box-shadow:0 18px 50px rgba(20,40,55,.3),0 0 0 4px var(--acc);text-align:center;font-weight:800;cursor:pointer;animation:amIn .45s cubic-bezier(.2,1.3,.4,1)}
 .slide .amsg.w-center{left:50%;top:50%;transform:translate(-50%,-50%);min-width:380px;max-width:760px;padding:30px 44px}
@@ -9688,10 +9710,10 @@ h1,h2,h3,p{text-wrap:pretty}
 const P=(n,e)=>({n,r:'kid',e});
 const KIDS=[P('נועה','👧🏻'),P('אורי','👦🏽'),P('מאיה','👧🏾'),P('דניאל','👦🏼'),P('תמר','👧🏼'),P('יונתן','👦🏻')];
 /* five of the site's own ready decks, whole */
-TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK,...WSETS.flatMap(w=>w.DK)].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album steps flow story learned sgame question truefalse judge reveal sort wheel dice timer stars quiet done'.split(' ');
+TPL.push(...[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK,...WSETS.flatMap(w=>w.DK)].map(d=>({n:d.n,th:d.th,mk:()=>ROAD.slides(d.s,k=>SCN.still('/m/p/'+k+'.svg')).map(({type,...x})=>mk(type,x))})));const TK='title weather outside season month day nownext music kidsin staffin class guest feel change remind rules word sentence three compare album spots steps flow story trace learned sgame question truefalse pick vote gap judge reveal sort wheel dice timer stars quiet done'.split(' ');
 const kidsOf=S=>{S.forEach(x=>{if(x.type==='kidsin'){x.people=KIDS;x.title='מי הגיע היום?'}});return S};
 const DECKS=TPL.map(t=>{let S=t.mk();if(t.n==='מפגש בוקר')S=S.filter(x=>!['music','staffin'].includes(x.type));return{id:t.n,name:t.n,slides:kidsOf(S),theme:t.th,style:t.style||{}}});
-const TH={title:'sky',word:'mint',sentence:'park',three:'farm',compare:'spring',album:'sand',steps:'home',flow:'kitchen',learned:'class',question:'farm',truefalse:'mint',judge:'city',story:'park',reveal:'forest',sort:'kitchen',wheel:'party',dice:'sun',stars:'night',done:'party',feel:'sky',nownext:'class',timer:'calm',quiet:'night',change:'sand',remind:'city',rules:'class',guest:'spring',staffin:'park',class:'class',sgame:'sky',music:'party',kidsin:'class',month:'calm',season:'park',day:'sky',weather:'sun',outside:'sky'};
+const TH={title:'sky',word:'mint',sentence:'park',three:'farm',compare:'spring',album:'sand',steps:'home',flow:'kitchen',learned:'class',question:'farm',truefalse:'mint',judge:'city',pick:'sky',vote:'sky',gap:'mint',spots:'sky',trace:'sun',story:'park',reveal:'forest',sort:'kitchen',wheel:'party',dice:'sun',stars:'night',done:'party',feel:'sky',nownext:'class',timer:'calm',quiet:'night',change:'sand',remind:'city',rules:'class',guest:'spring',staffin:'park',class:'class',sgame:'sky',music:'party',kidsin:'class',month:'calm',season:'park',day:'sky',weather:'sun',outside:'sky'};
 const mkT=ks=>kidsOf(ks.map(k=>k==='title'?mk('title',{title:'בוקר טוב',sub:'מפגש בוקר בכיתה',emoji:'https://static.arasaac.org/pictograms/6009/6009_300.png'}):sample(k)));
 DECKS.push(...TK.map(k=>({id:'t-'+k,name:k,slides:mkT([k]),theme:TH[k],style:{}})));const MINE=DECKS.length;DECKS.push({id:'mine',name:'mine',slides:mkT(['title']),theme:'sky',style:{}});
 let dn=0;const cur1=()=>DECKS[dn].slides;

@@ -1494,3 +1494,8 @@ main .first>.film{width:100%;margin:0;border-radius:38px}main .first:has(>.film)
 /* the button in the bar */
 #fs.m-deck .fc .otb{padding:0 16px 0 14px;gap:8px}#fs.m-deck .fc .otb.on{background:#e8ecf5;color:#232a45}#fs.m-deck .fc button.fk{min-width:0;padding:0 10px;font-weight:600}
 @media(max-width:600px){#fs .otb{display:none!important}.otj{grid-template-columns:repeat(2,1fr)}}@media(max-width:820px){#fs.m-deck .otb span{display:none}.ott{flex-wrap:wrap;justify-content:center}.ott button{min-width:84px}}
+/* the missing word, the places in a picture, the letter to write (doedit.js) */
+.do-g{display:flex;flex-wrap:wrap;gap:8px}.wz-o.do-w{min-height:48px;padding:0 18px;font-size:19px;border-radius:16px}.wz-o.do-l{width:52px;min-width:52px;height:52px;padding:0;font-size:27px;font-weight:700;justify-content:center;border-radius:16px}.wz-o.do-m{min-height:52px;border-radius:16px}
+.do-b{flex:1;font-size:19px}.do-p{position:relative;border-radius:20px;overflow:hidden;background:#eaf4fb;touch-action:manipulation}.do-p>img{display:block;width:100%;cursor:crosshair;user-select:none;-webkit-user-drag:none}
+.do-p>button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#1c6fae 0 15px,#fff 16px 18px,transparent 19px);color:#fff;font-size:16px;font-weight:700;cursor:grab;touch-action:none}
+.do-c{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:17px;font-weight:600}.do-n{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1c6fae;color:#fff;font-size:16px}
