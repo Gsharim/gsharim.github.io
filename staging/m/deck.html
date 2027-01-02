@@ -2824,7 +2824,7 @@ function showMsg(wrap, el){
 function runAction(el, wrap, test){
   const a = el.action || 'say';
   if (a === 'drag') { if (/^(text|button)$/.test(el.kind) && el.text) say(el.text, true); }
-  else if (a === 'say') say(el.sayT || el.text || elName(el), true);
+  else if (a === 'say') el.rec ? sayRec(el) : say(el.sayT || el.text || elName(el), true);
   else if (a === 'msg') showMsg(wrap, el);
   else if (a === 'reveal') {
     const t = wrap && el.target && wrap.querySelector('.el[data-id="' + el.target + '"]');
@@ -2997,6 +2997,8 @@ function say(t, asked){
   try { sndAC = sndAC || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
   SNDS.play(sndAC, sn, word, word);
 }
+/* the teacher's own recording: the page around plays it */
+function sayRec(el){ if (present && pMuted()) return; hushSay(); sayAt = performance.now(); parent.postMessage({ utter:sayClean(el.sayT || el.text || elName(el)) || 'הקלטה', rec:el.rec }, '*'); }
 /* a pupil's name is read by the voice of the device. Only where there is no Hebrew voice does its first word go to the cloud voice */
 function sayName(n){
   const t = sayClean(n); if (!t) return;

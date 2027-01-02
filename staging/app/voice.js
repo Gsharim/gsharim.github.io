@@ -16,6 +16,8 @@ async function utter(m,src){const my=++vNo,tell=o=>src.postMessage({uttered:{id:
  let l=RC.parts(m.utter.trim(),m.lang||'he');
  /* a name: the teacher's recording or the ready list of names (m/names.js), and only then the voice of the device */
  if(m.name){const all=m.utter.trim(),r=(m.name.rest||'').trim(),n=(r&&all.endsWith(r)?all.slice(0,-r.length):all).replace(/[,\s]+$/,''),nu=await RC.nameVoice(n),rest=r?RC.parts(r,'he'):[];if(my!=vNo)return tell({end:1});l=nu?[[n,'he',1,nu],...rest]:devVoice('he')?[[all,'he',1]]:rest}
+ /* the teacher's own recording of this press (MYV). Where it has not arrived yet, the words are read */
+ else if(m.rec){const ru=await RC.recUrl(String(m.rec).replace(/^.*\/_blob\//,''));if(my!=vNo)return tell({end:1});if(ru)l=[[m.utter.trim(),'he',1,ru]]}
  else{const ru=await RC.recOf(m.utter);if(my!=vNo)return tell({end:1});if(ru)l=[[m.utter.trim(),'he',1,ru]];else if(RC.isName(m.utter)){const nu=await RC.nameVoice(m.utter);if(my!=vNo)return tell({end:1});if(nu)l=[[m.utter.trim(),'he',1,nu]]}}
  for(const[t,g,own,au]of l){let u=au||(own||RC.named(t)?'':await RC.voice(t,g,+rt.toFixed(2)));if(my!=vNo)break;
   if(u){const over=played();vox.src=u;vox.volume=SND.lv();try{await vox.play();if(vox.duration<60)tell({wait:vox.duration*1000+3000,on:{t,ms:vox.duration*1000}});await over}catch(e){if(my==vNo&&e.name!='NotAllowedError')u=''}}
