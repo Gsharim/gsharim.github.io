@@ -96,3 +96,4 @@
 /* the big picture, and right under it the choice to have none */
 .dw-tp>.de-np{flex:none;display:grid;justify-items:center;gap:2px}.de-np .lk{min-height:44px;min-width:64px;font-size:16px}
 .de-cx [data-y=pdel]{color:#c02a20}
+#dw.ed .de-nb1{max-width:100%;margin-top:18px;min-height:44px;font-size:16px;color:#4b5674}.de-nb1 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dw.ed .de-nt{margin-top:18px}.de-my{color:#1c6fae;background:linear-gradient(#fff,#eaf4fd)}.de-my .i{width:30px;height:30px}

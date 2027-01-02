@@ -132,11 +132,12 @@
   function drawn(d, f) { all(d).forEach(function (s) { if (s) (s.items || []).concat(s.els || []).forEach(function (x) { if (x && x.sc) (x.sc.o || []).forEach(function (o) { if (o && o.k === 'kid') f(o); }); }); }); }
 
   /* a deck: who is here, a guest, the names on a wheel, birthdays, and every photo */
-  var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1 };
+  var PEOPLE = { 'class': 1, staffin: 1, kidsin: 1, pick: 1, vote: 1 };
   function deck(d, share) {
     var H = share ? function (v, l) { return l; } : hide, kid = 0, staff = 0, day = 0, row = 0;
     d = JSON.parse(JSON.stringify(d));
     all(d).forEach(function (s) {
+      if (share) { delete s.note; (s.els || []).forEach(function (e) { if (e) { delete e.rec; delete e.rw; delete e.rs; } }); } /* the teacher's line to themselves, and the teacher's own voice */
       if (PEOPLE[s.type]) (s.people || []).forEach(function (q) { var st = q.r === 'staff', l = st ? 'צוות ' + (++staff) : 'ילד ' + (++kid); if (q.n) q.n = H(q.n, l);
         ['e', 'img'].forEach(function (k) { if (pic(q[k])) q[k] = H(q[k], st ? '👩‍🏫' : '🙂'); }); });
       if (s.type === 'guest') { if (s.sub) s.sub = H(s.sub, 'מי שמגיע היום'); ['emoji', 'e', 'img', 'pic'].forEach(function (k) { if (pic(s[k])) s[k] = H(s[k], '🙋'); }); }

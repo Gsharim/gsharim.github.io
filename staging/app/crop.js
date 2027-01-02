@@ -38,7 +38,7 @@ const DWEM=(s,v)=>{const F=['title','word','sentence','done'].includes(s.type)&&
   if(F&&d&&s.lay&&typeof s.lay=='object'){const L={};for(const i in s.lay)if(+i+d>=0)L[+i+d]=s.lay[i];if(Object.keys(L).length)s.lay=L;else delete s.lay}},
  /* a place that may also stay without a picture */
  PICNO=(p,s)=>/^(emoji|[ab]\.e|(items|opts)\.\d+\.e)$/.test(p)&&s.type!='sort'&&!(p=='emoji'&&s.type=='judge');
-const TAKEP=(p,s,fr,now,choose,done)=>{const al=/^pics\.(\d+)/.exec(p),F=()=>{if(/^people/.test(p))return 1;if(!al)return 0;try{const c=fr.querySelector('iframe').contentWindow.albumGeo(s).cells[al[1]];return+(c.iw/c.ih).toFixed(3)}catch{return 1.5}},
+const TAKEP=(p,s,fr,now,choose,done)=>{const al=/^pics\.(\d+)/.exec(p),F=()=>{if(/^people/.test(p))return 1;if(p=='bp')return 1.778;if(!al)return 0;try{const c=fr.querySelector('iframe').contentWindow.albumGeo(s).cells[al[1]];return+(c.iw/c.ih).toFixed(3)}catch{return 1.5}},
   fit=(v,x,fresh)=>CROP.open(v,{F:F(),round:/^people/.test(p),fresh,whole:!fresh,again,done:n=>done(n,x||{})}),again=()=>choose(now,(v,x)=>CROP.is(picU(x))?fit(v,x,1):done(v,x),PICNO(p,s)&&now?()=>done('',{}):null);return CROP.is(now)?fit(now):again()};
 /* a photo that fills the whole picture of a game, 16 by 10: a background, or a place to look for things in */
 const CROPF=(v,w,put)=>!CROP.is(v)?put(v):CROP.open(v,{F:1.6,easy:1,done:async(c,k)=>{if(!k)return put(c);try{put(await RC.pic(await CROP.bake(c,{w}),w))}catch{put(CROP.base(c))}}});
