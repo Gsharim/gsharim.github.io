@@ -9,6 +9,6 @@ vote:{type:'vote',title:'איזה פרי הכי אהוב?',opts:[{t:'בננה',e
 gap:{type:'gap',title:'בבוקר אני מצחצח שיניים',emoji:'🪥',gaps:[{i:3,t:'שיניים',e:'🦷'}],opts:[{t:'נעליים',e:'👟'},{t:'ספרים',e:'📚'}]},
 spots:{type:'spots',title:'',pic:u('zoo-wood'),spots:[{x:63.3,y:41,t:'ינשוף'},{x:17,y:64,t:'דוב'},{x:12.5,y:25,t:'פרפר'},{x:43,y:87,t:'קיפוד'},{x:72.5,y:73,t:'צפרדע'}]},
 trace:{type:'trace',title:'שמש',emoji:'☀️',ch:'ש'}});
-DD.SMP.blank={type:'blank',title:''};DD.SO.wheel=[{k:'once',h:'כל אחד פעם אחת',o:[['1','כן'],['0','לא']],d:'0',sw:1}];
+DD.SMP.blank={type:'blank',title:''};for(const k of['day','three','learned','rules','question'])(DD.SO[k]??=[]).push({k:'seq',h:'אחד אחרי השני',o:[['1','כן'],['0','לא']],d:'0',sw:1});DD.SO.wheel=[{k:'once',h:'כל אחד פעם אחת',o:[['1','כן'],['0','לא']],d:'0',sw:1}];
 Object.assign(DD.SO,{pick:[{k:'who',h:'לסמן מי בחר',o:[['1','כן'],['0','לא']],d:'0',sw:1}],gap:[{k:'show',h:'מה גוררים?',o:[['words','מילים'],['pics','תמונות']],d:'words'}],spots:[{k:'dots',h:'לראות איפה לוחצים',o:[['1','כן'],['0','לא']],d:'1',sw:1}],trace:[{k:'dash',h:'קו מנוקד בתוך האות',o:[['1','עם'],['0','בלי']],d:'1',sw:1}]});
 DD.SO.judge=[{k:'soft',h:'אחרי בחירה מסוכנת',o:[['0','רואים שנפגעים'],['1','עוצרים בזמן']],d:'0'}];[...ROAD.DK,...LANG.DK,...TALE.DK,...SAFE.DK,...WSETS.flatMap(w=>w.DK)].forEach(d=>{DD.RD[d.id]={n:d.n,th:d.th,st:{},s:R(d.s)}})}
