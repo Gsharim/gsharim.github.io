@@ -54,7 +54,7 @@ function startBoards(){const $=q=>document.querySelector(q),g=$('#bg'),tabs=[...
  tabs.forEach((b,i)=>{b.onclick=()=>{go({g:+b.dataset.g,all:0})};b.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;e.preventDefault();const vt=tabs.filter(x=>!x.parentNode.hidden),n=vt[(vt.indexOf(b)+d+vt.length)%vt.length];n.focus();n.click()}});
  /* the search: while there is something in it, only what was found is on the page */
  const R=$('#bsr'),Q=$('#bq');let w,wn=12;const seek=(v,n=12)=>{wn=n;v=v.trim();$('#rb').classList.toggle('fnd',!!v);$('#bqx').hidden=!Q.value;drop(R);R.hidden=!v;if(!v){R.innerHTML='';return}if(MOV.at==1)MF.hush();R.innerHTML=BF.html(v,n);R.querySelectorAll('.tg>li').forEach(watch)};
- Q.oninput=()=>{clearTimeout(w);w=setTimeout(()=>seek(Q.value),140)};Q.onkeydown=e=>{if(e.key=='Enter'){clearTimeout(w);seek(Q.value);if(matchMedia('(pointer:coarse)').matches)Q.blur()}};
+ PFIND.then(()=>{if(Q.value.trim()&&!R.hidden)seek(Q.value,wn)});Q.oninput=()=>{clearTimeout(w);w=setTimeout(()=>seek(Q.value),140)};Q.onkeydown=e=>{if(e.key=='Enter'){clearTimeout(w);seek(Q.value);if(matchMedia('(pointer:coarse)').matches)Q.blur()}};
  const wipe=()=>{clearTimeout(w);Q.value='';seek('')};$('#bqx').onclick=()=>{wipe();Q.focus()};
  BF.on(R,{word:x=>speak(x.say),more:()=>{const y=scrollY;seek(Q.value,60);scrollTo({top:y,behavior:'instant'})},board:(id,at)=>openB(id,0,at)});
  BF.on($('#bvt'),{topic:i=>i<0?go({g:-1,all:1}):go({g:i,all:0})});

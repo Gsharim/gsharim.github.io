@@ -267,7 +267,45 @@ const PFIND=(()=>{
 |להתפלל תפילה מתפלל מתפללת מתפללים
 |לסחוב סחיבה סוחב סוחבת סוחבים
 |למיין מיון ממיין ממיינים
-|להקליד הקלדה מקליד מקלידה`;
+|להקליד הקלדה מקליד מקלידה
+|לסיים לגמור סיום לסגור_עניין
+|לכעוס להתעצבן להתרגז לזעום לרתוח
+|להיבהל לפחד לחשוש להיבהל
+|להתאמץ להשתדל לנסות ניסיון
+|להשליך לזרוק
+|לדבר לשוחח לפטפט לספר לומר
+|להביט להתבונן לראות לצפות להסתכל
+|להתחבא להסתתר להתחבאות
+|לנוח להתרווח לנמנם
+|לבלות ליהנות כיף
+|לכאוב כאב כואב כואבת כאבים
+|להרטיב להירטב רטוב
+|להחביא להסתיר
+|לחתוך לקצוץ לפרוס
+|להכות להרביץ מכה מכות
+|לקנא קנאה קנאי
+|להתבייש בושה ביישן נבוך
+|להיפגש לפגוש פגישה מפגש
+|להתנדנד נדנדה
+|להחליק החלקה
+|לחלום חלום חלומות
+|להתפלל תפילה
+|לבקש בקשה ביקש
+|לשכוח שכחה שכחתי
+|לאבד איבדתי איבוד
+|להיפצע פצע פציעה נפצע
+|להשתולל להתפרע התפרעות
+|לשקר שקר שקרן
+|להזמין הזמנה
+|להתחפש תחפושת תחפושות
+|להתחתן חתונה
+|לחגוג חגיגה חוגגים
+|לצלם צילום צילומים צלם להצטלם
+|לטוס טיסה
+|להפליג הפלגה שיט
+|להתקשר לצלצל לחייג שיחה
+|למדוד מדידה
+|לשקול משקל שקילה`;
  const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'},norm=t=>String(t||'').replace(/[\u0591-\u05c7'"\u05f3\u05f4?!.,’]/g,'').replace(/[־\-]/g,' ').replace(/[ךםןףץ]/g,c=>FIN[c]).replace(/\s+/g,' ').trim();
  /* the same word with and without the letters that only show a vowel */
  const fold=t=>norm(t).split(' ').map(w=>w[0]+w.slice(1,-1).replace(/[וי]/g,'')+(w.length>1?w.at(-1):'')).join(' ');
@@ -279,22 +317,90 @@ const PFIND=(()=>{
  const has=(a,b)=>{let i=0;for(const c of a)if(c==b[i])i++;return i==b.length},sub=(a,b)=>has(a,b)||has(b,a);
  const forms=cut(FORMS,x=>x.split(' ').map(y=>norm(y.replace(/_/g,' ')))),FOF=new Map;for(const l of forms)for(const w of l)FOF.set(w,[...FOF.get(w)||[],...l]);
  const kin=q=>FOF.get(q)||FOF.get(forms.flat().find(w=>q.length>2&&fold(w)==fold(q)&&sub(w,q)))||[];
- /* what a thing is called: worked out once */
- const KN=new WeakMap,know=x=>{let k=KN.get(x);if(!k){const l=[x.w||x.c||'',...x.a||[]],r=[...new Set(l)].filter(y=>/[\u05d0-\u05ea]/.test(y));KN.set(x,k={n:l.map(norm),f:l.map(fold),r:new Set(r.map(root))});if(x.em&&x.c)k.n.push(norm(x.c))}return k};
- /* a word that was typed to its end (עץ, יום) is that word, and not the beginning of another: עץ does not bring עצירות */
- let WH=0;const st=(y,q)=>WH?y==q||y==q+'ימ'||y==q+'ות'||y.startsWith(q+' '):y.startsWith(q);
- const near=(l,q,far,N)=>{let b=9;for(let i=0;i<l.length&&b;i++){const c=l[i];let r=c==q?0:st(c,q)?1:9;if(far&&r<9&&!(r?has(N[i],far):sub(N[i],far)))r=9;if(r==9&&!far){const W=c.split(' ');r=W.includes(q)?1.5:W.some(y=>st(y,q))?2:q.length>2&&W.some(y=>/^[הבלכו]/.test(y)&&st(y.slice(1),q))?2.5:9}if(i&&r<9)r+=3;if(r<b)b=r}return b};
- const base=(x,q,fq,K)=>{const k=know(x),r=near(k.n,q),v=K.length?K.indexOf(k.n[0]):-1;if(v>=0&&r)return 1+v/1e4;if(K.length&&r%3>=2)return 9;if(r<9||fq.length<3||K.length)return r;const f=near(k.f,fq,q,k.n);return f==9||f%3==1&&fq.length<4?9:f+.6};
- const RT=new Map,rootT=a=>{let r=RT.get(a);if(r==null)RT.set(a,r=a.includes(' ')?'-':root(a));return r};
- const emo=t=>t.replace(/\ufe0f/g,''),tq=(t,q,fq)=>t.a.reduce((b,a)=>{const n=norm(a);return Math.min(b,n==q||fold(a)==fq&&fq.length>2&&sub(n,q)?0:q.length>2&&st(n,q)?1:q.length>3&&fq&&rootT(a)==root(q)?1.5:9)},9);
+ const emo=t=>t.replace(/\ufe0f/g,''),KN=new WeakMap,know=x=>{let k=KN.get(x);if(!k)KN.set(x,k=[x.w||x.c||'',...x.a||[]].map(norm));return k};
  const of=(t,list)=>{const out=[],on=new Set;if(!list.length)return out;if(list.some(x=>x.em)){const m=new Map;for(const x of list)if(x.em&&!m.has(emo(x.em)))m.set(emo(x.em),x);for(const e of t.e){const x=m.get(emo(e));if(x&&!on.has(x)){on.add(x);out.push(x)}}return out}
-  for(const s of t.s){const n=norm(s),x=list.find(x=>know(x).n[0]==n)||list.find(x=>know(x).n.includes(n));if(x&&!on.has(x)){on.add(x);out.push(x)}}return out};
- const one=(lists,q)=>{const fq=fold(q),rq=root(q),K=kin(q),P=topics.map(t=>[K.length?Math.min(...[q,K[0],K[1]].map(w=>tq(t,w,'')))||0:tq(t,q,fq),t]).filter(x=>x[0]<(K.length?1:9)),lo=Math.min(...P.map(x=>x[0])),best=P.filter(x=>x[0]==lo||x[0]<1.5&&P.length<4).sort((a,b)=>a[0]-b[0]);
-  return lists.map(l=>{const h=l.map(x=>[base(x,q,fq,K),x]).filter(x=>x[0]<9),got=new Set(h.map(x=>x[1]));let i=0;if(K.length)for(const x of l)if(!got.has(x)){const k=know(x).n,j=K.findIndex(w=>k.some(n=>n==w||(' '+n+' ').includes(' '+w+' ')));if(j>=0){got.add(x);h.push([6.8+(K.includes(k[0])?0:.1)+j/1e4,x])}}const at=new Map(h.map(x=>[x[1],x]));for(const[z,t]of best)for(const x of of(t,l)){const r=(z?7:.9)+(i++)/1e3,o=at.get(x);if(!o){got.add(x);h.push([r,x])}else if(o[0]>r)o[0]=r}/* the whole name of a topic: all of it comes before what only begins with these letters */
-   if(h.length<(K.length?1:6)&&rq.length>1&&q.length>2&&/^[\u05d0-\u05ea]/.test(q))for(const x of l)if(!got.has(x)&&know(x).r.has(rq))h.push([8,x]);return h})};
- const SKIP=new Set('של על עמ את לא תמונה תמונות תמונת סמל סמלימ שיעור שיעורי חוג יומ חדר חג ערב בית כלי חומרי ילד ילדה ילדימ'.split(' '));
- const find=(lists,raw)=>{WH=/[ךםןףץ]$/.test(String(raw||'').replace(/[\u0591-\u05c7]/g,'').trim())?1:0;const q=norm(raw).toLowerCase();if(!q)return lists.map(()=>[]);let r=one(lists,q);const any=()=>r.some(l=>l.length);
-  if(!any()&&/^[הבלמכוש]/.test(q)&&q.length>3)r=one(lists,q.slice(1));
-  if(q.includes(' ')&&r[1].length+r[2].length<6){const W=q.split(' ').filter(w=>w.length>2&&!SKIP.has(w)),m=lists.map(()=>new Map);for(const w of W)for(const v of[w,/^[הבלמכוש]/.test(w)&&w.length>3?w.slice(1):'']){if(!v)continue;const R=one(lists,v);if(!R.some(l=>l.length))continue;R.forEach((l,i)=>l.forEach(([s,x])=>m[i].set(x,Math.min(m[i].get(x)??99,s)-(m[i].has(x)?1:0))));break}r=r.map((l,i)=>{const on=new Set(l.map(x=>x[1]));return[...l,...[...m[i]].filter(([x])=>!on.has(x)).map(([x,s])=>[s+10,x])]})}
-  return r.map(l=>l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]))};
- return{scenes,topics,st,find,of,norm,fold,root,kin}})();
+  for(const s of t.s){const n=norm(s),x=list.find(x=>know(x)[0]==n)||list.find(x=>know(x).includes(n));if(x&&!on.has(x)){on.add(x);out.push(x)}}return out};
+ /* ---- the search itself (Jan 2 2027, the owner: "super smart"). Every word of every name gets a number, and for each word that was typed we know how close it is to each of them: the word itself, the same word
+    spelled another way, with a letter of use before it (בכיתה), another form of the same action (ישנתי, תישן, שינה), another ending, or only its beginning while it is still being typed.
+    A thing is as good as the best of its names. Under its own names come the other ways to say it, m/means.txt: slang, children's words, kinds of things, situations. They arrive a moment after the page (PFIND.load) */
+ const VOC=new Map,VL=[],NAME=new Set,SOLO=new Set,idOf=t=>{let i=VOC.get(t);if(i==null){VOC.set(t,i=VL.length);VL.push(t)}return i};
+ const LATN=s=>s.toLowerCase().replace(/[\u0301\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ё/g,'е'),clean=t=>LATN(norm(t)).replace(/[()\[\]:;\/…״׳“”]/g,' ').replace(/\s+/g,' ').trim();
+ /* every form of an action, from the way it is written in a name (לכתוב). It makes a few that nobody says, and they do no harm */
+ const IRR=`ללכת:הולכ הולכת הולכימ הלכ הלכה הלכתי הלכנו הלכו ילכ תלכ תלכי נלכ אלכ ילכו לכ לכי לכו הליכה|לשבת:יושב יושבת יושבימ ישב ישבה ישבתי ישבנו ישבו ישב תשב תשבי נשב אשב ישבו שב שבי שבו ישיבה|לרדת:יורד יורדת יורדימ ירד ירדה ירדתי ירדנו ירדו תרד תרדי נרד ארד רד ירידה|לצאת:יוצא יוצאת יוצאימ יצא יצאה יצאתי יצאנו יצאו תצא תצאי נצא אצא צא יציאה|לקחת:לוקח לוקחת לוקחימ לקח לקחה לקחתי לקחנו לקחו יקח תקח תיקח תקחי ניקח קח קחי|לתת:נותנ נותנת נותנימ נתנ נתנה נתתי נתנו יתנ תתנ תתני ניתנ תנ תני|לגעת:נוגע נוגעת נוגעימ נגע נגעה נגעתי נגעו תיגע תגע יגע|לדעת:יודע יודעת יודעימ ידע ידעה ידעתי תדע ידעו|לישונ:ישנ ישנה ישנימ ישנתי ישנו ישנת תישנ תשנ נישנ אישנ יישנ לישנ תישני שינה נרדמ נרדמה נרדמתי|ליפול:נופל נופלת נופלימ נפל נפלה נפלתי נפלנו נפלו תיפול תפול ייפול נפילה|לקבל:קיבל קיבלה קיבלתי מקבל מקבלת קבלה|לבכות:בכי בכיינ|לשתות:שתייה שתיה שתינו|להביא:מביא מביאה הביא הביאה הבאתי הבאנו תביא תביאי יביא|לבוא:בא באה באימ באתי באנו תבוא תבואי יבוא נבוא בוא|להגיד:אומר אומרת אומרימ אמר אמרה אמרתי תגיד תגידי אמרו|להרימ:הרמתי הרימ מרימ מרימה תרימ הרמה|להקיא:הקאתי הקיא הקיאה מקיא הקאה|לנוח:נח נחה נחתי ננוח ינוח תנוח מנוחה|לחכות:חיכיתי מחכה מחכימ חיכה חיכינו תחכה תחכי נחכה חכה|להכינ:מכינ מכינה מכינימ הכנתי הכנו הכנה תכינ נכינ|לטוס:טיסה טסנו|לנסוע:נסיעה ניסע ייסע תיסע|לגשת:ניגש|לגדול:גדל`;
+ const verbs=new Map,verb=w=>{const o=new Set([w]),b=w.slice(1),n=b.length,put=(...l)=>l.forEach(x=>o.add(x)),fu=(x,e=[''])=>{for(const p of'יתנא')for(const s of e)o.add(p+x+s)},ps=x=>put(x,x+'תי',x+'ת',x+'ה',x+'ו',x+'נו'),pr=x=>put(x,x+'ת',x+'ימ',x+'ות',x+'ה'),he=(p,x)=>{put(p+x+'ה',p+x+'ת',p+x+'ימ',p+x+'ות')},hp=x=>put(x+'ה',x+'תה',x+'ו',x+'יתי',x+'ית',x+'ינו');
+  if(/^ה[תסשזצ]/.test(b)&&(b[1]=='ת'||/^ה([סש]ת|זד|צט)/.test(b))){const x=b.slice(1);if(x.endsWith('ות')){const s=x.slice(0,-2);he('מ',s);hp('ה'+s);fu(s,['ה','י','ו'])}else{pr('מ'+x);ps('ה'+x);fu(x,['','י','ו']);put('ה'+x+'ות')}}
+  else if(/^הי/.test(b)&&n>4){const x=b.slice(2);pr('נ'+x);ps('נ'+x);fu('י'+x,['','י','ו']);fu(x,['','י','ו']);put(b+'ות')}
+  else if(b[0]=='ה'&&n>3){const x=b.slice(1);if(x.endsWith('ות')){const s=x.slice(0,-2);he('מ',s);hp('ה'+s);fu(s,['ה','י','ו'])}else{const s=x.at(-2)=='י'?x.slice(0,-2)+x.at(-1):x;pr('מ'+x);put('ה'+x,'ה'+x+'ה','ה'+x+'ו','ה'+s+'ה');ps('ה'+s);fu(x,['','י','ו']);fu(s)}}
+  else if(b.endsWith('ות')&&n>3){const s=b.slice(0,-2),v=s[0]+'ו'+s.slice(1),y=s[0]+'י'+s.slice(1);he('',v);he('מ',s);hp(s);hp(y);fu(s,['ה','י','ו']);put(s+'ייה',s+'יה',y+'וי',s+'י',s+'ו')}
+  else if(n==4&&b[2]=='ו'){const[p,q,,r]=b,t=p+q+r,y=p+'ו'+q+r;put(y,y+'ת',y+'ימ',y+'ות');ps(t);fu(b);fu(t,['','י','ו']);fu('י'+t,['']);put(b,t+'י',p+q+'י'+r+'ה',p+'י'+q+'ו'+r)}
+  else if(n==3&&/[וי]/.test(b[1])){const t=b[0]+b[2];ps(t);put(t+'ימ',t+'ות');fu(b,['','י','ו']);put(b+'י',b+'ו',b[0]+'י'+b[2]+'ה')}
+  else if(n>2){const y=b[0]+'י'+b.slice(1);pr('מ'+b);ps(b);ps(y);fu(b,['','י','ו']);put(b+'י',b+'ו',y.slice(0,-1)+'ו'+y.at(-1))}
+  return o};
+ const LEM=new Map,lemAdd=(f,l)=>{const a=LEM.get(f);a?a.includes(l)||a.push(l):LEM.set(f,[l])},NOV=new Set('לחמ לבנ לימונ ליצנ לביבות לחמנייה לשונ לוח לילה לבד לבנדר לוקר לטאה ליד ליצי לחיצה לווייתנ לימונדה לגו לוטרה למעלה למטה לפני לפעמימ לאמא לאבא למורה לאחות לאט לסבא לסבתא לחבר לתור למה'.split(' '));
+ const inf=w=>{if(w.length<4||w[0]!='ל'||NOV.has(w)||verbs.has(w))return;verbs.set(w,1);for(const f of verb(w))if(f.length>3||f.length>2&&!/^[יתנא]/.test(f)||f==w)lemAdd(f,w)};
+ for(const l of IRR.split('|')){const[i,f]=l.split(':');for(const w of[i,...f.split(' ')])lemAdd(w,i)}
+ for(const l of forms){for(const w of l)if(w[0]=='ל'&&!w.includes(' '))inf(w);for(const w of l)if(!w.includes(' '))lemAdd(w,'#'+l[0])}
+ const lems=w=>{const o=new Set(LEM.get(w)||[]);for(const i of[...o])if(i[0]!='#')for(const y of LEM.get(i)||[])if(y[0]=='#')o.add(y);return o};
+ const LC=new Map,lemOf=w=>{let l=LC.get(w);if(!l)LC.set(w,l=lems(w));return l};
+ const stem=w=>{if(w.length>4)w=w.replace(/(יימ|ימ|יות|ות|ית)$/,'');else if(w.length>3)w=w.replace(/(ימ|ות)$/,'');if(w.length>3)w=w.replace(/[התי]$/,'');return w.replace(/יי/g,'י').replace(/וו/g,'ו')},SC=new Map,stemOf=w=>{let l=SC.get(w);if(l==null)SC.set(w,l=stem(w));return l};
+ const tok=t=>clean(t).split(' ').filter(Boolean);
+ /* the meanings: {name: [[words, weight]]}. A line that holds many names is a kind of thing, and comes after what was said about one of them */
+ let MEAN=new Map,VER=0,TR=null,lastQ=null,state=0;const wait=[];
+ const addMeans=t=>{for(const l of t.split('\n')){const i=l.indexOf(':');if(i<1||l[0]=='#')continue;const K=l.slice(0,i).split(';').map(clean),n=K.length,z=n<2?.9:n<5?.86:n<12?.8:.75;const W=l.slice(i+1).split(',').map(x=>tok(x).map(idOf)).filter(x=>x.length);K.forEach((k,j)=>{let a=MEAN.get(k);if(!a)MEAN.set(k,a=[]);W.forEach((w,g)=>a.push([w,z-j*.0012-g*.0004]))})}VER++;lastQ=null};
+ const IX=new WeakMap,ix=x=>{let k=IX.get(x);const nm=x.w||x.c||'';if(k&&k.v==VER&&k.n==nm)return k.p;const on=new Set,p=[],N=[nm,...x.a||[],...x.em&&x.c?[x.c]:[]],far=x.em?0:x.fk?.02:x.far?.006:0;
+  N.forEach((n,i)=>{const t=tok(n);if(!t.length)return;const k=t.join(' ');if(on.has(k))return;on.add(k);if(t[0][0]=='ל')inf(t[0]);const d=t.map(idOf);d.forEach(y=>NAME.add(y));if(d.length==1&&t[0][0]!='ל')SOLO.add(d[0]);p.push([d,(i?.965:1)-far,i?1:0])});
+  const M=new Set;N.forEach((n,i)=>{for(const a of MEAN.get(clean(n))||[])if(!M.has(a)){M.add(a);p.push([a[0],a[1]*(i?.96:1)-far,2])}});
+  if(TR){const t=TR[nm];if(t)for(const y of t)if(y){const d=tok(y).map(idOf);d.length&&p.push([d,.97-far,1])}}
+  IX.set(x,{v:VER,n:nm,p});return p};
+ /* words that carry little by themselves. They count only a little, unless nothing else was typed */
+ const LOW={};for(const[w,l]of[[.06,'של על עמ זה זאת זו את אני אתה הוא היא הם לי לכ לו לה אותי אותו אותה איתי איתו תמונה תמונות תמונת סמל סמלימ תתח ציור כזה כזאת ש ה ו מאוד ממש פה שמ כמו אבל כי רק גמ עוד כל שלי שלכ שלו שלה עכשיו היומ i my me the a an to is are am of in on it you he she we and for with at я у меня мне мой моя мои на в и это с мы он она انا في من الى على لي هو هي'],[.25,'want need have has go not no some хочу нужно надо есть не нет اريد احتاج لا רוצה רוצימ צריכ צריכה יש בא ילד ילדה הילד הילדה ילדימ משהו מישהו מקומ לא אינ יכול יכולה אפשר בבקשה כלי לעשות עושה עושימ איכ מה מי קצת להיות הולכ הולכימ הולכת ללכת חיה דבר דברימ שעושה'],[.5,'טוב יומ שיעור זמנ']])for(const y of l.split(' '))LOW[y]=w;
+ const PA=[['ט','ת'],['כ','ק'],['כ','ח'],['א','ע'],['א','ה'],['ה','ע'],['ס','ש'],['ב','ו'],['ב','פ'],['צ','ס'],['ת','ד'],['ז','ס'],['ג','ז']],KB=['קראטונפ','שדגכעיחלפ','זסבהנמצת'],SOFT='אהוי',near1=(a,b)=>{if(a==b)return 0;if(PA.some(([x,y])=>x==a&&y==b||x==b&&y==a))return.45;for(const r of KB){const i=r.indexOf(a),j=r.indexOf(b);if(i>=0&&j>=0)return Math.abs(i-j)==1?.8:1}return 1};
+ const gap=(w,i)=>SOFT.includes(w[i])?.45:w[i]==w[i-1]||w[i]==w[i+1]?.4:1;
+ const dist=(a,b,max)=>{let p2,p=[0];for(let j=1;j<=b.length;j++)p[j]=p[j-1]+gap(b,j-1);for(let i=1;i<=a.length;i++){const c=[p[0]+gap(a,i-1)];let m=c[0];for(let j=1;j<=b.length;j++){let v=Math.min(p[j-1]+near1(a[i-1],b[j-1]),p[j]+gap(a,i-1),c[j-1]+gap(b,j-1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])v=Math.min(v,p2[j-2]+.6);c[j]=v;if(v<m)m=v}if(m>max)return 9;p2=p;p=c}return p[b.length]};
+ /* how close each known word is to the one that was typed */
+ const near0=(q,last)=>{const n=VL.length,S=new Float32Array(n),e=VOC.has(q),eS=e&&SOLO.has(VOC.get(q)),bare=q.replace(/[וי]/g,''),he=/[\u05d0-\u05ea]/.test(q),fq=he?fold(q):q,sq=he?stemOf(q):q,L=he?lemOf(q):new Set,l=q.length;
+  const Q=[];if(he&&l>2)for(const p of[/^[הבלמשכו]/,/^(?:וה|שה|מה|כש|וב|ול|ומ|בה|לה)/])if(p.test(q)){const r=q.replace(p,'');if(r.length>2||r.length==2&&/^[הבל]/.test(q))Q.push(r)}
+  const Z=[];if(he&&!e&&l>3)for(const s of['נו','כמ','המ','הנ','ו','כ','ה','י'])if(q.endsWith(s)&&l-s.length>2){const r=q.slice(0,-s.length);Z.push(r,r+'ה',r+'ימ')}
+  for(let i=0;i<n;i++){const v=VL[i],m=v.length;let s=0;if(v==q)s=1;else if(!he){if(m>=l&&v.startsWith(q))s=last||l>3?.6+.3*l/m:0;else if(l>3&&m>3&&(q.startsWith(v)&&l-m<3||v.slice(0,-1)==q.slice(0,-1)&&l>3))s=.84}
+   else if(l>1&&m>1){if(m>2&&l>2&&v[0]==q[0]&&Math.abs(m-l)<3&&v.replace(/[וי]/g,'')==bare&&fold(v)==fq&&sub(v,q))s=e?.74:.96;
+    if(s<.92&&m>l&&(v[0]=='ה'||l>2&&/^[בל]/.test(v)||l>3&&v[0]=='מ')&&v.slice(1)==q)s=.92;
+    if(s<.9&&L.size&&l>2){for(const k of lemOf(v))if(L.has(k)){const x=k[0]=='#'?.8:eS||SOLO.has(i)?.62:.9;if(x>s)s=x}}
+    if(s<.88&&l>2&&m>2&&sq.length>1&&stemOf(v)==sq&&(sq.length>2||Math.abs(l-m)<3))s=sq.length<4&&l!=m&&![v+'ימ',v+'ות'].includes(q)&&![q+'ימ',q+'ות'].includes(v)?.7:e?.82:.88;
+    if(s<.88&&Q.length)for(const r of Q)if(v==r)s=e&&(q[0]!='ה'||!NAME.has(i))?Math.max(s,.6):.9;else if(s<.86&&r.length>2&&/^[הבלמ]/.test(v)&&v.slice(1)==r)s=e?Math.max(s,.7):.86;else if(s<.8&&r.length>3&&stemOf(v)==stemOf(r))s=e?Math.max(s,.5):.82;
+    if(s<.86&&q[0]=='ה'&&l>3&&m==l&&/^[בלמ]/.test(v)&&v.slice(1)==q.slice(1))s=.86;if(s<.82&&Z.includes(v))s=.82;
+    if(s<.8&&m>l&&v.startsWith(q)&&(last&&!WH||l>3)){const x=last&&l<3?.84+.06*l/m:last?.7+.17*l/m:.4+.3*l/m;if(x>s)s=x}}
+   S[i]=s}return S};
+ /* while a sentence is being typed, only its last word is new */
+ const CL=new Map,closeTo=(q,last)=>{const k=q+(last?WH?'.':'~':'');let S=CL.get(k);if(!S||S.length!=VL.length){if(CL.size>60)CL.clear();CL.set(k,S=near0(q,last))}return S};
+ const KEYS={q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'נ',o:'מ',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'כ',';':'פ',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'צ'};
+ /* a word that nothing fits: the nearest one that we know, or two words that were written as one */
+ const fixW=q=>{const l=q.length;if(l<3)return'';const max=l<4?.5:l<5?.9:l<7?1.25:1.5;let b=9,w='';const try_=(v,c)=>{if(Math.abs(v.length-l)>2||v.length<3)return;const d=dist(q,v,Math.min(max,b))+c+(v[0]==q[0]?0:.12);if(d<b){b=d;w=v}};VL.forEach((v,i)=>try_(v,NAME.has(i)?0:.06));if(b>.5)for(const v of LEM.keys())if(!VOC.has(v))try_(v,.1);if(b<=max+.12)return w;
+  for(let i=2;i<l-1;i++){const a=VOC.get(q.slice(0,i)),c=VOC.get(q.slice(i));if(a!=null&&c!=null&&NAME.has(a)&&NAME.has(c)&&i>1&&l-i>2)return q.slice(0,i)+' '+q.slice(i)}return''};
+ const SKIP=.34,rate=(lists,T,last)=>{const C=T.map((t,i)=>closeTo(t,last&&i==T.length-1)),W0=T.map(t=>LOW[t]??1),W=Math.max(...W0)<.3?T.map(()=>1):W0,sum=W.reduce((a,b)=>a+b,0),k=T.length,J=T.join(' ');
+  return lists.map(l=>l.map((x,at)=>{const P=ix(x);let b=0,nm=0;const best=k>1?new Float32Array(k):0;for(const[d,pw,kind]of P){let c=0,hit=0,ex=1,m=d.length,used=0;for(let i=0;i<k;i++){let g=0,z=-1;const S=C[i];for(let j=0;j<m;j++)if(S[d[j]]>g){g=S[d[j]];z=j}if(kind==2&&g<.86)g*=.8;c+=W[i]*g;if(g){if(!(used>>z&1)){used|=1<<z;hit++}if(z!=i||g<1)ex=0}else ex=0;if(best&&g*pw>best[i])best[i]=g*pw}if(!c)continue;
+    let free=0;for(let j=0;j<m;j++)if(!(used>>j&1))free+=LOW[VL[d[j]]]??1;let s=c/sum*(1-.1*Math.min(free,3)-(free&&!(used&1)?.03:0))*(kind==2&&free>.3?.8:1)*pw;if(ex&&k==m)s+=kind==2?k>1?.13:.03:.12;if(kind<2){if(s>nm)nm=s}else if(nm<1)s+=nm*.02;/* of two that mean it, the one that also says it */if(s>b)b=s}
+   if(best){let c=0;for(let i=0;i<k;i++)c+=W[i]*best[i];c=c/sum*.84;if(c>b)b=c}return[b,x,at]}).filter(x=>x[0]>=SKIP))};
+ const topicOf=q=>{let b=0,t=null;const L=lemOf(q),sq=root(q);for(const x of topics)for(const a of x.a){const n=norm(a),s=n==q?a==x.n?.985:.74:q.includes(' ')||n.includes(' ')?0:fold(n)==fold(q)&&q.length>2&&sub(n,q)?.73:q.length>3&&root(n)==sq?.72:0;if(s>b){b=s;t=x}}return t&&[b,t]};
+ let lastI={},WH=0;
+ /* score: the same as find, with how good each one is: over 1 the very name, .9 another way to say it or another form, .7 and less only a part */
+ const score=(lists,raw)=>{raw=String(raw||'');WH=/[ךםןףץ]$|\s$/.test(raw.replace(/[\u0591-\u05c7]/g,''));let q=clean(raw);const inf_={};lastI=inf_;if(!q)return lists.map(()=>[]);
+  for(const l of lists)for(const x of l)ix(x);
+  let T=q.split(' ');const he=/[\u05d0-\u05ea]/.test(q);
+  if(!he&&/[a-z]/.test(q)){const k=raw.toLowerCase().trim(),h=norm([...k].map(c=>KEYS[c]??c).join('')),H=h.split(' ');/* the keyboard was left in English: fkc is כלב */if(H.every(w=>VOC.has(w)||w.length>2&&LEM.has(w))&&!T.every(t=>VOC.has(t))){T=H;q=h;inf_.fixed=show(H)}else if(!TR)load(1)}
+  else if(!he&&/[\u0400-\u04ff\u0621-\u064a]/.test(q)&&!TR)load(1);
+  const good=(t,i)=>VOC.has(t)||LEM.has(t)||/\d/.test(t)||t.length<3||closeTo(t,i==T.length-1).some(s=>s>=.66);
+  if(!T.every(good)){const F=T.map((t,i)=>good(t,i)?t:fixW(t)||t);if(F.join(' ')!=T.join(' ')){inf_.fixed=show(F);T=F.join(' ').split(' ')}}
+  let R=rate(lists,T,!/\s$/.test(raw));const t=topicOf(T.join(' '));
+  if(t)R=R.map((h,n)=>{const m=new Map(h.map(x=>[x[1],x]));of(t[1],lists[n]).forEach((x,i)=>{const s=t[0]-i*.0012,o=m.get(x);if(!o)h.push([s,x,0]);else if(o[0]<s)o[0]=s});return h});
+  const by=(a,b)=>b[0]-a[0]||a[2]-b[2];R.forEach(h=>h.sort(by));
+  /* a whole sentence: what fits all of it comes first, and then the best picture for each of its parts, in the order they were said */
+  if(T.length>1)R=R.map((h,n)=>{if(!lists[n].length||h.length&&h[0][0]>=.97&&T.length<3)return h;const out=[],low=[],more=[];for(let i=0;i<T.length;){let j=Math.min(T.length,i+4),f=null,r;for(;j>i;j--){if(j-i==T.length)continue;const s=T.slice(i,j);if(j-i==1&&(LOW[s[0]]??1)<.2)break;r=rate([lists[n]],s,0)[0].sort(by);if(r[0]&&r[0][0]>=(j-i>1?.9:.66)){f=r[0];break}}if(f){(T.slice(i,j).every(w=>(LOW[w]??1)<.3)?low:out).push(f);if(f[0]>.8&&T.slice(i,j).some(w=>(LOW[w]??1)>.5))for(const x of r.slice(1,4))if(x[0]>f[0]-.03)more.push(x);i=j}else i++}
+   for(const w of T)if((LOW[w]??1)>.5){const r=rate([lists[n]],[w],0)[0].sort(by)[0];if(r&&r[0]>=.9)more.unshift(r)}
+   const top=h.filter(x=>x[0]>=.86),on=new Set(top.map(x=>x[1])),mid=[...out,...low,...more].filter(x=>!on.has(x[1])&&on.add(x[1])).map((x,i)=>[.859-i*.001,x[1],0]);return[...top,...mid,...h.filter(x=>!on.has(x[1])).map(x=>[Math.min(x[0],.84),x[1],x[2]])]});
+  /* when there are real answers, what only looks a little like them is left out */
+  return R.map(h=>{const b=h[0]?.[0]||0,lo=b>=1?.55:b>=.85?.48:SKIP;return h.filter(x=>x[0]>=lo)})};
+ const END={'כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ'},show=T=>T.map(w=>w.replace(/[כמנפצ]$/,c=>w.length>1?END[c]:c)).join(' ');
+ const find=(lists,raw)=>score(lists,raw).map(l=>l.map(x=>x[1]));
+ /* brings the meanings, and the names in the other languages when they are asked for. then(f): f runs when something new arrived, so that an open search is drawn again */
+ const load=tr=>{const get=(u,f)=>fetch(u).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{f(t);wait.forEach(g=>{try{g()}catch{}})});if(!state){state=1;get('m/means.txt?v=MV',addMeans).catch(()=>{state=0})}if(tr&&TR===null){TR=undefined;get('m/tr.json',t=>{TR=JSON.parse(t);VER++}).catch(()=>{TR=null})}};
+ return{scenes,topics,find,score,tr:o=>{TR=o;VER++},of,norm,fold,root,kin,load,addMeans,then:f=>wait.push(f),get info(){return lastI}}})();
