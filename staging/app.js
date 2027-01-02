@@ -547,7 +547,7 @@ const GUARD=(()=>{
 const BACK=(()=>{let at='',going=false,wait=[],t=0;const own=[],st=()=>!!history.state?.st,any=()=>!!document.querySelector('dialog[open]');
  const on=()=>{if(going||st())return;at=location.hash;history.pushState({st:1},'')};
  const done=()=>{if(!going)return;going=false;clearTimeout(t);if(any())on();const l=wait;wait=[];l.forEach(f=>f())};
- const off=()=>{if(going||any()||!st())return;going=true;history.back();t=setTimeout(done,900)};
+ const off=()=>{if(going||any()||!st())return;going=true;history.back();/* a slow computer can take its time. Giving up too early would put a new step in the way, and the late one would close what was just opened */t=setTimeout(done,8000)};
  addEventListener('close',()=>setTimeout(off,260),true);
  addEventListener('popstate',()=>{if(going)return done();if(st()||location.hash!=at||!any()||own.some(f=>f()))return;
   const d=GUARD.front();if(d&&d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();if(any())on()});

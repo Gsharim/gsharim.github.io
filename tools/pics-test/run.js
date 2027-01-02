@@ -17,10 +17,10 @@ const T={
   await a.W(900);await a.p.reload();await a.p.waitForFunction(()=>window.APP_UP);await a.W(1500);is('all after a refresh',await a.see('א'),want)},
  async many({S,D,is}){/* forty five photos chosen at once, more than one round of the sync */
   const f=await L.photo('110',1600,1200,.8),a=await L.device(S,D);await a.open();await a.deck('א',1);is('put',await a.put(Array.from({length:45},(_,i)=>({...f,name:'p'+i+'.jpg'}))));await a.W(1500);is('synced',await a.synced(45000));is('45 in the storage',await a.ev(()=>STO.length),45);
-  is('45 in the account',[...D.keys()].filter(k=>/\/v\//.test(k)).length,45);const b=await L.device(S,D);await b.open();await b.W(2500);is('second device, storage',await b.ev(()=>STO.length),45);is('second device, slide',await b.see('א'),['110'])},
+  is('45 in the account',[...D.keys()].filter(k=>/\/v\//.test(k)).length,45);const b=await L.device(S,D);await b.open();await b.p.waitForFunction(()=>STO.length>=45,null,{timeout:20000}).catch(()=>0);is('second device, storage',await b.ev(()=>STO.length),45);is('second device, slide',await b.see('א'),['110'])},
  async leave({S,D,is}){/* the page closes at the very moment that the picture was put */
-  const f=await L.photo('100'),a=await L.device(S,D);await a.open();await a.deck('א',2);await a.put([f]);await a.close();await a.open();await a.W(500);is('closed at once',await a.see('א'),['100','none']);
-  await a.edit('א',1);await a.put([await L.photo('010')]);await a.p.reload();await a.p.waitForFunction(()=>window.APP_UP);await a.W(900);is('refreshed at once',await a.see('א'),['100','010'])},
+  const f=await L.photo('100'),a=await L.device(S,D);await a.open();await a.deck('א',2);/* said apart: a computer so busy that the photo was not even put yet is not a lost picture */is('put',await a.put([f]));await a.close();await a.open();await a.W(500);is('closed at once',await a.see('א'),['100','none']);
+  await a.edit('א',1);is('put, second',await a.put([await L.photo('010')]));await a.p.reload();await a.p.waitForFunction(()=>window.APP_UP);await a.W(900);is('refreshed at once',await a.see('א'),['100','010'])},
  async offline({S,D,is}){/* no internet from the choosing until later, with a refresh in the middle */
   const a=await L.device(S,D);await a.open();await a.deck('א',1);await a.c.setOffline(true);await a.W(300);is('put',await a.put([await L.photo('001')]));await a.W(1500);is('seen without internet',await a.see('א'),['001']);
   await a.p.reload();await a.p.waitForFunction(()=>window.APP_UP,null,{timeout:40000});await a.W(1500);is('after a refresh without internet',await a.see('א'),['001']);await a.c.setOffline(false);await a.W(3500);is('goes up when it is back',await a.synced(40000));
