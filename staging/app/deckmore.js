@@ -5,7 +5,7 @@ const dkWords=sl=>{const o=[],seen=new Set,put=(t,e)=>{t=String(t||'').replace(/
 /* the games that can be made of them: from three words on */
 const DKG=['memory','match','wheel','listen'],dkBase=l=>l.map(w=>/^(data:|m\/|https?:|\/_blob\/)/.test(w.e)?{emoji:'',img:CROP.base(w.e),text:w.t}:{emoji:w.e,img:'',text:w.t}),
  dkGame=(t,sl,n)=>{const g=convG(t,dkBase(dkWords(sl)).slice(0,12),{title:(n||'').trim()||'מהמצגת'});return g?addG(g,g.title):''},
- dkGames=sl=>{const l=dkWords(sl);return l.length<3?'':`<section class="dk-gm" aria-labelledby="dkgh"><h3 id="dkgh">מהמילים של המצגת</h3><p>${l.slice(0,6).map(w=>escW(w.t)).join(', ')}${l.length>6?' ועוד':''}</p><div>${DKG.map(t=>`<button class="wz-o" data-z="wg" data-v="${t}">${world(t)}<span>${NAME[t]}</span></button>`).join('')}</div></section>`};
+ dkGames=sl=>{const l=dkWords(sl);return l.length<3?'':`<section class="dk-gm" aria-labelledby="dkgh"><h3 id="dkgh">מהמילים של המצגת</h3><p translate="no">${l.slice(0,6).map(w=>escW(w.t)).join(', ')}${l.length>6?' ועוד':''}</p><div>${DKG.map(t=>`<button class="wz-o" data-z="wg" data-v="${t}">${world(t)}<span>${NAME[t]}</span></button>`).join('')}</div></section>`};
 /* the easier copy: two answers, fewer things on a slide, and so larger pictures. What is a fact of the day (the schedule, what to bring, who is here) and the steps of a task stay whole */
 const dkLight=sl=>{const two=(l,n=2)=>{const ok=l.filter(x=>x.ok);if(!ok.length)return l.slice(0,n);const k=ok[0],no=l.find(x=>!x.ok);return l.filter(x=>x==k||x==no)};
  return cp(sl).map(s=>{const t=s.type;if(t=='question'||t=='judge')s.opts=two(s.opts||[]);if(/^(pick|vote)$/.test(t))s.opts=s.opts.slice(0,2);if(t=='feel'&&s.opts)s.opts=s.opts.slice(0,2);

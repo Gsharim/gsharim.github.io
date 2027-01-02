@@ -70,7 +70,7 @@ const fit=()=>{if(l=='he'||!D.body)return;titles();const calm=still(),jobs=[];
 let ft=0;const later=(ms=250)=>{clearTimeout(ft);ft=setTimeout(()=>requestAnimationFrame(fit),ms)},again=()=>{unfit();later()};
 let ww=innerWidth;addEventListener('resize',()=>{/* the address bar of a phone or an iPad comes and goes: that is not a new width */if(innerWidth!=ww){ww=innerWidth;again()}});D.addEventListener('beforetoggle',e=>{if(e.newState=='open'&&l!='he')requestAnimationFrame(fit)},true);D.addEventListener('toggle',()=>later(450),true);D.addEventListener('scroll',()=>later(300),{capture:true,passive:true});D.addEventListener('click',()=>later(600),true);D.addEventListener('transitionend',()=>later(200),true);addEventListener('load',()=>later(600));D.fonts?.ready.then(()=>later(300));
 new MutationObserver(()=>{if(l!='he')later()}).observe(H,{subtree:true,childList:true,characterData:true});
-const TG=window.TG={get l(){return l},v:'b8e1a6ea',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
+const TG=window.TG={get l(){return l},v:'22f3aeaf',L:LS,names:NAMES,t,miss,rtl:()=>l!='en'&&l!='ru',on:f=>after.push(f),
  async set(k){if(!LS.includes(k)||k==l)return true;if(up&&up.l!=k)return up.set(k);try{await load(k)}catch{return false}l=k;if(!up)try{localStorage.setItem(KEY,k)}catch{}unfit();paint();later(500);
   for(const f of D.querySelectorAll('iframe'))try{const g=f.contentWindow.TG;if(g)await g.set(k)}catch{}
   later(60);after.forEach(f=>{try{f(k)}catch(e){console.error(e)}});dispatchEvent(new Event('resize'));return true}};
@@ -11198,7 +11198,7 @@ function startDeckWizard(){startPrint();const $=q=>document.querySelector(q),dw=
 /* printing: how many slides on a page, and how the pages will look. The engine draws every slide large, and until then the small picture of it stands there */
 function startPrint(){const $=q=>document.querySelector(q),P=$('#dp'),ul=P.querySelector('ul'),bx=P.querySelector('.dp-b'),go=P.querySelector('footer .go'),st=P.querySelector('[role=status]');let m=null,n=2,big=[],got=0,W=[];
  /* cards to cut out: a word and its picture, four on a page */
- const crd=w=>`<div class="dp-c"><span>${CROP.im(w.e)||(/^(data:|m\/|https?:|\/_blob\/)/.test(w.e)?`<img src="${escW(w.e)}" alt="">`:`<b class="em">${w.e}</b>`)}</span><em>${escW(w.t)}</em></div>`;
+ const crd=w=>`<div class="dp-c" translate="no"><span>${CROP.im(w.e)||(/^(data:|m\/|https?:|\/_blob\/)/.test(w.e)?`<img src="${escW(w.e)}" alt="">`:`<b class="em">${w.e}</b>`)}</span><em>${escW(w.t)}</em></div>`;
  const url=i=>big[i]||m.pv?.[i]||i in big&&`m/t-${m.sl[i].type}.webp`,pic=i=>{const u=url(i);return u?`url(${u}) center/cover`:'var(--pich)'},pgs=()=>n=='c'?Math.ceil(W.length/4):Math.ceil(m.sl.length/n);
  const say=()=>{const k=m.sl.length,p=pgs();go.disabled=n!='c'&&got<k;st.textContent=n=='c'?`${W.length} כרטיסיות, ${p==1?'דף אחד':p+' דפים'}`:got<k?`מכינים שקופית ${got+1} מתוך ${k}`:p==1?'דף אחד':p+' דפים'};
  const draw=()=>{const k=m.sl.length;P.querySelectorAll('[data-pn]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pn==n);if(b.dataset.pn=='c')b.hidden=!W.length});ul.innerHTML=n=='c'?Array.from({length:pgs()},(_,p)=>`<li class="nc" aria-label="דף ${p+1}">${W.slice(p*4,p*4+4).map(crd).join('')}</li>`).join(''):Array.from({length:pgs()},(_,p)=>`<li class="n${n}" aria-label="דף ${p+1}">${Array.from({length:n},(_,j)=>p*n+j<k?`<i data-pi="${p*n+j}" style="background:${pic(p*n+j)}"></i>`:'').join('')}</li>`).join('');say()};
@@ -12613,7 +12613,7 @@ const dkWords=sl=>{const o=[],seen=new Set,put=(t,e)=>{t=String(t||'').replace(/
 /* the games that can be made of them: from three words on */
 const DKG=['memory','match','wheel','listen'],dkBase=l=>l.map(w=>/^(data:|m\/|https?:|\/_blob\/)/.test(w.e)?{emoji:'',img:CROP.base(w.e),text:w.t}:{emoji:w.e,img:'',text:w.t}),
  dkGame=(t,sl,n)=>{const g=convG(t,dkBase(dkWords(sl)).slice(0,12),{title:(n||'').trim()||'מהמצגת'});return g?addG(g,g.title):''},
- dkGames=sl=>{const l=dkWords(sl);return l.length<3?'':`<section class="dk-gm" aria-labelledby="dkgh"><h3 id="dkgh">מהמילים של המצגת</h3><p>${l.slice(0,6).map(w=>escW(w.t)).join(', ')}${l.length>6?' ועוד':''}</p><div>${DKG.map(t=>`<button class="wz-o" data-z="wg" data-v="${t}">${world(t)}<span>${NAME[t]}</span></button>`).join('')}</div></section>`};
+ dkGames=sl=>{const l=dkWords(sl);return l.length<3?'':`<section class="dk-gm" aria-labelledby="dkgh"><h3 id="dkgh">מהמילים של המצגת</h3><p translate="no">${l.slice(0,6).map(w=>escW(w.t)).join(', ')}${l.length>6?' ועוד':''}</p><div>${DKG.map(t=>`<button class="wz-o" data-z="wg" data-v="${t}">${world(t)}<span>${NAME[t]}</span></button>`).join('')}</div></section>`};
 /* the easier copy: two answers, fewer things on a slide, and so larger pictures. What is a fact of the day (the schedule, what to bring, who is here) and the steps of a task stay whole */
 const dkLight=sl=>{const two=(l,n=2)=>{const ok=l.filter(x=>x.ok);if(!ok.length)return l.slice(0,n);const k=ok[0],no=l.find(x=>!x.ok);return l.filter(x=>x==k||x==no)};
  return cp(sl).map(s=>{const t=s.type;if(t=='question'||t=='judge')s.opts=two(s.opts||[]);if(/^(pick|vote)$/.test(t))s.opts=s.opts.slice(0,2);if(t=='feel'&&s.opts)s.opts=s.opts.slice(0,2);
