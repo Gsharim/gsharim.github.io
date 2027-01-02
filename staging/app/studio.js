@@ -25,12 +25,12 @@ const STUDIO=(d,leave,moved,esc,mo)=>{const md=d.querySelector('.wz-md'),big=()=
  const fit=()=>{near(d.open&&d.classList.contains('ed')?size():1);const y=d.classList.contains('ed')&&big();if(y!=wide()){d.classList.toggle('wdt',y);if(!y)fold(0);moved&&moved(y)}if(y)wset(pw)};addEventListener('resize',()=>d.open&&fit());
  d.addEventListener('close',()=>d.open||near(1));
  /* the button of the browser or of the phone that goes back leaves the editor, and not the site. A small window that is open above it closes first */
- const mine=()=>history.state&&history.state.st;let live=0,ret=null;
- const on=m=>{ret=null;fold(0);less(!m&&!all);/* the rooms are drawn a moment later, and their names stand on the button */queueMicrotask(()=>less(!all));fit();live=1;if(!mine())history.pushState({st:1},'')};
+ let live=0,ret=null;
+ const on=m=>{ret=null;fold(0);less(!m&&!all);/* the rooms are drawn a moment later, and their names stand on the button */queueMicrotask(()=>less(!all));fit();live=1;BACK.on()};
  /* showing or playing from here comes back here, to the same place, when it is over */
  const F=document.getElementById('fs'),again=f=>{ret=f;setTimeout(()=>F.open||ret==f&&(ret=null),5000)};F.addEventListener('close',()=>{const f=ret;ret=null;f&&setTimeout(()=>document.querySelector('dialog[open]')||f(),30)});
- addEventListener('popstate',()=>{if(ret&&F.open){history.pushState({st:1},'');return F.close()}if(!live||!d.open)return;const l=[...document.querySelectorAll('dialog[open]')].filter(x=>x!=d);if(l.length){l.at(-1).close();history.pushState({st:1},'');return}leave()});
- d.addEventListener('close',e=>{/* opened again at once, from the steps into the editor: it is still open */if(e.target!=d||!live||d.open)return;live=0;setTimeout(()=>{if(d.open)return;if(mine()&&!document.querySelector('dialog[open]'))history.back()},260);
+ BACK.own(()=>live&&d.open);addEventListener('popstate',()=>{if(!live||!d.open)return;const l=[...document.querySelectorAll('dialog[open]')].filter(x=>x!=d);if(l.length){l.at(-1).close();history.pushState({st:1},'');return}leave()});
+ d.addEventListener('close',e=>{/* opened again at once, from the steps into the editor: it is still open */if(e.target!=d||!live||d.open)return;live=0;
   /* the page comes back softly */if(!mstill()&&!document.querySelector('dialog[open]'))document.querySelectorAll('.top,main:not([hidden])').forEach(m=>m.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'}))});
  /* the browser does not always let a page stop its own Escape, so the key itself is caught, and nothing closes before it is saved */
  d.addEventListener('keydown',e=>{if(e.key!='Escape'||e.defaultPrevented||!d.classList.contains('ed')||e.target.closest('dialog')!=d)return;e.preventDefault();(esc||leave)()});
