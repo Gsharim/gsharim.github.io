@@ -1,6 +1,6 @@
 /* the presentations page: the last one is live and can be pressed, 22 ready ones by topic or search, and a new one is built by pressing slides */
 const SG=[['','🖥️','הכול'],['tale','📖','סיפורים'],['morning','☀️','בוקר וסוף יום'],['routine','🧼','צעד אחר צעד'],['learn','🍎','לומדים'],['quiz','❓','חידונים'],['road','🚸','זהירות בדרכים'],['safe','🛡️','בטיחות בבית ובחוץ'],['lang','💬','שפה ומילים'],['social','😊','רגשות וחברים'],...WSETS.filter(w=>w.sg&&w.DK.length).map(w=>w.sg),['fest','🎉','חגים ועונות']];
-const TK=SCAT.flatMap(c=>c[1]),slideBg=(d,i)=>`background:url(m/d-${d.id}.webp) 0 ${d.k>1?i*100/(d.k-1):0}%/100% auto`;
+const TK=[...SCAT.flatMap(c=>c[1]),'blank'],slideBg=(d,i)=>`background:url(m/d-${d.id}.webp) 0 ${d.k>1?i*100/(d.k-1):0}%/100% auto`;
 /* a deck in small: the slide being shown, the next one on its left and the last one on its right */
 const dworld=d=>{const[a,b]=d.c.split(' ');return`<span class="sn dw" data-w="deck" style="background:linear-gradient(${a},${b})">${d.p.map((s,i)=>`<i class="sl s${i}" style="${slideBg(d,s)}"></i>`).join('')}</span>`};
 const PO={c:['translateX(0) scale(1)',1,4],l:['translateX(-60%) scale(.74)',.6,2],r:['translateX(60%) scale(.74)',.6,2],h:['translateX(0) scale(.6)',0,0]};

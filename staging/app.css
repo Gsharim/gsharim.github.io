@@ -579,6 +579,8 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 #mo.msd .mo-p,#mo.mrm li{text-wrap:balance}@media(max-width:640px){#dp footer p{padding-inline-start:54px}}
 /* on a phone one option was left alone in a second line, and two of the four buttons of the slide broke into two lines */
 @media(max-width:640px){#dw .wz-rw0>.wz-gs{gap:5px}#dw .wz-rw0>.wz-gs .wz-o{padding:0 10px;font-size:15px}#dw:not(.ed) .dw-tl .i{display:none}#dw:not(.ed) .dw-tl{gap:5px}#dw:not(.ed) .dw-tl button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}#dw.ed .wz-v .de-cx button[data-y]:has(span){flex:1 1 auto!important}}
+/* the empty slide: a soft round plus on white */
+.dw-k .wz-th.dw-bl{position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#fff 30%,#e9f4fe);box-shadow:inset 0 0 0 2px #d3e6f7}.dw-bl>i{display:grid;place-items:center;width:44%;max-width:52px;aspect-ratio:1;border-radius:50%;background:#dcedfc;transition:scale .18s,background .18s}#dw .dw-bl>i .i{width:56%;height:56%;color:#1c74c9;stroke-width:2.4}.wz-ti:hover .dw-bl>i{scale:1.08}
 /* changing a presentation: rooms on the right, choices in the middle, the real slide on the left. It stands on gamedit.css */
 #dw:not(.ed) :is(.ge-hd,.ge-n,.de-tp,.de-cx){display:none}#dw.ed .dw-tl,#dw.ed .dw-no{display:none}
 #dw.ed{width:min(1640px,calc(100*var(--vw)) - 28px);height:min(980px,calc(100*var(--vh)) - 28px)}
@@ -677,6 +679,7 @@ html:not(.ax-still) .mnu:not(.pop){animation:mnp .17s cubic-bezier(.2,.9,.3,1)}
 /* the big picture, and right under it the choice to have none */
 .dw-tp>.de-np{flex:none;display:grid;justify-items:center;gap:2px}.de-np .lk{min-height:44px;min-width:64px;font-size:16px}
 .de-cx [data-y=pdel]{color:#c02a20}
+#dw.ed .de-nb1{max-width:100%;margin-top:18px;min-height:44px;font-size:16px;color:#4b5674}.de-nb1 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dw.ed .de-nt{margin-top:18px}.de-my{color:#1c6fae;background:linear-gradient(#fff,#eaf4fd)}.de-my .i{width:30px;height:30px}
 /* the window that shows how a photo is cut (crop.js), and a small picture of the chosen part */
 #dec{width:min(720px,calc(100*var(--vw)) - 28px);padding:34px}#dec h2{font-size:34px;font-weight:800;letter-spacing:-.03em}.de-ch{margin:6px 0 0;font-size:17px;color:var(--soft)}
 #dec canvas{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100*var(--vh) - 460px);margin:16px auto 14px;border-radius:24px;touch-action:none;cursor:grab;background:#eef4fb;box-shadow:0 0 0 1px #d5e0eb}#dec canvas:active{cursor:grabbing}#dec.lk1 canvas{max-height:min(460px,calc(100*var(--vh) - 370px))}
@@ -935,6 +938,8 @@ html{overflow-x:clip}
 .dgm{position:absolute;inset:0;z-index:4;background:#fff;animation:dgin .3s cubic-bezier(.2,.8,.3,1)}@keyframes dgin{from{opacity:0;scale:.97}}.dgm.out{opacity:0;scale:.98;transition:opacity .24s,scale .24s;pointer-events:none}.dgm iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}.dgm.rd iframe{opacity:1}.dgm.rd .ld{display:none}#fs .dgm:not(.rd) .ld{display:grid}.dgm.rd .dgx{display:none}.dgx{position:absolute;z-index:5;left:20px;bottom:20px;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px;border-radius:26px;background:#fff;color:#232a45;font-weight:700;font-size:17px;box-shadow:0 0 0 1px #e4e9f3,0 6px 18px #14203f24}.dgx .i{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){.dgm,.rc-ld i,.rc-wt i{animation:none}}.ax-still :is(.dgm,.rc-ld i,.rc-wt i){animation:none}
 .rc-x{position:relative;z-index:7}.rc-wt .lk{margin:0!important;align-self:center}#rcof p{white-space:nowrap;overflow:hidden}@media(max-width:480px){#rcof{gap:10px;padding:10px}#rcof .rc-y{padding:0 14px}#rcof .rc-z{width:40px}}
+/* the teacher's own line for this slide: one line, and the whole of it after a press */
+.rc .rc-nt{position:absolute;inset-inline:14px;bottom:6px;z-index:5;justify-content:flex-start;min-height:46px;padding:9px 14px;border-radius:18px;background:#fff3cf;color:#4a3a06;font-size:18px;line-height:1.35;text-align:start}.rc .rc-nt[hidden]{display:none}.rc-nt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-nt[aria-expanded=true]{align-items:flex-start}.rc-nt[aria-expanded=true] span{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40cqh;overflow-y:auto}.ls .rc-nt:not([aria-expanded=true]){inset-inline:auto 8px;width:46px;padding:0;justify-content:center;border-radius:50%}.ls .rc-nt:not([aria-expanded=true]) span{display:none}
 /* what the accessibility settings change, the same on every page and on the home page in its frame */
 .ax-contrast{--ink:#000;--soft:#000;--link:#00418a;--blue:#00418a;--act:#1d6a00;--hair:#000;background:#fff!important}
 .ax-contrast body{background:none}.ax-contrast :is(small,em,p,time,.lk,.fk,.tl,.seg button,.qo,label){color:#000}.ax-contrast .ut em{color:#fff!important}.ax-contrast :is(.toast,#ht,.go:not(.wt)){color:#fff}

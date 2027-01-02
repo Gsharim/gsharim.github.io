@@ -49,3 +49,5 @@
 #mo.msd .mo-p,#mo.mrm li{text-wrap:balance}@media(max-width:640px){#dp footer p{padding-inline-start:54px}}
 /* on a phone one option was left alone in a second line, and two of the four buttons of the slide broke into two lines */
 @media(max-width:640px){#dw .wz-rw0>.wz-gs{gap:5px}#dw .wz-rw0>.wz-gs .wz-o{padding:0 10px;font-size:15px}#dw:not(.ed) .dw-tl .i{display:none}#dw:not(.ed) .dw-tl{gap:5px}#dw:not(.ed) .dw-tl button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}#dw.ed .wz-v .de-cx button[data-y]:has(span){flex:1 1 auto!important}}
+/* the empty slide: a soft round plus on white */
+.dw-k .wz-th.dw-bl{position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#fff 30%,#e9f4fe);box-shadow:inset 0 0 0 2px #d3e6f7}.dw-bl>i{display:grid;place-items:center;width:44%;max-width:52px;aspect-ratio:1;border-radius:50%;background:#dcedfc;transition:scale .18s,background .18s}#dw .dw-bl>i .i{width:56%;height:56%;color:#1c74c9;stroke-width:2.4}.wz-ti:hover .dw-bl>i{scale:1.08}
